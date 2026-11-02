@@ -149,3 +149,14 @@
 - CLAUDE.md/인수인계/자체 리뷰/시작 프롬프트/검증 JSON/팀 공유 문구/README를 갱신하고 admin-premerge-verification.md에 전체 PASS/FAIL 이력/BLOCKED/NOT TESTED와 공통 설정 영향·병합 조건을 정리했다. raw 증거는 Git 제외 target-admin/premerge-*에 있다.
 - 사용자 최종 지시대로 팀 승인 전 dev 병합 보류. 문서를 개인 브랜치 Commit/Push 후 PR #1 제목/본문을 현재 코드 기준으로 정리하고 저장소 소유자 yohan-02에게 PR 대화에서 리뷰를 요청한다. Draft/기존 브랜치 유지, dev Commit/Push·Ready·Merge 없음. 최종 head/리뷰 요청 링크는 PR와 최종 보고에서 확인한다.
 - 미확정 세션/role_id/건의 코드/인증/쓰기 정책 차단 유지. 실제 로그인·격리 Oracle 변경 E2E는 BLOCKED, 다른 PC 및 현재 dev 메인/Facility 외 회원·식당·주차장 전체 E2E와 병합 후 검증은 NOT TESTED다. 실제 병합 확인 후에만 다음 담당자가 최신 origin/dev에서 합의한 자기 브랜치를 만든다.
+
+## 포인트 설정·관리 추가 (2026-11-02, b33be83)
+
+- 사용자 요청으로 0206a7e에서 재개. fetch/로컬·원격 일치/깨끗함, 최신 dev 1597ff1, PR #1 Open/Draft/미병합을 확인했다. 기존 브랜치를 유지했다.
+- 요구분석서·기능명세 F-31-01~04, DDL/DML, eXERD 내부 XML, 원본 HTML의 포인트 설정/관리 2화면, 실제 Oracle 3테이블·회원 잔액·제약을 확인했다. 실제 종류/정책/거래는 비어 있었다. 일반 ZIP 파서/Windows ? 파일명 추출 실패는 읽기 전용 파서를 고쳐 해결했다. 원본 수정 없음.
+- PointController/Service/Mapper/DTO/JSP/CSS, 정책 선택·기존 행 지급량/한도/사용 상태 수정·최근 적용/수정 정보, 회원/잔액·거래 조회·검색·필터·페이지·회원 정합성 화면을 구현했다. 사이드바 두 메뉴/포인트 헤더/대시보드 링크 연결. 기존 콘텐츠/건의/공지/리뷰 업무 파일·팀 공통 CSS/DB XML 유지.
+- 취소는 ADMIN_POINT_* 5개 명시적 계약이 있어야 실행된다. 원지급·회원 행 잠금, revision/중복 취소/잔액·거래 합계, 연결 취소 INSERT와 기대 잔액 조건 UPDATE의 단일 트랜잭션, 서버 처리자/사유/시각을 구현했다. 자유 지급/차감은 차단한다. 최신 음수 방지 지시가 예전 음수 허용 취소 명세보다 우선함을 기록했다.
+- 기존 36+포인트 15=51개 테스트 PASS, 실패/오류 0. 정책/입력/CSRF/바인딩·19자리 금액·검색/기간/스코프·인증/권한 회수·미설정 차단·취소 재시도/동시성·잔액 부족·실제 SQL 이후 rollback 검증. Java 11 package PASS. 이후 CSS/자산 URL만 재포장했다.
+- Jasper 38 PASS, 실제 Oracle SELECT 82+PARSE_ONLY 18=100 PASS(포인트 28 포함), HTTP 56 PASS(포인트 18 포함), 두 Tomcat 로그 오류 0. 공유 DML/DDL 없음. 운영 WAR 테스트/H2/JUnit/fixture 제외, 자산 해시 불일치 0.
+- Chrome 정책 1/2 선택·원인 검색·회원 잔액/거래 합계·취소 모달/Escape/읽기 전용 저장 비활성 확인. 최종 sidebar232/topbar60/가로 넘침 없음/콘솔 오류 없음. target-admin/screenshots/point-settings.png, point-management.png에 저장했고 서버/도구를 유지했다.
+- 코드 커밋 b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f. admin-points.md 및 CLAUDE/인수인계/리뷰/검증 JSON/팀 문구를 갱신한다. 이전 0206a7e 병합 전 기록은 이력으로 구분한다. 실제 로그인·격리 Oracle 변경·미정 사용/정책 이력은 BLOCKED/NOT TESTED다. 팀 승인 전 dev 병합 보류, Draft PR #1을 갱신한다.

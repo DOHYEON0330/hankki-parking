@@ -2,6 +2,8 @@
 
 2026-11-02 (Asia/Seoul). **병합 보류: 팀의 명시적 승인 없음.** 이 문서는 병합 완료 보고가 아니다. PR #1은 Open/Draft를 유지하며 dev에 Commit/Push/Merge하지 않는다.
 
+**이 문서는 포인트 추가 전 0206a7e의 검증 이력이다.** 이후 b33be83 포인트 기능이 추가됐다. 최신 51개 테스트/JSP 38/Oracle 100/HTTP 56과 신규 쓰기 계약은 [admin-points.md](admin-points.md), admin-validation.json을 따른다. 이전 head에 대한 리뷰 요청이 새 포인트 코드의 승인을 뜻하지 않는다.
+
 ## 확인한 GitHub와 Git 상태
 
 - 개인 브랜치 `feature/admin-dohyun`: 검증 시작 로컬/원격 `90be7d4d0058a94be29060b17e6b92422ff0e858`, 미커밋 변경 없음. 현재 애플리케이션 코드는 `5d76082d1d7e1350f1457c9f0ea51f97245ec0e7`과 같다. `f42aa11`은 이전 리뷰 커밋이다.

@@ -3,38 +3,38 @@
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "5d76082d1d7e1350f1457c9f0ea51f97245ec0e7",
+  "applicationCommit": "b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 36,
+    "tests": 51,
     "failuresOrErrors": 0
   },
   "oracle": {
     "result": "PASS",
-    "selects": 60,
-    "parseOnly": 12,
+    "selects": 82,
+    "parseOnly": 18,
     "sharedDmlExecuted": false
   },
   "http": {
     "result": "PASS",
-    "checks": 38,
+    "checks": 56,
     "failures": 0
   },
   "jsp": {
     "result": "PASS",
-    "compiledClasses": 28
+    "compiledClasses": 38
   },
   "productionWarTestArtifacts": [],
   "productionLogin": "BLOCKED",
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "BLOCKED",
   "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
-  "desktopBrowser": "PASS: current six admin preview menus and team main header/logo, no console warnings/errors, missing images or horizontal overflow; search, detail, modal open/Escape/focus return and disabled preview confirmation verified",
+  "desktopBrowser": "PASS: point settings selection, ledger source filter, member balance/reconciliation, cancellation modal/Escape and disabled preview save; no console errors or horizontal overflow; existing admin regressions rechecked by HTTP and tests",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Historical f42aa11 cold-start 10-second timeout was resolved. Current run used a 60-second readiness request, then all 38 HTTP checks passed.",
+  "startupRetry": "Historical f42aa11 timeout was resolved. Latest deployment used a 60-second readiness request, then all 56 HTTP checks passed.",
   "javascriptSyntax": "PASS: current Chrome executed admin.js and modal/Escape/focus actions with no console errors; standalone Node syntax command not run this session",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -116,6 +116,28 @@
     "mergeCommit": null,
     "postMergeBuild": "NOT TESTED: not merged",
     "otherMemberRestaurantParkingEndToEnd": "NOT TESTED beyond available dev main/Facility regression",
-    "report": "docs/admin-premerge-verification.md"
+    "report": "docs/admin-premerge-verification.md",
+    "historicalBeforePoints": true
+  },
+  "points": {
+    "report": "docs/admin-points.md",
+    "implementationCommit": "b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f",
+    "newIntegrationTests": 15,
+    "pointOracleChecks": 28,
+    "newHttpChecks": 18,
+    "policyUpdateExistingRows": "PASS in isolated H2; Oracle PARSE_ONLY",
+    "memberAndLedgerQueries": "PASS in H2 and Oracle SELECT",
+    "policyAndRewardTablesInitiallyEmptyInOracle": true,
+    "cancellation": "Implemented with explicit contract; default BLOCKED",
+    "nonNegativeBalanceGuard": "PASS in H2; insufficient balance rejected",
+    "idempotentAndConcurrentCancellation": "PASS in H2",
+    "balanceAndLedgerRollback": "PASS in H2 after real SQL update",
+    "manualArbitraryAwardOrDeduction": "BLOCKED: not defined by requirements",
+    "policyHistoryAndUsageSettings": "BLOCKED: no confirmed schema/contract",
+    "actualOraclePolicyWriteAndCancellationE2E": "BLOCKED",
+    "productionPointAuthentication": "BLOCKED",
+    "sharedDmlOrDdlExecuted": false,
+    "existingContentSuggestionNoticeBusinessFilesUnchanged": true,
+    "negativeBalancePolicyConflict": "Latest user instruction overrides older negative cancellation specification; team confirmation required"
   }
 }

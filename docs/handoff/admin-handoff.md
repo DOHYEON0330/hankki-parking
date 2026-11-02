@@ -2,9 +2,9 @@
 
 작성일: 2026-11-02 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **5d76082d1d7e1350f1457c9f0ea51f97245ec0e7**이다. 이전 최종 인수인계(cdc5c65, 애플리케이션 f42aa11) 후 사용자의 “내 작업 계속 진행하자” 요청으로 개발을 재개했다. 최신 dev 반영과 저장 준비 상태 표시를 보완하고 아래 검사를 이 PC에서 다시 실행했다. 새 PC 검증 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f**다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 51/JSP 38/실제 Oracle SELECT 82+PARSE 18/HTTP 56 PASS다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
-**현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** 이번 최종 검증은 로컬/원격 90be7d4에서 시작해 기존 36개 테스트·JSP 28개·Oracle 72건·HTTP 38건을 다시 실행했다. GitHub 리뷰 승인 0/Checks 0이므로 로컬 PASS를 병합 승인이나 CI 성공으로 간주하지 않는다. [병합 전 검증 기록](../admin-premerge-verification.md)의 보호 규칙 조회 제한·공통 설정 영향·기존 DB 자격 증명 이력·NOT TESTED 범위를 먼저 읽는다. 이번 후속 변경은 문서에 한정한다.
+**현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
 ## Git과 작업 폴더
 
@@ -40,6 +40,7 @@
 | 커뮤니티 | `admin/controller/AdminCommunityController.java`, `post/service/PostService.java`, `post/mapper/PostMapper.java`, `mappers/post/PostMapper.xml` |
 | 건의 | `admin/controller/AdminInquiryController.java`, `inquiry/service/InquiryService.java`, `inquiry/mapper/InquiryMapper.java`, `mappers/inquiry/InquiryMapper.xml` |
 | 리뷰/업체 요청 | `admin/controller/AdminContentController.java`, `AdminReviewActionRequestController.java`, `review/service/ReviewService.java`, `review/mapper/ReviewMapper.java`, `mappers/review/ReviewMapper.xml` |
+| 포인트 | `admin/controller/AdminPointController.java`, `point/service/PointService.java`, `PointCancellationContract.java`, `point/mapper/PointMapper.java`, `mappers/point/PointMapper.xml`, `WEB-INF/views/admin/point/`, `resources/css/admin/point-management.css` |
 | JSP/정적 자산 | `src/main/webapp/WEB-INF/views/admin/`의 dashboard, servicenotice, content, inquiry, review-action 및 inc; `resources/css/admin/admin-reference.css`, `admin.css`, `review-management.css`; `resources/js/admin/admin.js` |
 | 기존 메인 | `src/main/java/com/hankki/app/map/MapController.java`, `facility/service/FacilityService.java`, `facility/mapper/FacilityMapper.java`, 기존 `src/main/resources/mappers/facility.xml`, `WEB-INF/views/map/index.jsp`, `WEB-INF/views/inc/header.jsp` |
 | 검증 | `src/test/java/com/hankki/app/admin/`, `src/test/java/com/hankki/app/servicenotice/`, `src/test/resources/admin-schema.sql`, `tools/Verify-AdminHttp.ps1`, `Verify-AdminJsp.ps1`, `Check-AdminQueries.java` |
@@ -227,7 +228,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 38건을 검사한다. 목록에서 읽은 실제 fixture 공지 번호의 상세/수정, 팀의 새 메인 `/`, 공통 CSS/로고/파비콘도 포함한다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 56건을 검사한다. 기존 38건에 포인트 설정·거래/회원·회원 상세·검색·필터·오류·쓰기 차단·CSS 18건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -241,6 +242,8 @@ JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/�
 | http://127.0.0.1:8095/hankki/admin/dashboard | 실제 서버, 세션 계약 미설정 안내 503. 권한 우회 없음 |
 | http://127.0.0.1:8096/admin-fixture/admin/dashboard | 격리된 H2 테스트 데이터의 읽기 전용 JSP 미리보기 200 |
 | 위 fixture 경로의 /admin/reviews, /admin/community, /admin/suggestions, /admin/notices, /admin/reviews/requests | 메뉴별 화면 200. 저장/상태 변경 요청 405 |
+| http://127.0.0.1:8095/hankki/admin/points 및 /hankki/admin/points/settings | 실제 WAR 포인트 경로. 인증 계약 미설정으로 503 |
+| http://127.0.0.1:8096/admin-fixture/admin/points 및 /admin-fixture/admin/points/settings | 테스트 전용 포인트 조회/설정/취소 모달. 저장·취소 비활성/변경 HTTP 405 |
 
 Chrome의 별도 개발 창에 8개 관련 탭을 모으고 대시보드를 표시했다. 기존 개인 탭은 유지했다. VS Code는 작업 트리와 AdminAuthorization.java/파일 탐색기/터미널 패널을 표시했으며 제한 모드를 유지했다. IDE 신뢰 승인은 자동 변경하지 않았다. Git 브랜치는 CLI로 확인했다.
 
@@ -249,6 +252,8 @@ Chrome의 별도 개발 창에 8개 관련 탭을 모으고 대시보드를 표�
 Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 전환/비밀번호 입력은 하지 않았다. 팀 DB 연결 검증은 승인된 설정을 사용한 JDBC 읽기 전용 검사로 완료했다. 실행한 개발 도구와 두 서버는 작업 종료 후 유지한다.
 
 ## 최신 검증과 리뷰
+
+**포인트 추가 후 최신 수치는 51개 테스트/JSP 38/Oracle 100/HTTP 56이며 admin-points.md에 실행 근거와 미검증 범위가 있다.** 아래 5d76082 재개/기존 최종 Git 확인 수치는 이전 이력이다. b33be83의 Java/SQL은 51개 테스트를 통과한 코드이며, 마지막 CSS 탭/자산 URL 변경은 재포장·JSP·HTTP·브라우저로 재검증했다.
 
 검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 개발 재개에서는 Maven package/JUnit 36개를 새로 실행했다. 이후 JSP의 예시 링크 한 줄 제거에 한해 테스트 생략 package로 WAR를 다시 만들고 Jasper 및 두 서버의 HTTP/브라우저 검증을 다시 수행했다. Java/테스트 코드는 36개 통과 후 변경하지 않았다.
 
@@ -272,6 +277,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 | 리뷰 승인/반려·숨김/평점 | 변경 UI 비활성, 실제 처리 API/공개 평점 계약 미연동 |
 | 일반 사용자 숨김 조회·추가 대시보드 집계 | 담당자 연동 대기. 원문/근거 없는 수치 생성 금지 |
 | Oracle 변경 E2E | 격리된 Oracle와 실제 로그인 계약 확정 후 별도 검증. H2 CRUD/Oracle PARSE PASS로 대체할 수 없음 |
+| 포인트 정책/취소 | 기존 정책 수정과 원지급 취소의 서비스·SQL·검증 구현. 실제 정책/종류 데이터는 확인 시 비어 있음. 취소는 ADMIN_POINT_* 5개 계약 미설정 시 차단. 한도 기간 변경·최소/최대 사용·정책 누적 이력·수동 지급/차감은 연동 대기/미지원 |
 
 ## 최종 Git 인수인계 확인
 
@@ -308,3 +314,7 @@ git status --short --branch
 ```
 
 기존 feature/admin-dohyun은 삭제하거나 강제 변경하지 않는다. 인수인계의 환경 설정 후 package/JSP/HTTP 검증을 새 PC에서 재실행한다. 병합 후 문서를 추가 수정할 경우에도 별도 브랜치/새 PR/팀 승인을 사용한다. 다음 우선순위는 로그인 담당자의 실제 계약 연결 → 공지/답변 쓰기 정책 및 격리 Oracle E2E → 리뷰 처리/일반 사용자 숨김 조회·집계 계약 순이다.
+
+## 포인트 후속 연동
+
+최신 포인트 기능은 [admin-points.md](../admin-points.md)의 실제 DB·요구사항·코드/번호/취소 모드 표를 따른다. 기존 정책이 비어 있으면 생성하지 않고 지급 종류/기간/번호 계약을 팀이 준비해야 한다. 현재 설정 폼은 기존 정책의 지급량·한도·사용 상태만 변경한다. 거래 생성기는 운영 기본값이 없으며 NON_NEGATIVE/실제 원지급·취소 종류·취소 source_type/번호 어댑터가 모두 확인돼야 원지급 취소를 활성화할 수 있다. 실제 로그인/격리 Oracle 쓰기 검증 전 완료로 보고하지 않는다.
