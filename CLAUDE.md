@@ -1,0 +1,14 @@
+# Hankki Parking 개발 지침
+
+2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
+
+- 먼저 `docs/handoff/admin-handoff.md`, `docs/admin-self-review.md`, `docs/admin-integration.md`를 읽고 실제 Git 상태와 비교한다. 기존 구현을 처음부터 재작성하지 않는다.
+- Java 11, Spring Legacy MVC 5.3.39, MyBatis, JSP/JSTL, Oracle, Tomcat 9, Maven wrapper를 유지한다.
+- 작업 브랜치는 `feature/admin-dohyun`, PR은 dev 대상 Draft #1이다. dev 직접 Commit/Push, 강제 Push, 팀 승인 없는 병합은 하지 않는다.
+- 로컬 수정은 보존한다. `git fetch origin` 후 원격 변경을 검토하고, 로컬 변경이 정리된 상태에서만 최신 원격을 반영한다.
+- 관리자 Controller/Service/Mapper/JSP와 기존 URL을 유지한다. 다른 담당자 기능·공통 설정은 필요한 근거와 영향 검증 없이 변경하지 않는다.
+- PC UI 최우선 원본은 `C:/요구사항_spring/hankki-all.html`이다. 원본을 수정/삭제하지 않고, iframe·가상 계정·고정 데모 데이터를 운영 코드에 넣지 않는다. 모바일 전용 기능은 우선순위에서 제외한다.
+- 실제 로그인 세션 키/타입, 관리자 role_id, 건의 inquiry_type 및 번호/답변 정책을 추측하지 않는다. 미확정 항목은 서버에서 차단한다. 테스트용 ID/세션/메모리 DB는 운영 인증이 아니다.
+- DB 비밀번호·토큰은 출력/커밋하지 않는다. 실행은 HANKKI_DB_* 환경변수를 사용한다. 공유 DB 검증은 SELECT/구문 검사로 제한하며 데이터·스키마를 임의 변경하지 않는다.
+- 빌드는 `mvnw -Padmin-validation package`를 사용한다. 팀 dev가 추적하는 target 산출물은 업로드하지 않는다. 테스트 fixture/H2/JUnit은 운영 WAR에 포함하지 않는다.
+- 변경에 맞는 테스트·JSP/SQL/실행 검증을 하고 PASS/FAIL/BLOCKED를 구분해 인수인계 문서를 갱신한 후 개인 브랜치 Commit/Push와 Draft PR 설명을 갱신한다.

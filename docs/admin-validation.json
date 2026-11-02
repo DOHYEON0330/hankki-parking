@@ -7,13 +7,13 @@
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 28,
+    "tests": 33,
     "failuresOrErrors": 0
   },
   "oracle": {
     "result": "PASS",
-    "selects": 25,
-    "parseOnly": 10,
+    "selects": 60,
+    "parseOnly": 12,
     "sharedDmlExecuted": false
   },
   "http": {
@@ -30,7 +30,7 @@
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "BLOCKED",
   "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
-  "desktopBrowser": "PASS: reference geometry/colors, menu/search/filter/paging, modal open/Escape/focus return, private suggestion filtering, no console warnings/errors",
+  "desktopBrowser": "PASS: Chrome actual server and six admin preview pages; CSS/JS rendered, no admin console warnings/errors; incorrect DB warning on authentication errors removed",
   "freshWarIndex": "PASS: HTTP 200, no diagnostic agent, initial startup about 60 seconds",
   "startupRetry": "First final HTTP run exceeded the 10-second request limit during cold startup; /index returned 200 after readiness and all 32 checks passed on retry",
   "javascriptSyntax": "PASS",
@@ -46,7 +46,10 @@
   "htmlReference": {
     "sha256": "bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711",
     "unchanged": true,
-    "viewportPx": [1365, 900],
+    "viewportPx": [
+      1365,
+      900
+    ],
     "background": "rgb(244, 246, 249)",
     "activeMenu": "rgb(47, 111, 237)",
     "headingPx": 22,
@@ -58,5 +61,17 @@
       697,
       360
     ]
+  },
+  "selfReview": {
+    "reviewedFiles": 109,
+    "fixed": [
+      "Oracle VARCHAR2 BYTE input limits",
+      "Authentication errors incorrectly labelled as DB connection failures",
+      "Diagnostic environment variable mismatch"
+    ],
+    "unauthenticatedAndOrdinaryGetRouteChecks": 30,
+    "handoff": "docs/handoff/admin-handoff.md",
+    "reviewedHead": "caab82e453914718cd334b3fbace2ae1e91549f1",
+    "productionXmlRegression": "PASS"
   }
 }

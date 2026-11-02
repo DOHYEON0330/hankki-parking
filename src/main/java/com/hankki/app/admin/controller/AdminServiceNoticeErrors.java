@@ -26,6 +26,7 @@ public class AdminServiceNoticeErrors {
     @ExceptionHandler(DataAccessException.class)
     public String database(DataAccessException e, HttpServletResponse response, Model model) {
         log.warn("Admin notice database operation failed: {}", e.getClass().getSimpleName());
+        model.addAttribute("databaseUnavailable", true);
         return error(503, "데이터베이스 작업을 완료하지 못했습니다. 연결과 관리자 테이블 구성을 확인해 주세요.", response, model);
     }
     private static String error(int status, String message, HttpServletResponse response, Model model) {

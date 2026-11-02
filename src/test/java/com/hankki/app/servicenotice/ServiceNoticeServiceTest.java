@@ -36,7 +36,10 @@ class ServiceNoticeServiceTest {
         f = form(); f.setTitle("가".repeat(201)); assertTrue(f.validate().containsKey("title"));
         f = form(); f.setContent("가".repeat(10001)); assertTrue(f.validate().containsKey("content"));
         f = form(); f.setTitle("\uD800"); assertTrue(f.validate().containsKey("title"));
-        f = form(); f.setTitle("🍚".repeat(200)); assertTrue(f.validate().isEmpty());
+        f = form(); f.setTitle("🍚".repeat(50)); assertTrue(f.validate().isEmpty());
+        f = form(); f.setTitle("🍚".repeat(51)); assertTrue(f.validate().containsKey("title"));
+        f = form(); f.setTitle("가".repeat(66)+"ab"); assertTrue(f.validate().isEmpty());
+        f = form(); f.setTitle("가".repeat(67)); assertTrue(f.validate().containsKey("title"));
     }
     @Test void invalidInputDoesNotReachWrites() {
         Stub mapper = new Stub(); ServiceNoticeWriteRequest f = form(); f.setContent("");

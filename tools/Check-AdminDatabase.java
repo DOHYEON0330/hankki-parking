@@ -3,11 +3,11 @@ import java.sql.*;
 /** Read-only connectivity/schema check. Never prints credentials or member records. */
 class CheckAdminDatabase {
     public static void main(String[] args) throws Exception {
-        String url = System.getenv("PARK_EAT_DB_URL");
-        String user = System.getenv("PARK_EAT_DB_USERNAME");
-        String password = System.getenv("PARK_EAT_DB_PASSWORD");
-        if (user == null || password == null) {
-            System.out.println("BLOCKED: DB credentials are not configured.");
+        String url = System.getenv("HANKKI_DB_URL");
+        String user = System.getenv("HANKKI_DB_USERNAME");
+        String password = System.getenv("HANKKI_DB_PASSWORD");
+        if (user == null || user.isBlank() || password == null || password.isBlank()) {
+            System.out.println("BLOCKED: HANKKI_DB_* credentials are not configured.");
             System.exit(2);
         }
         DriverManager.setLoginTimeout(8);

@@ -2,6 +2,7 @@ package com.hankki.app.servicenotice.model;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.hankki.app.common.OracleVarchar;
 import lombok.Data;
 
 @Data
@@ -17,8 +18,8 @@ public class ServiceNoticeWriteRequest {
         title = title == null ? "" : title.strip();
         content = content == null ? "" : content.strip();
         Map<String, String> errors = new LinkedHashMap<>();
-        if (blank(title) || title.codePointCount(0, title.length()) > 200 || invalidUnicode(title)) {
-            errors.put("title", "제목은 공백을 제외한 내용이 있는 1~200자로 입력해 주세요.");
+        if (blank(title) || !OracleVarchar.fitsUtf8Bytes(title, 200)) {
+            errors.put("title", "제목은 내용이 있는 1~200바이트로 입력해 주세요. 한글은 글자당 3바이트입니다.");
         }
         if (blank(content) || content.codePointCount(0, content.length()) > CONTENT_LIMIT || invalidUnicode(content)) {
             errors.put("content", "내용은 공백을 제외한 내용이 있는 1~10,000자로 입력해 주세요.");

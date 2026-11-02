@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * This does not establish Oracle SQL or team login integration compatibility. */
 class AdminDatabaseIntegrationTest {
     @Configuration
+    @Profile("admin-fixture")
     @Import(AdminModuleConfiguration.class)
     @MapperScan(basePackages="com.hankki.app", annotationClass=Mapper.class)
     @ComponentScan(basePackages="com.hankki.app", useDefaultFilters=false,
@@ -63,6 +64,7 @@ class AdminDatabaseIntegrationTest {
     MockMvc mvc;
     @BeforeEach void setup() {
         context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().setActiveProfiles("admin-fixture");
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("testOnly", Map.of(
             "ADMIN_SERVICE_ROLE_ID", "9001", "ADMIN_SESSION_MEMBER_ID_ATTRIBUTE", "TEST_MEMBER_ID",
             "ADMIN_SUGGESTION_REPLY_MODE", "SINGLE_ACTIVE", "ADMIN_NOTICE_ID_MODE", "RANDOM_LONG", "ADMIN_REPLY_ID_MODE", "RANDOM_LONG", "ADMIN_SUGGESTION_TYPE", "TEST_SUGGESTION")));
@@ -115,6 +117,42 @@ class AdminDatabaseIntegrationTest {
         }
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM tblServiceNotice",Integer.class));
         assertEquals(1,jdbc.queryForObject("SELECT created_by FROM tblServiceNotice",Long.class));
+    }
+    @Test void noticeTitlesRespectActualOracleByteLimitBeforeAnyWrite() {
+        ServiceNoticeWriteRequest form = new ServiceNoticeWriteRequest();
+        form.setTitle("가".repeat(67)); form.setContent("원문");
+        assertThrows(IllegalArgumentException.class, () -> notices.create(1,form));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM tblServiceNotice",Integer.class));
+        form.setTitle("가".repeat(66)+"ab");
+        long id = notices.create(1,form);
+        ServiceNoticeDto before = notices.detail(1,id);
+        form.setRevision(NoticeRevision.of(before)); form.setTitle("🍚".repeat(51));
+        assertThrows(IllegalArgumentException.class, () -> notices.update(1,id,form));
+        assertEquals(before.getTitle(),notices.detail(1,id).getTitle());
+        assertNull(notices.detail(1,id).getUpdatedAt());
+    }
+    @Test void moderationReasonsRespectActualOracleByteLimitBeforeAnyWrite() {
+        String revision = posts.detail(1,1,false).getRevision();
+        assertThrows(IllegalArgumentException.class, () -> posts.visibility(1,1,false,"Y","가".repeat(167),revision));
+        assertEquals("N",posts.detail(1,1,false).getHiddenFlag());
+        assertNull(posts.detail(1,1,false).getUpdatedAt());
+        String boundary = "가".repeat(166)+"ab";
+        posts.visibility(1,1,false,"Y",boundary,revision);
+        assertEquals(boundary,posts.detail(1,1,false).getHiddenReason());
+    }
+    @Test void allAdminReadRoutesRejectMissingOrOrdinarySession() throws Exception {
+        MockHttpSession member = new MockHttpSession(); member.setAttribute("TEST_MEMBER_ID",2L);
+        for(String path:List.of("/admin/dashboard","/admin/notices","/admin/notices/new","/admin/notices/1",
+                "/admin/notices/1/edit","/admin/community","/admin/community?kind=comments","/admin/community/posts/1",
+                "/admin/community/comments/1","/admin/suggestions","/admin/suggestions/1","/admin/reviews",
+                "/admin/reviews/1","/admin/reviews/requests","/admin/reviews/requests/1")) {
+            assertEquals(401,mvc.perform(get(path)).andReturn().getResponse().getStatus(),path);
+            MvcResult denied=mvc.perform(get(path).session(member)).andReturn();
+            assertEquals(403,denied.getResponse().getStatus(),path);
+            assertEquals("admin/error",denied.getModelAndView().getViewName());
+            for(String key:List.of("row","review","inquiry","replies","notices","stats","actionRequest"))
+                assertFalse(denied.getModelAndView().getModel().containsKey(key),path+" "+key);
+        }
     }
     @Test void moderationPreservesOriginalAndRejectsDuplicateAndInactiveChanges() {
         String revision = posts.detail(1,1,false).getRevision();

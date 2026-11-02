@@ -41,19 +41,41 @@ class CheckAdminQueries {
                     Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
                     org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
                     boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.endsWith(".lock");
+                    List<Map<String,Object>> variants=new ArrayList<>(); variants.add(new HashMap<>(params));
+                    List<String> statuses=Collections.emptyList();
+                    if(name.endsWith(".count") || name.endsWith(".search")) {
+                        if(name.contains("ServiceNoticeMapper")) statuses=List.of("Y","N");
+                        else if(name.contains("PostMapper") || name.contains("ReviewMapper")) statuses=List.of("VISIBLE","HIDDEN","INACTIVE");
+                        else if(name.contains("InquiryMapper")) statuses=List.of("WAITING","ANSWERED");
+                    } else if(name.endsWith(".countRequests") || name.endsWith(".searchRequests")) statuses=List.of("PENDING","PROCESSED");
+                    for(String status:statuses) {
+                        Map<String,Object> variant=new HashMap<>(params);
+                        if(name.contains("ServiceNoticeMapper")) {ServiceNoticeQuery q=new ServiceNoticeQuery();q.setQ(noticeQuery.getQ());q.setStatus(status);variant.put("query",q);}
+                        else {AdminPageQuery q=new AdminPageQuery();q.setQ(query.getQ());q.setStatus(status);variant.put("query",q);}
+                        variants.add(variant);
+                    }
+                    if(name.contains("InquiryMapper") && (name.endsWith(".count") || name.endsWith(".search"))) {
+                        for(String flag:List.of("Y","N")) {Map<String,Object> variant=new HashMap<>(params);AdminPageQuery q=new AdminPageQuery();q.setQ(query.getQ());q.setPublicFlag(flag);variant.put("query",q);variants.add(variant);}
+                    }
+                    if(name.contains("PostMapper") && name.endsWith(".visibility")) {Map<String,Object> variant=new HashMap<>(params);variant.put("hidden","N");variants.add(variant);}
+                    if(name.contains("AdminDashboardMapper") && name.endsWith(".summary")) {Map<String,Object> variant=new HashMap<>(params);variant.put("suggestionType","__UNMATCHED_TEST_TYPE__");variants.add(variant);}
+                    for(int variantIndex=0;variantIndex<variants.size();variantIndex++) {
+                    Object variantArgument=argument==notice?notice:variants.get(variantIndex);
                     try {
-                        if(select) session.selectList(name,argument);
+                        if(select) session.selectList(name,variantArgument);
                         else {
-                            BoundSql bound=mapped.getBoundSql(argument);String sql=bound.getSql();StringBuilder oracle=new StringBuilder();int bind=0;
+                            BoundSql bound=mapped.getBoundSql(variantArgument);String sql=bound.getSql();StringBuilder oracle=new StringBuilder();int bind=0;
+                            if(!sql.stripLeading().matches("(?is)^(SELECT|INSERT|UPDATE|DELETE)\\b.*")) throw new IllegalArgumentException("Only SELECT/DML SQL may be parsed; DDL is forbidden");
                             for(char c:sql.toCharArray()) { if(c=='?') oracle.append(":b").append(++bind); else oracle.append(c); }
                             try(CallableStatement parse=connection.prepareCall("DECLARE c INTEGER; BEGIN c := DBMS_SQL.OPEN_CURSOR; BEGIN DBMS_SQL.PARSE(c, ?, DBMS_SQL.NATIVE); EXCEPTION WHEN OTHERS THEN DBMS_SQL.CLOSE_CURSOR(c); RAISE; END; DBMS_SQL.CLOSE_CURSOR(c); END;")) {
                                 parse.setString(1,oracle.toString());parse.execute();
                             }
                         }
-                        System.out.println("PASS "+(select?"SELECT ":"PARSE_ONLY ")+name+(name.contains("PostMapper")?" comments="+comments:""));
+                        System.out.println("PASS "+(select?"SELECT ":"PARSE_ONLY ")+name+(name.contains("PostMapper")?" comments="+comments:"")+" variant="+variantIndex);
                     } catch(Exception e) {
                         failures++;Throwable cause=e;while(cause.getCause()!=null)cause=cause.getCause();
                         System.out.println("FAIL "+name+" cause="+cause.getClass().getSimpleName()+(cause instanceof SQLException?" code="+((SQLException)cause).getErrorCode():""));
+                    }
                     }
                 }
             }

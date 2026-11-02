@@ -88,7 +88,7 @@
 <div class="dialog-head">
 <h3 id="content-hide-title">콘텐츠 숨김</h3><button class="close" type="button" data-close aria-label="닫기">×</button>
 </div>
-<form method="post" action="<c:url value='/admin/community/posts/${row.id}/visibility'/>" data-submit-lock><input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="revision" value="<c:out value='${row.revision}'/>"><input type="hidden" name="hidden" value="Y"><div class="dialog-body"><p class="help">게시글 원문을 보존하고 일반 화면에서 숨깁니다.</p><div class="form-row"><label for="reason">숨김 사유</label><textarea class="textarea" name="reason" id="reason" required maxlength="500" placeholder="숨김 사유를 500자 이내로 입력하세요."></textarea></div></div>
+<form method="post" action="<c:url value='/admin/community/posts/${row.id}/visibility'/>" data-submit-lock><input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="revision" value="<c:out value='${row.revision}'/>"><input type="hidden" name="hidden" value="Y"><div class="dialog-body"><p class="help">게시글 원문을 보존하고 일반 화면에서 숨깁니다.</p><div class="form-row"><label for="reason">숨김 사유</label><textarea class="textarea" name="reason" id="reason" required maxlength="500" aria-describedby="reason-help" placeholder="숨김 사유를 500바이트 이내로 입력하세요."></textarea><p class="help" id="reason-help">최대 500바이트 · 한글은 글자당 3바이트</p></div></div>
 <div class="dialog-foot"><button class="btn" type="button" data-close>취소</button><button class="btn danger solid" type="submit" <c:if test="${preview}">disabled</c:if>>숨김 확인</button>
 </div>
 </form>

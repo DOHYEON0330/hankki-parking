@@ -94,3 +94,19 @@
 3. 격리된 Oracle 환경에서 실제 로그인과 변경 전체 흐름을 검증한다. 현재 공유 DB 검증은 읽기/구문 검사까지만 완료했다.
 4. 리뷰 처리/평점·일반 사용자 숨김 조회, 나머지 대시보드 집계를 담당자와 연동한다.
 5. PR #1에서 팀원 리뷰/승인을 받은 후 병합을 검토한다. 자동 병합하지 않는다.
+
+## 최신 자체 리뷰 및 재개 인수인계 (2026-11-02)
+
+- 재개 시 git fetch origin 성공. origin/feature/admin-dohyun은 caab82e로 기존 로컬 기준과 같았으며 추가 원격 커밋은 없었다.
+- 지정한 CLAUDE.md / docs/handoff/admin-handoff.md가 원격/확인한 로컬 프로젝트에 없어, 검증된 현재 상태로 새로 작성했다. 이전 문서가 있었다고 가정하지 않는다.
+- PR 기준 109개 파일의 인증·서비스/SQL·MVC 설정·JSP/JS/CSS·테스트/도구/문서를 검토했다. 결과는 admin-self-review.md.
+- Oracle AL32UTF8 BYTE 제약(공지 제목 200/게시글 사유 500)과 문자 수 검증 불일치를 수정했다. 수정 전 회귀 테스트 3개 실패를 확인했고, 수정 후 전체 33개 실패/오류 0.
+- 인증/권한 오류에 불필요한 DB 연결 장애 경고가 나오던 문제를 수정했다. 실제 DB 예외만 연결 경고를 표시하며 차단 상태/오류 코드는 유지한다.
+- 실제 운영 XML/root/servlet 및 기존 보안 필터의 격리 통합 테스트 추가: 서비스 단일 생성/트랜잭션 프록시, 기존 /index 정상, 미설정 관리자 503.
+- Oracle 분기 검증 확장: SELECT 60 + PARSE_ONLY 12 = 72 PASS. DB 진단 변수명을 HANKKI_DB_*로 정리했다. 공유 DB DML/DDL 실행 없음.
+- 최신 검증: Maven package/JUnit 33, JSP 27, HTTP 32 PASS; Tomcat 2개 시작 완료 및 SEVERE/ERROR/스레드 예외 0; 운영 WAR 테스트 전용 산출물 제외.
+- Chrome 별도 개발 창에 실제 /index, 실제 관리자 차단 안내 및 읽기 전용 메뉴별 6화면을 총 8탭으로 표시했다. 관리자 미리보기 콘솔 경고/오류 없음. 실제 관리자 인증 성공으로 표시하지 않는다.
+- VS Code 작업 폴더/권한 소스/탐색기/터미널 패널 표시. 제한 모드는 유지했다. STS3의 기존 C:/code/spring Workspace에 Hankki를 참조 Import했고 JavaSE-11/Maven Dependencies/Servers/Console 표시. 외부 Tomcat 로그/상태는 Show-AdminRuntime.ps1 콘솔에서 확인한다.
+- Oracle SQL Developer 시작 페이지를 열었고 비밀번호 입력/계정 임의 변경은 하지 않았다. 실제 연결 검증은 기존 승인 설정의 JDBC 읽기 전용 검사다.
+- IDE가 만든 추적 target 산출물은 소스 커밋에 포함하지 않는다. 신규 소스/테스트/검증 기록만 개인 브랜치에 Commit/Push하고 PR #1은 Draft를 유지한다.
+- 미확정 세션/role_id/건의 코드/번호·답변 정책, 리뷰 처리/평점과 일부 집계는 차단/연동 대기다. 실제 Oracle 변경 E2E는 BLOCKED. dev 직접 Commit/Push/병합 없음.

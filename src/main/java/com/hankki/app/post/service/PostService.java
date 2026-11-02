@@ -2,6 +2,7 @@ package com.hankki.app.post.service;
 
 import com.hankki.app.admin.security.AdminAuthorization;
 import com.hankki.app.common.Revision;
+import com.hankki.app.common.OracleVarchar;
 import com.hankki.app.common.model.*;
 import com.hankki.app.post.mapper.PostMapper;
 import com.hankki.app.post.model.PostDto;
@@ -36,8 +37,8 @@ public class PostService {
         auth.requireAdmin(actor);
         if (!Set.of("Y", "N").contains(hidden == null ? "" : hidden)) throw new IllegalArgumentException("올바른 숨김 상태를 선택해 주세요.");
         reason = reason == null ? "" : reason.strip();
-        if (!comments && "Y".equals(hidden) && (reason.isBlank() || reason.codePointCount(0, reason.length()) > 500 || reason.indexOf('\0') >= 0))
-            throw new IllegalArgumentException("게시글 숨김 사유를 1~500자로 입력해 주세요.");
+        if (!comments && "Y".equals(hidden) && (reason.isBlank() || !OracleVarchar.fitsUtf8Bytes(reason, 500)))
+            throw new IllegalArgumentException("게시글 숨김 사유를 1~500바이트로 입력해 주세요. 한글은 글자당 3바이트입니다.");
         PostDto row = found(mapper.lock(id, comments));
         Revision.require(row.getRevision(), revision);
         if (!"Y".equals(row.getUsableFlag())) throw new NoticeProblem(409, "사용 중지 자료는 공개 상태를 변경할 수 없습니다.");
