@@ -1,0 +1,23 @@
+package com.hankki.app.admin.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.hankki.app.admin.mapper.AdminMemberMapper;
+import com.hankki.app.admin.model.AdminMemberDto;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AdminMemberService {
+
+	private final AdminMemberMapper aMapper;
+	
+	public List<AdminMemberDto> findList() {
+		
+		return aMapper.findList();
+	}
+	
+}

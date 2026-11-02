@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.admin.mapper.AdminMemberMapper">
+    <select id="findList" resultType="com.hankki.app.admin.model.AdminMemberDto">
+    	SELECT member_id As memberId,
+       		login_id As loginId,
+       		nickname,
+       		member_name As memberName,
+       		email,
+       		blocked_flag As blockedFlag,
+       		withdrawn_flag As withdrawnFlag,
+       		point_balance As pointBalance,
+       		created_at AS createdAt
+  		FROM tblMember
+ 		ORDER BY created_at DESC
+    </select>
+</mapper>
