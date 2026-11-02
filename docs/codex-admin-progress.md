@@ -73,3 +73,11 @@
 - 원본에 없는 기존 공지 기능은 유지하며 공통 스타일만 적용. 다른 담당자의 미연결 메뉴는 원본 위치에 비활성 표시.
 - 대시보드 원본 패널 배치·신청 대기·설정된 미답변·음수 잔액·최근 7일 실제 가입 차트를 추가. 계약 없는 지표/차트는 임의 수치 없이 연동 대기.
 - 최신 Maven 28개 테스트/오류 0, 전체 JSP 27개 컴파일, 실제 Oracle SELECT/PARSE_ONLY 35건 통과. 최종 브라우저/HTTP 결과는 다음 커밋에 갱신 예정.
+
+## GitHub 체크포인트
+
+- 구현 커밋 d72881abdec9ec0f3e89d48f4bfcba125a019cd1을 개인 브랜치에 Push 완료.
+- Draft PR #1 생성 및 현재 채팅에 연결 완료: https://github.com/yohan-02/hankki-parking/pull/1
+- base=dev, head=feature/admin-dohyun, draft=true. 자동 병합 없음.
+- PC 최종 검사에서 오래된 JS 캐시 문제를 재현하고 자산 내용 해시 버전으로 수정. 모달/입력 제한/Escape/초점 복귀/저장 차단/건의 선택·공개 필터를 실제 브라우저에서 확인.
+- 최종 HTTP/검증 기록과 팀 공유문을 이어서 갱신한 뒤 추가 Push한다.

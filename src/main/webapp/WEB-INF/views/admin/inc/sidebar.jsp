@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <aside class="sa-sidebar sidebar" id="service-admin-sidebar" aria-label="서비스 관리자 메뉴">
-<a href="<c:url value='/admin/dashboard'/>" class="logo"><img src="<c:url value='/resources/images/admin/logo-mark.svg'/>" alt="" class="mark"><span>한끼<b class="logo-accent">주차</b><small>서비스 관리자</small></span></a>
+<a href="<c:url value='/admin/dashboard'/>" class="logo"><img src="<c:url value='/resources/images/admin/logo-mark.svg?v=8d335d2647d6'/>" alt="" class="mark"><span>한끼<b class="logo-accent">주차</b><small>서비스 관리자</small></span></a>
 <div class="group">
 <div class="group-title">HOME</div><a href="<c:url value='/admin/dashboard'/>" class="${activeMenu eq 'dashboard' ? 'active' : ''}" <c:if test="${activeMenu eq 'dashboard'}">aria-current="page"</c:if>>서비스 관리자 홈</a>
 </div>
