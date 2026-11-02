@@ -5,18 +5,17 @@
 <html>
 <head>
 	<meta charset="UTF-8">
-	<title></title>
-	<link rel="stylesheet" href="http://bit.ly/3WJ5ilK" />
+	<title>한끼주차</title>
+	<link rel="icon" href="<c:url value='/resources/favicon.svg'/>">
+	<link rel="stylesheet" href='<c:url value='/resources/css/common/layout.css'/>'>
 	<style>
 		
 	</style>
 </head>
 <body>
 	<!--  -->
-	<h1>메인페이지 입니다.</h1>
-	<p>${time}</p>
+	<%@ include file="/WEB-INF/views/inc/header.jsp" %>
 	<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
-	<script src="https://bit.ly/4cMuheh"></script>
 	<script>
 		
 	</script>
