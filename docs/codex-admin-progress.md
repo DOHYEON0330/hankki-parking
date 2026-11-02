@@ -122,3 +122,18 @@
 - fetch한 origin/dev 24b09bcd8983d615523ed9fd25eaf51b93fc08f4와 기준 HEAD의 merge-tree 종료 코드 0, 텍스트 충돌 없음. 문서 Commit/Push 후 새 HEAD·필수 문서·Draft PR 상태와 충돌을 다시 확인한다.
 - 문서 Commit/Push와 최종 전달 이후 이번 세션을 종료한다. 별도 요청 없는 새 기능 개발, dev 변경/병합, 개발 도구·서버 종료는 수행하지 않는다.
 - 이번 서버 재확인 4건 PASS: 실제 /index GET 200, 미설정 관리자 GET 503, fixture 대시보드 GET 200, fixture 공지 POST 405. 기존 전체 HTTP 32건/단위·통합 33개를 이번에 새로 실행한 결과는 아니다. 최종 문서 head·원격 문서 blob·Draft/충돌 확인 결과는 PR #1의 최종 인수인계 검증 항목과 전달 메시지에서 확인한다.
+
+## 사용자 요청으로 개발 재개 (2026-11-02, 5d76082)
+
+- “내 작업 계속 진행하자” 지시로 이전 인수인계 종료 이후 개발을 재개했다. 시작 시 개인 브랜치 로컬/원격 cdc5c65 일치, 작업 트리 깨끗함. Git fetch/GCM/Private PR 접근 정상.
+- 최신 origin/dev 1597ff176278e50097b5888f994bdcea6cca823a의 메인 `/`·공통 헤더·로고 등 6개 파일을 검토했다. 충돌 없이 개인 브랜치 65a7c20으로 병합했고 팀 파일 6개는 원격 dev와 동일하다. 공통 CSS/다른 팀원 소스 추가 편집, dev Commit/Push/병합 없음.
+- 최신 dev에도 확정된 관리자 세션/role_id/건의 코드가 없어 차단 상태 유지. 번호 생성/답변 정책도 운영 설정을 변경하지 않았다.
+- 공지/답변 생성기의 준비 상태를 UI와 서비스에 반영했다. 미설정 시 신규 공지 버튼 비활성, 답변 작성란 대신 대기 안내, 권한 검사 후 서비스 503. 준비 상태 요청값의 위조로 등록할 수 없다.
+- 생성 계약이 없는 기존 공지 수정/숨김은 별도 인증·CSRF·revision 검사를 유지한다. 입력 오류 400 후 등록 준비 상태와 제출 토큰도 유지한다.
+- 실제 브라우저에서 공지 목록의 고정 번호 1 예시 링크가 현재 임의 생성 번호와 어긋남을 발견했다. 잘못된 링크/안내 한 줄을 제거하고 실제 목록 번호로 상세/수정 HTTP 검증을 추가했다. 운영에 예시 데이터 추가 없음.
+- Java 11 Maven package/JUnit 36개 PASS, 실패/오류 0. 이후 JSP 한 줄 제거만 테스트 생략 package로 재포장한 뒤 Jasper 28개와 전체 HTTP를 다시 검사했다. Java/테스트 코드는 36개 통과 후 변경 없음.
+- 실제 Oracle SELECT 60 + PARSE_ONLY 12 = 72 PASS를 재실행했다. 공유 DML/DDL 없음. 운영 WAR H2/JUnit/spring-test/fixture 제외, 자산 해시 Check 0건.
+- 두 자체 Tomcat만 PID/base 확인 후 최신 WAR/fixture로 재시작했다. 다른 서버/IDE는 유지. 준비 요청 /index 200 후 HTTP 38건 PASS, 최신 두 로그 오류 0.
+- Chrome에서 최신 팀 메인 헤더/로고 로딩 및 공지 목록→실제 상세→수정, 신규 폼 저장 비활성, 콘솔 경고/오류 0을 확인했다. 나머지 메뉴는 HTTP 검사로 재확인. 캡처는 Git 제외 target-admin/screenshots/resumed-notice-list.png. 브라우저의 fullPage 캡처는 시간 초과했으나 기본 화면 캡처는 성공했다.
+- 디자인 원본 SHA256 bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711 동일/미변경. 관리자 CSS/JS 및 모바일 기능 변경 없음.
+- 애플리케이션 커밋 5d76082d1d7e1350f1457c9f0ea51f97245ec0e7. 인수인계/시작 프롬프트/통합/자체 리뷰/검증 JSON을 최신 범위로 갱신한다. 실제 관리자 로그인·격리 Oracle 변경 E2E는 BLOCKED, 새 PC/OS는 NOT TESTED다.

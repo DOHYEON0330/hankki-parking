@@ -2,16 +2,16 @@
 
 작성일: 2026-11-02 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-최종 인수인계 검증의 애플리케이션 기준은 **f42aa111799b247268ef6af10e17129ea6d70907**이다. 이 검증에서 애플리케이션·SQL·설정·테스트 코드는 수정하지 않는다. 아래 PASS는 이 PC에서 확인한 기준 코드의 결과다. 새 PC 검증과 미확정 계약의 개발은 별도 작업이며 완료했다고 간주하지 않는다.
+현재 애플리케이션 검증 기준은 **5d76082d1d7e1350f1457c9f0ea51f97245ec0e7**이다. 이전 최종 인수인계(cdc5c65, 애플리케이션 f42aa11) 후 사용자의 “내 작업 계속 진행하자” 요청으로 개발을 재개했다. 최신 dev 반영과 저장 준비 상태 표시를 보완하고 아래 검사를 이 PC에서 다시 실행했다. 새 PC 검증 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 ## Git과 작업 폴더
 
 - 저장소: https://github.com/yohan-02/hankki-parking (Private)
 - 계정: DOHYEON0330. GCM 브라우저 로그인 및 Git fetch/Push 정상. 연결 플러그인의 기존 404는 로컬 Git/REST로 대체했다.
-- 개인 브랜치: feature/admin-dohyun. 기준 origin/dev: 24b09bcd8983d615523ed9fd25eaf51b93fc08f4.
+- 개인 브랜치: feature/admin-dohyun. 최초 분기 기준은 24b09bc이며 현재 통합한 origin/dev는 **1597ff176278e50097b5888f994bdcea6cca823a**다. 개인 브랜치의 65a7c20에서 병합했으며 dev 자체에는 Commit/Push하지 않았다.
 - Draft PR #1: https://github.com/yohan-02/hankki-parking/pull/1. 팀 승인 전 병합 금지.
 - 실제 작업 트리: C:/Users/user/Documents/ChatGPT/spring_project/.codex-tmp/hankki-admin-worktree. 원본 C:/요구사항_spring/hankki-parking 및 처음 작업 폴더의 미커밋 자료는 보존한다.
-- 이번 재개 시 fetch 후 원격 개인 head는 caab82e였고 로컬과 같았다. 최신 배포 커밋은 git log/원격 head/PR에서 확인한다. 별도 신규 저장소를 만들지 않는다.
+- 이번 개발 재개 시 fetch 후 원격 개인 head는 cdc5c65였고 로컬과 같았으며 미커밋 변경은 없었다. 최신 문서 포함 커밋은 git log/원격 head/PR에서 확인한다. 별도 신규 저장소를 만들지 않는다.
 - 최종 인수인계 검증 시작 시 로컬/원격 개인 head는 모두 f42aa111799b247268ef6af10e17129ea6d70907, 앞섬/뒤처짐은 0/0, 작업 트리는 깨끗했다. CLAUDE.md, 이 문서, docs/admin-self-review.md의 로컬/원격 Git blob도 각각 일치했다. 문서 보완 후 최신 문서 커밋은 원격 브랜치/PR head로 확인한다.
 - 이전 리뷰에서 다른 담당자 브랜치의 지도 변경을 참고했으나 그 원격 브랜치도 계속 갱신된다. 과거 관찰을 현재 전체 기능/로그인 계약의 확정 근거로 사용하지 않는다. 이번 인수인계에서는 다른 담당자 브랜치를 병합하지 않고 현재 개인 브랜치와 origin/dev를 검사한다.
 
@@ -22,6 +22,10 @@
 인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. ADMIN_SESSION_MEMBER_ID_ATTRIBUTE, ADMIN_SERVICE_ROLE_ID, ADMIN_SUGGESTION_TYPE는 합의된 값만 설정한다. 기본값이 없다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 운영 기본값이 아니다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
 
 공통 설정 변경의 기존 범위, 변수별 계약 및 동시성 설명은 ../admin-integration.md를 읽는다. 다른 담당자의 로그인·보안 골격·CSS를 바꾸지 않는다. 서버 권한/CSRF 검사를 우회해서 화면을 열지 않는다.
+
+5d76082에서는 번호 생성 계약이 없는 신규 공지의 저장 버튼과 답변 작성란을 비활성/대기 상태로 표시한다. 서비스도 현재 관리자 권한 확인 후 준비 여부를 검사해 수동 요청을 거부한다. 공지 입력 오류 재표시 시 준비 상태와 재전송 토큰은 유지한다. 기존 공지 수정/숨김은 새 번호가 필요하지 않아 생성 계약과 분리하며, 기존 권한·CSRF·revision 검사를 그대로 적용한다. `NoticeIdGenerator`에 직접 공급하는 팀 어댑터는 구성 완료로 간주하지만, 운영의 환경변수 어댑터는 정확한 명시적 계약이 없으면 차단한다. readiness 표시값은 권한을 부여하지 않으며 요청에서 바인딩하지 않는다.
+
+미리보기 공지 목록에 남아 있던 고정 번호 1의 예시 링크와 잘못된 안내를 제거했다. 실제 목록의 공지 링크로 상세와 수정을 열며 fixture의 모든 변경 요청은 계속 405다. 운영 코드에 예시 공지나 인증 우회를 추가하지 않았다.
 
 ## UI 원본
 
@@ -204,7 +208,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 32건을 검사한다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 38건을 검사한다. 목록에서 읽은 실제 fixture 공지 번호의 상세/수정, 팀의 새 메인 `/`, 공통 CSS/로고/파비콘도 포함한다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -214,7 +218,7 @@ JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/�
 
 | URL | 확인한 상태 |
 | --- | --- |
-| http://127.0.0.1:8095/hankki/index | 실제 WAR/Oracle 조회 200. 팀 메인 페이지는 현재 초기 안내와 DB 시각 표시 |
+| http://127.0.0.1:8095/hankki/ 및 /hankki/index | 실제 WAR/Oracle 조회 200. 최신 dev의 공통 헤더/로고 표시. DB 시각은 모델에 남지만 팀 JSP에서 화면 표시는 제거됨 |
 | http://127.0.0.1:8095/hankki/admin/dashboard | 실제 서버, 세션 계약 미설정 안내 503. 권한 우회 없음 |
 | http://127.0.0.1:8096/admin-fixture/admin/dashboard | 격리된 H2 테스트 데이터의 읽기 전용 JSP 미리보기 200 |
 | 위 fixture 경로의 /admin/reviews, /admin/community, /admin/suggestions, /admin/notices, /admin/reviews/requests | 메뉴별 화면 200. 저장/상태 변경 요청 405 |
@@ -227,13 +231,13 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 인수인계 검증에서는 f42aa11의 기존 테스트 XML 33개/실패 0/오류 0과 원격 요약을 대조했고, 문서만 바꾸므로 애플리케이션 테스트를 새로 실행한 것으로 표시하지 않는다.
+검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 개발 재개에서는 Maven package/JUnit 36개를 새로 실행했다. 이후 JSP의 예시 링크 한 줄 제거에 한해 테스트 생략 package로 WAR를 다시 만들고 Jasper 및 두 서버의 HTTP/브라우저 검증을 다시 수행했다. Java/테스트 코드는 36개 통과 후 변경하지 않았다.
 
-이번 문서 검증에서 현재 실행 중인 서버에만 별도로 4건을 재확인했다: 실제 /index GET 200, 실제 관리자 GET 503(세션 계약 미설정 안내), fixture 대시보드 GET 200(화면 미리보기 표시), fixture 공지 POST 405. 기존 전체 HTTP 32건 재실행이나 새 PC 검증과 구분한다.
+이전 인수인계 세션의 4건 재확인과 구분해, 이번에는 전체 HTTP 38건과 Oracle SELECT/PARSE 72건을 재실행했다. 신규 회귀는 미설정 번호 생성/답변 정책의 모델 상태·수동 POST 차단·미변경 행, 기존 공지 수정/숨김 유지, 입력 오류 후 등록 준비 상태 및 토큰 유지, 실제 XML의 `/`와 `/index` 보존이다.
 
-- PASS: Maven package / JUnit 33개, 실패/오류 0; 실제 XML 컨텍스트+기존 보안 필터와 /index 회귀 포함.
+- PASS: Maven package / JUnit 36개, 실패/오류 0; 실제 XML 컨텍스트+기존 보안 필터와 / 및 /index 회귀 포함.
 - PASS: 실제 Oracle SELECT 60건 + 변경/잠금 SQL 구문 검사 12건 = 72건. DML/DDL 실행 없음.
-- PASS: Jasper JSP 클래스 27개, HTTP 32건, 테스트 전용 WAR 산출물 제외, Chrome 메뉴별 콘솔 경고/오류 없음.
+- PASS: Jasper JSP 클래스 28개, HTTP 38건, 테스트 전용 WAR 산출물 제외. 이번 Chrome에서는 최신 메인 로고/헤더, 공지 목록→상세→수정 및 등록 버튼 비활성, 콘솔 경고/오류 없음을 확인했다. 나머지 메뉴는 HTTP 전체 검사로 재확인했다.
 - PASS: 최신 두 Tomcat 로그의 시작 완료 및 SEVERE/ERROR/스레드 예외 0건.
 - 수정: Oracle BYTE 길이 불일치, 인증 오류의 거짓 DB 경고, 진단 변수명과 SQL 분기 검증 보완. 상세는 ../admin-self-review.md.
 - 실패 이력: 수정 전 길이 검증 회귀 3건 실패를 재현했고 수정 후 통과. 재기동 직후 10초 HTTP 제한 실패는 준비 후 /index 200 및 전체 검사 통과로 확인했다.
@@ -252,6 +256,8 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최종 Git 인수인계 확인
 
+**이 절의 f42aa11/24b09bc/문서만 검증 기록은 이전 최종 인수인계 시점의 이력이다.** 이후 사용자 요청으로 개발을 재개했고 현재 코드 기준과 통합한 dev는 이 문서 맨 위를 따른다. 1597ff1의 메인/공통 자산 6개는 원격 dev와 바이트가 같은 상태로 유지했다. 최신 dev에서도 인증 세션/역할/건의 코드의 확정 정의를 찾지 못해 기존 차단을 유지한다.
+
 2026-11-02 시작 시 확인: 개인 브랜치/원격 f42aa11 일치, 필수 3문서 원격 존재 및 blob 일치. 기준 origin/dev는 24b09bcd8983d615523ed9fd25eaf51b93fc08f4다. 최종 문서 Commit/Push 후 다시 fetch하여 원격 개인 head, 필수 파일 내용과 PR head/Draft 상태를 확인한다. 최종 커밋 해시는 이 문서 자체에 순환 기록하지 않고 PR/`git rev-parse HEAD`와 최종 전달 메시지로 제공한다.
 
 충돌 점검 명령은 `git merge-tree --write-tree HEAD origin/dev`다. 종료 코드 0은 **현재 두 커밋의 Git 텍스트 병합 충돌이 없다는 의미**이며, 실제 병합·기능 통합 승인·미확정 계약 완료를 뜻하지 않는다. dev에는 merge/commit/push하지 않는다. 최종 확인 기록은 docs/codex-admin-progress.md에도 남긴다.
@@ -266,4 +272,4 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 4. 담당자와 리뷰 상태/평점·일반 사용자 숨김 조회 및 대시보드 집계를 연동한다. 공통 설정/다른 팀원 기능을 임의 수정하지 않는다.
 5. 개인 브랜치 Commit/Push 및 Draft PR 검토를 계속한다. 팀원 리뷰·명시적 승인 전 dev에 병합하지 않는다.
 
-위 항목은 **향후 개발을 명시적으로 요청받은 세션**의 우선순위다. 이번 최종 인수인계 검증 세션은 문서 Commit/Push·원격 검증과 전달 문구 작성 후 종료하고 새 기능 개발을 시작하지 않는다. 다음 담당자가 사용할 복사 가능한 시작 문구는 [claude-start-prompt.md](claude-start-prompt.md)에 있다.
+위 항목 중 실제 팀 계약이 필요한 항목은 계속 BLOCKED다. 이번 재개에서 독립적으로 가능한 저장 준비 상태와 실제 링크·최신 dev 회귀를 보완했다. 다음 담당자가 사용할 복사 가능한 시작 문구는 [claude-start-prompt.md](claude-start-prompt.md)에 있다. 팀 계약 확정 없이 코드값/권한을 임의 부여하지 않는다.

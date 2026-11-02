@@ -1,6 +1,6 @@
 # Claude Code 시작 프롬프트
 
-아래 문구를 최신 원격 개인 브랜치의 Clone/checkout에서 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 f42aa111799b247268ef6af10e17129ea6d70907이며 이후 인수인계 문서 커밋이 추가될 수 있다.
+아래 문구를 최신 원격 개인 브랜치의 Clone/checkout에서 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 5d76082d1d7e1350f1457c9f0ea51f97245ec0e7이며 이후 인수인계 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
@@ -17,7 +17,10 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
 세션 키/실제 타입, 관리자 role_id, 건의 코드 및 번호·답변 정책을 추측하거나 우회하지 마세요.
-기준 검증은 테스트 33개·JSP 27개·Oracle SELECT 60/구문 12건·HTTP 32건 PASS입니다.
+기준 검증은 테스트 36개·JSP 28개·Oracle SELECT 60/구문 12건·HTTP 38건 PASS입니다.
+최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
+공지/답변의 번호 생성 계약이 미확정이면 UI와 서버에서 신규 저장을 차단합니다.
+신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
 다른 PC에서 다시 확인하기 전에는 새 PC 검증 완료로 표시하지 마세요. 실제 Oracle 변경 E2E는 미검증입니다.
 
 PC 디자인 원본 hankki-all.html은 Git에 없으며 별도 전달과 SHA256 확인이 필요합니다.

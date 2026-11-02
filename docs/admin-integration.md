@@ -2,6 +2,8 @@
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
+사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 현재 애플리케이션 검증 기준은 5d76082다.
+
 ## 구현 범위
 
 | 영역 | 구현 | 연동 경계 |
@@ -38,6 +40,8 @@
 
 `RANDOM_LONG`은 팀이 선택할 수 있는 번호 생성 **제안**이며 기본값이 아니다. 기존 팀 생성기가 확정되면 `NoticeIdGenerator`를 교체한다. `SINGLE_ACTIVE`도 건의당 활성 답변 하나를 등록하는 **명시적 선택안**이다. 최대 답변 수/수정/삭제 정책이 미확정인 ERD를 임의 확정하지 않도록 기본적으로 쓰기를 막는다. 테스트에서 사용하는 9001/9002 등은 메모리 DB 전용 값으로 운영 설정에 사용하지 않는다.
 
+번호 생성 설정은 `NoticeIdGenerator.isConfigured()`를 통해 화면에 반영한다. 운영 환경변수 어댑터는 정확한 명시적 모드일 때만 준비 상태가 된다. 신규 공지의 버튼과 건의 답변 작성란은 미준비 시 차단하고, 서비스도 권한 검사 후 SQL 쓰기 전에 거부한다. 직접 제공하는 팀 생성기 어댑터는 준비된 것으로 취급하므로 지연 설정형 어댑터는 readiness를 재정의해야 한다. 공지 수정/숨김은 신규 번호 생성 여부와 분리한다. 어떤 준비 상태도 권한/CSRF/revision 검사를 대체하지 않는다.
+
 ## 무결성과 변경 처리
 
 - MyBatis 바인딩과 고정된 SQL 분기로 검색·상태·대상을 처리한다. 사용자 입력을 테이블명/컬럼명으로 치환하지 않는다.
@@ -50,7 +54,7 @@
 
 ## 공통 설정 변경과 영향
 
-팀의 단일 DispatcherServlet, `/WEB-INF/views/` JSP resolver, `/resources/**`, 기존 `/index`를 유지한다. 별도 관리자 서블릿을 추가하지 않는다.
+팀의 단일 DispatcherServlet, `/WEB-INF/views/` JSP resolver, `/resources/**`, 기존 `/index` 및 최신 dev의 `/`를 유지한다. 별도 관리자 서블릿을 추가하지 않는다.
 
 `root-context.xml`에 비밀번호를 저장하는 기존 설정을 환경변수로 전환했다. 실행 담당자는 기존 승인된 접속 정보를 로컬 환경에 설정해야 한다. 드라이버는 직접 Oracle JDBC를 사용한다. Java/Spring 및 기존 의존성 버전은 변경하지 않았다. H2는 테스트 범위로만 추가했고, 기존 JUnit 4도 테스트 범위로 제한했다. 초기 연결을 백그라운드에서 준비하고, 연결 대기를 30초로 두어 로컬 기동 직후 짧은 대기 제한으로 조회가 실패하는 문제를 보완했다.
 
@@ -87,6 +91,6 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 
 Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑터, 답변 정책, 리뷰 상태/평점 연동을 검토한다. 팀원 리뷰와 승인이 끝나기 전에는 dev에 병합하지 않는다.
 
-최종 결과는 Maven 테스트 33개, Jasper JSP 27개, 실제 Oracle SELECT/PARSE_ONLY 72건, HTTP 32건 모두 PASS다. 원본과 JSP의 1365px PC 화면에서 주요 크기/색상을 실측 비교했고, 모달·Escape·초점 복귀·건의 행 선택·공개 필터를 실제 브라우저로 확인했다. 정적 자산 내용 해시를 URL에 붙여 기존 JS 캐시 문제를 해결했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
+현재 결과는 Maven 테스트 36개, Jasper JSP 28개, 실제 Oracle SELECT/PARSE_ONLY 72건, HTTP 38건 모두 PASS다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
 
 Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
