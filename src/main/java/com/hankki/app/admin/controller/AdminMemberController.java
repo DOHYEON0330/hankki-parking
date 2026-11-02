@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
@@ -27,6 +28,20 @@ public class AdminMemberController {
 		model.addAttribute("list", list);
 		
 		return "admin/member/list";
+	}
+	
+	@GetMapping(value = "/admin/member/view")
+	public String view(@RequestParam("memberId") Long memberId,Model model) {
+		
+		AdminMemberDto dto = memberService.findById(memberId);
+		
+		if(dto == null) {
+			return "redirect:/admin/member/list";
+		}
+		
+		model.addAttribute("dto", dto);
+
+		return "admin/member/view";
 	}
 	
 }

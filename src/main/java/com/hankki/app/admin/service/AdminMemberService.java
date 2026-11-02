@@ -21,4 +21,9 @@ public class AdminMemberService {
 		return aMapper.findList(search);
 	}
 	
+	public AdminMemberDto findById(Long memberId) {
+		
+		return aMapper.findById(memberId);
+	}
+	
 }

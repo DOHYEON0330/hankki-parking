@@ -17,11 +17,13 @@ public class AdminMemberDto {
 	private String phone;
 	private String profilePath;
 	private String blockedFlag;
+	private String blockReason;
 	private String blockedAt;
 	private String withdrawnFlag;
 	private String withdrawnAt;
 	private Long pointBalance;
 	private String createdAt;
+	private String updatedAt;
 	private String usableFlag;
 	private Long createdBy;
 	private Long updatedBy;

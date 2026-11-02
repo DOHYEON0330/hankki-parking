@@ -41,7 +41,12 @@
 		<c:forEach items="${list}" var="dto">
 			<tr>
 				<td>${dto.memberId}</td>
-				<td><c:out value="${dto.loginId}"/></td>
+				<td>
+					<c:url var="viewUrl" value="/admin/member/view">
+						<c:param name="memberId" value="${dto.memberId}" />
+					</c:url>
+					<a href="${viewUrl}"><c:out value="${dto.loginId}"/></a>
+				</td>
 				<td><c:out value="${dto.nickname}"/></td>
 				<td><c:out value="${dto.memberName}"/></td>
 				<td><c:out value="${dto.email}"/></td>

@@ -32,4 +32,30 @@
   		</where>
  		ORDER BY created_at DESC
     </select>
+    
+    <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminMemberDto">
+    	SELECT member_id As memberId,
+    		login_id       AS loginId,
+           	nickname,
+           	member_name AS memberName,
+           	email,
+           	phone,
+           	profile_path AS profilePath,
+           	blocked_flag AS blockedFlag,
+           	block_reason AS blockReason,
+           	TO_CHAR(blocked_at, 'YYYY-MM-DD HH24:MI') AS blockedAt,
+           	withdrawn_flag AS withdrawnFlag,
+           	TO_CHAR(withdrawn_at, 'YYYY-MM-DD HH24:MI') AS withdrawnAt,
+           	point_balance  AS pointBalance,
+           	TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
+           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updatedAt,
+           	usable_flag AS usableFlag
+  		FROM tblMember
+  		WHERE member_id = #{memberId}
+    </select>
+    
 </mapper>
+
+
+
+

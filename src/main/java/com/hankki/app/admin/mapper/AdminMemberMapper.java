@@ -9,4 +9,6 @@ public interface AdminMemberMapper {
 
 	List<AdminMemberDto> findList(AdminMemberSearchRequest search);
 	
+	AdminMemberDto findById(Long memberId);
+	
 }
