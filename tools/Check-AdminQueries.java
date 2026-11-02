@@ -2,6 +2,8 @@ import com.hankki.app.common.model.AdminPageQuery;
 import com.hankki.app.post.model.PostDto;
 import com.hankki.app.inquiry.model.SuggestionReplyDto;
 import com.hankki.app.servicenotice.model.*;
+import com.hankki.app.point.model.*;
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
@@ -30,17 +32,24 @@ class CheckAdminQueries {
             PostDto post=new PostDto();post.setPostId(-1L);post.setCommentId(-1L);post.setHiddenFlag("N");
             ServiceNoticeDto notice=new ServiceNoticeDto();notice.setNoticeId(-1L);notice.setAdminMemberId(-1L);notice.setCreatedBy(-1L);notice.setTitle("parse only");notice.setContent("parse only");notice.setUsableFlag("N");notice.setUpdatedBy(-1L);
             SuggestionReplyDto reply=new SuggestionReplyDto();reply.setReplyId(-1L);reply.setInquiryId(-1L);reply.setAdminMemberId(-1L);reply.setContent("parse only");
+            PointQuery pointQuery=new PointQuery();pointQuery.setQ("__admin_verification_no_match__");pointQuery.normalizePoints();
+            PointPolicyForm pointForm=new PointPolicyForm();pointForm.setPointAmount("1");pointForm.setLimitAmount("1");pointForm.setUsableFlag("N");
+            PointTransaction pointRow=new PointTransaction();pointRow.setTransactionId(-1L);pointRow.setMemberId(-1L);pointRow.setOriginalTransactionId(-1L);
+            pointRow.setTransactionType("__PARSE_ONLY__");pointRow.setPointAmount(BigDecimal.ONE.negate());pointRow.setBalanceAfter(BigDecimal.ZERO);
+            pointRow.setSourceType("__PARSE_ONLY__");pointRow.setSourceId(-1L);pointRow.setRequestKey("__PARSE_ONLY__");pointRow.setCancelReason("parse only");pointRow.setCreatedBy(-1L);
             for(String name:new TreeSet<>(factory.getConfiguration().getMappedStatementNames())) {
                 if(!name.startsWith("com.hankki.app.")) continue;
                 Map<String,Object> params=new HashMap<>();params.put("query",name.contains("ServiceNoticeMapper")?noticeQuery:query);
+                if(name.contains("PointMapper")) {params.put("query",pointQuery);params.put("form",pointForm);params.put("amount",BigDecimal.ONE);params.put("expectedBalance",BigDecimal.ONE);}
                 params.put("id",-1L);params.put("memberId",-1L);params.put("roleId",-1L);params.put("offset",0L);params.put("end",10L);
                 params.put("actor",-1L);params.put("type","__UNMATCHED_TEST_TYPE__");params.put("hidden","Y");params.put("reason","parse only");
                 List<Boolean> modes=name.contains("PostMapper")?List.of(false,true):List.of(false);
                 for(boolean comments:modes) {
                     params.put("comments",comments); params.put("row",name.contains("InquiryMapper")?reply:post);
+                    if(name.contains("PointMapper"))params.put("row",pointRow);
                     Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
                     org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
-                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.endsWith(".lock");
+                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock(?:Policy|Member|Transaction)?");
                     List<Map<String,Object>> variants=new ArrayList<>(); variants.add(new HashMap<>(params));
                     List<String> statuses=Collections.emptyList();
                     if(name.endsWith(".count") || name.endsWith(".search")) {
@@ -59,6 +68,17 @@ class CheckAdminQueries {
                     }
                     if(name.contains("PostMapper") && name.endsWith(".visibility")) {Map<String,Object> variant=new HashMap<>(params);variant.put("hidden","N");variants.add(variant);}
                     if(name.contains("AdminDashboardMapper") && name.endsWith(".summary")) {Map<String,Object> variant=new HashMap<>(params);variant.put("suggestionType","__UNMATCHED_TEST_TYPE__");variants.add(variant);}
+                    if(name.contains("PointMapper") && (name.endsWith(".countTransactions") || name.endsWith(".transactions"))) {
+                        for(String status:List.of("CREDIT","DEBIT","CANCELLATION")) {
+                            Map<String,Object> variant=new HashMap<>(params);PointQuery q=new PointQuery();q.setQ(pointQuery.getQ());q.setStatus(status);
+                            q.setSourceType("__NO_MATCH__");q.setFrom("2026-01-01");q.setTo("2026-12-31");q.setMemberId(1L);q.normalizePoints();variant.put("query",q);variants.add(variant);
+                        }
+                    }
+                    if(name.contains("PointMapper") && (name.endsWith(".countMembers") || name.endsWith(".members"))) {
+                        for(String balance:List.of("POSITIVE","ZERO","NEGATIVE")) {
+                            Map<String,Object> variant=new HashMap<>(params);PointQuery q=new PointQuery();q.setQ(pointQuery.getQ());q.setBalance(balance);q.normalizePoints();variant.put("query",q);variants.add(variant);
+                        }
+                    }
                     for(int variantIndex=0;variantIndex<variants.size();variantIndex++) {
                     Object variantArgument=argument==notice?notice:variants.get(variantIndex);
                     try {

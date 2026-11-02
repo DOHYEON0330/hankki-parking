@@ -46,6 +46,15 @@ try {
     $null=Check-Page $ApplicationUrl '/index' 200
     $null=Check-Page $ApplicationUrl '/' 200 'class="header"'
     foreach($path in @('/resources/css/common/layout.css','/resources/images/logo.png','/resources/favicon.svg')) {$null=Check-Page $ApplicationUrl $path 200}
+    foreach($path in @('/admin/points/settings','/admin/points/settings?policyId=1','/admin/points','/admin/points?tab=members','/admin/points/members/2','/admin/points?status=CREDIT&from=2026-11-02&to=2026-11-02')) {$null=Check-Page $FixtureUrl $path 200 '화면 미리보기'}
+    $null=Check-Page $FixtureUrl '/admin/points?tab=members&q=__missing__' 200 '검색 조건에 맞는 회원이 없습니다.'
+    $null=Check-Page $FixtureUrl '/admin/points?q=__missing__' 200 '검색 조건에 맞는 포인트 거래가 없습니다.'
+    $null=Check-Page $FixtureUrl '/admin/points?from=2026-02-30' 400
+    $null=Check-Page $FixtureUrl '/admin/points?tab=tblMember' 400
+    $null=Check-Page $FixtureUrl '/admin/points/members/999999' 404
+    foreach($path in @('/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {$null=Check-Page $FixtureUrl $path 405 '' 'POST'}
+    foreach($path in @('/admin/points/settings','/admin/points','/admin/points/members/2')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
+    $null=Check-Page $FixtureUrl '/resources/css/admin/point-management.css' 200
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'

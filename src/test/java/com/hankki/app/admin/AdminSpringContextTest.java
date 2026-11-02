@@ -36,6 +36,9 @@ class AdminSpringContextTest {
         try (GenericWebApplicationContext root = new GenericWebApplicationContext();
              XmlWebApplicationContext mvcContext = new XmlWebApplicationContext()) {
             root.setServletContext(servlet);
+            root.getEnvironment().getPropertySources().addFirst(new MapPropertySource("unconfiguredPoint", Map.of(
+                "ADMIN_POINT_CANCELLATION_MODE","","ADMIN_POINT_REWARD_TRANSACTION_TYPE","",
+                "ADMIN_POINT_CANCEL_TRANSACTION_TYPE","","ADMIN_POINT_CANCEL_SOURCE_TYPE","","ADMIN_POINT_TRANSACTION_ID_MODE","")));
             root.getEnvironment().getPropertySources().addFirst(new MapPropertySource("unconfiguredAdmin", Map.of(
                 "ADMIN_SESSION_MEMBER_ID_ATTRIBUTE", "", "ADMIN_SERVICE_ROLE_ID", "", "ADMIN_SUGGESTION_TYPE", "",
                 "ADMIN_NOTICE_ID_MODE", "", "ADMIN_REPLY_ID_MODE", "", "ADMIN_SUGGESTION_REPLY_MODE", "")));
@@ -67,6 +70,9 @@ class AdminSpringContextTest {
             assertEquals("admin/error",denied.getModelAndView().getViewName());
             assertNotEquals(Boolean.TRUE,denied.getModelAndView().getModel().get("databaseUnavailable"));
             assertEquals("no-store",denied.getResponse().getHeader("Cache-Control"));
+            assertFalse(root.getBean(com.hankki.app.point.service.PointService.class).isCancellationConfigured());
+            assertEquals(503,mvc.perform(get("/admin/points/settings")).andReturn().getResponse().getStatus());
+            assertEquals(503,mvc.perform(get("/admin/points")).andReturn().getResponse().getStatus());
             assertEquals(200,mvc.perform(get("/resources/css/admin/admin-reference.css")).andReturn().getResponse().getStatus());
             assertEquals(200,mvc.perform(get("/resources/css/common/layout.css")).andReturn().getResponse().getStatus());
         }

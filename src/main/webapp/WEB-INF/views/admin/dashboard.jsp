@@ -147,7 +147,7 @@
 </div><div class="card-body flush table-wrap"><table class="tbl"><thead><tr><th>데이터</th><th>최근 수집</th><th class="num">신규 추가</th><th>상태</th></tr></thead><tbody><tr><td>식당 기본정보</td><td>—</td><td class="num">—</td><td><span class="badge warning">연동 대기</span></td></tr><tr><td>주차장 기본정보</td><td>—</td><td class="num">—</td><td><span class="badge warning">연동 대기</span></td></tr></tbody></table></div></div>
 <div class="card">
 <div class="card-head">
-<h2>포인트 현황</h2><button class="btn sm" type="button" disabled>포인트 관리</button>
+<h2>포인트 현황</h2><a class="btn sm" href="<c:url value='/admin/points'/>">포인트 관리</a>
 </div><div class="card-body"><div class="legend-row"><span>오늘 자동 지급 · 리뷰</span><b>—</b></div><div class="progress">
 </div>
 <div class="legend-row"><span>오늘 자동 지급 · 인정 제보</span><b>—</b>

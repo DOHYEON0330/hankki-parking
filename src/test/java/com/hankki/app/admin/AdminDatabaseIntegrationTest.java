@@ -68,6 +68,10 @@ class AdminDatabaseIntegrationTest {
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("testOnly", Map.of(
             "ADMIN_SERVICE_ROLE_ID", "9001", "ADMIN_SESSION_MEMBER_ID_ATTRIBUTE", "TEST_MEMBER_ID",
             "ADMIN_SUGGESTION_REPLY_MODE", "SINGLE_ACTIVE", "ADMIN_NOTICE_ID_MODE", "RANDOM_LONG", "ADMIN_REPLY_ID_MODE", "RANDOM_LONG", "ADMIN_SUGGESTION_TYPE", "TEST_SUGGESTION")));
+        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("pointTestOnly",Map.of(
+            "ADMIN_POINT_CANCELLATION_MODE","NON_NEGATIVE","ADMIN_POINT_REWARD_TRANSACTION_TYPE","TEST_REWARD",
+            "ADMIN_POINT_CANCEL_TRANSACTION_TYPE","TEST_CANCEL","ADMIN_POINT_CANCEL_SOURCE_TYPE","TEST_CANCEL_SOURCE",
+            "ADMIN_POINT_TRANSACTION_ID_MODE","RANDOM_LONG")));
         context.register(FixtureConfig.class); context.refresh();
         jdbc = new JdbcTemplate(context.getBean(DataSource.class));
         for (long id : new long[] {1,2}) jdbc.update("INSERT INTO tblMember(member_id,login_id,password_hash,nickname,member_name,email) VALUES (?,?,?,?,?,?)",
@@ -85,7 +89,8 @@ class AdminDatabaseIntegrationTest {
         notices = context.getBean(ServiceNoticeService.class); reviews = context.getBean(ReviewService.class);
         mvc = MockMvcBuilders.standaloneSetup(new AdminServiceNoticeController(notices), new AdminCommunityController(posts,reviews),
             new AdminInquiryController(inquiries), new AdminWorkspaceController(context.getBean(AdminDashboardService.class)),
-            new AdminContentController(reviews), new AdminReviewActionRequestController(reviews))
+            new AdminContentController(reviews), new AdminReviewActionRequestController(reviews),
+            new AdminPointController(context.getBean(com.hankki.app.point.service.PointService.class)))
             .addInterceptors(context.getBean(AdminNoticeInterceptor.class)).setControllerAdvice(new AdminServiceNoticeErrors()).build();
     }
     @AfterEach void close() { if (context != null) context.close(); }

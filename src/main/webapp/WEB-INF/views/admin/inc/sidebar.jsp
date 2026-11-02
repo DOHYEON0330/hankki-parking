@@ -14,6 +14,6 @@
 <div class="group-title">콘텐츠</div><a href="<c:url value='/admin/reviews'/>" class="${activeMenu eq 'reviews' or activeMenu eq 'community' ? 'active' : ''}" <c:if test="${activeMenu eq 'reviews' or activeMenu eq 'community'}">aria-current="page"</c:if>>콘텐츠 관리</a><a href="<c:url value='/admin/suggestions'/>" class="${activeMenu eq 'suggestions' ? 'active' : ''}" <c:if test="${activeMenu eq 'suggestions'}">aria-current="page"</c:if>>건의 관리</a><a href="<c:url value='/admin/notices'/>" class="${activeMenu eq 'notices' ? 'active' : ''}" <c:if test="${activeMenu eq 'notices'}">aria-current="page"</c:if>>공지사항 관리</a>
 </div>
 <div class="group">
-<div class="group-title">포인트</div><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">포인트 설정</span><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">포인트 관리</span>
+<div class="group-title">포인트</div><a href="<c:url value='/admin/points/settings'/>" class="${activeMenu eq 'point-settings' ? 'active' : ''}" <c:if test="${activeMenu eq 'point-settings'}">aria-current="page"</c:if>>포인트 설정</a><a href="<c:url value='/admin/points'/>" class="${activeMenu eq 'points' ? 'active' : ''}" <c:if test="${activeMenu eq 'points'}">aria-current="page"</c:if>>포인트 관리</a>
 </div>
 </aside><button type="button" class="sa-sidebar-backdrop" data-menu-close aria-label="관리자 메뉴 닫기" hidden></button>

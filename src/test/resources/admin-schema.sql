@@ -1,4 +1,11 @@
 -- Test-only DDL extracted from the supplied DDL (1).sql. Never executed against Oracle.
+CREATE TABLE tblPointRewardType (reward_type_id NUMBER(19) PRIMARY KEY,reward_type VARCHAR2(30 CHAR) NOT NULL UNIQUE);
+CREATE TABLE tblPointPolicy (
+ policy_id NUMBER(19) PRIMARY KEY,reward_type_id NUMBER(19) NOT NULL UNIQUE REFERENCES tblPointRewardType(reward_type_id),
+ point_amount NUMBER(19) NOT NULL CHECK(point_amount>=0),limit_amount NUMBER(19) NOT NULL CHECK(limit_amount>=0),
+ limit_period VARCHAR2(30 CHAR) NOT NULL,start_at DATE DEFAULT SYSDATE NOT NULL,created_at DATE DEFAULT SYSDATE NOT NULL,
+ updated_at DATE,usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,created_by NUMBER(19),updated_by NUMBER(19)
+);
 CREATE TABLE tblMember (
     member_id NUMBER(19) NOT NULL PRIMARY KEY, /* 회원 번호 */
     login_id VARCHAR2(50 CHAR) NOT NULL, /* 로그인 아이디 */
@@ -193,4 +200,13 @@ CREATE TABLE tblBusinessApplication (
 
     CONSTRAINT fk_bapp_member_id FOREIGN KEY ( member_id ) REFERENCES tblMember ( member_id ),
     CONSTRAINT fk_bapp_facility_id FOREIGN KEY ( facility_id ) REFERENCES tblFacility ( facility_id )
+);
+CREATE TABLE tblPointTransaction (
+ transaction_id NUMBER(19) PRIMARY KEY,member_id NUMBER(19) NOT NULL REFERENCES tblMember(member_id),
+ original_transaction_id NUMBER(19) UNIQUE REFERENCES tblPointTransaction(transaction_id),policy_id NUMBER(19) REFERENCES tblPointPolicy(policy_id),
+ transaction_type VARCHAR2(30 CHAR) NOT NULL,point_amount NUMBER(19) NOT NULL CHECK(point_amount<>0),balance_after NUMBER(19) NOT NULL,
+ source_type VARCHAR2(30 CHAR) NOT NULL,reward_type VARCHAR2(30 CHAR),request_key VARCHAR2(100 CHAR) NOT NULL UNIQUE,
+ cancel_reason VARCHAR2(500 CHAR),processed_at DATE NOT NULL,created_at DATE DEFAULT SYSDATE NOT NULL,updated_at DATE,
+ usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,created_by NUMBER(19),updated_by NUMBER(19),source_id NUMBER(19),
+ CHECK(original_transaction_id IS NULL OR original_transaction_id<>transaction_id)
 );
