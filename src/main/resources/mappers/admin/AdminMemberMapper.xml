@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminMemberMapper">
-    <select id="findList" resultType="com.hankki.app.admin.model.AdminMemberDto">
+    <select id="findList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="com.hankki.app.admin.model.AdminMemberDto">
     	SELECT member_id As memberId,
        		login_id As loginId,
        		nickname,
@@ -12,6 +12,24 @@
        		point_balance As pointBalance,
        		TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt
   		FROM tblMember
+  		<where>
+  			<if test="keyword != null and keyword !=''">
+  				AND (login_id LIKE '%' || #{keyword} || '%'
+  					OR nickname LIKE '%' || #{keyword} || '%'
+  					OR member_name LIKE '%' || #{keyword} || '%')
+  			</if>
+  			<choose>
+  				<when test="status == 'normal'">
+  					AND blocked_flag = 'N' AND withdrawn_flag = 'N'
+  				</when>
+  				<when test="status == 'blocked'">
+  					AND blocked_flag = 'Y'
+  				</when>
+  				<when test="status == 'withdrawn'">
+  					AND withdrawn_flag = 'Y'
+  				</when>
+  			</choose>
+  		</where>
  		ORDER BY created_at DESC
     </select>
 </mapper>

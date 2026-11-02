@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.hankki.app.admin.mapper.AdminMemberMapper;
 import com.hankki.app.admin.model.AdminMemberDto;
+import com.hankki.app.admin.model.AdminMemberSearchRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -15,9 +16,9 @@ public class AdminMemberService {
 
 	private final AdminMemberMapper aMapper;
 	
-	public List<AdminMemberDto> findList() {
+	public List<AdminMemberDto> findList(AdminMemberSearchRequest search) {
 		
-		return aMapper.findList();
+		return aMapper.findList(search);
 	}
 	
 }

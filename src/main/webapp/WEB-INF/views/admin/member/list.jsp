@@ -12,6 +12,20 @@
 </head>
 <body>
 	<h1>회원 관리</h1>
+	
+	<form method="get" action="<c:url value='/admin/member/list'/>">
+		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 닉네임, 이름">
+		<select name="status">
+			<option value="">전체</option>
+			<option value="normal" ${search.status eq 'normal' ? 'selected' : ''}>정상</option>
+			<option value="blocked" ${search.status eq 'blocked' ? 'selected' : ''}>차단</option>
+			<option value="withdrawn" ${search.status eq 'withdrawn' ? 'selected' : ''}>탈퇴</option>
+		</select>
+		<button type="submit">검색</button>
+		<a href="<c:url value='/admin/member/list'/>">초기화</a>
+	</form>
+	
+	
 	<table border="1">
 		<tr>
 			<th>번호</th>
@@ -40,7 +54,14 @@
 	</table>
 	
 	<c:if test="${empty list}">
-		<p>회원이 없습니다.</p>
+		<c:choose>
+			<c:when test="${not empty search.keyword or not empty search.status}">
+				<p>검색 조건에 맞는 회원이 없습니다.</p>
+			</c:when>
+			<c:otherwise>
+				<p>회원이 없습니다.</p>
+			</c:otherwise>
+		</c:choose>
 	</c:if>
 
 </body>
