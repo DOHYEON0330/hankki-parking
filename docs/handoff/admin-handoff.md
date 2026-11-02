@@ -4,6 +4,8 @@
 
 현재 애플리케이션 검증 기준은 **5d76082d1d7e1350f1457c9f0ea51f97245ec0e7**이다. 이전 최종 인수인계(cdc5c65, 애플리케이션 f42aa11) 후 사용자의 “내 작업 계속 진행하자” 요청으로 개발을 재개했다. 최신 dev 반영과 저장 준비 상태 표시를 보완하고 아래 검사를 이 PC에서 다시 실행했다. 새 PC 검증 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
+**현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** 이번 최종 검증은 로컬/원격 90be7d4에서 시작해 기존 36개 테스트·JSP 28개·Oracle 72건·HTTP 38건을 다시 실행했다. GitHub 리뷰 승인 0/Checks 0이므로 로컬 PASS를 병합 승인이나 CI 성공으로 간주하지 않는다. [병합 전 검증 기록](../admin-premerge-verification.md)의 보호 규칙 조회 제한·공통 설정 영향·기존 DB 자격 증명 이력·NOT TESTED 범위를 먼저 읽는다. 이번 후속 변경은 문서에 한정한다.
+
 ## Git과 작업 폴더
 
 - 저장소: https://github.com/yohan-02/hankki-parking (Private)
@@ -26,6 +28,23 @@
 5d76082에서는 번호 생성 계약이 없는 신규 공지의 저장 버튼과 답변 작성란을 비활성/대기 상태로 표시한다. 서비스도 현재 관리자 권한 확인 후 준비 여부를 검사해 수동 요청을 거부한다. 공지 입력 오류 재표시 시 준비 상태와 재전송 토큰은 유지한다. 기존 공지 수정/숨김은 새 번호가 필요하지 않아 생성 계약과 분리하며, 기존 권한·CSRF·revision 검사를 그대로 적용한다. `NoticeIdGenerator`에 직접 공급하는 팀 어댑터는 구성 완료로 간주하지만, 운영의 환경변수 어댑터는 정확한 명시적 계약이 없으면 차단한다. readiness 표시값은 권한을 부여하지 않으며 요청에서 바인딩하지 않는다.
 
 미리보기 공지 목록에 남아 있던 고정 번호 1의 예시 링크와 잘못된 안내를 제거했다. 실제 목록의 공지 링크로 상세와 수정을 열며 fixture의 모든 변경 요청은 계속 405다. 운영 코드에 예시 공지나 인증 우회를 추가하지 않았다.
+
+## 주요 코드 위치
+
+| 영역 | 주요 파일/위치 (저장소 상대 경로) |
+| --- | --- |
+| 공통 MVC | `src/main/webapp/WEB-INF/web.xml`, `WEB-INF/spring/root-context.xml`, `WEB-INF/spring/appServlet/servlet-context.xml`, 기존 `security-context.xml` |
+| 관리자 설정/권한 | `src/main/java/com/hankki/app/admin/config/AdminModuleConfiguration.java`, `admin/security/AdminAuthorization.java`, `ConfiguredSessionIdentity.java`, `AdminNoticeInterceptor.java`, `AdminSubmissionTokens.java` |
+| 대시보드 | `admin/controller/AdminWorkspaceController.java`, `admin/service/AdminDashboardService.java`, `admin/mapper/AdminDashboardMapper.java`, `src/main/resources/mappers/admin/AdminDashboardMapper.xml` |
+| 공지 | `admin/controller/AdminServiceNoticeController.java`, `servicenotice/service/ServiceNoticeService.java`, `ConfiguredNoticeIdGenerator.java`, `servicenotice/mapper/ServiceNoticeMapper.java`, `mappers/servicenotice/ServiceNoticeMapper.xml` |
+| 커뮤니티 | `admin/controller/AdminCommunityController.java`, `post/service/PostService.java`, `post/mapper/PostMapper.java`, `mappers/post/PostMapper.xml` |
+| 건의 | `admin/controller/AdminInquiryController.java`, `inquiry/service/InquiryService.java`, `inquiry/mapper/InquiryMapper.java`, `mappers/inquiry/InquiryMapper.xml` |
+| 리뷰/업체 요청 | `admin/controller/AdminContentController.java`, `AdminReviewActionRequestController.java`, `review/service/ReviewService.java`, `review/mapper/ReviewMapper.java`, `mappers/review/ReviewMapper.xml` |
+| JSP/정적 자산 | `src/main/webapp/WEB-INF/views/admin/`의 dashboard, servicenotice, content, inquiry, review-action 및 inc; `resources/css/admin/admin-reference.css`, `admin.css`, `review-management.css`; `resources/js/admin/admin.js` |
+| 기존 메인 | `src/main/java/com/hankki/app/map/MapController.java`, `facility/service/FacilityService.java`, `facility/mapper/FacilityMapper.java`, 기존 `src/main/resources/mappers/facility.xml`, `WEB-INF/views/map/index.jsp`, `WEB-INF/views/inc/header.jsp` |
+| 검증 | `src/test/java/com/hankki/app/admin/`, `src/test/java/com/hankki/app/servicenotice/`, `src/test/resources/admin-schema.sql`, `tools/Verify-AdminHttp.ps1`, `Verify-AdminJsp.ps1`, `Check-AdminQueries.java` |
+
+위 Java 축약 경로는 `src/main/java/com/hankki/app/` 아래, Mapper XML 축약 경로는 `src/main/resources/` 아래, WEB-INF 및 CSS/JS 축약 경로는 `src/main/webapp/` 아래다. 이 프로젝트는 별도 DAO 구현 클래스를 만들지 않고 MyBatis Mapper 인터페이스/XML이 데이터 접근 계층 역할을 한다. 업무 서비스/트랜잭션·공유 권한/인터셉터 Bean은 root 컨텍스트, Controller/Advice와 관리자 인터셉터의 URL 등록은 servlet 컨텍스트다.
 
 ## UI 원본
 
@@ -273,3 +292,19 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 5. 개인 브랜치 Commit/Push 및 Draft PR 검토를 계속한다. 팀원 리뷰·명시적 승인 전 dev에 병합하지 않는다.
 
 위 항목 중 실제 팀 계약이 필요한 항목은 계속 BLOCKED다. 이번 재개에서 독립적으로 가능한 저장 준비 상태와 실제 링크·최신 dev 회귀를 보완했다. 다음 담당자가 사용할 복사 가능한 시작 문구는 [claude-start-prompt.md](claude-start-prompt.md)에 있다. 팀 계약 확정 없이 코드값/권한을 임의 부여하지 않는다.
+
+## 팀 승인과 후속 개발 브랜치
+
+현재 dev에는 이 관리자 PR이 아직 병합되지 않았다. 기존 dev에 구현이 포함돼 있다고 가정해 후속 개발을 시작하지 않는다. 미병합 중 읽기/실행 검토는 `feature/admin-dohyun`에서 할 수 있지만, 기존 담당 브랜치를 강제 변경하거나 승인 없이 dev에 직접 Push하지 않는다.
+
+다른 팀원의 현재 PR head에 대한 명시적 승인, 보호 규칙/필수 Checks, 팀 Merge 방식, 위 미완료 계약과 공통 DB/스캔 설정의 영향 공유를 확인한 후에만 PR #1을 Ready로 전환하고 GitHub PR을 통해 병합한다. 이번 세션에서는 Ready/Merge를 실행하지 않는다. 병합 후에는 PR Merged 상태·merge commit/최신 dev 포함 여부·해당 dev의 빌드/필수 회귀를 별도로 검증해야 한다. 현재 그 결과는 NOT TESTED이며 병합 해시는 없다.
+
+실제 병합을 확인한 다음 담당자는 깨끗한 자기 checkout에서 최신 dev로 **팀과 합의한 자기 브랜치**를 만든다. 아래 이름은 협의용 예시이며 이번 작업에서 생성하지 않았다.
+
+```powershell
+git fetch origin
+git switch -c feature/admin-claude origin/dev
+git status --short --branch
+```
+
+기존 feature/admin-dohyun은 삭제하거나 강제 변경하지 않는다. 인수인계의 환경 설정 후 package/JSP/HTTP 검증을 새 PC에서 재실행한다. 병합 후 문서를 추가 수정할 경우에도 별도 브랜치/새 PR/팀 승인을 사용한다. 다음 우선순위는 로그인 담당자의 실제 계약 연결 → 공지/답변 쓰기 정책 및 격리 Oracle E2E → 리뷰 처리/일반 사용자 숨김 조회·집계 계약 순이다.

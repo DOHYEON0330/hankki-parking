@@ -94,3 +94,5 @@ Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑�
 현재 결과는 Maven 테스트 36개, Jasper JSP 28개, 실제 Oracle SELECT/PARSE_ONLY 72건, HTTP 38건 모두 PASS다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
 
 Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
+
+90be7d4에서 병합 전 전체 검증을 다시 수행한 결과와 팀 승인 전 보류 조건은 [admin-premerge-verification.md](admin-premerge-verification.md)를 따른다. 로컬 테스트 통과와 GitHub CI/실제 로그인·Oracle 쓰기/다른 팀원 전체 E2E 성공을 구분한다. 현재 PR은 미병합이며 후속 담당자의 origin/dev 기반 브랜치는 실제 병합 확인 후 생성한다.

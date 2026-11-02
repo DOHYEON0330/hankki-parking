@@ -45,3 +45,14 @@
 - PASS: JUnit 36개, 실패/오류 0; Jasper 28개; Oracle SELECT 60 + PARSE_ONLY 12; HTTP 38건; 두 Tomcat 오류 로그 0. 운영 WAR에 H2/JUnit/spring-test/fixture 없음. 관리자 CSS/JS 내용 변경 없음, 자산 해시 검사 통과.
 - Chrome에서 최신 팀 메인 헤더/로고와 공지 목록→상세→수정 및 등록 화면을 확인했다. 저장 비활성/콘솔 경고·오류 0. 나머지 관리자 메뉴는 전체 HTTP 검사로 확인했다. 원본 HTML 해시 일치/미변경.
 - 실제 로그인/Oracle 변경 E2E와 다른 PC 검증은 계속 BLOCKED/NOT TESTED다. 미확정 세션·역할·건의 코드·번호/답변 정책 설정은 변경하지 않았다.
+
+## dev 병합 전 최종 재검증 (2026-11-02)
+
+사용자의 병합 준비·팀 승인 확인 요청으로 90be7d4의 현재 코드를 다시 검증했다. 전체 범위·증거·상태 구분은 [admin-premerge-verification.md](admin-premerge-verification.md)를 따른다. 이번 세션의 애플리케이션/설정 변경은 없다.
+
+- 최신 dev 1597ff1이 개인 브랜치에 포함되고 merge-tree 충돌이 없음을 확인했다. 현재 dev의 메인/공통 자산 및 보안 XML 7개는 동일하며 다른 팀원 feature 브랜치는 병합하지 않았다.
+- Maven/JUnit 36개, JSP 28개, 실제 Oracle SELECT/PARSE 72건 및 메타데이터 31개 컬럼, HTTP 38건을 실제로 재실행해 통과했다. 기존 dev 대비 Maven 버전 선택 생략 13건도 동일하다. 운영 WAR 테스트 전용 산출물 없음.
+- 관리자 PC 6메뉴·메인, 검색·상세·모달·Escape·초점 복귀와 읽기 전용 확인 버튼 비활성, 콘솔 오류/경고 0을 확인했다. 기존 일반 회원/식당/주차장 전체 E2E는 현재 dev의 메인/Facility 회귀와 구분해 NOT TESTED다.
+- PR 추가 줄의 비밀값 패턴 검사 0건. 기존 dev/과거 Git 이력의 DB 접속값은 별도 기존 위험이며 환경변수 전환만으로 폐기되지 않는다. DB 담당자에게 자격 증명 교체/사용처 갱신 확인을 요청한다. 실제 값 출력·복사·교체·Git 이력 재작성 없음.
+- GitHub 리뷰 승인/댓글은 시작 시 0, Check Runs/statuses 0이다. rules API 403/protection API 404로 유효 보호 규칙 전체는 미확인이다. 로컬 테스트 성공이나 mergeable=true를 팀 승인/CI 성공으로 취급하지 않는다.
+- 팀원 명시적 승인이 없어 PR Open/Draft 유지·병합 보류다. 저장소 소유자에게 PR 대화로 리뷰를 요청하고 문서 변경만 개인 브랜치에 Commit/Push한다. dev 변경/Ready 전환/Merge 및 병합 후 테스트는 수행하지 않는다.

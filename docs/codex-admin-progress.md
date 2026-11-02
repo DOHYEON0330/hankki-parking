@@ -137,3 +137,15 @@
 - Chrome에서 최신 팀 메인 헤더/로고 로딩 및 공지 목록→실제 상세→수정, 신규 폼 저장 비활성, 콘솔 경고/오류 0을 확인했다. 나머지 메뉴는 HTTP 검사로 재확인. 캡처는 Git 제외 target-admin/screenshots/resumed-notice-list.png. 브라우저의 fullPage 캡처는 시간 초과했으나 기본 화면 캡처는 성공했다.
 - 디자인 원본 SHA256 bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711 동일/미변경. 관리자 CSS/JS 및 모바일 기능 변경 없음.
 - 애플리케이션 커밋 5d76082d1d7e1350f1457c9f0ea51f97245ec0e7. 인수인계/시작 프롬프트/통합/자체 리뷰/검증 JSON을 최신 범위로 갱신한다. 실제 관리자 로그인·격리 Oracle 변경 E2E는 BLOCKED, 새 PC/OS는 NOT TESTED다.
+
+## dev 병합 준비·팀 승인 전 보류 (2026-11-02)
+
+- 사용자 요청으로 최신 상태를 다시 확인했다. 시작 head 로컬/원격 90be7d4 일치/깨끗함, origin/dev 1597ff1 포함/텍스트 충돌 없음. f42aa11은 이전 커밋이다. 시작 PR 변경 116개(추가 109/수정 7/삭제 0). 이번에는 문서만 갱신한다.
+- GitHub 연결 도구 404 FAIL 후 GCM DOHYEON0330 Git/REST 성공. PR #1 Open/Draft/mergeable/미병합, 리뷰·대화·인라인 댓글 각 0으로 팀 승인 없음. Check Runs/statuses도 0이며 CI PASS로 보고하지 않는다. rules API 403/protection API 404로 보호 규칙 전체는 미확인. 권한/규칙을 변경하거나 우회하지 않았다.
+- Java 11 Maven package/JUnit 36개(실패/오류 0), JSP 28개, 실제 Oracle SELECT 60+PARSE_ONLY 12 및 메타데이터 31개 컬럼, HTTP 38건을 새로 실행해 PASS. 자체 8095는 최신 WAR로 재배포했고 8096은 기존 동일 애플리케이션 fixture를 재사용했다. 양쪽 PID/base/최신 로그 오류 0 확인. 공유 DML/DDL 없음.
+- dev와 개인 브랜치의 Maven 의존성 트리를 비교했다. 버전 선택 생략 13건 동일/추가 차이 0. H2/JUnit/spring-test test scope 및 운영 WAR 제외. PowerShell의 따옴표 없는 -D 인자로 생긴 최초 .txt lifecycle 실패는 로그에 남기고 인자를 고쳐 재실행했다.
+- PR 추가 줄의 비밀값 패턴/민감 파일·추적 target 산출물 검사 0건. 팀 메인/공통 자산 6개+기존 보안 XML은 dev와 동일. 기존 dev/과거 이력의 DB 접속값은 새 커밋에서 환경변수로 바뀌어도 폐기되지 않으므로 DB 담당자의 자격 증명 교체/사용처 갱신 확인 항목으로 기록했다. 실제 값/토큰 노출·교체·이력 재작성 없음.
+- Chrome 관리자 6메뉴/메인에 콘솔 오류·경고/이미지 누락/가로 넘침 없음. 검색 0건→목록→상세, 숨김 모달/미리보기 확인 버튼 비활성/Escape 닫기/초점 복귀를 확인했다. 초기 브라우저 navigation 대기 없는 검사는 실패했으나 대기 후 실제 결과를 검증했다. 제품 소스를 불필요하게 변경하지 않았다.
+- CLAUDE.md/인수인계/자체 리뷰/시작 프롬프트/검증 JSON/팀 공유 문구/README를 갱신하고 admin-premerge-verification.md에 전체 PASS/FAIL 이력/BLOCKED/NOT TESTED와 공통 설정 영향·병합 조건을 정리했다. raw 증거는 Git 제외 target-admin/premerge-*에 있다.
+- 사용자 최종 지시대로 팀 승인 전 dev 병합 보류. 문서를 개인 브랜치 Commit/Push 후 PR #1 제목/본문을 현재 코드 기준으로 정리하고 저장소 소유자 yohan-02에게 PR 대화에서 리뷰를 요청한다. Draft/기존 브랜치 유지, dev Commit/Push·Ready·Merge 없음. 최종 head/리뷰 요청 링크는 PR와 최종 보고에서 확인한다.
+- 미확정 세션/role_id/건의 코드/인증/쓰기 정책 차단 유지. 실제 로그인·격리 Oracle 변경 E2E는 BLOCKED, 다른 PC 및 현재 dev 메인/Facility 외 회원·식당·주차장 전체 E2E와 병합 후 검증은 NOT TESTED다. 실제 병합 확인 후에만 다음 담당자가 최신 origin/dev에서 합의한 자기 브랜치를 만든다.

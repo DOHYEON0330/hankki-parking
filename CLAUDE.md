@@ -3,10 +3,13 @@
 2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
 
 - 먼저 `docs/handoff/admin-handoff.md`, `docs/admin-self-review.md`, `docs/admin-integration.md`를 읽고 실제 Git 상태와 비교한다. 기존 구현을 처음부터 재작성하지 않는다.
+- 현재 병합 전 최종 결과는 `docs/admin-premerge-verification.md`를 읽는다. 검증 시작 head는 90be7d4이며 f42aa11은 이전 커밋이다. 로컬 PASS와 GitHub CI/실제 로그인/Oracle 쓰기 성공을 구분한다.
 - 다른 PC의 설치·실행·Oracle 설정·디자인 자료 전달 방법은 인수인계 문서의 재현 절차를 따른다. 실행 스크립트는 Windows용이며 JDK 11의 JAVA_HOME과 PATH를 함께 맞춘다. `.env`는 자동 로드되지 않는다.
 - 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단한다. 8096은 테스트 전용 H2 읽기 전용 미리보기다. 미리보기 성공을 실제 로그인/Oracle 쓰기 검증으로 해석하지 않는다.
 - Java 11, Spring Legacy MVC 5.3.39, MyBatis, JSP/JSTL, Oracle, Tomcat 9, Maven wrapper를 유지한다.
 - 작업 브랜치는 `feature/admin-dohyun`, PR은 dev 대상 Draft #1이다. dev 직접 Commit/Push, 강제 Push, 팀 승인 없는 병합은 하지 않는다.
+- 사용자 최신 지시로 dev 병합은 팀 승인 전 보류한다. PR 리뷰·대화에서 다른 팀원의 현재 head 명시적 승인을 확인하고 필수 Checks/보호 규칙·팀 Merge 방식을 확인하기 전 Ready 전환/자동 병합을 하지 않는다. 기술적인 mergeable=true는 승인이 아니다.
+- 다음 팀원은 PR이 실제 Merged됐고 최신 origin/dev에 포함된 것을 확인한 뒤 팀과 합의한 자기 브랜치를 origin/dev에서 만든다. 미병합 중에는 dev에 관리자 구현이 있다고 가정하지 않는다. 기존 개인 브랜치를 삭제/강제 변경하지 않는다.
 - 로컬 수정은 보존한다. `git fetch origin` 후 원격 변경을 검토하고, 로컬 변경이 정리된 상태에서만 최신 원격을 반영한다.
 - 관리자 Controller/Service/Mapper/JSP와 기존 URL을 유지한다. 다른 담당자 기능·공통 설정은 필요한 근거와 영향 검증 없이 변경하지 않는다.
 - PC UI 최우선 원본은 `C:/요구사항_spring/hankki-all.html`이다. 원본을 수정/삭제하지 않고, iframe·가상 계정·고정 데모 데이터를 운영 코드에 넣지 않는다. 모바일 전용 기능은 우선순위에서 제외한다.

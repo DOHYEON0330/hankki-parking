@@ -18,4 +18,8 @@ PR: https://github.com/yohan-02/hankki-parking/pull/1
 
 공통 변경은 `root-context.xml`의 DB 접속 환경변수(`HANKKI_DB_*`), Mapper 등록 및 트랜잭션 구성입니다. 실행 환경 설정과 로그인 어댑터를 함께 검토 부탁드립니다. 다른 담당자의 CSS/로그인 코드는 수정하지 않았습니다.
 
-dev 직접 Commit/Push나 병합은 하지 않았습니다. Draft PR의 연동 항목을 확인하고 코드 리뷰/검증/승인 후 dev 병합을 검토해 주세요.
+현재 팀원의 병합 승인이 없어 dev 병합은 보류하고 PR #1은 Open/Draft로 유지합니다. 로컬/원격 검증 시작 head는 90be7d4이며 f42aa11은 이전 커밋입니다. 이번에 현재 코드 기준 빌드·테스트·SQL·HTTP·PC 메뉴/검색/모달을 다시 검증했고, 인수인계 문서 변경만 추가 반영합니다. GitHub Checks는 0건이므로 CI 통과로 표시하지 않습니다.
+
+팀장님/팀원분들은 PR의 공통 DB 환경변수·스캔/Mapper/트랜잭션 영향, 미확정 계약을 차단한 상태의 통합 범위를 검토하고 **최종 PR head에 대한 명시적 승인**을 남겨 주세요. 기존 dev/이력의 DB 접속값에 대한 자격 증명 교체·사용처 갱신도 DB 담당자 확인이 필요합니다. 실제 값은 공유하지 않습니다.
+
+dev 직접 Commit/Push·Ready 전환·병합은 수행하지 않았습니다. 승인 후 GitHub PR로 병합하고 결과와 최신 dev 빌드를 확인해야 합니다. 그 뒤 다음 담당자는 최신 origin/dev에서 팀과 합의한 자기 브랜치를 만들어 CLAUDE.md와 docs/handoff/admin-handoff.md를 기준으로 이어가면 됩니다. 지금은 dev에 관리자 구현이 포함된 상태가 아닙니다. 상세 검증/보류 조건은 docs/admin-premerge-verification.md입니다.
