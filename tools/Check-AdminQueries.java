@@ -1,0 +1,64 @@
+import com.hankki.app.common.model.AdminPageQuery;
+import com.hankki.app.post.model.PostDto;
+import com.hankki.app.inquiry.model.SuggestionReplyDto;
+import com.hankki.app.servicenotice.model.*;
+import java.sql.*;
+import java.util.*;
+import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import org.apache.ibatis.mapping.BoundSql;
+import org.apache.ibatis.session.*;
+import org.mybatis.spring.SqlSessionFactoryBean;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+
+/** Oracle SELECT execution and DML parsing only. Never executes INSERT/UPDATE/DELETE/DDL. */
+class CheckAdminQueries {
+    public static void main(String[] args) throws Exception {
+        String url=System.getenv("HANKKI_DB_URL"), user=System.getenv("HANKKI_DB_USERNAME"), password=System.getenv("HANKKI_DB_PASSWORD");
+        if(url==null || user==null || password==null) { System.out.println("BLOCKED: HANKKI_DB_* configuration required."); System.exit(2); }
+        DriverManager.setLoginTimeout(5);
+        SqlSessionFactoryBean builder=new SqlSessionFactoryBean();
+        builder.setDataSource(new UnpooledDataSource("oracle.jdbc.OracleDriver",url,user,password));
+        builder.setConfigLocation(new ClassPathResource("config/mybatis-config.xml"));
+        builder.setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:mappers/**/*.xml"));
+        SqlSessionFactory factory=builder.getObject(); int failures=0;
+        try(SqlSession session=factory.openSession()) {
+            Connection connection=session.getConnection(); connection.setAutoCommit(false);
+            try(Statement command=connection.createStatement()) { command.execute("SET TRANSACTION READ ONLY"); }
+            ServiceNoticeQuery noticeQuery=new ServiceNoticeQuery();noticeQuery.setQ("__admin_verification_no_match__");
+            AdminPageQuery query=new AdminPageQuery();query.setQ("__admin_verification_no_match__");
+            PostDto post=new PostDto();post.setPostId(-1L);post.setCommentId(-1L);post.setHiddenFlag("N");
+            ServiceNoticeDto notice=new ServiceNoticeDto();notice.setNoticeId(-1L);notice.setAdminMemberId(-1L);notice.setCreatedBy(-1L);notice.setTitle("parse only");notice.setContent("parse only");notice.setUsableFlag("N");notice.setUpdatedBy(-1L);
+            SuggestionReplyDto reply=new SuggestionReplyDto();reply.setReplyId(-1L);reply.setInquiryId(-1L);reply.setAdminMemberId(-1L);reply.setContent("parse only");
+            for(String name:new TreeSet<>(factory.getConfiguration().getMappedStatementNames())) {
+                if(!name.startsWith("com.hankki.app.")) continue;
+                Map<String,Object> params=new HashMap<>();params.put("query",name.contains("ServiceNoticeMapper")?noticeQuery:query);
+                params.put("id",-1L);params.put("memberId",-1L);params.put("roleId",-1L);params.put("offset",0L);params.put("end",10L);
+                params.put("actor",-1L);params.put("type","__UNMATCHED_TEST_TYPE__");params.put("hidden","Y");params.put("reason","parse only");
+                List<Boolean> modes=name.contains("PostMapper")?List.of(false,true):List.of(false);
+                for(boolean comments:modes) {
+                    params.put("comments",comments); params.put("row",name.contains("InquiryMapper")?reply:post);
+                    Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
+                    org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
+                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.endsWith(".lock");
+                    try {
+                        if(select) session.selectList(name,argument);
+                        else {
+                            BoundSql bound=mapped.getBoundSql(argument);String sql=bound.getSql();StringBuilder oracle=new StringBuilder();int bind=0;
+                            for(char c:sql.toCharArray()) { if(c=='?') oracle.append(":b").append(++bind); else oracle.append(c); }
+                            try(CallableStatement parse=connection.prepareCall("DECLARE c INTEGER; BEGIN c := DBMS_SQL.OPEN_CURSOR; BEGIN DBMS_SQL.PARSE(c, ?, DBMS_SQL.NATIVE); EXCEPTION WHEN OTHERS THEN DBMS_SQL.CLOSE_CURSOR(c); RAISE; END; DBMS_SQL.CLOSE_CURSOR(c); END;")) {
+                                parse.setString(1,oracle.toString());parse.execute();
+                            }
+                        }
+                        System.out.println("PASS "+(select?"SELECT ":"PARSE_ONLY ")+name+(name.contains("PostMapper")?" comments="+comments:""));
+                    } catch(Exception e) {
+                        failures++;Throwable cause=e;while(cause.getCause()!=null)cause=cause.getCause();
+                        System.out.println("FAIL "+name+" cause="+cause.getClass().getSimpleName()+(cause instanceof SQLException?" code="+((SQLException)cause).getErrorCode():""));
+                    }
+                }
+            }
+            connection.rollback();
+        }
+        if(failures>0)System.exit(1);
+    }
+}

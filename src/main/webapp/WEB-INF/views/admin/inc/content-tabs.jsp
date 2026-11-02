@@ -1,0 +1,3 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav class="sa-tabs tabs" aria-label="콘텐츠 관리 분류"><a class="${reviewTab eq 'reviews' ? 'is-active' : ''}" href="<c:url value='/admin/reviews'/>">리뷰</a><a class="${reviewTab eq 'posts' ? 'is-active' : ''}" href="<c:url value='/admin/community'><c:param name='kind' value='posts'/></c:url>">게시글</a><a class="${reviewTab eq 'comments' ? 'is-active' : ''}" href="<c:url value='/admin/community'><c:param name='kind' value='comments'/></c:url>">댓글</a><a class="${reviewTab eq 'requests' ? 'is-active' : ''}" href="<c:url value='/admin/reviews/requests'/>">업체 리뷰 요청</a>
+</nav>

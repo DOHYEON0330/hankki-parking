@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside class="sa-sidebar sidebar" id="service-admin-sidebar" aria-label="서비스 관리자 메뉴">
+<a href="<c:url value='/admin/dashboard'/>" class="logo"><img src="<c:url value='/resources/images/admin/logo-mark.svg'/>" alt="" class="mark"><span>한끼<b class="logo-accent">주차</b><small>서비스 관리자</small></span></a>
+<div class="group">
+<div class="group-title">HOME</div><a href="<c:url value='/admin/dashboard'/>" class="${activeMenu eq 'dashboard' ? 'active' : ''}" <c:if test="${activeMenu eq 'dashboard'}">aria-current="page"</c:if>>서비스 관리자 홈</a>
+</div>
+<div class="group">
+<div class="group-title">회원 · 업체</div><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">회원 관리</span><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">업체 신청 관리</span>
+</div>
+<div class="group">
+<div class="group-title">시설 · 데이터</div><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">시설 관리</span><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">데이터 수집</span>
+</div>
+<div class="group">
+<div class="group-title">콘텐츠</div><a href="<c:url value='/admin/reviews'/>" class="${activeMenu eq 'reviews' or activeMenu eq 'community' ? 'active' : ''}" <c:if test="${activeMenu eq 'reviews' or activeMenu eq 'community'}">aria-current="page"</c:if>>콘텐츠 관리</a><a href="<c:url value='/admin/suggestions'/>" class="${activeMenu eq 'suggestions' ? 'active' : ''}" <c:if test="${activeMenu eq 'suggestions'}">aria-current="page"</c:if>>건의 관리</a><a href="<c:url value='/admin/notices'/>" class="${activeMenu eq 'notices' ? 'active' : ''}" <c:if test="${activeMenu eq 'notices'}">aria-current="page"</c:if>>공지사항 관리</a>
+</div>
+<div class="group">
+<div class="group-title">포인트</div><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">포인트 설정</span><span class="disabled" aria-disabled="true" title="담당자 기능 연동 대기">포인트 관리</span>
+</div>
+</aside><button type="button" class="sa-sidebar-backdrop" data-menu-close aria-label="관리자 메뉴 닫기" hidden></button>

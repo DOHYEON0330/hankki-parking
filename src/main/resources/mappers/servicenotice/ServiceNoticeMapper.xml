@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.servicenotice.mapper.ServiceNoticeMapper">
+    <resultMap id="notice" type="com.hankki.app.servicenotice.model.ServiceNoticeDto">
+        <id property="noticeId" column="notice_id"/>
+        <result property="adminMemberId" column="admin_member_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content" jdbcType="CLOB" javaType="string" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="usableFlag" column="usable_flag"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+    </resultMap>
+    <sql id="columns">notice_id, admin_member_id, title, content, created_at, updated_at, usable_flag, created_by, updated_by</sql>
+    <sql id="filter">
+        <where>
+            <if test="query.status != 'ALL'">usable_flag = #{query.status}</if>
+            <if test="query.q != ''">
+                AND (INSTR(LOWER(title), LOWER(#{query.q})) &gt; 0
+                     OR INSTR(LOWER(content), LOWER(#{query.q})) &gt; 0)
+            </if>
+        </where>
+    </sql>
+    <select id="countAuthorizedAdmin" resultType="int">
+        SELECT COUNT(*) FROM tblMember m
+        WHERE m.member_id = #{memberId} AND m.usable_flag = 'Y'
+          AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
+          AND EXISTS (SELECT 1 FROM tblAuth a WHERE a.member_id = m.member_id AND a.role_id = #{roleId})
+          AND (SELECT COUNT(*) FROM tblAuth a WHERE a.member_id = m.member_id) = 1
+    </select>
+    <select id="count" resultType="long">SELECT COUNT(*) FROM tblServiceNotice <include refid="filter"/></select>
+    <select id="search" resultMap="notice">
+        SELECT <include refid="columns"/> FROM (
+            SELECT n.*, ROWNUM row_number_ FROM (
+                SELECT <include refid="columns"/> FROM tblServiceNotice
+                <include refid="filter"/> ORDER BY created_at DESC, notice_id DESC
+            ) n WHERE ROWNUM &lt;= #{end}
+        ) WHERE row_number_ &gt; #{offset}
+    </select>
+    <select id="find" resultMap="notice">SELECT <include refid="columns"/> FROM tblServiceNotice WHERE notice_id = #{id}</select>
+    <select id="lock" resultMap="notice">SELECT <include refid="columns"/> FROM tblServiceNotice WHERE notice_id = #{id} FOR UPDATE WAIT 5</select>
+    <insert id="insert">
+        INSERT INTO tblServiceNotice (notice_id, admin_member_id, title, content, created_at, usable_flag, created_by)
+        VALUES (#{noticeId}, #{adminMemberId}, #{title}, #{content,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}, SYSDATE, #{usableFlag}, #{createdBy})
+    </insert>
+    <update id="update">
+        UPDATE tblServiceNotice SET title = #{title}, content = #{content,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler},
+            usable_flag = #{usableFlag}, updated_at = SYSDATE, updated_by = #{updatedBy}
+        WHERE notice_id = #{noticeId}
+    </update>
+    <update id="updateVisibility">
+        UPDATE tblServiceNotice SET usable_flag = #{usableFlag}, updated_at = SYSDATE, updated_by = #{updatedBy}
+        WHERE notice_id = #{noticeId}
+    </update>
+</mapper>

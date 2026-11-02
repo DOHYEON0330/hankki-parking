@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.admin.mapper.AdminDashboardMapper">
+  <select id="summary" resultType="com.hankki.app.admin.model.AdminDashboardDto">
+    SELECT (SELECT COUNT(*) FROM tblMember WHERE usable_flag = 'Y' AND withdrawn_flag = 'N') members,
+      (SELECT COUNT(DISTINCT member_id) FROM tblBusinessManager WHERE usable_flag = 'Y') business_accounts,
+      ((SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'N' AND created_at &gt;= TRUNC(SYSDATE) AND created_at &lt; TRUNC(SYSDATE)+1)
+        + (SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'N' AND created_at &gt;= TRUNC(SYSDATE) AND created_at &lt; TRUNC(SYSDATE)+1)) today_contents,
+      (SELECT COUNT(*) FROM tblFacility WHERE usable_flag = 'Y') facilities,
+      (SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'N') reviews,
+      (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'N') posts,
+      (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y' AND hidden_flag = 'N') comments,
+      (SELECT COUNT(*) FROM tblReviewActionRequest WHERE usable_flag = 'Y' AND process_status = 'PENDING') pending_requests,
+      (SELECT COUNT(*) FROM tblServiceNotice WHERE usable_flag = 'Y') notices,
+      (SELECT COUNT(*) FROM tblBusinessApplication WHERE usable_flag = 'Y' AND approval_status = 'PENDING') pending_applications,
+      CASE WHEN #{suggestionType,jdbcType=VARCHAR} IS NULL THEN NULL ELSE
+        (SELECT COUNT(*) FROM tblInquiry i WHERE i.inquiry_type = #{suggestionType,jdbcType=VARCHAR} AND i.usable_flag = 'Y'
+          AND NOT EXISTS(SELECT 1 FROM tblSuggestionReply r WHERE r.inquiry_id = i.inquiry_id AND r.usable_flag = 'Y')) END waiting_suggestions,
+      (SELECT COUNT(*) FROM tblMember WHERE point_balance &lt; 0 AND usable_flag = 'Y' AND withdrawn_flag = 'N') negative_balances,
+      SYSDATE generated_at
+    FROM dual
+  </select>
+  <select id="recentSignups" resultType="com.hankki.app.admin.model.AdminDailyCount">
+    SELECT TRUNC(created_at) day_date, COUNT(*) total FROM tblMember
+    WHERE created_at &gt;= TRUNC(SYSDATE)-6 AND created_at &lt; TRUNC(SYSDATE)+1
+      AND usable_flag = 'Y' AND withdrawn_flag = 'N'
+    GROUP BY TRUNC(created_at) ORDER BY TRUNC(created_at)
+  </select>
+</mapper>

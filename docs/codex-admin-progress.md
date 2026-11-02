@@ -1,0 +1,75 @@
+# 서비스 관리자 진행 기록
+
+2026-11-02 (Asia/Seoul). 최신 팀 dev에서 생성한 개인 브랜치의 실제 구현/검증 기록이다.
+
+## Git 및 목표
+
+- 저장소: https://github.com/yohan-02/hankki-parking
+- 작업 폴더: C:/Users/user/Documents/ChatGPT/spring_project/.codex-tmp/hankki-admin-worktree
+- 브랜치: feature/admin-dohyun
+- 기준 dev: 24b09bcd8983d615523ed9fd25eaf51b93fc08f4
+- Git Credential Manager 2.9.1 브라우저 로그인 성공. 로컬 Git/REST 계정 DOHYEON0330 및 Push 권한 확인.
+- GitHub 연결 플러그인은 여전히 404이므로 정상 로컬 Git 인증과 GitHub REST API를 사용한다. 토큰은 출력/저장하지 않는다.
+- 기존 C:/요구사항_spring/hankki-parking 및 최초 작업 폴더의 미커밋 소스는 보존했다. 새로운 별도 저장소를 생성하지 않았고 동일 저장소의 작업 트리를 사용했다.
+- 현재 Commit/Push/PR: 원본 HTML 기반 UI 통합 체크포인트 검증 후 업로드 준비 중. 최종 시각 비교 후 추가 수정은 별도 커밋한다.
+
+## 완료된 코드
+
+1. 팀 단일 DispatcherServlet에 관리자 Controller/Service/Mapper와 트랜잭션 등록.
+2. 관리자 공통 레이아웃, 메뉴·사용자 번호, 검색/필터/페이지/오류/빈 결과.
+3. 대시보드 실제 집계(회원·업체 계정·시설·오늘 콘텐츠·운영 콘텐츠·공지·요청 대기).
+4. 공지 목록/검색/상세/등록/수정/숨김·복구, 동시 수정 검사, 폼 재전송 방지.
+5. 게시글/댓글/대댓글 조회·검색·숨김/복구 및 게시글별 연결 댓글.
+6. 건의 목록/상세 분할, 공개·답변 상태·작성자 검색, 운영 요약, 공식 답변 코드.
+7. 리뷰와 업체 요청 실제 조회/검색/상세·원문 비교·요약 지표. 변경 기능은 비활성.
+8. 서버 세션·현재 DB 권한·CSRF 검사, 타인 원문 보존, 모든 SQL 바인딩.
+9. 실제 DB와 다른 공지 테이블명 tblServiceNoticeDto 오류 수정. 실제 tblAuth.role_id 계약 사용.
+10. Java/Maven/라이브러리 버전을 유지하고 공통 DB 접속 비밀값을 환경변수로 전환.
+
+## 검증
+
+- PASS: Java 11 Maven package, JUnit 28개, 실패/오류 0.
+- PASS: H2 Oracle mode에서 실제 MyBatis SQL, 공지 CRUD, 콘텐츠 숨김/복구, 답변 저장, 필터·페이지·비공개 인가·권한 회수/차단/탈퇴, CSRF·서버 작성자, 동시 요청 및 실패 후 rollback.
+- PASS: 실제 팀 Oracle 21, SELECT 25건 + 변경/잠금 SQL PARSE_ONLY 10건 = 35건. 공유 DB DML/DDL 미실행.
+- PASS: Tomcat 9.0.122 실제 WAR 재기동, 진단 에이전트 없이 최초 /index 200(초기 준비 약 60초), 관리자 계약 미설정 503, 정적 자원 200, WEB-INF 직접 접근 404.
+- PASS: 격리된 읽기 전용 fixture의 정상/빈 결과/400/404/POST 405 및 운영 회귀 포함 HTTP 검사 재실행 예정 (신규 디자인 CSS/로고 검사 추가).
+- PASS: Jasper JSP 클래스 27개 컴파일, JavaScript 구문, 운영 WAR에 테스트 fixture/H2/spring-test/JUnit Jupiter 미포함.
+- PASS: PC 브라우저에서 건의 분할·검색·페이지·댓글 연결·script 문자열 이스케이프, 문서 가로 넘침 없음, 콘솔 오류/경고 0.
+- 사용자가 PC 우선을 지시한 뒤 모바일 작업은 추가하지 않았다. 기존 관리자 전용 반응형 코드는 유지했다. 팀 공통 CSS는 수정하지 않았다.
+
+## 미확정 및 미완료
+
+- BLOCKED: 실제 로그인 세션 속성명/타입, 서비스 관리자 role_id 의미 매핑, 건의 inquiry_type 코드. dev/cook 코드·요구사항 ZIP·DOCX·eXERD XML·DDL·DB 메타데이터/코드값 검색에서도 확정 근거 없음.
+- BLOCKED: 실제 로그인 및 격리된 Oracle에서 관리자 CRUD 전체 흐름. 운영/공유 DB에는 테스트 데이터를 만들지 않는다.
+- BLOCKED: 공지/답변 번호 생성 방식과 건의 최대 답변 수·수정·삭제 정책. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 기본값이 아님.
+- BLOCKED: 리뷰 승인/반려 상태 코드, 일반 사용자 숨김·평점 통합. 관리자 원문 편집이나 임의 상태 저장 없음.
+- NOT TESTED: 화면설계서의 추가 대시보드 차트/주차장·API·포인트 분석은 미구현. 통계 수치를 만들지 않음.
+- 담당 분담은 기존 로컬 관리자 기록/메뉴를 근거로 5개 영역에 한정했다. 개인별 최종 분담은 팀 리뷰에서 확인 필요.
+
+## 발생·해결한 문제
+
+- 최초 Git 접근 실패/연결 도구 404 → GCM 정상 로그인 후 로컬 Git fetch 및 REST 권한 확인 성공. 연결 플러그인 404는 지속.
+- 기본 환경 JAVA_HOME 21/PATH Java 11 불일치 → 빌드 프로세스 안에서만 JDK 11 지정.
+- 이전 로컬 DB에는 관리자 테이블 없음 → 팀 dev의 실제 Oracle을 읽기 전용 조사하여 올바른 스키마 확인.
+- DDL의 role_code와 실제 DB의 role_id 불일치 → 실제 메타데이터를 우선. 번호 기본값 없이 차단.
+- tblServiceNoticeDto 잘못된 SQL 테이블명 → 실제 tblServiceNotice로 수정, H2 CRUD 및 Oracle SELECT/PARSE 회귀 검사.
+- MyBatis OGNL 한 글자 문자열 비교 오류 → 문자열 비교로 수정, 실제 SQL 실행 재검증.
+- 최초 Tomcat 짧은 연결 대기와 초기 JDBC/JSP 준비 지연 → 초기 연결 1개 준비·30초 연결 대기로 보완, 진단 코드 없이 재기동 후 /index 및 HTTP 회귀 성공. 추가 성능 최적화는 이번 범위 밖.
+
+## 파일 및 재개 순서
+
+- 상세 파일과 환경변수/설계 경계: admin-integration.md.
+- 기계 판독 검증 요약: admin-validation.json. 원본 로그/화면은 Git 제외 target-admin/.
+- 관련 파일만 선택 Stage → diff/비밀값/충돌 검토 → 개인 브랜치 Commit/Push → dev 대상 Draft PR → 팀 공유문 작성.
+- 이후 인증·코드·번호/답변 정책과 일반 공개 조회 조건을 팀과 확정하고 어댑터를 연결한다. 격리된 Oracle에서 전체 변경 흐름을 검증한 뒤 리뷰/승인 후 병합한다.
+- dev/main 직접 Push·팀원 브랜치 수정·강제 Push·자동 병합·공유 DB 변경을 하지 않는다.
+
+## 최신 UI 지시 반영
+
+- 최우선 원본 C:/요구사항_spring/hankki-all.html을 직접 분석했다. 원본 SHA256은 admin-ui-reference.md에 기록했고 수정하지 않는다.
+- 원본 158개 HTML/5개 계정 경로/17개 자산 분석. 가상 계정·iframe·hash 라우터·고정 데이터·data-demo 저장 동작은 운영 코드에서 제외.
+- 232px 사이드바·60px 상단 바·Pretendard·파란 강조색·원본 SVG 로고·원본 카드/필터/표/탭/모달 적용.
+- 실측 비교: 원본과 JSP의 사이드바 232, 상단 바 60, 건의 통계 카드 95.75, PC 분할 열 697/360px 일치(1365px 화면).
+- 원본에 없는 기존 공지 기능은 유지하며 공통 스타일만 적용. 다른 담당자의 미연결 메뉴는 원본 위치에 비활성 표시.
+- 대시보드 원본 패널 배치·신청 대기·설정된 미답변·음수 잔액·최근 7일 실제 가입 차트를 추가. 계약 없는 지표/차트는 임의 수치 없이 연동 대기.
+- 최신 Maven 28개 테스트/오류 0, 전체 JSP 27개 컴파일, 실제 Oracle SELECT/PARSE_ONLY 35건 통과. 최종 브라우저/HTTP 결과는 다음 커밋에 갱신 예정.

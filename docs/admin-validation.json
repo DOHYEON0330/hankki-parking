@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-02",
+  "timezone": "Asia/Seoul",
+  "baseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
+  "branch": "feature/admin-dohyun",
+  "maven": {
+    "result": "PASS",
+    "java": "11.0.32.1",
+    "maven": "3.9.11",
+    "tests": 28,
+    "failuresOrErrors": 0
+  },
+  "oracle": {
+    "result": "PASS",
+    "selects": 25,
+    "parseOnly": 10,
+    "sharedDmlExecuted": false
+  },
+  "http": {
+    "result": "previous run PASS; final reference UI run pending",
+    "checks": 31,
+    "failures": 0
+  },
+  "jsp": {
+    "result": "PASS",
+    "compiledClasses": 27
+  },
+  "productionWarTestArtifacts": [],
+  "productionLogin": "BLOCKED",
+  "oracleWriteEndToEnd": "BLOCKED",
+  "reviewMutationAndRating": "BLOCKED",
+  "remainingDashboardCharts": "NOT TESTED (not implemented)",
+  "desktopBrowser": "PASS: original/reference frame and suggestion geometry; final interaction recheck pending",
+  "freshWarIndex": "PASS: HTTP 200, no diagnostic agent, initial startup about 60 seconds",
+  "htmlReference": {
+    "sha256": "bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711",
+    "unchanged": true,
+    "sidebarPx": 232,
+    "topbarPx": 60,
+    "suggestionStatPx": 95.75,
+    "desktopColumnsPx": [
+      697,
+      360
+    ]
+  }
+}

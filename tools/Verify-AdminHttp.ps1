@@ -1,0 +1,34 @@
+param([string]$FixtureUrl='http://127.0.0.1:8096/admin-fixture',[string]$ApplicationUrl='http://127.0.0.1:8095/hankki')
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Net.Http
+$client=New-Object System.Net.Http.HttpClient
+$client.Timeout=[TimeSpan]::FromSeconds(10)
+$results=New-Object System.Collections.Generic.List[object]
+function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains='',[string]$method='GET') {
+    $message=New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::new($method),($base+$path))
+    $response=$client.SendAsync($message).GetAwaiter().GetResult()
+    $body=$response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+    $actual=[int]$response.StatusCode
+    $pass=($actual -eq $expected) -and (-not $contains -or $body.Contains($contains))
+    $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
+    if(-not $pass){throw "HTTP check failed: $method $path expected=$expected actual=$actual"}
+    return $body
+}
+try {
+    foreach($path in @('/admin/dashboard','/admin/community','/admin/community?page=2','/admin/community?kind=comments','/admin/community/posts/1','/admin/community/comments/1','/admin/suggestions','/admin/suggestions/1','/admin/notices','/admin/notices/new','/admin/reviews','/admin/reviews?page=2','/admin/reviews/1','/admin/reviews/requests','/admin/reviews/requests/1')) {
+        $null=Check-Page $FixtureUrl $path 200 '화면 미리보기'
+    }
+    $null=Check-Page $FixtureUrl '/admin/community?q=__missing__' 200 '검색 조건에 맞는 콘텐츠가 없습니다.'
+    $null=Check-Page $FixtureUrl '/admin/community?kind=tblMember' 400
+    $null=Check-Page $FixtureUrl '/admin/reviews/999999' 404
+    $null=Check-Page $FixtureUrl '/admin/community/posts/1/visibility' 405 '' 'POST'
+    $null=Check-Page $FixtureUrl '/admin/suggestions/1/reply' 405 '' 'POST'
+    $null=Check-Page $FixtureUrl '/admin/notices' 405 '' 'POST'
+    foreach($path in @('/resources/css/admin/admin.css','/resources/css/admin/admin-reference.css','/resources/images/admin/logo-mark.svg','/resources/js/admin/admin.js')) {$null=Check-Page $FixtureUrl $path 200}
+    foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
+    $null=Check-Page $ApplicationUrl '/WEB-INF/classes/com/hankki/app/map/MapController.class' 404
+    $null=Check-Page $ApplicationUrl '/index' 200
+    $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'
+    $results | ConvertTo-Json | Set-Content -LiteralPath $output -Encoding utf8
+    $results | Format-Table -AutoSize
+} finally { $client.Dispose() }
