@@ -6,13 +6,23 @@ $client.Timeout=[TimeSpan]::FromSeconds(10)
 $results=New-Object System.Collections.Generic.List[object]
 function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains='',[string]$method='GET') {
     $message=New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::new($method),($base+$path))
-    $response=$client.SendAsync($message).GetAwaiter().GetResult()
-    $body=$response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-    $actual=[int]$response.StatusCode
-    $pass=($actual -eq $expected) -and (-not $contains -or $body.Contains($contains))
-    $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
-    if(-not $pass){throw "HTTP check failed: $method $path expected=$expected actual=$actual"}
-    return $body
+    $response=$null
+    try {
+        try { $response=$client.SendAsync($message).GetAwaiter().GetResult() }
+        catch {
+            $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$null;result='FAIL';error='Request failed or exceeded the 10-second limit'})
+            throw "HTTP request failed: $method $path. Ensure Tomcat and Oracle are ready before verification."
+        }
+        $body=$response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        $actual=[int]$response.StatusCode
+        $pass=($actual -eq $expected) -and (-not $contains -or $body.Contains($contains))
+        $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
+        if(-not $pass){throw "HTTP check failed: $method $path expected=$expected actual=$actual"}
+        return $body
+    } finally {
+        if($response){$response.Dispose()}
+        $message.Dispose()
+    }
 }
 try {
     foreach($path in @('/admin/dashboard','/admin/community','/admin/community?page=2','/admin/community?kind=comments','/admin/community/posts/1','/admin/community/comments/1','/admin/suggestions','/admin/suggestions/1','/admin/notices','/admin/notices/new','/admin/reviews','/admin/reviews?page=2','/admin/reviews/1','/admin/reviews/requests','/admin/reviews/requests/1')) {
@@ -28,7 +38,9 @@ try {
     foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
     $null=Check-Page $ApplicationUrl '/WEB-INF/classes/com/hankki/app/map/MapController.class' 404
     $null=Check-Page $ApplicationUrl '/index' 200
+    $results | Format-Table -AutoSize
+} finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'
     $results | ConvertTo-Json | Set-Content -LiteralPath $output -Encoding utf8
-    $results | Format-Table -AutoSize
-} finally { $client.Dispose() }
+    $client.Dispose()
+}

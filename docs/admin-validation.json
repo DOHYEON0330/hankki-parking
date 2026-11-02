@@ -17,8 +17,8 @@
     "sharedDmlExecuted": false
   },
   "http": {
-    "result": "previous run PASS; final reference UI run pending",
-    "checks": 31,
+    "result": "PASS",
+    "checks": 32,
     "failures": 0
   },
   "jsp": {
@@ -29,12 +29,28 @@
   "productionLogin": "BLOCKED",
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "BLOCKED",
-  "remainingDashboardCharts": "NOT TESTED (not implemented)",
-  "desktopBrowser": "PASS: original/reference frame and suggestion geometry; final interaction recheck pending",
+  "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
+  "desktopBrowser": "PASS: reference geometry/colors, menu/search/filter/paging, modal open/Escape/focus return, private suggestion filtering, no console warnings/errors",
   "freshWarIndex": "PASS: HTTP 200, no diagnostic agent, initial startup about 60 seconds",
+  "startupRetry": "First final HTTP run exceeded the 10-second request limit during cold startup; /index returned 200 after readiness and all 32 checks passed on retry",
+  "javascriptSyntax": "PASS",
+  "assetVersionCheck": "PASS: 0 stale JSP asset references",
+  "gitHub": {
+    "account": "DOHYEON0330",
+    "privateRepositoryAccess": "PASS",
+    "push": "PASS",
+    "draftPullRequest": "https://github.com/yohan-02/hankki-parking/pull/1",
+    "base": "dev",
+    "merged": false
+  },
   "htmlReference": {
     "sha256": "bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711",
     "unchanged": true,
+    "viewportPx": [1365, 900],
+    "background": "rgb(244, 246, 249)",
+    "activeMenu": "rgb(47, 111, 237)",
+    "headingPx": 22,
+    "documentHorizontalOverflow": false,
     "sidebarPx": 232,
     "topbarPx": 60,
     "suggestionStatPx": 95.75,

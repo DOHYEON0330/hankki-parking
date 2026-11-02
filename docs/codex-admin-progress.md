@@ -11,7 +11,7 @@
 - Git Credential Manager 2.9.1 브라우저 로그인 성공. 로컬 Git/REST 계정 DOHYEON0330 및 Push 권한 확인.
 - GitHub 연결 플러그인은 여전히 404이므로 정상 로컬 Git 인증과 GitHub REST API를 사용한다. 토큰은 출력/저장하지 않는다.
 - 기존 C:/요구사항_spring/hankki-parking 및 최초 작업 폴더의 미커밋 소스는 보존했다. 새로운 별도 저장소를 생성하지 않았고 동일 저장소의 작업 트리를 사용했다.
-- 현재 Commit/Push/PR: 원본 HTML 기반 UI 통합 체크포인트 검증 후 업로드 준비 중. 최종 시각 비교 후 추가 수정은 별도 커밋한다.
+- Commit/Push 완료. dev 대상 Draft PR #1: https://github.com/yohan-02/hankki-parking/pull/1. 팀원 승인 전 병합 대기.
 
 ## 완료된 코드
 
@@ -32,8 +32,8 @@
 - PASS: H2 Oracle mode에서 실제 MyBatis SQL, 공지 CRUD, 콘텐츠 숨김/복구, 답변 저장, 필터·페이지·비공개 인가·권한 회수/차단/탈퇴, CSRF·서버 작성자, 동시 요청 및 실패 후 rollback.
 - PASS: 실제 팀 Oracle 21, SELECT 25건 + 변경/잠금 SQL PARSE_ONLY 10건 = 35건. 공유 DB DML/DDL 미실행.
 - PASS: Tomcat 9.0.122 실제 WAR 재기동, 진단 에이전트 없이 최초 /index 200(초기 준비 약 60초), 관리자 계약 미설정 503, 정적 자원 200, WEB-INF 직접 접근 404.
-- PASS: 격리된 읽기 전용 fixture의 정상/빈 결과/400/404/POST 405 및 운영 회귀 포함 HTTP 검사 재실행 예정 (신규 디자인 CSS/로고 검사 추가).
-- PASS: Jasper JSP 클래스 27개 컴파일, JavaScript 구문, 운영 WAR에 테스트 fixture/H2/spring-test/JUnit Jupiter 미포함.
+- PASS: 격리된 읽기 전용 fixture의 정상/빈 결과/400/404/POST 405 및 운영 회귀 포함 최종 HTTP 32건. 신규 디자인 CSS/로고 200 포함.
+- PASS: Jasper JSP 클래스 27개 컴파일, JavaScript 구문, 자산 버전 참조 0건 불일치. 운영 WAR에 테스트 fixture/H2/spring-test/JUnit(4/Jupiter) 미포함.
 - PASS: PC 브라우저에서 건의 분할·검색·페이지·댓글 연결·script 문자열 이스케이프, 문서 가로 넘침 없음, 콘솔 오류/경고 0.
 - 사용자가 PC 우선을 지시한 뒤 모바일 작업은 추가하지 않았다. 기존 관리자 전용 반응형 코드는 유지했다. 팀 공통 CSS는 수정하지 않았다.
 
@@ -43,7 +43,7 @@
 - BLOCKED: 실제 로그인 및 격리된 Oracle에서 관리자 CRUD 전체 흐름. 운영/공유 DB에는 테스트 데이터를 만들지 않는다.
 - BLOCKED: 공지/답변 번호 생성 방식과 건의 최대 답변 수·수정·삭제 정책. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 기본값이 아님.
 - BLOCKED: 리뷰 승인/반려 상태 코드, 일반 사용자 숨김·평점 통합. 관리자 원문 편집이나 임의 상태 저장 없음.
-- NOT TESTED: 화면설계서의 추가 대시보드 차트/주차장·API·포인트 분석은 미구현. 통계 수치를 만들지 않음.
+- BLOCKED: 추가 대시보드 차트/주차장·API·포인트 분석은 원본 패널 레이아웃 적용 후 실제 집계 계약 연동 대기. 미확정 수치는 표시하지 않음.
 - 담당 분담은 기존 로컬 관리자 기록/메뉴를 근거로 5개 영역에 한정했다. 개인별 최종 분담은 팀 리뷰에서 확인 필요.
 
 ## 발생·해결한 문제
@@ -55,12 +55,13 @@
 - tblServiceNoticeDto 잘못된 SQL 테이블명 → 실제 tblServiceNotice로 수정, H2 CRUD 및 Oracle SELECT/PARSE 회귀 검사.
 - MyBatis OGNL 한 글자 문자열 비교 오류 → 문자열 비교로 수정, 실제 SQL 실행 재검증.
 - 최초 Tomcat 짧은 연결 대기와 초기 JDBC/JSP 준비 지연 → 초기 연결 1개 준비·30초 연결 대기로 보완, 진단 코드 없이 재기동 후 /index 및 HTTP 회귀 성공. 추가 성능 최적화는 이번 범위 밖.
+- 최종 WAR 재기동 직후 첫 HTTP 검사도 10초 요청 제한 초과 → 실패 기록. 준비 후 /index 200 및 HTTP 32건 재검증 PASS. 검사 스크립트가 실패한 경로/부분 결과도 남기도록 보완.
 
 ## 파일 및 재개 순서
 
 - 상세 파일과 환경변수/설계 경계: admin-integration.md.
 - 기계 판독 검증 요약: admin-validation.json. 원본 로그/화면은 Git 제외 target-admin/.
-- 관련 파일만 선택 Stage → diff/비밀값/충돌 검토 → 개인 브랜치 Commit/Push → dev 대상 Draft PR → 팀 공유문 작성.
+- 구현/캐시 수정 개인 브랜치 Commit·Push와 dev 대상 Draft PR 생성 완료. 최종 검증/팀 공유 기록을 추가 커밋한다. 원본 로그/화면은 target-admin/에 보존한다.
 - 이후 인증·코드·번호/답변 정책과 일반 공개 조회 조건을 팀과 확정하고 어댑터를 연결한다. 격리된 Oracle에서 전체 변경 흐름을 검증한 뒤 리뷰/승인 후 병합한다.
 - dev/main 직접 Push·팀원 브랜치 수정·강제 Push·자동 병합·공유 DB 변경을 하지 않는다.
 
@@ -72,7 +73,7 @@
 - 실측 비교: 원본과 JSP의 사이드바 232, 상단 바 60, 건의 통계 카드 95.75, PC 분할 열 697/360px 일치(1365px 화면).
 - 원본에 없는 기존 공지 기능은 유지하며 공통 스타일만 적용. 다른 담당자의 미연결 메뉴는 원본 위치에 비활성 표시.
 - 대시보드 원본 패널 배치·신청 대기·설정된 미답변·음수 잔액·최근 7일 실제 가입 차트를 추가. 계약 없는 지표/차트는 임의 수치 없이 연동 대기.
-- 최신 Maven 28개 테스트/오류 0, 전체 JSP 27개 컴파일, 실제 Oracle SELECT/PARSE_ONLY 35건 통과. 최종 브라우저/HTTP 결과는 다음 커밋에 갱신 예정.
+- 최종 Maven 28개 테스트/오류 0, JSP 27개 컴파일, 실제 Oracle SELECT/PARSE_ONLY 35건, HTTP 32건 PASS.
 
 ## GitHub 체크포인트
 
@@ -80,4 +81,16 @@
 - Draft PR #1 생성 및 현재 채팅에 연결 완료: https://github.com/yohan-02/hankki-parking/pull/1
 - base=dev, head=feature/admin-dohyun, draft=true. 자동 병합 없음.
 - PC 최종 검사에서 오래된 JS 캐시 문제를 재현하고 자산 내용 해시 버전으로 수정. 모달/입력 제한/Escape/초점 복귀/저장 차단/건의 선택·공개 필터를 실제 브라우저에서 확인.
-- 최종 HTTP/검증 기록과 팀 공유문을 이어서 갱신한 뒤 추가 Push한다.
+- 캐시 수정 커밋 45e701044ec4e4a5c8a242c50a8818f77b3858a0 Push 완료.
+- 최종 브라우저: 모달 열림/닫힘/Escape/초점 복귀, 입력 500자 제한, 저장 비활성, 건의 행 GET 이동, 공개 필터의 비공개 원문 제거 확인. 콘솔 오류/경고 0.
+- source/implemented의 1365px 실측: 232px 사이드바·60px 상단 바·95.75px 카드·697/360px 열·22px 제목·배경/활성색 일치. 가로 넘침 없음.
+- 원본 HTML SHA256 최종 재확인: bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711, 변경 없음.
+- 최종 검증/팀 공유문: admin-validation.json, admin-team-message.md. Push 후 PR 설명을 최종 결과로 갱신하며 Draft 상태를 유지한다.
+
+## 다음 세션에서 이어갈 일
+
+1. 이 작업 트리에서 git status와 origin/dev/feature 최신 상태를 확인한다. 기존 사용자 로컬 사본은 변경하지 않는다.
+2. 팀이 확정한 세션/타입·role_id·건의 코드·번호 및 답변 정책으로 어댑터를 연결한다. 추측값/기본 관리자/권한 우회 금지.
+3. 격리된 Oracle 환경에서 실제 로그인과 변경 전체 흐름을 검증한다. 현재 공유 DB 검증은 읽기/구문 검사까지만 완료했다.
+4. 리뷰 처리/평점·일반 사용자 숨김 조회, 나머지 대시보드 집계를 담당자와 연동한다.
+5. PR #1에서 팀원 리뷰/승인을 받은 후 병합을 검토한다. 자동 병합하지 않는다.

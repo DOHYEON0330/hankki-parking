@@ -83,6 +83,10 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 | PC 브라우저 메뉴·검색·페이지·원문 텍스트·건의 분할 화면 | 검증 결과는 진행 기록 참고 |
 | 운영 로그인 및 실제 Oracle 등록/수정/숨김/답변 전체 흐름 | BLOCKED: 인증·코드·번호/답변 정책 계약 및 격리된 Oracle 테스트 환경 필요 |
 | 리뷰 승인/반려·일반 공개 평점 반영 | BLOCKED: 처리 코드와 일반 사용자 조회 계약 필요 |
-| 설계서의 나머지 대시보드 차트/분석 | NOT TESTED: 미구현. 근거가 없는 수치·이력은 생성하지 않음 |
+| 설계서의 나머지 대시보드 차트/분석 | BLOCKED: 원본 패널 배치 적용, 미확정 집계 연동 대기. 근거가 없는 수치·이력은 생성하지 않음 |
 
 Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑터, 답변 정책, 리뷰 상태/평점 연동을 검토한다. 팀원 리뷰와 승인이 끝나기 전에는 dev에 병합하지 않는다.
+
+최종 결과는 Maven 테스트 28개, Jasper JSP 27개, 실제 Oracle SELECT/PARSE_ONLY 35건, HTTP 32건 모두 PASS다. 원본과 JSP의 1365px PC 화면에서 주요 크기/색상을 실측 비교했고, 모달·Escape·초점 복귀·건의 행 선택·공개 필터를 실제 브라우저로 확인했다. 정적 자산 내용 해시를 URL에 붙여 기존 JS 캐시 문제를 해결했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
+
+Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
