@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%-- asset.jsp와 같은 이유로 여기에도 선언 --%>
+<%-- user-head.jsp와 같은 이유로 여기에도 선언 --%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
@@ -21,7 +21,7 @@
 		<div class="gnb-util">
 			<%-- 업체 신청은 비회원과 일반 회원에게만 (업체 · 관리자 계정은 이미 역할이 있음) --%>
 			<c:if test="${empty sessionScope.auth or sessionScope.auth.role eq 'member'}">
-				<a href="${path}/business/apply" class="util-link">업체 신청</a>
+				<a href="${path}/member/mypage?tab=apply" class="util-link">업체 신청</a>
 			</c:if>
 			<c:choose>
 				<c:when test="${not empty sessionScope.auth}">

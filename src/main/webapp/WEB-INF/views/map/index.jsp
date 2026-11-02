@@ -8,6 +8,7 @@
 <html lang="ko">
 <head>
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
+<link rel="stylesheet" href="${path}/resources/css/map/map.css?v=${ver}">
 </head>
 <%-- 로그인 상태와 주소 값(mode, place)을 화면 스크립트에 넘김. 실제 권한 확인은 서버에서 다시 함 --%>
 <body data-path="${path}"
@@ -55,7 +56,7 @@
 	<section class="map-pane">
 		<div class="map" id="map">
 			<div class="map-layer" id="mapLayer">
-				<%-- 바탕 지도 그림은 main.css의 .map-layer 배경 (resources/img/map-sample.svg) --%>
+				<%-- 바탕 지도 그림은 map.css의 .map-layer 배경 (resources/images/defaults/map-sample.svg) --%>
 				<span class="map-label" style="left:63%;top:54%;">서울숲</span>
 				<span class="map-label" style="left:30%;top:86%;">한강</span>
 				<span class="map-label" style="left:15%;top:28%;">성수역</span>

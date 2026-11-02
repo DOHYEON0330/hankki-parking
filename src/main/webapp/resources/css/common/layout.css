@@ -102,3 +102,59 @@ ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
 .flash { position: fixed; left: 50%; top: calc(var(--gnb-h) + 12px); z-index: 70; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 8px; background: var(--text); color: #fff; font-size: 13px; box-shadow: var(--shadow-float); animation: flash-in .3s ease both, flash-out .4s ease 3.5s forwards; } /* 헤더 아래 가운데에 뜨는 검은 안내 */
 @keyframes flash-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } } /* 나타나는 움직임 */
 @keyframes flash-out { to { opacity: 0; visibility: hidden; } } /* 3.5초 뒤 사라지는 움직임 */
+
+/* ---------- 7. 작은 안내 ---------- */
+.help { font-size: 12px; color: var(--text-weak); } /* 입력칸 아래의 작은 설명 */
+.notice { padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 12px; color: var(--text-sub); margin-top: 12px; } /* 회색 바탕의 안내 상자 */
+.star { color: #f5a623; } /* 별점의 노란 별 */
+.src { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; font-size: 11px; background: var(--muted-soft); color: var(--text-weak); } /* 정보 출처 표시: 회원 */
+.src.owner { background: var(--food-soft); color: var(--food); } /* 정보 출처 표시: 업체 */
+.src.api { background: var(--primary-soft); color: var(--primary); } /* 정보 출처 표시: 공식 */
+.empty { padding: 40px 20px; text-align: center; color: var(--text-weak); } /* 내용이 없을 때의 안내 */
+
+/* ---------- 8. 창(모달): 화면 위에 뜨는 입력 창 ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(16, 24, 40, .45); } /* 창 뒤의 어두운 바탕. 평소에는 숨김 */
+.modal.open { display: grid; } /* open이 붙으면 창을 보여 줌 */
+.dialog { width: 420px; max-width: calc(100% - 32px); background: #fff; border-radius: 12px; box-shadow: var(--shadow-float); } /* 창 본체 */
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); } /* 창의 제목 줄 */
+.dialog-head h3 { font-size: 16px; } /* 창 제목 글자 */
+.dialog-head .x { font-size: 20px; color: var(--text-sub); } /* 창 닫기 버튼 */
+.dialog-body { padding: 16px 18px; } /* 창의 내용 */
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); } /* 창 아래의 버튼 줄 */
+.form-row { margin-bottom: 12px; } /* 창 안의 입력 한 줄 */
+.form-row label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; } /* 입력칸 이름 */
+.form-row textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; } /* 여러 줄 입력칸 */
+.star-input button { font-size: 24px; color: #d6d9de; } /* 별점 고르기: 고르기 전 회색 별 */
+.star-input button.on { color: #f5a623; } /* 별점 고르기: 고른 노란 별 */
+
+/* ---------- 9. 움직임: 움직임 줄이기 설정이면 꺼짐 ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } /* 아래에서 올라오며 나타남 */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } } /* 서서히 나타남 */
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } } /* 살짝 떠오르며 나타남 */
+.btn { transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; } /* 버튼 색이 부드럽게 바뀜 */
+.btn:active { transform: scale(.97); } /* 버튼을 누르면 살짝 눌림 */
+.modal.open { animation: fade-in .2s ease; } /* 창 바탕은 서서히 나타남 */
+.modal.open .dialog { animation: pop-in .25s cubic-bezier(.2, .8, .2, 1); } /* 창은 살짝 떠오름 */
+.sub-wrap > *, .auth-card, .mp-side { animation: fade-up .35s ease both; } /* 화면을 처음 열 때 내용이 나타남 */
+.sub-wrap > :nth-child(2) { animation-delay: .05s; } /* 두 번째 내용은 조금 늦게 */
+.sub-wrap > :nth-child(3) { animation-delay: .1s; } /* 세 번째 내용은 더 늦게 */
+.mp-panel.on { animation: fade-up .3s ease both; } /* 마이페이지 탭을 바꿀 때 */
+.post-list li { animation: fade-up .3s ease both; animation-delay: calc(min(var(--i, 0), 10) * 35ms); } /* 게시글 목록이 차례로 나타남 */
+.post-list a { border-radius: 8px; transition: background .15s; } /* 게시글 줄의 색 변화 */
+.post-list a:hover { background: var(--bg); } /* 게시글 줄에 마우스를 올렸을 때 */
+.cmt-form { animation: fade-in .2s ease; } /* 댓글 입력칸이 나타날 때 */
+.mp-menu button, .sub-tabs button, .board-tabs a, .act-list li { transition: background .15s, color .15s, border-color .15s; } /* 메뉴, 탭의 색 변화 */
+
+@media (prefers-reduced-motion: reduce) { /* 움직임 줄이기 설정이면 모든 움직임을 끔 */
+	*, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 10. 작은 화면의 헤더 ---------- */
+@media (max-width: 1024px) {
+	.gnb { gap: 14px; } /* 간격을 좁힘 */
+	.gnb-menu { display: none; } /* 가운데 메뉴를 숨김 */
+}
+@media (max-width: 640px) {
+	.gnb { padding: 0 16px; } /* 좌우 여백을 줄임 */
+	.user { display: none; } /* 닉네임을 숨김 */
+}

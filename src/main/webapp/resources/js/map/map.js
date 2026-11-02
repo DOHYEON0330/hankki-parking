@@ -42,7 +42,7 @@ const FOODS = [
 // 주차장
 // floor: 업체가 도면을 등록했는지. total은 도면 면수, apiTotal은 공공데이터 면수
 // mode: 업체 현황 입력 방식 - seat(자리별, 도면 필요) / count(빈자리 수) / yesno(있음·없음) / expired(20분 지남) / none(입력 없음)
-// 도면이 없어도 빈자리 수 · 있음·없음은 입력할 수 있음 (F-23-01)
+// 도면이 없어도 빈자리 수 · 있음·없음은 입력할 수 있음 (F-23-03)
 const PARKS = [
 	{ id: 'P-1', name: '성수역 공영주차장', type: '공영', x: 40, y: 38, floor: true, total: 36, apiTotal: 40, mode: 'seat', free: 14, updated: 4,
 	  fee: '5분 250원 · 1일 최대 20,000원', hours: '24시간', tel: '02-2290-0001',
@@ -391,7 +391,7 @@ function floorHtml(colored) {
 		<div class="floor">${rows}<div class="gate"><span>↑ 입구</span><span>출구 ↓</span></div></div>`;
 }
 
-// 도면 등록 여부와 현황 입력 방식을 따로 봄 (F-07-01, F-23-01, F-24)
+// 도면 등록 여부와 현황 입력 방식을 따로 봄 (F-07-01, F-23-03, F-24-02, F-24-03)
 function liveBlock(p) {
 	if (!p.floor) {
 		const now = hasLive(p)
@@ -617,7 +617,7 @@ window.addEventListener('resize', updateFilterNav);
 $('#searchInput').addEventListener('input', renderAll);
 
 // 주소 값으로 첫 화면 정하기
-// /map?mode=park 는 주차장찾기, /map?place=R-1 은 그 시설 상세 (식당 업체의 '매장 페이지 보기'가 이 주소로 옴)
+// /map?mode=park 는 주차장찾기, /map?place=R-1 은 그 시설 상세 (음식점 업체의 '매장 페이지 보기'가 이 주소로 옴)
 const startPlace = document.body.dataset.startPlace;
 const startMode = document.body.dataset.startMode === 'park' ? 'park' : 'food';
 renderFilters();

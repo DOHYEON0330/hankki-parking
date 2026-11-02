@@ -16,7 +16,7 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .list-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; }
 
 .mode-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 12px 16px 10px; padding: 3px; border-radius: 9px; background: var(--bg); }
-/* 고른 탭의 흰 바탕이 옆으로 미끄러짐 (main.js가 .is-park를 붙임) */
+/* 고른 탭의 흰 바탕이 옆으로 미끄러짐 (map.js가 .is-park를 붙임) */
 .mode-tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: #fff; box-shadow: var(--shadow); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .mode-tabs.is-park::before { transform: translateX(100%); }
 .mode-tabs button { position: relative; z-index: 1; height: 36px; border-radius: 7px; font-weight: 700; color: var(--text-sub); transition: color .2s; }
@@ -47,7 +47,6 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .place .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .place .line { font-size: 13px; color: var(--text-sub); margin-top: 3px; }
 .near-mark { color: var(--park); font-weight: 600; }
-.star { color: #f5a623; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 .chip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11px; background: var(--muted-soft); color: var(--text-sub); white-space: nowrap; }
 
@@ -127,9 +126,6 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .info-tbl { width: 100%; border-collapse: collapse; }
 .info-tbl th { width: 78px; padding: 7px 0; text-align: left; vertical-align: top; font-weight: 500; color: var(--text-sub); font-size: 13px; }
 .info-tbl td { padding: 7px 0; font-size: 13px; }
-.src { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; font-size: 11px; background: var(--muted-soft); color: var(--text-weak); }
-.src.owner { background: var(--food-soft); color: var(--food); }
-.src.api { background: var(--primary-soft); color: var(--primary); }
 .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; font-size: 15px; font-weight: 700; }
 .sec-title:first-child { margin-top: 0; }
 .sec-title .sub { font-size: 12px; font-weight: 500; color: var(--text-weak); }
@@ -160,9 +156,6 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .near-item .line { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
 .near-item .go { font-size: 12px; color: var(--primary); font-weight: 600; }
 
-.notice { padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 12px; color: var(--text-sub); margin-top: 12px; }
-.help { font-size: 12px; color: var(--text-weak); }
-.empty { padding: 40px 20px; text-align: center; color: var(--text-weak); }
 
 /* 도면 */
 .floor-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -228,41 +221,23 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .rp-opts button.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .rp-opts input { width: 80px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); }
 
-/* ---------- 모달 ---------- */
-.modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(16, 24, 40, .45); }
-.modal.open { display: grid; }
-.dialog { width: 420px; max-width: calc(100% - 32px); background: #fff; border-radius: 12px; box-shadow: var(--shadow-float); }
-.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-.dialog-head h3 { font-size: 16px; }
-.dialog-head .x { font-size: 20px; color: var(--text-sub); }
-.dialog-body { padding: 16px 18px; }
-.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
-.form-row { margin-bottom: 12px; }
-.form-row label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
-.form-row textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; }
-.star-input button { font-size: 24px; color: #d6d9de; }
-.star-input button.on { color: #f5a623; }
-
 /* ---------- 읽기만 할 수 있을 때 (비회원 · 차단 회원) ---------- */
 .chat-lock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-sub); }
 .write-lock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 12px; color: var(--text-sub); }
 
 /* ==========================================================
-   움직임 (사용자 화면 공통)
+   움직임 (메인 화면)
    내용이 바뀔 때만 짧게 움직임. 움직임 줄이기 설정이면 끔
    ========================================================== */
-@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pin-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
-@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* 버튼 · 칩: 색이 부드럽게 바뀌고 누르면 살짝 눌림 */
-.btn, .filter-row button, .seg button, .radius-bar button, .rp-opts button, .chat-tabs button, .d-tabs button, .floor-tabs button, .area-btn, .map-tools button {
+.filter-row button, .seg button, .radius-bar button, .rp-opts button, .chat-tabs button, .d-tabs button, .floor-tabs button, .area-btn, .map-tools button {
 	transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s;
 }
-.btn:active, .filter-row button:active, .seg button:active, .radius-bar button:active, .rp-opts button:active, .area-btn:active { transform: scale(.97); }
+.filter-row button:active, .seg button:active, .radius-bar button:active, .rp-opts button:active, .area-btn:active { transform: scale(.97); }
 
-/* 메인 목록: 바뀐 목록만 위에서부터 차례로 나타남 (main.js가 .in과 --i를 붙임) */
+/* 메인 목록: 바뀐 목록만 위에서부터 차례로 나타남 (map.js가 .in과 --i를 붙임) */
 .place { transition: background .15s, border-color .15s, transform .15s; }
 .place:hover { transform: translateX(2px); }
 .place.in { animation: fade-up .3s ease both; animation-delay: calc(var(--i, 0) * 30ms); }
@@ -282,25 +257,6 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .msg.new { animation: fade-up .25s ease both; }
 .chat-body { animation: fade-in .2s ease; }
 
-/* 창(모달): 바탕은 서서히, 창은 살짝 떠오름 */
-.modal.open { animation: fade-in .2s ease; }
-.modal.open .dialog { animation: pop-in .25s cubic-bezier(.2, .8, .2, 1); }
-
-/* 다른 사용자 화면: 처음 열 때 내용이 차례로 나타남 */
-.sub-wrap > *, .auth-card, .mp-side { animation: fade-up .35s ease both; }
-.sub-wrap > :nth-child(2) { animation-delay: .05s; }
-.sub-wrap > :nth-child(3) { animation-delay: .1s; }
-.mp-panel.on { animation: fade-up .3s ease both; }
-.post-list li { animation: fade-up .3s ease both; animation-delay: calc(min(var(--i, 0), 10) * 35ms); }
-.post-list a { border-radius: 8px; transition: background .15s; }
-.post-list a:hover { background: var(--bg); }
-.cmt-form { animation: fade-in .2s ease; }
-.mp-menu button, .sub-tabs button, .board-tabs a, .act-list li { transition: background .15s, color .15s, border-color .15s; }
-
-@media (prefers-reduced-motion: reduce) {
-	*, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-}
-
 /* ---------- 반응형 ---------- */
 @media (max-width: 1280px) {
 	.list-pane { width: 300px; }
@@ -308,8 +264,6 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 }
 @media (max-width: 1024px) {
 	body { overflow: auto; }
-	.gnb { gap: 14px; }
-	.gnb-menu { display: none; }
 	.layout { height: auto; flex-direction: column; }
 	.list-pane, .detail-pane { width: 100%; }
 	.list-pane { max-height: 520px; border-right: 0; }
@@ -318,7 +272,5 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 	.chat { position: fixed; top: auto; left: 12px; right: 12px; bottom: 12px; width: auto; height: 70vh; }
 }
 @media (max-width: 640px) {
-	.gnb { padding: 0 16px; }
-	.user { display: none; }
 	.legend, .map-note { display: none; }
 }
