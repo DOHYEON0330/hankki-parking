@@ -13,7 +13,7 @@
 </head>
 <body>
 	<!--  -->
-	<h1>메인페이지 입니다.</h1>
+	<h1>한끼주차</h1>
 	<p>${time}</p>
 	<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 	<script src="https://bit.ly/4cMuheh"></script>

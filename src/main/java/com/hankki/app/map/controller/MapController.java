@@ -1,4 +1,4 @@
-package com.hankki.app.map;
+package com.hankki.app.map.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,7 +14,7 @@ public class MapController {
 
 	private final FacilityService fService;
 	
-	@GetMapping(value = "/index")
+	@GetMapping(value = { "/", "/map", "/index" })
 	public String index(Model model) {
 
 		String time = fService.test();
