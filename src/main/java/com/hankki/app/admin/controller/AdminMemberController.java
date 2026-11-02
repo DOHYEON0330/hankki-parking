@@ -17,7 +17,7 @@ public class AdminMemberController {
 
 	private final AdminMemberService memberService;
 	
-	@GetMapping(value = "/admin/member/list.do")
+	@GetMapping(value = "/admin/member/list")
 	public String list(Model model) {
 		
 		List<AdminMemberDto> list = memberService.findList();

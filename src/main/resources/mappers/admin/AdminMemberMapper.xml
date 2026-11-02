@@ -10,7 +10,7 @@
        		blocked_flag As blockedFlag,
        		withdrawn_flag As withdrawnFlag,
        		point_balance As pointBalance,
-       		created_at AS createdAt
+       		TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt
   		FROM tblMember
  		ORDER BY created_at DESC
     </select>
