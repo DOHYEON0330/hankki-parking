@@ -4,100 +4,7 @@
    한끼주차 - 사용자 메인 (지도 + 목록 + 상세 + 그룹톡)
    색과 글꼴은 서비스 관리자(admin.css)와 같은 토큰을 씀
    ========================================================== */
-
-:root {
-	--primary: #2f6fed;
-	--primary-dark: #1f56c9;
-	--primary-soft: #eaf1fe;
-	--food: #f0742a;
-	--food-soft: #fff1e8;
-	--park: #2b9a66;
-	--park-soft: #e6f6ee;
-
-	--success: #1f9d55;
-	--success-soft: #e5f6ec;
-	--warning: #c27c0e;
-	--warning-soft: #fdf3dc;
-	--danger: #d64545;
-	--danger-soft: #fdeaea;
-	--muted: #6b7280;
-	--muted-soft: #f1f2f4;
-
-	--bg: #f4f6f9;
-	--surface: #ffffff;
-	--border: #e3e6eb;
-	--text: #1f2430;
-	--text-sub: #5b6271;
-	--text-weak: #8b92a0;
-
-	--radius: 10px;
-	--shadow: 0 1px 2px rgba(16, 24, 40, .05);
-	--shadow-float: 0 6px 20px rgba(16, 24, 40, .12);
-	--gnb-h: 60px;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-body {
-	font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
-	font-size: 14px;
-	line-height: 1.5;
-	color: var(--text);
-	background: var(--bg);
-	overflow: hidden;
-}
-a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-input, textarea { font: inherit; color: inherit; }
-ul { list-style: none; }
-.hide { display: none !important; }
-
-/* ---------- 버튼 ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 600; white-space: nowrap; transition: background .15s, border-color .15s; }
-.btn.line { border: 1px solid var(--border); background: var(--surface); }
-.btn.line:hover { border-color: #c9ced6; }
-.btn.primary { background: var(--primary); color: #fff; }
-.btn.primary:hover { background: var(--primary-dark); }
-.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
-.link-btn { font-size: 12px; color: var(--primary); }
-
-/* ---------- 배지 ---------- */
-.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--muted-soft); color: var(--muted); white-space: nowrap; }
-.badge.food { background: var(--food-soft); color: var(--food); }
-.badge.park { background: var(--park-soft); color: var(--park); }
-.badge.success { background: var(--success-soft); color: var(--success); }
-.badge.warning { background: var(--warning-soft); color: var(--warning); }
-.badge.danger { background: var(--danger-soft); color: var(--danger); }
-.badge.info { background: var(--primary-soft); color: var(--primary); }
-
-/* ---------- 헤더 ---------- */
-.gnb {
-	height: var(--gnb-h);
-	display: flex; align-items: center; gap: 28px;
-	padding: 0 24px;
-	background: var(--surface);
-	border-bottom: 1px solid var(--border);
-}
-.logo { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
-.logo-mark { width: 32px; height: 32px; display: block; }
-.logo-text { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
-.logo-text b { color: var(--primary); font-weight: 800; }
-.gnb-menu { display: flex; gap: 4px; flex: 1; }
-.gnb-menu a { position: relative; padding: 8px 14px; font-size: 15px; font-weight: 600; color: var(--text-sub); border-radius: 8px; white-space: nowrap; }
-.gnb-menu a:hover { background: var(--bg); color: var(--text); }
-.gnb-menu a { transition: background .15s, color .15s; }
-.gnb-menu a.on { color: var(--primary); }
-/* 메뉴 밑줄: 가운데에서 양옆으로 펼쳐짐 */
-.gnb-menu a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -11px; height: 2px; background: var(--primary); transform: scaleX(0); transition: transform .22s ease, opacity .22s ease; opacity: 0; }
-.gnb-menu a.on::after { transform: scaleX(1); opacity: 1; }
-.gnb-menu a:not(.on):hover::after { transform: scaleX(1); opacity: .35; }
-.gnb-util .util-link { font-size: 13px; font-weight: 600; color: var(--text-sub); white-space: nowrap; transition: color .15s; }
-.gnb-util .util-link:hover { color: var(--primary); }
-@media (max-width: 640px) { .gnb-util .util-link { display: none; } }
-.gnb-util { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.user { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-sub); }
-.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
-
+body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록과 상세 안에서만 스크롤 */
 /* ---------- 레이아웃 ---------- */
 .layout { position: relative; height: calc(100vh - var(--gnb-h)); display: flex; }
 
@@ -335,12 +242,6 @@ ul { list-style: none; }
 .form-row textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; }
 .star-input button { font-size: 24px; color: #d6d9de; }
 .star-input button.on { color: #f5a623; }
-
-/* ---------- 공통 헤더 · 처리 결과 알림 (inc/header.jsp) ---------- */
-.gnb-util .btn.on { border-color: var(--primary); color: var(--primary); }
-.flash { position: fixed; left: 50%; top: calc(var(--gnb-h) + 12px); z-index: 70; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 8px; background: var(--text); color: #fff; font-size: 13px; box-shadow: var(--shadow-float); animation: flash-in .3s ease both, flash-out .4s ease 3.5s forwards; }
-@keyframes flash-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes flash-out { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- 읽기만 할 수 있을 때 (비회원 · 차단 회원) ---------- */
 .chat-lock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-sub); }

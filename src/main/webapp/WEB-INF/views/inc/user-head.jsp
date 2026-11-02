@@ -14,4 +14,5 @@
 	<title>${fn:escapeXml(pageTitle)} | 한끼주차</title>
 	<link rel="icon" href="${path}/resources/images/logo/logo-mark.svg">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+	<link rel="stylesheet" href="${path}/resources/css/common/layout.css?v=${ver}">
 	<link rel="stylesheet" href="${path}/resources/css/map/map.css?v=${ver}">
