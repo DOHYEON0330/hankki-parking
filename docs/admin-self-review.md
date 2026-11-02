@@ -2,6 +2,8 @@
 
 2026-11-02, 검토 시작 head `caab82e453914718cd334b3fbace2ae1e91549f1`, base dev `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`. 기준 PR의 109개 변경 파일을 대상으로 인증·인가/서비스·MyBatis SQL·DTO·JSP/JS/CSS·Spring XML·의존성·테스트/실행 도구·문서의 변경과 연결 관계를 검토했다. dev와 다른 담당자 브랜치는 변경/병합하지 않았다.
 
+아래 수정과 테스트가 반영된 애플리케이션 기준 커밋은 `f42aa111799b247268ef6af10e17129ea6d70907`이다. 이후 최종 인수인계 변경은 문서에 한정한다. 테스트 수치는 이 PC의 해당 코드 검증 결과이며 다른 PC에서 재실행한 결과가 아니다. 다른 PC 실행 명령과 실제 Oracle 미검증 범위는 [최종 인수인계](handoff/admin-handoff.md)를 참고한다.
+
 ## 발견 및 수정
 
 1. **P2 — Oracle BYTE 길이와 문자 수 검증 불일치.** 실제 팀 DB는 AL32UTF8이며 `tblServiceNotice.title`은 VARCHAR2(200 BYTE), `tblPost.hidden_reason`은 VARCHAR2(500 BYTE)다. 기존 검증은 각각 200/500글자를 허용해 한글·이모지가 Oracle 저장 제한을 초과할 수 있었다. 저장할 문자열의 유효 UTF-16 및 UTF-8 바이트 길이를 서버에서 검사하고 안내를 수정했다. 자동 절삭이나 DB 스키마 변경은 하지 않는다. 한글 67자 제목/167자 사유는 거부, 정확히 200/500바이트의 혼합 문자열은 허용한다.

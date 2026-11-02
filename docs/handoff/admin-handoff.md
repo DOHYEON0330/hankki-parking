@@ -2,6 +2,8 @@
 
 작성일: 2026-11-02 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
+최종 인수인계 검증의 애플리케이션 기준은 **f42aa111799b247268ef6af10e17129ea6d70907**이다. 이 검증에서 애플리케이션·SQL·설정·테스트 코드는 수정하지 않는다. 아래 PASS는 이 PC에서 확인한 기준 코드의 결과다. 새 PC 검증과 미확정 계약의 개발은 별도 작업이며 완료했다고 간주하지 않는다.
+
 ## Git과 작업 폴더
 
 - 저장소: https://github.com/yohan-02/hankki-parking (Private)
@@ -10,7 +12,8 @@
 - Draft PR #1: https://github.com/yohan-02/hankki-parking/pull/1. 팀 승인 전 병합 금지.
 - 실제 작업 트리: C:/Users/user/Documents/ChatGPT/spring_project/.codex-tmp/hankki-admin-worktree. 원본 C:/요구사항_spring/hankki-parking 및 처음 작업 폴더의 미커밋 자료는 보존한다.
 - 이번 재개 시 fetch 후 원격 개인 head는 caab82e였고 로컬과 같았다. 최신 배포 커밋은 git log/원격 head/PR에서 확인한다. 별도 신규 저장소를 만들지 않는다.
-- 새로 관찰한 origin/feature/main-member-yohan은 지도 Controller/메인 JSP 변경만 포함했다. 다른 담당자 브랜치를 임의 병합하거나 로그인 계약으로 해석하지 않았다.
+- 최종 인수인계 검증 시작 시 로컬/원격 개인 head는 모두 f42aa111799b247268ef6af10e17129ea6d70907, 앞섬/뒤처짐은 0/0, 작업 트리는 깨끗했다. CLAUDE.md, 이 문서, docs/admin-self-review.md의 로컬/원격 Git blob도 각각 일치했다. 문서 보완 후 최신 문서 커밋은 원격 브랜치/PR head로 확인한다.
+- 이전 리뷰에서 다른 담당자 브랜치의 지도 변경을 참고했으나 그 원격 브랜치도 계속 갱신된다. 과거 관찰을 현재 전체 기능/로그인 계약의 확정 근거로 사용하지 않는다. 이번 인수인계에서는 다른 담당자 브랜치를 병합하지 않고 현재 개인 브랜치와 origin/dev를 검사한다.
 
 ## 구현과 계약
 
@@ -24,23 +27,190 @@
 
 C:/요구사항_spring/hankki-all.html은 최우선 PC 디자인 원본이며 변경 금지다. SHA256은 bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711. 관리자 JSP와 전용 CSS/JS로 이식했다. iframe/가상 로그인/고정 예시 통계를 운영 코드에 넣지 않는다. 모바일 전용 개발은 하지 않는다. 자산 변경 후 tools/Update-AdminAssetVersions.ps1을 실행하고 -Check로 검사한다.
 
+**다른 PC에서의 필요 여부:** Git에 이식된 JSP/CSS/JS/로고만으로 빌드·테스트·서비스 실행이 가능하다. 원본 HTML을 런타임에 읽거나 iframe으로 불러오지 않는다. 소스의 원본 파일명 언급은 CSS 출처 주석뿐이다. 다만 디자인을 추가 수정하거나 원본과 시각 비교하려면 원본 HTML도 전달받아야 한다. Pretendard는 CDN으로 읽으므로 폰트 온라인 접근 여부에 따라 시각 비교에 차이가 있을 수 있다.
+
+원본 HTML은 **원격 Git에 포함돼 있지 않다**. 현재 파일 크기는 1,390,406바이트이며 위 SHA256과 일치한다. 저장소 Clone만으로 원본 자료가 전달되지 않는다. 이번 검증에서 원본을 Git/외부 서비스에 업로드하지 않았다.
+
+전달 절차:
+
+1. 자료 보유자가 원본 파일 한 개를 복사하거나 ZIP으로 묶어 팀의 승인된 비공개 파일 공유 경로로 전달한다. 원본을 이동/수정/삭제하지 않는다. 문서 본문에 붙여넣고 다시 저장하면 바이트가 달라질 수 있으므로 파일로 전달한다.
+2. 수신자는 예를 들어 C:/요구사항_spring/hankki-all.html에 풀거나 별도 자료 폴더에 둔다. 파일을 공개 호스팅하거나 프로젝트의 webapp/resources에 넣지 않는다. 저장소의 인증 정보·.git·target-admin·IDE Workspace·개인 Maven 설정을 자료 ZIP에 포함하지 않는다.
+3. 수신 후 다음 해시를 확인한다. 다르면 원본을 변경해 맞추지 말고 보유자에게 같은 원본을 요청한다.
+
+```powershell
+$hankkiDesignFile = 'C:\요구사항_spring\hankki-all.html' # 수신한 실제 절대 경로
+$hankkiDesignHash = 'bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711'
+if ((Get-FileHash -LiteralPath $hankkiDesignFile -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hankkiDesignHash) {
+    throw '디자인 원본이 검증한 파일과 다릅니다.'
+}
+```
+
+보유자가 ZIP을 만들 때는 기존 전달 폴더에 아래처럼 파일 한 개만 복사해 압축할 수 있다. 기존 ZIP을 덮어쓰는 -Force는 사용하지 않는다. 실제 전달/공유 권한은 자료 보유자가 관리한다.
+
+```powershell
+Compress-Archive -LiteralPath 'C:\요구사항_spring\hankki-all.html' -DestinationPath 'C:\handoff\hankki-admin-design.zip'
+```
+
+Python 3가 설치돼 있다면 선택적으로 `python tools/Serve-AdminReference.py --file "C:\요구사항_spring\hankki-all.html" --port 8097`을 실행하고 http://127.0.0.1:8097/reference.html에서 원본을 비교한다. 다른 자료 경로라면 --file 값만 바꾼다. 8097 원본 비교 서버도 실제 서비스/로그인이 아니다. Python과 원본 파일은 Maven 빌드·8095/8096 실행의 필수 조건이 아니다.
+
 ## 실행 환경과 명령
 
 Java 11.0.32.1 / Maven wrapper 3.9.11 / Spring MVC 5.3.39 / Tomcat 9.0.122 / Oracle 21. JAVA_HOME 21인 시스템 설정은 그대로 두고 빌드 프로세스에서만 JDK 11을 사용한다.
 
+### 다른 PC의 준비물
+
+아래는 **Windows + PowerShell 7** 기준 절차다. Windows용 Start/Verify 스크립트는 Get-CimInstance/Get-NetTCPConnection/Start-Process와 Windows 경로를 사용한다. WSL/macOS/Linux에서 같은 스크립트가 동작한다고 검증하지 않았다. 다른 OS의 Maven 명령은 `./mvnw -Padmin-validation package`이지만 해당 PC의 실행/배포 검증은 별도로 해야 한다.
+
+| 준비물 | 필요한 범위 |
+| --- | --- |
+| Git + 본인 GitHub 계정의 Private 저장소 읽기/Push 권한 | Clone/fetch 및 개인 브랜치 협업. 다른 사람의 토큰/계정을 복사하지 않음 |
+| JDK 11 (java와 javac 포함) | 빌드·테스트·두 Tomcat 실행. JAVA_HOME과 PATH가 같은 JDK여야 함 |
+| PowerShell 7 | 아래 Windows 실행/검증 스크립트 |
+| Tomcat 9 | javax.servlet 기반 프로젝트. 검증 버전 9.0.122. 기존 프로젝트를 Tomcat 10/Jakarta로 바꾸지 않음 |
+| Maven wrapper와 의존성 다운로드 경로 | 별도 전역 Maven은 필수 아님. 최초 Maven 3.9.11/의존성 다운로드를 위한 인터넷·조직 프록시 설정 필요 |
+| Oracle 접속 경로·계정·현재 스키마 계약 | 8095의 실제 DB 업무. Maven/H2 테스트와 8096에는 불필요 |
+| Apache Ant의 lib/ant.jar와 lib/ant-launcher.jar | 선택적 전체 Jasper 사전 컴파일. STS3 번들의 Ant 경로도 가능 |
+| VS Code/STS3/Chrome/SQL Developer | 개발/화면 확인 도구. CLI 빌드의 필수 프로그램은 아님 |
+
+본 PC의 C:/dev, C:/Users/user, JDK/STS 경로를 다른 PC에 그대로 가정하지 않는다. Git Clone으로 .settings, target-admin, 테스트 classpath 파일, 로그·스크린샷과 실행 PID가 전달되지 않는다. 새 PC에서는 로컬 경로와 산출물을 다시 만든다. 기존 실행 파일/Workspace/런타임 폴더 전체를 복제하지 않는다.
+
+### 1. Git checkout
+
+아직 저장소가 없는 PC에서만, 사용할 상위 폴더에서 실행한다. 계정 권한이 없다면 정상 Git Credential Manager/팀 접근 권한을 먼저 확보한다. 비밀번호·토큰을 채팅/명령줄/URL에 넣지 않는다.
+
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
+git clone https://github.com/yohan-02/hankki-parking.git
+Set-Location hankki-parking
+git fetch origin
+git switch --track origin/feature/admin-dohyun
+git status --short
+git rev-parse HEAD origin/feature/admin-dohyun
+```
+
+기존 저장소가 있다면 그 폴더에서 아래 절차로 확인한다. 로컬 수정이나 브랜치 분기가 있으면 보존·검토하고 중단하며 reset/clean/강제 Push/자동 stash로 숨기지 않는다. dev에는 체크아웃해 작업하지 않는다.
+
+```powershell
+if (git status --porcelain) { throw '기존 변경을 먼저 보존하고 검토하세요.' }
+git fetch origin
+git switch feature/admin-dohyun
+git merge --ff-only origin/feature/admin-dohyun
+git status --short
+git rev-parse HEAD origin/feature/admin-dohyun
+```
+
+기존 저장소에 개인 로컬 브랜치가 아직 없다면 switch 한 줄만 `git switch --track origin/feature/admin-dohyun`으로 바꾼다. ff-only 실패를 강제 덮어쓰기로 해결하지 않는다. CLAUDE.md, 이 문서, ../admin-self-review.md를 읽고 현재 코드·원격 head를 확인한다.
+
+### 2. JDK 경로와 DB 없는 빌드
+
+예시 경로는 **각 PC의 실제 설치 경로로 바꾼다**. 두 서버 실행 스크립트와 Jasper는 JAVA_HOME만이 아니라 PATH의 java를 선택하므로 둘을 같이 맞춘다. 시스템 전역 설정은 바꿀 필요가 없다.
+
+```powershell
+$hankkiJdkHome = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
+$hankkiTomcatHome = 'C:\dev\apache-tomcat-9.0.122'
+$env:JAVA_HOME = $hankkiJdkHome
+$env:Path = (Join-Path $hankkiJdkHome 'bin') + ';' + $env:Path
+java -version
+javac -version
+.\mvnw.cmd -v
 .\mvnw.cmd -Padmin-validation package
-.\tools\Verify-AdminJsp.ps1
-.\tools\Start-AdminServer.ps1 -NoBuild
-.\tools\Start-AdminUiPreview.ps1
+if ($LASTEXITCODE -ne 0) { throw '빌드/테스트 실패. 로그를 확인하세요.' }
+```
+
+기준 코드의 예상 JUnit 결과는 33개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
+
+### 3. 읽기 전용 관리자 미리보기만 실행 (Oracle 불필요)
+
+위 JDK/PATH 설정이 된 PowerShell에서 실행한다. 이 단계에 실제 Oracle/관리자 환경변수를 추가할 필요가 없다.
+
+```powershell
+.\tools\Start-AdminUiPreview.ps1 -TomcatHome $hankkiTomcatHome
+```
+
+http://127.0.0.1:8096/admin-fixture/admin/dashboard와 메뉴 링크로 확인한다. 스크립트는 test-compile/테스트 의존성 classpath를 만들고 테스트 소스의 H2 fixture servlet을 별도 Tomcat에 올린다. 등록/변경 버튼은 비활성이며 POST/PUT/DELETE는 405다. 서버가 이미 있으면 재사용하고 다시 실행하지 않는다. JavaScript 모달 열기·취소와 GET 검색/페이지 이동은 확인할 수 있다.
+
+### 4. 실제 Oracle 설정 및 읽기/구문 검사
+
+HANKKI_DB_URL / HANKKI_DB_USERNAME / HANKKI_DB_PASSWORD는 승인된 로컬 실행 환경에만 설정한다. 비밀번호를 채팅·로그·Git에 넣지 않는다. Oracle 도구 Check-AdminDatabase.java / Check-AdminQueries.java도 같은 변수명을 사용한다. 공유 DB에는 SELECT 및 DBMS_SQL.PARSE만 수행했으며 테스트 데이터를 만들지 않았다. 실제 Oracle 문자셋 AL32UTF8, 공지 제목 200 BYTE/게시글 사유 500 BYTE를 확인해 서버 바이트 길이 검증에 반영했다.
+
+DB 담당자에게 현재 서버/포트/서비스명, 스키마 계정과 승인된 접속 권한을 받는다. 내부망 서버라면 해당 PC에서 승인된 네트워크 경로에 접근할 수 있어야 한다. localhost는 접속하는 자기 PC이므로 다른 PC의 Oracle을 자동 가리키지 않는다. 현재 DB와 첨부 DDL의 역할 컬럼이 달라, 임의로 DDL/테스트 데이터/시퀀스/관리자를 생성하면 안 된다.
+
+실제 서버를 실행할 **같은 PowerShell 프로세스**에서 설정한다. URL 형식은 jdbc:oracle:thin:@서버:포트/서비스명이다. 값은 팀에서 확인한 것을 입력하고 예시 호스트·계정이나 과거 Git 비밀번호를 사용하지 않는다.
+
+```powershell
+$env:HANKKI_DB_URL = Read-Host '승인된 Oracle JDBC URL'
+$env:HANKKI_DB_USERNAME = Read-Host '승인된 Oracle 계정'
+$hankkiDbSecret = Read-Host 'Oracle 비밀번호' -AsSecureString
+try {
+    $env:HANKKI_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $hankkiDbSecret).Password
+} finally {
+    Remove-Variable hankkiDbSecret
+}
+```
+
+이 값은 현재 셸/새 Java 자식이 사용하는 실행 환경이다. `.env`를 만들기만 해서는 Spring Legacy 설정이 읽지 않는다. 이미 실행 중인 IDE/서버에도 새 값이 자동 전파되지 않는다. 환경변수 전체 출력·비밀번호 하드코딩·비밀번호가 담긴 IDE launch 파일 커밋은 하지 않는다. 작업 셸 사용이 끝나면 `Remove-Item Env:HANKKI_DB_PASSWORD -ErrorAction SilentlyContinue`로 셸의 비밀번호 값을 제거할 수 있다(기동한 서버 프로세스의 값은 별도).
+
+선택적 DB 검사 명령이다. 저장소 루트, 앞 단계 JDK/PATH, 승인된 HANKKI_DB_* 설정이 필요하다. 결과는 SELECT와 SQL 구문 검사이며 변경 성공 검사가 아니다.
+
+```powershell
+.\mvnw.cmd -q -Padmin-validation test-compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath '-Dmdep.outputFile=target-admin/test-classpath.txt' '-DincludeScope=test'
+if ($LASTEXITCODE -ne 0) { throw '검사용 classpath 준비 실패' }
+$hankkiOracleClasses = Join-Path (Get-Location) 'target-admin\oracle-checks'
+New-Item -ItemType Directory -Path $hankkiOracleClasses -Force | Out-Null
+$hankkiCheckCp = 'target-admin\classes;' + (Get-Content target-admin/test-classpath.txt -Raw).Trim()
+& "$env:JAVA_HOME\bin\javac.exe" -encoding UTF-8 -cp $hankkiCheckCp -d $hankkiOracleClasses tools/Check-AdminDatabase.java tools/Check-AdminQueries.java
+if ($LASTEXITCODE -ne 0) { throw 'DB 검사 도구 컴파일 실패' }
+& "$env:JAVA_HOME\bin\java.exe" -cp "$hankkiCheckCp;$hankkiOracleClasses" CheckAdminDatabase
+if ($LASTEXITCODE -ne 0) { throw 'DB 접속/메타데이터 검사 실패' }
+& "$env:JAVA_HOME\bin\java.exe" -cp "$hankkiCheckCp;$hankkiOracleClasses" CheckAdminQueries
+if ($LASTEXITCODE -ne 0) { throw 'DB SQL 검사 실패' }
+```
+
+첫 도구의 CONNECTED는 기본 접속과 일부 메타데이터 조회다. 그 출력만으로 관리자 전체 스키마가 검증됐다고 판단하지 않는다. 두 번째 도구의 기준 결과는 SELECT 60건/PARSE_ONLY 12건이다. 테이블·컬럼·문자셋/길이·DBMS_SQL 권한 등이 다르면 오류 코드를 DB 담당자와 확인한다. 이 문서에는 DB 권한 부여/DDL/DML 명령이 없으며 공유 DB에서 변경 전체 흐름을 시험하지 않는다.
+
+### 5. 실제 WAR 서비스 실행과 Tomcat 설정
+
+앞 단계에서 빌드한 WAR와 승인된 Oracle 환경변수를 사용한다. 관리자 인증·정책 변수는 미확정이면 설정하지 않는다.
+
+```powershell
+.\tools\Start-AdminServer.ps1 -TomcatHome $hankkiTomcatHome -NoBuild
+```
+
+| 설정 | 8095 실제 서비스 | 8096 미리보기 |
+| --- | --- | --- |
+| CATALINA_HOME | 지정한 Tomcat 9 설치 폴더 | 같은 설치 폴더 가능 |
+| CATALINA_BASE | 저장소/target-admin/tomcat | 저장소/target-admin/fixture-tomcat |
+| 배포물/Context | webapps/hankki.war, /hankki | 별도 webapps/admin-fixture, /admin-fixture |
+| 바인딩 | 127.0.0.1:8095 | 127.0.0.1:8096 |
+| Spring/DB | 실제 web.xml/root/servlet/security와 Oracle | 테스트 fixture servlet + 격리된 H2 |
+| 로그/PID | 해당 base의 logs/stdout.log, stderr.log, server.pid | 해당 base의 같은 파일명 |
+
+스크립트가 설치 폴더를 바꾸지 않고 전용 base의 conf/server.xml, context.xml, web.xml과 배포물을 구성한다. 기존 서버가 정상 실행 중이면 재사용한다. `-NoBuild`는 WAR가 이미 필요하다. 생략하면 스크립트가 Maven package를 실행한다. 다른 프로젝트 서버/사용 중인 포트를 임의 종료하지 않는다. 변경 배포가 꼭 필요할 때만 해당 프로젝트의 Start 스크립트에 `-Stop`을 주어 기록된 PID와 catalina.base가 맞는 서버를 중지한 뒤 다시 실행한다.
+
+원본 Windows web.xml에는 C:/code/spring/temp multipart 임시 경로가 있다. 관리자 현재 기능은 파일 업로드를 사용하지 않는다. 다른 담당자의 업로드를 실행할 경우 해당 경로/권한을 확인하며 공통 web.xml을 임의 수정하지 않는다. STS에서 같은 WAR를 중복 기동하지 않는다. 다른 OS의 수동 Tomcat 배포는 이 Windows 스크립트의 base/Context/루프백 설정과 별도로 검증해야 한다.
+
+Tomcat 시작 로그가 나와도 Oracle/JSP가 바로 준비됐다고 단정하지 않는다. 이 PC에서 첫 준비에 약 60초가 걸린 사례가 있다. 실제 `/hankki/index`의 DB 조회 200을 확인한다. Oracle이 미설정/접속 불가라면 서버 프로세스만 떠 있어도 해당 조회는 실패할 수 있다.
+
+### 6. 렌더링·HTTP·로그 검증
+
+전체 JSP 사전 컴파일은 선택 사항이다. 이 PC의 Ant 자동 발견은 특정 STS 경로를 사용하므로 다른 PC에서는 실제 Ant 폴더를 명시한다. 폴더 아래 lib/ant.jar와 lib/ant-launcher.jar가 필요하다.
+
+```powershell
+$hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더로 변경
+.\tools\Verify-AdminJsp.ps1 -TomcatHome $hankkiTomcatHome -AntHome $hankkiAntHome
+.\tools\Update-AdminAssetVersions.ps1 -Check
+# 두 서버가 이미 떠 있고 Oracle 조회가 준비된 상태에서:
+(Invoke-WebRequest 'http://127.0.0.1:8095/hankki/index' -TimeoutSec 60).StatusCode
 .\tools\Verify-AdminHttp.ps1
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HANKKI_DB_URL / HANKKI_DB_USERNAME / HANKKI_DB_PASSWORD는 승인된 로컬 실행 환경에만 설정한다. 비밀번호를 채팅·로그·Git에 넣지 않는다. Oracle 도구 Check-AdminDatabase.java / Check-AdminQueries.java도 같은 변수명을 사용한다. 공유 DB에는 SELECT 및 DBMS_SQL.PARSE만 수행했으며 테스트 데이터를 만들지 않았다. 실제 Oracle 문자셋 AL32UTF8, 공지 제목 200 BYTE/게시글 사유 500 BYTE를 확인해 서버 바이트 길이 검증에 반영했다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 32건을 검사한다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+
+JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
 ## 실제 접속 URL과 GUI 상태
+
+**8095와 8096은 인증·데이터·저장 경로가 서로 다르다.** 8096이 정상 표시돼도 실제 Oracle/관리자 로그인/쓰기가 동작한다는 뜻이 아니다. fixture의 테스트 회원번호·role_id·세션 키를 8095 설정에 복사하지 않는다. 테스트 fixture 디렉터리를 실제 서비스로 배포하지 않는다.
 
 | URL | 확인한 상태 |
 | --- | --- |
@@ -57,6 +227,10 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
+검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 인수인계 검증에서는 f42aa11의 기존 테스트 XML 33개/실패 0/오류 0과 원격 요약을 대조했고, 문서만 바꾸므로 애플리케이션 테스트를 새로 실행한 것으로 표시하지 않는다.
+
+이번 문서 검증에서 현재 실행 중인 서버에만 별도로 4건을 재확인했다: 실제 /index GET 200, 실제 관리자 GET 503(세션 계약 미설정 안내), fixture 대시보드 GET 200(화면 미리보기 표시), fixture 공지 POST 405. 기존 전체 HTTP 32건 재실행이나 새 PC 검증과 구분한다.
+
 - PASS: Maven package / JUnit 33개, 실패/오류 0; 실제 XML 컨텍스트+기존 보안 필터와 /index 회귀 포함.
 - PASS: 실제 Oracle SELECT 60건 + 변경/잠금 SQL 구문 검사 12건 = 72건. DML/DDL 실행 없음.
 - PASS: Jasper JSP 클래스 27개, HTTP 32건, 테스트 전용 WAR 산출물 제외, Chrome 메뉴별 콘솔 경고/오류 없음.
@@ -64,6 +238,25 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 - 수정: Oracle BYTE 길이 불일치, 인증 오류의 거짓 DB 경고, 진단 변수명과 SQL 분기 검증 보완. 상세는 ../admin-self-review.md.
 - 실패 이력: 수정 전 길이 검증 회귀 3건 실패를 재현했고 수정 후 통과. 재기동 직후 10초 HTTP 제한 실패는 준비 후 /index 200 및 전체 검사 통과로 확인했다.
 - BLOCKED: 실제 관리자 로그인과 격리된 Oracle 변경 전체 흐름. 현재 PASS를 운영 인증/Oracle CRUD 성공으로 확대 해석하지 않는다.
+- NOT TESTED: 다른 PC/다른 OS의 설치·실행, 그 PC의 Oracle 연결·데이터 변경. 위 명령은 현재 스크립트·설정에 맞춰 정리한 절차이며 새 PC에서 이미 실행한 결과가 아니다.
+
+| 미완료 항목 | 현재 차단과 다음 조건 |
+| --- | --- |
+| 관리자 로그인 세션 키/실제 타입, ADMIN_SERVICE_ROLE_ID | 미설정 기본 상태에서 관리자 경로 503. 합의된 서버 세션 양수 Long 어댑터/현재 회원·역할 검사 유지. 실제 타입이 다르면 로그인 담당자와 어댑터 계약 검토 |
+| ADMIN_SUGGESTION_TYPE | 미설정 시 건의 조회/답변 503. 추측 코드 사용 금지 |
+| 공지 ID 생성 ADMIN_NOTICE_ID_MODE | 신규 공지 등록 503. 기존 자료 수정/숨김은 별도의 인증·CSRF·revision 검사 필요. 번호 생성기 미설정이 모든 기존 공지 작업의 차단을 뜻하지는 않음 |
+| 답변 ID/ADMIN_SUGGESTION_REPLY_MODE | 답변 등록 503. RANDOM_LONG/SINGLE_ACTIVE는 팀이 명시적으로 선택할 제안이며 기본값 아님 |
+| 리뷰 승인/반려·숨김/평점 | 변경 UI 비활성, 실제 처리 API/공개 평점 계약 미연동 |
+| 일반 사용자 숨김 조회·추가 대시보드 집계 | 담당자 연동 대기. 원문/근거 없는 수치 생성 금지 |
+| Oracle 변경 E2E | 격리된 Oracle와 실제 로그인 계약 확정 후 별도 검증. H2 CRUD/Oracle PARSE PASS로 대체할 수 없음 |
+
+## 최종 Git 인수인계 확인
+
+2026-11-02 시작 시 확인: 개인 브랜치/원격 f42aa11 일치, 필수 3문서 원격 존재 및 blob 일치. 기준 origin/dev는 24b09bcd8983d615523ed9fd25eaf51b93fc08f4다. 최종 문서 Commit/Push 후 다시 fetch하여 원격 개인 head, 필수 파일 내용과 PR head/Draft 상태를 확인한다. 최종 커밋 해시는 이 문서 자체에 순환 기록하지 않고 PR/`git rev-parse HEAD`와 최종 전달 메시지로 제공한다.
+
+충돌 점검 명령은 `git merge-tree --write-tree HEAD origin/dev`다. 종료 코드 0은 **현재 두 커밋의 Git 텍스트 병합 충돌이 없다는 의미**이며, 실제 병합·기능 통합 승인·미확정 계약 완료를 뜻하지 않는다. dev에는 merge/commit/push하지 않는다. 최종 확인 기록은 docs/codex-admin-progress.md에도 남긴다.
+
+이번 문서 검증 중 fetch한 origin/dev는 위 24b09bc였고 기준 코드와의 merge-tree 종료 코드는 0으로 충돌이 없었다. 문서 Commit 후 새 HEAD에서도 다시 점검하고 최종 전달 결과에 기록한다. 인수인계 PowerShell 예제 10개는 실행하지 않고 PowerShell Parser로 구문 검사를 통과했다. 다른 PC 설치/Oracle 접속 성공을 그 구문 검사로 보증하지 않는다.
 
 ## 다음 우선순위
 
@@ -72,3 +265,5 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 3. 공지/답변 번호 및 답변 정책을 확정하고 격리된 Oracle에서 로그인·등록·수정·숨김·답변 전체 흐름을 검증한다.
 4. 담당자와 리뷰 상태/평점·일반 사용자 숨김 조회 및 대시보드 집계를 연동한다. 공통 설정/다른 팀원 기능을 임의 수정하지 않는다.
 5. 개인 브랜치 Commit/Push 및 Draft PR 검토를 계속한다. 팀원 리뷰·명시적 승인 전 dev에 병합하지 않는다.
+
+위 항목은 **향후 개발을 명시적으로 요청받은 세션**의 우선순위다. 이번 최종 인수인계 검증 세션은 문서 Commit/Push·원격 검증과 전달 문구 작성 후 종료하고 새 기능 개발을 시작하지 않는다. 다음 담당자가 사용할 복사 가능한 시작 문구는 [claude-start-prompt.md](claude-start-prompt.md)에 있다.

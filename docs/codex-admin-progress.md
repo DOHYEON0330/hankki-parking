@@ -110,3 +110,15 @@
 - Oracle SQL Developer 시작 페이지를 열었고 비밀번호 입력/계정 임의 변경은 하지 않았다. 실제 연결 검증은 기존 승인 설정의 JDBC 읽기 전용 검사다.
 - IDE가 만든 추적 target 산출물은 소스 커밋에 포함하지 않는다. 신규 소스/테스트/검증 기록만 개인 브랜치에 Commit/Push하고 PR #1은 Draft를 유지한다.
 - 미확정 세션/role_id/건의 코드/번호·답변 정책, 리뷰 처리/평점과 일부 집계는 차단/연동 대기다. 실제 Oracle 변경 E2E는 BLOCKED. dev 직접 Commit/Push/병합 없음.
+
+## 최종 인수인계 검증 (2026-11-02)
+
+- 시작 시 feature/admin-dohyun의 로컬/원격 head f42aa111799b247268ef6af10e17129ea6d70907 일치(0/0), 작업 트리 깨끗함. 필수 CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-self-review.md는 모두 원격 Git blob까지 일치했다.
+- 애플리케이션·SQL·환경 설정·테스트·실행 도구는 f42aa11에서 변경하지 않았다. 기존 테스트 XML 33개/실패 0/오류 0 및 원격 검증 요약을 대조했다. 이번에는 애플리케이션 테스트나 다른 PC 테스트를 새로 실행했다고 표시하지 않는다.
+- 다른 PC의 Git 인증/checkout, JDK 11 JAVA_HOME+PATH, Maven wrapper, Tomcat 9/Ant 경로, Oracle 환경변수와 읽기/구문 검사, 배포 Context/로그/포트/준비 확인 명령을 인수인계에 추가했다. PowerShell 예제 10개 구문 검사 PASS.
+- 8095 실제 WAR/Oracle 서비스와 8096 H2 읽기 전용 fixture를 명확히 구분했다. 8096 PASS를 실제 인증/Oracle 쓰기 성공으로 해석하지 않는다. 미확정 인증·쓰기 정책 차단을 유지한다.
+- 원본 hankki-all.html은 1,390,406바이트, SHA256 bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711, 변경 없음. Git 미포함. 현재 구현 빌드/실행에는 불필요하지만 원본 비교 UI 작업에는 필요하다. 파일 1개를 비공개 경로로 별도 전달하고 수신 해시를 확인하는 방법을 기록했다. 실제 업로드/전송/압축은 수행하지 않았다.
+- Claude Code 시작 문구를 docs/handoff/claude-start-prompt.md에 작성했다. NOT TESTED(다른 PC/OS), BLOCKED(실제 관리자 로그인·격리된 Oracle 변경 E2E)를 기존 PASS와 분리했다.
+- fetch한 origin/dev 24b09bcd8983d615523ed9fd25eaf51b93fc08f4와 기준 HEAD의 merge-tree 종료 코드 0, 텍스트 충돌 없음. 문서 Commit/Push 후 새 HEAD·필수 문서·Draft PR 상태와 충돌을 다시 확인한다.
+- 문서 Commit/Push와 최종 전달 이후 이번 세션을 종료한다. 별도 요청 없는 새 기능 개발, dev 변경/병합, 개발 도구·서버 종료는 수행하지 않는다.
+- 이번 서버 재확인 4건 PASS: 실제 /index GET 200, 미설정 관리자 GET 503, fixture 대시보드 GET 200, fixture 공지 POST 405. 기존 전체 HTTP 32건/단위·통합 33개를 이번에 새로 실행한 결과는 아니다. 최종 문서 head·원격 문서 blob·Draft/충돌 확인 결과는 PR #1의 최종 인수인계 검증 항목과 전달 메시지에서 확인한다.
