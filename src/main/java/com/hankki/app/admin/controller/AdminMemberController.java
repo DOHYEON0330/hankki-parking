@@ -6,8 +6,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.hankki.app.admin.model.AdminMemberBlockRequest;
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
 import com.hankki.app.admin.service.AdminMemberService;
@@ -42,6 +45,40 @@ public class AdminMemberController {
 		model.addAttribute("dto", dto);
 
 		return "admin/member/view";
+	}
+	
+	@PostMapping(value = "/admin/member/block")
+	public String block(AdminMemberBlockRequest request, RedirectAttributes rttr) {
+		
+		try {
+			if (memberService.block(request)) {
+				rttr.addFlashAttribute("message", "회원을 차단했습니다.");
+			} else {
+				rttr.addFlashAttribute("message", "차단할 수 없는 상태입니다. (이미 차단됐거나 탈퇴한 회원)");				
+			}
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+		
+		rttr.addAttribute("memberId", request.getMemberId());
+		
+		return "redirect:/admin/member/view";
+		
+	}
+	
+	@PostMapping(value = "/admin/member/unblock")
+	public String unblock(@RequestParam("memberId") Long memberId, RedirectAttributes rttr) {
+		
+		if (memberService.unblock(memberId)) {
+			rttr.addFlashAttribute("message", "차단을 해제했습니다.");
+		} else {
+			rttr.addFlashAttribute("message", "해제할 수 없는 상태입니다. (차단된 회원이 아님)");				
+		}
+		
+		rttr.addAttribute("memberId", memberId);
+		
+		return "redirect:/admin/member/view";
+		
 	}
 	
 }

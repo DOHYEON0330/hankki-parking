@@ -12,6 +12,10 @@
 </head>
 <body>
 	<h1>회원 상세</h1>
+	<c:if test="${not empty message}">
+		<p><c:out value="${message}" /></p>
+	</c:if>
+	
 	
 	<table border="1">
 		<tr>
@@ -73,6 +77,26 @@
 			<td><c:out value="${dto.updatedAt}" default="-"/></td>
 		</tr>
 	</table>
+	<c:choose>
+		<c:when test="${dto.withdrawnFlag eq 'Y'}">
+			<p>탈퇴한 회원은 차단할 수 없습니다.</p>
+		</c:when>
+		<c:when test="${dto.blockedFlag eq 'Y'}">
+			<form method="post" action="<c:url value='/admin/member/unblock'/>"
+					onsubmit="return confirm('차단을 해제할까요?');">
+				<input type="hidden" name="memberId" value="${dto.memberId}">
+				<button type="submit">차단 해제</button>
+			</form>
+		</c:when>
+		<c:otherwise>
+			<form method="post" action="<c:url value='/admin/member/block'/>"
+					onsubmit="return confirm('이 회원을 차단할까요?');">
+				<input type="hidden" name="memberId" value="${dto.memberId}">
+				<textarea name="blockReason" maxlength="500" required placeholder="차단 사유 (500자 이내)"></textarea>
+				<button type="submit">차단하기</button>
+			</form>
+		</c:otherwise>
+	</c:choose>
 	<a href="<c:url value='/admin/member/list'/>">목록으로</a>
 	
 
