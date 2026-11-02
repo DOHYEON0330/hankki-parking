@@ -17,7 +17,7 @@
 </div>
 </form></c:if>
 <c:if test="${empty replies and not replyPolicyConfigured}">
-<p class="notice-box">공식 답변 등록 정책을 팀과 연결한 후 답변을 작성할 수 있습니다.</p></c:if><c:if test="${inquiry.usableFlag ne 'Y'}">
+<p class="notice-box">공식 답변 등록 연동이 준비되지 않아 현재 저장할 수 없습니다.</p></c:if><c:if test="${inquiry.usableFlag ne 'Y'}">
 <p class="notice-box warning">사용 중지 건의입니다. 답변은 읽기만 가능합니다.</p></c:if>
 </div>
 </div>

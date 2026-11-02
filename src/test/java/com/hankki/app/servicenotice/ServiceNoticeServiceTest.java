@@ -30,6 +30,22 @@ class ServiceNoticeServiceTest {
         assertEquals(503, assertThrows(NoticeProblem.class, () -> service.create(7, form())).getStatus());
         assertEquals(0, mapper.inserts);
     }
+    @Test void missingCreationContractDoesNotPreventVerifiedExistingNoticeEdits() {
+        for (String mode : Arrays.asList(null, "", "random_long", " RANDOM_LONG")) {
+            Stub mapper = new Stub(); mapper.row = row();
+            ServiceNoticeService service = new ServiceNoticeService(mapper, new AdminAuthorization(mapper, "9001"), new ConfiguredNoticeIdGenerator(mode));
+            assertFalse(service.isCreationConfigured());
+            assertEquals(503, assertThrows(NoticeProblem.class, () -> service.create(7, form())).getStatus());
+            assertEquals(0, mapper.inserts); assertEquals(0, mapper.dataCalls);
+            ServiceNoticeWriteRequest form = form(); form.setRevision(NoticeRevision.of(mapper.row));
+            service.update(7, 1, form);
+            service.visibility(7, 1, "Y", NoticeRevision.of(mapper.row));
+            assertEquals(1, mapper.updates); assertEquals(1, mapper.visibilityUpdates);
+            assertEquals(3L, mapper.row.getAdminMemberId()); assertEquals(7L, mapper.row.getUpdatedBy());
+        }
+        assertTrue(new ConfiguredNoticeIdGenerator("RANDOM_LONG").isConfigured());
+        assertTrue(service(new Stub()).isCreationConfigured());
+    }
     @Test void validatesUnicodeLimitsAndRejectsBlankOrUnexpectedState() {
         ServiceNoticeWriteRequest f = form(); f.setTitle("\u00a0 \t"); f.setContent("\n"); f.setUsableFlag("PUBLIC");
         assertEquals(Set.of("title", "content", "usableFlag"), f.validate().keySet());

@@ -19,7 +19,6 @@
   <div><p class="sa-eyebrow">SERVICE NOTICE</p><h1>공지사항 관리</h1><p>서비스 전체에 안내할 공지사항을 작성하고 사용 상태를 관리합니다.</p></div>
   <a class="sa-button sa-button-primary btn primary" href="<c:url value='/admin/notices/new'/>"><span aria-hidden="true">＋</span> 공지사항 등록</a>
 </section>
-<c:if test="${preview}"><div class="sa-inline-actions btn-group"><span class="sa-muted text-sub">저장되지 않은 화면 확인용 예시:</span><a class="sa-button btn" href="<c:url value='/admin/notices/1'/>">상세 예시 보기</a><a class="sa-button btn" href="<c:url value='/admin/notices/1/edit'/>">수정 예시 보기</a></div><p class="sa-page-note">아래 목록은 실제 데이터 연결 전이며, 예시 공지가 등록되어 있는 것은 아닙니다.</p></c:if>
 <section class="sa-card card" aria-labelledby="notice-list-title">
   <div class="sa-card-head card-head"><h2 id="notice-list-title">서비스 공지사항 <c:if test="${dbConnected and not preview}"><span class="sa-count"><c:out value="${total}" />건</span></c:if></h2><span class="sa-muted text-sub">최근 등록 순</span></div>
   <form class="sa-filters toolbar" method="get" action="<c:url value='/admin/notices'/>">

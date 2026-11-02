@@ -118,6 +118,41 @@ class AdminDatabaseIntegrationTest {
         assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM tblServiceNotice",Integer.class));
         assertEquals(1,jdbc.queryForObject("SELECT created_by FROM tblServiceNotice",Long.class));
     }
+    @Test void unconfiguredNoticeCreationIsVisibleInFormAndManualPostCannotWrite() throws Exception {
+        ServiceNoticeService unconfigured = new ServiceNoticeService(
+            context.getBean(com.hankki.app.servicenotice.mapper.ServiceNoticeMapper.class),
+            context.getBean(AdminAuthorization.class), new ConfiguredNoticeIdGenerator(null));
+        MockMvc guarded = MockMvcBuilders.standaloneSetup(new AdminServiceNoticeController(unconfigured))
+            .addInterceptors(context.getBean(AdminNoticeInterceptor.class)).setControllerAdvice(new AdminServiceNoticeErrors()).build();
+        MockHttpSession session = new MockHttpSession(); session.setAttribute("TEST_MEMBER_ID",1L);
+        MvcResult form = guarded.perform(get("/admin/notices/new").session(session)).andReturn();
+        assertEquals(200,form.getResponse().getStatus());
+        assertEquals(Boolean.FALSE,form.getModelAndView().getModel().get("noticeCreationConfigured"));
+        ServiceNoticeWriteRequest input = (ServiceNoticeWriteRequest)form.getModelAndView().getModel().get("form");
+        MvcResult denied = guarded.perform(post("/admin/notices").session(session)
+            .param("_csrf",(String)form.getRequest().getAttribute("csrfToken"))
+            .param("submissionToken",input.getSubmissionToken()).param("title","등록 시도")
+            .param("content","저장되지 않아야 함").param("usableFlag","Y")
+            .param("noticeCreationConfigured","true")).andReturn();
+        assertEquals(503,denied.getResponse().getStatus());
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM tblServiceNotice",Integer.class));
+        assertEquals(403,assertThrows(NoticeProblem.class,()->unconfigured.create(2,input)).getStatus());
+    }
+    @Test void configuredNoticeValidationErrorKeepsCreationReadinessAndSubmissionToken() throws Exception {
+        MockHttpSession session = new MockHttpSession(); session.setAttribute("TEST_MEMBER_ID",1L);
+        MvcResult form = mvc.perform(get("/admin/notices/new").session(session)).andReturn();
+        assertEquals(Boolean.TRUE,form.getModelAndView().getModel().get("noticeCreationConfigured"));
+        ServiceNoticeWriteRequest input = (ServiceNoticeWriteRequest)form.getModelAndView().getModel().get("form");
+        MvcResult invalid = mvc.perform(post("/admin/notices").session(session)
+            .param("_csrf",(String)form.getRequest().getAttribute("csrfToken"))
+            .param("submissionToken",input.getSubmissionToken()).param("title","")
+            .param("content","원문").param("usableFlag","Y")).andReturn();
+        assertEquals(400,invalid.getResponse().getStatus());
+        assertEquals("admin/servicenotice/write",invalid.getModelAndView().getViewName());
+        assertEquals(Boolean.TRUE,invalid.getModelAndView().getModel().get("noticeCreationConfigured"));
+        assertEquals(input.getSubmissionToken(),((ServiceNoticeWriteRequest)invalid.getModelAndView().getModel().get("form")).getSubmissionToken());
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM tblServiceNotice",Integer.class));
+    }
     @Test void noticeTitlesRespectActualOracleByteLimitBeforeAnyWrite() {
         ServiceNoticeWriteRequest form = new ServiceNoticeWriteRequest();
         form.setTitle("가".repeat(67)); form.setContent("원문");
@@ -208,13 +243,26 @@ class AdminDatabaseIntegrationTest {
         jdbc.update("UPDATE tblAuth SET role_id=9003 WHERE member_id=1");
         assertEquals(403,assertThrows(NoticeProblem.class,()->inquiries.replies(1,1)).getStatus());
     }
-    @Test void missingSuggestionContractsDoNotEnableWrites() {
+    @Test void missingSuggestionContractsDoNotEnableWrites() throws Exception {
         com.hankki.app.inquiry.mapper.InquiryMapper mapper=context.getBean(com.hankki.app.inquiry.mapper.InquiryMapper.class);
         AdminAuthorization auth=context.getBean(AdminAuthorization.class);
         InquiryService noType=new InquiryService(mapper,auth,null,()->99L,"SINGLE_ACTIVE");
         assertEquals(503,assertThrows(NoticeProblem.class,()->noType.list(1,new AdminPageQuery())).getStatus());
         InquiryService noPolicy=new InquiryService(mapper,auth,"TEST_SUGGESTION",()->99L,null);
+        assertFalse(noPolicy.isReplyPolicyConfigured());
         assertEquals(503,assertThrows(NoticeProblem.class,()->noPolicy.reply(1,1,"답변",inquiries.detail(1,1).getRevision())).getStatus());
+        InquiryService noIds=new InquiryService(mapper,auth,"TEST_SUGGESTION",new ConfiguredNoticeIdGenerator(null),"SINGLE_ACTIVE");
+        assertFalse(noIds.isReplyPolicyConfigured());
+        assertEquals("비공개 건의",noIds.detail(1,1).getTitle());
+        assertEquals(503,assertThrows(NoticeProblem.class,()->noIds.reply(1,1,"답변",inquiries.detail(1,1).getRevision())).getStatus());
+        assertEquals(403,assertThrows(NoticeProblem.class,()->noIds.reply(2,1,"답변","untrusted")).getStatus());
+        MockMvc guarded=MockMvcBuilders.standaloneSetup(new AdminInquiryController(noIds))
+            .addInterceptors(context.getBean(AdminNoticeInterceptor.class)).setControllerAdvice(new AdminServiceNoticeErrors()).build();
+        MockHttpSession session=new MockHttpSession();session.setAttribute("TEST_MEMBER_ID",1L);
+        MvcResult detail=guarded.perform(get("/admin/suggestions/1").session(session)).andReturn();
+        assertEquals(200,detail.getResponse().getStatus());
+        assertEquals(Boolean.FALSE,detail.getModelAndView().getModel().get("replyPolicyConfigured"));
+        assertTrue(inquiries.isReplyPolicyConfigured());
         assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM tblSuggestionReply",Integer.class));
     }
     @Test void suggestionPublicAuthorFiltersAndSummaryUseActualRows() {

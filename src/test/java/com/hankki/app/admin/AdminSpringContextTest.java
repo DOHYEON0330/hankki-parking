@@ -56,16 +56,19 @@ class AdminSpringContextTest {
             assertEquals(0,mvcContext.getBeanNamesForType(FacilityService.class).length);
             MockMvc mvc = MockMvcBuilders.webAppContextSetup(mvcContext)
                 .addFilters(root.getBean(FilterChainProxy.class)).build();
-            MvcResult map = mvc.perform(get("/index")).andReturn();
-            assertEquals(200,map.getResponse().getStatus());
-            assertEquals("map/index",map.getModelAndView().getViewName());
-            assertNotNull(map.getModelAndView().getModel().get("time"));
+            for (String path : new String[] {"/", "/index"}) {
+                MvcResult map = mvc.perform(get(path)).andReturn();
+                assertEquals(200,map.getResponse().getStatus(),path);
+                assertEquals("map/index",map.getModelAndView().getViewName());
+                assertNotNull(map.getModelAndView().getModel().get("time"));
+            }
             MvcResult denied = mvc.perform(get("/admin/dashboard")).andReturn();
             assertEquals(503,denied.getResponse().getStatus());
             assertEquals("admin/error",denied.getModelAndView().getViewName());
             assertNotEquals(Boolean.TRUE,denied.getModelAndView().getModel().get("databaseUnavailable"));
             assertEquals("no-store",denied.getResponse().getHeader("Cache-Control"));
             assertEquals(200,mvc.perform(get("/resources/css/admin/admin-reference.css")).andReturn().getResponse().getStatus());
+            assertEquals(200,mvc.perform(get("/resources/css/common/layout.css")).andReturn().getResponse().getStatus());
         }
     }
     @Test void onlyDatabaseFailuresShowConnectionWarningAndNeverExposeDetails() {

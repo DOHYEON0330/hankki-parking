@@ -26,8 +26,14 @@ function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains
 }
 try {
     foreach($path in @('/admin/dashboard','/admin/community','/admin/community?page=2','/admin/community?kind=comments','/admin/community/posts/1','/admin/community/comments/1','/admin/suggestions','/admin/suggestions/1','/admin/notices','/admin/notices/new','/admin/reviews','/admin/reviews?page=2','/admin/reviews/1','/admin/reviews/requests','/admin/reviews/requests/1')) {
-        $null=Check-Page $FixtureUrl $path 200 '화면 미리보기'
+        $body=Check-Page $FixtureUrl $path 200 '화면 미리보기'
+        if ($path -eq '/admin/notices') { $noticeList=$body }
     }
+    $noticeLink=[regex]::Match($noticeList,'href="[^"]*/admin/notices/([0-9]+)"')
+    if (-not $noticeLink.Success) { throw 'The isolated fixture notice is missing from the list.' }
+    $noticeId=$noticeLink.Groups[1].Value
+    $null=Check-Page $FixtureUrl "/admin/notices/$noticeId" 200 '화면 검증용 공지'
+    $null=Check-Page $FixtureUrl "/admin/notices/$noticeId/edit" 200 '수정 저장'
     $null=Check-Page $FixtureUrl '/admin/community?q=__missing__' 200 '검색 조건에 맞는 콘텐츠가 없습니다.'
     $null=Check-Page $FixtureUrl '/admin/community?kind=tblMember' 400
     $null=Check-Page $FixtureUrl '/admin/reviews/999999' 404
@@ -38,6 +44,8 @@ try {
     foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
     $null=Check-Page $ApplicationUrl '/WEB-INF/classes/com/hankki/app/map/MapController.class' 404
     $null=Check-Page $ApplicationUrl '/index' 200
+    $null=Check-Page $ApplicationUrl '/' 200 'class="header"'
+    foreach($path in @('/resources/css/common/layout.css','/resources/images/logo.png','/resources/favicon.svg')) {$null=Check-Page $ApplicationUrl $path 200}
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'

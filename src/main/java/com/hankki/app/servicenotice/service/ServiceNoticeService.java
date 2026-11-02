@@ -17,6 +17,7 @@ public class ServiceNoticeService {
         this.ids = ids;
     }
     public void authorize(long actor) { authorization.requireAdmin(actor); }
+    public boolean isCreationConfigured() { return ids.isConfigured(); }
 
     public ServiceNoticePage list(long actor, ServiceNoticeQuery query) {
         authorize(actor);
@@ -35,6 +36,7 @@ public class ServiceNoticeService {
     @Transactional
     public long create(long actor, ServiceNoticeWriteRequest form) {
         authorize(actor);
+        if (!isCreationConfigured()) throw new NoticeProblem(503, "공지사항 등록 연동이 준비되지 않아 현재 저장할 수 없습니다.");
         validate(form);
         ServiceNoticeDto notice = new ServiceNoticeDto();
         notice.setAdminMemberId(actor);

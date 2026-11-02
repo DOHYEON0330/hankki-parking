@@ -42,6 +42,7 @@ public class AdminServiceNoticeController {
     public String createForm(HttpServletRequest request, Model model) {
         service.authorize(actor(request));
         common(model, "공지사항 등록");
+        model.addAttribute("noticeCreationConfigured", service.isCreationConfigured());
         ServiceNoticeWriteRequest form = new ServiceNoticeWriteRequest();
         form.setSubmissionToken(AdminSubmissionTokens.issue(request.getSession(false), actor(request)));
         model.addAttribute("form", form);
@@ -71,6 +72,7 @@ public class AdminServiceNoticeController {
     public String create(@ModelAttribute("form") ServiceNoticeWriteRequest form, HttpServletRequest request,
                          HttpServletResponse response, Model model, RedirectAttributes redirect) {
         service.authorize(actor(request));
+        model.addAttribute("noticeCreationConfigured", service.isCreationConfigured());
         if (invalid(form, false, null, response, model)) return "admin/servicenotice/write";
         long id = AdminSubmissionTokens.execute(request.getSession(false), actor(request), form.getSubmissionToken(), () -> service.create(actor(request), form));
         redirect.addFlashAttribute("successMessage", "공지사항을 저장했습니다.");

@@ -43,11 +43,11 @@ public class InquiryService {
         // Every entry point checks the inquiry type and current admin status before reading private replies.
         detail(actor, id); return mapper.replies(id);
     }
-    public boolean isReplyPolicyConfigured() { return "SINGLE_ACTIVE".equals(replyMode); }
+    public boolean isReplyPolicyConfigured() { return "SINGLE_ACTIVE".equals(replyMode) && ids.isConfigured(); }
     @Transactional
     public long reply(long actor, long id, String content, String revision) {
         authorize(actor);
-        if (!isReplyPolicyConfigured()) throw new NoticeProblem(503, "공식 답변 등록 정책이 확정되지 않았습니다. 문의 담당자와 연동해 주세요.");
+        if (!isReplyPolicyConfigured()) throw new NoticeProblem(503, "공식 답변 등록 연동이 준비되지 않아 현재 저장할 수 없습니다.");
         content = content == null ? "" : content.strip();
         if (content.isBlank() || content.codePointCount(0, content.length()) > 5000 || content.indexOf('\0') >= 0)
             throw new IllegalArgumentException("답변은 1~5,000자로 입력해 주세요.");
