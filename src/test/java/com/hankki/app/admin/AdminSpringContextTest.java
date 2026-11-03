@@ -18,6 +18,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.FileSystemResourceLoader;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.security.web.FilterChainProxy;
@@ -81,14 +82,17 @@ class AdminSpringContextTest {
         AdminServiceNoticeErrors advice=new AdminServiceNoticeErrors();
         ExtendedModelMap authModel=new ExtendedModelMap();
         MockHttpServletResponse authResponse=new MockHttpServletResponse();
-        advice.problem(new NoticeProblem(403,"권한 없음"),authResponse,authModel);
+        MockHttpServletRequest request=new MockHttpServletRequest("GET","/admin/points");
+        advice.problem(new NoticeProblem(403,"권한 없음"),request,authResponse,authModel);
         assertEquals(403,authResponse.getStatus());
         assertNotEquals(Boolean.TRUE,authModel.get("databaseUnavailable"));
         ExtendedModelMap dbModel=new ExtendedModelMap();
         MockHttpServletResponse dbResponse=new MockHttpServletResponse();
-        advice.database(new DataAccessResourceFailureException("private test-only connection detail"),dbResponse,dbModel);
+        advice.database(new DataAccessResourceFailureException("private test-only connection detail"),request,dbResponse,dbModel);
         assertEquals(503,dbResponse.getStatus());
         assertEquals(Boolean.TRUE,dbModel.get("databaseUnavailable"));
+        assertEquals("points",dbModel.get("activeMenu"));
+        assertEquals("/admin/points",dbModel.get("errorReturnPath"));
         assertFalse(dbModel.get("errorMessage").toString().contains("private test-only"));
     }
 }

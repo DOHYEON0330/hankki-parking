@@ -67,6 +67,23 @@ try {
     $null=Check-Page $FixtureUrl '/admin/dashboard' 200 '오늘 양수 변동 합계'
     $null=Check-Page $FixtureUrl '/resources/css/admin/dashboard-metrics.css' 200
     $null=Check-Page $ApplicationUrl '/admin/dashboard?businessPeriod=WEEK' 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
+    # Rendered error recovery must stay in the originating menu, including binding/authentication failures.
+    foreach($case in @(
+        @('/admin/dashboard?businessPeriod=INVALID','서비스 관리자 홈으로'),
+        @('/admin/community?status=INVALID','콘텐츠 목록으로'),
+        @('/admin/reviews?status=INVALID','리뷰 목록으로'),
+        @('/admin/reviews/requests?status=INVALID','업체 요청 목록으로'),
+        @('/admin/suggestions?status=INVALID','건의 목록으로'),
+        @('/admin/notices?status=INVALID','공지사항 목록으로'),
+        @('/admin/points/settings?policyId=invalid','포인트 설정으로'),
+        @('/admin/points?from=2026-02-30','포인트 관리로')
+    )) {$null=Check-Page $FixtureUrl $case[0] 400 $case[1]}
+    $null=Check-Page $ApplicationUrl '/admin/reviews/requests' 503 '업체 요청 목록으로'
+    foreach($path in @('/admin/notices','/admin/notices/1','/admin/notices/1/visibility',
+        '/admin/community/posts/1/visibility','/admin/community/comments/1/visibility','/admin/suggestions/1/reply',
+        '/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {
+        $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
+    }
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'

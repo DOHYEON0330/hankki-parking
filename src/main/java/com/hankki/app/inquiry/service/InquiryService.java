@@ -2,6 +2,7 @@ package com.hankki.app.inquiry.service;
 
 import com.hankki.app.admin.security.AdminAuthorization;
 import com.hankki.app.common.Revision;
+import com.hankki.app.common.OracleVarchar;
 import com.hankki.app.common.model.*;
 import com.hankki.app.inquiry.mapper.InquiryMapper;
 import com.hankki.app.inquiry.model.*;
@@ -49,7 +50,7 @@ public class InquiryService {
         authorize(actor);
         if (!isReplyPolicyConfigured()) throw new NoticeProblem(503, "공식 답변 등록 연동이 준비되지 않아 현재 저장할 수 없습니다.");
         content = content == null ? "" : content.strip();
-        if (content.isBlank() || content.codePointCount(0, content.length()) > 5000 || content.indexOf('\0') >= 0)
+        if (content.isBlank() || content.codePointCount(0, content.length()) > 5000 || !OracleVarchar.isValidText(content))
             throw new IllegalArgumentException("답변은 1~5,000자로 입력해 주세요.");
         InquiryDto inquiry = found(mapper.lock(id, type));
         Revision.require(inquiry.getRevision(), revision);

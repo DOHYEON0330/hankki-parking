@@ -6,7 +6,12 @@ import java.nio.charset.StandardCharsets;
 public final class OracleVarchar {
     private OracleVarchar() { }
     public static boolean fitsUtf8Bytes(String value, int limit) {
-        if (value == null || value.length() > limit) return false;
+        return value != null && value.length() <= limit && isValidText(value)
+            && value.getBytes(StandardCharsets.UTF_8).length <= limit;
+    }
+    /** Reject NUL and unmatched UTF-16 surrogates before JDBC can replace or reject them. Also suitable for CLOB text. */
+    public static boolean isValidText(String value) {
+        if (value == null) return false;
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
             if (c == 0) return false;
@@ -14,6 +19,6 @@ public final class OracleVarchar {
                 if (++i >= value.length() || !Character.isLowSurrogate(value.charAt(i))) return false;
             } else if (Character.isLowSurrogate(c)) return false;
         }
-        return value.getBytes(StandardCharsets.UTF_8).length <= limit;
+        return true;
     }
 }
