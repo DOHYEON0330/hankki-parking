@@ -1,0 +1,15 @@
+package com.hankki.app.admin.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.hankki.app.admin.model.AdminBusinessApplicationDto;
+import com.hankki.app.admin.model.AdminBusinessSearchRequest;
+
+@Mapper
+public interface AdminBusinessMapper {
+
+	List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search);
+	
+}

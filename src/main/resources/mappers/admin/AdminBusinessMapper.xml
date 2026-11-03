@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.admin.mapper.AdminBusinessMapper">
+    
+    <select id="findList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
+    	SELECT 	a.application_id   AS applicationId,
+       			a.place_type       AS placeType,
+       			a.approval_status  AS approvalStatus,
+       			TO_CHAR(a.created_at, 'YYYY-MM-DD') AS createdAt,
+      	 		m.login_id         AS loginId,
+       			m.nickname,
+       			f.facility_name    AS facilityName
+    	FROM tblBusinessApplication a
+    		INNER JOIN tblMember m ON a.member_id = m.member_id
+    		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
+    	<where>
+    		<if test="keyword != null and keyword != ''">
+    			AND (m.login_id LIKE '%' || #{keyword} || '%'
+    				OR m.nickname LIKE '%' || #{keyword} || '%'
+    				OR f.facility_name LIKE '%' || #{keyword} || '%')
+    		</if>
+    		<if test="status != null and status != ''">
+    			AND a.approval_status = #{status}
+    		</if>
+    		<if test="placeType != null and placeType != ''">
+    			AND a.place_type = #{placeType}
+    		</if>
+    	</where>
+    	ORDER BY a.created_at DESC
+    </select>
+    
+</mapper>
