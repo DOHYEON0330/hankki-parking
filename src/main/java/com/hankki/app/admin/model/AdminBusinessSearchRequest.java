@@ -12,5 +12,6 @@ public class AdminBusinessSearchRequest {
 	private String keyword;
 	private String status;
 	private String placeType;
+	private String tab;
 	
 }

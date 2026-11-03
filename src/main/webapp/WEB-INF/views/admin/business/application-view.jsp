@@ -101,7 +101,12 @@
 		</tr>
 		<tr>
 			<th>시설 이름</th>
-			<td><c:out value="${dto.facilityName}" /></td>
+			<td>
+				<c:url var="facilityUrl" value="/admin/facility/view">
+					<c:param name="facilityId" value="${dto.facilityId}" />
+				</c:url>
+				<a href="${facilityUrl}"><c:out value="${dto.facilityName}" /></a>
+			</td>
 		</tr>
 		<tr>
 			<th>주소</th>

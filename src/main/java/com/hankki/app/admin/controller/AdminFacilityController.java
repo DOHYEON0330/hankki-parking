@@ -1,0 +1,75 @@
+package com.hankki.app.admin.controller;
+
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.hankki.app.admin.model.AdminFacilityDto;
+import com.hankki.app.admin.model.AdminFacilitySearchRequest;
+import com.hankki.app.admin.model.AdminFacilityUsableRequest;
+import com.hankki.app.admin.service.AdminFacilityService;
+
+import lombok.RequiredArgsConstructor;
+
+//시설 관리 (TestMain admin/place)
+@Controller
+@RequiredArgsConstructor
+public class AdminFacilityController {
+
+	private final AdminFacilityService facilityService;
+
+	//시설 목록: ?facilityType=RESTAURANT(맛집 탭) · PARKING(주차장 탭)
+	@GetMapping(value = "/admin/facility/list")
+	public String list(@ModelAttribute("search") AdminFacilitySearchRequest search, Model model) {
+
+		List<AdminFacilityDto> list = facilityService.findList(search);
+
+		model.addAttribute("list", list);
+		model.addAttribute("stats", facilityService.findStats());
+		model.addAttribute("districts", facilityService.findDistricts(search.getFacilityType()));
+
+		return "admin/facility/list";
+	}
+
+	//시설 상세
+	@GetMapping(value = "/admin/facility/view")
+	public String view(@RequestParam("facilityId") Long facilityId, Model model) {
+
+		AdminFacilityDto dto = facilityService.findById(facilityId);
+
+		if (dto == null) {
+			return "redirect:/admin/facility/list";
+		}
+
+		model.addAttribute("dto", dto);
+
+		return "admin/facility/view";
+	}
+
+	//서비스 노출(사용 · 미사용) 바꾸기
+	@PostMapping(value = "/admin/facility/usable")
+	public String usable(AdminFacilityUsableRequest request, RedirectAttributes rttr) {
+
+		try {
+			if (facilityService.updateUsable(request)) {
+				rttr.addFlashAttribute("message", "Y".equals(request.getUsableFlag())
+						? "서비스에 노출합니다." : "서비스에서 숨겼습니다.");
+			} else {
+				rttr.addFlashAttribute("message", "바뀐 내용이 없습니다. (이미 같은 상태)");
+			}
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		rttr.addAttribute("facilityId", request.getFacilityId());
+
+		return "redirect:/admin/facility/view";
+	}
+
+}

@@ -14,9 +14,10 @@
 <body>
 	<h1>업체 계정 목록</h1>
 
-	<%-- 신청 목록과 업체 계정 목록을 탭처럼 오감 (TestMain owner/list.jsp의 탭) --%>
+	<%-- 탭: 신청 대기 / 처리 완료 / 업체 계정 목록 (TestMain owner/list.jsp의 탭) --%>
 	<p>
-		<a href="<c:url value='/admin/business/application/list'/>">신청 목록</a> |
+		<a href="<c:url value='/admin/business/application/list'/>">신청 대기</a> |
+		<a href="<c:url value='/admin/business/application/list?tab=done'/>">처리 완료</a> |
 		<b>업체 계정 목록</b>
 	</p>
 
@@ -61,7 +62,12 @@
 						<c:otherwise><c:out value="${dto.facilityType}" /></c:otherwise>
 					</c:choose>
 				</td>
-				<td><c:out value="${dto.facilityName}" /> (${dto.facilityId})</td>
+				<td>
+					<c:url var="facilityUrl" value="/admin/facility/view">
+						<c:param name="facilityId" value="${dto.facilityId}" />
+					</c:url>
+					<a href="${facilityUrl}"><c:out value="${dto.facilityName}" /></a> (${dto.facilityId})
+				</td>
 				<td>${dto.createdAt}</td>
 				<td>
 					<c:choose>

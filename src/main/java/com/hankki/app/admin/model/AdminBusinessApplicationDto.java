@@ -35,4 +35,7 @@ public class AdminBusinessApplicationDto {
 	private String facilityManagerLoginId;
 	private String memberFacilityName;
 	private Integer samePendingCount;
+
+	private String processedAt;
+	private String processorLoginId;
 }

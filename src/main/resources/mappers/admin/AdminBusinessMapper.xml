@@ -4,6 +4,7 @@
 
     <select id="findList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
     	SELECT a.application_id,
+       		a.facility_id,
        		a.place_type,
        		a.approval_status,
        		TO_CHAR(a.created_at, 'YYYY-MM-DD') AS created_at,
@@ -15,11 +16,23 @@
           	(SELECT COUNT(*)
             FROM tblBusinessManager bm
             WHERE bm.facility_id = a.facility_id
-               	AND bm.usable_flag = 'Y') AS facility_manager_count
+               	AND bm.usable_flag = 'Y') AS facility_manager_count,
+	   		a.review_note,
+	        a.revoked_reason,
+	        TO_CHAR(NVL(a.revoked_at, a.reviewed_at), 'YYYY-MM-DD HH24:MI') AS processed_at,
+	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id
     	FROM tblBusinessApplication a
     		INNER JOIN tblMember m ON a.member_id = m.member_id
     		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
     	<where>
+	    	<choose>
+			    <when test="tab == 'done'">
+			        AND a.approval_status &lt;&gt; 'PENDING'
+			    </when>
+			    <otherwise>
+			        AND a.approval_status = 'PENDING'
+			    </otherwise>
+			</choose>
     		<if test="keyword != null and keyword != ''">
     			AND (m.login_id LIKE '%' || #{keyword} || '%'
     				OR m.member_name LIKE '%' || #{keyword} || '%'
@@ -32,7 +45,14 @@
     			AND a.place_type = #{placeType}
     		</if>
     	</where>
-    	ORDER BY a.created_at DESC
+    	<choose>
+		    <when test="tab == 'done'">
+		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC
+		    </when>
+		    <otherwise>
+		        ORDER BY a.created_at DESC
+		    </otherwise>
+		</choose>
     </select>
 
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">

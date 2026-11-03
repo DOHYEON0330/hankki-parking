@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.admin.mapper.AdminFacilityMapper">
+
+	<!-- 시설 목록: 탭(맛집 · 주차장)별, 최근 수정 순. 시설 수가 많아서 페이지 처리 전까지 100건만 보여 줌 -->
+	<select id="findList" parameterType="com.hankki.app.admin.model.AdminFacilitySearchRequest" resultType="com.hankki.app.admin.model.AdminFacilityDto">
+		SELECT f.facility_id,
+			f.facility_type,
+			f.facility_name,
+			f.address,
+			f.district_name,
+			f.operation_status,
+			f.usable_flag,
+			TO_CHAR(NVL(f.updated_at, f.created_at), 'YYYY-MM-DD') AS updated_at,
+			(SELECT MAX(m.login_id)
+			FROM tblBusinessManager bm
+				INNER JOIN tblMember m ON bm.member_id = m.member_id
+			WHERE bm.facility_id = f.facility_id
+				AND bm.usable_flag = 'Y') AS manager_login_id,
+			(SELECT MAX(p.total_spaces)
+			FROM tblParkingDetail p
+			WHERE p.facility_id = f.facility_id) AS total_spaces
+		FROM tblFacility f
+		<where>
+			AND f.facility_type = #{facilityType}
+			<if test="districtName != null and districtName != ''">
+				AND f.district_name = #{districtName}
+			</if>
+			<if test="usableFlag != null and usableFlag != ''">
+				AND f.usable_flag = #{usableFlag}
+			</if>
+			<choose>
+				<when test="manager == 'linked'">
+					AND EXISTS (SELECT 1 FROM tblBusinessManager bm
+								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
+				</when>
+				<when test="manager == 'unlinked'">
+					AND NOT EXISTS (SELECT 1 FROM tblBusinessManager bm
+									WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
+				</when>
+			</choose>
+			<if test="keyword != null and keyword != ''">
+				AND (f.facility_name LIKE '%' || #{keyword} || '%'
+					OR f.address LIKE '%' || #{keyword} || '%'
+					OR TO_CHAR(f.facility_id) = #{keyword})
+			</if>
+		</where>
+		ORDER BY NVL(f.updated_at, f.created_at) DESC
+		FETCH FIRST 100 ROWS ONLY
+	</select>
+
+	<!-- 위쪽 숫자 카드: 종류별 전체 · 사용, 담당 업체 연결 시설 수 -->
+	<select id="findStats" resultType="com.hankki.app.admin.model.AdminFacilityStatsDto">
+		SELECT SUM(CASE WHEN f.facility_type = 'RESTAURANT' THEN 1 ELSE 0 END) AS restaurant_total,
+			SUM(CASE WHEN f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS restaurant_usable,
+			SUM(CASE WHEN f.facility_type = 'PARKING' THEN 1 ELSE 0 END) AS parking_total,
+			SUM(CASE WHEN f.facility_type = 'PARKING' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS parking_usable,
+			SUM(CASE WHEN EXISTS (SELECT 1 FROM tblBusinessManager bm
+								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
+					THEN 1 ELSE 0 END) AS linked_count
+		FROM tblFacility f
+	</select>
+
+	<!-- 구 선택지: 실제 데이터에 있는 구만 -->
+	<select id="findDistricts" parameterType="string" resultType="string">
+		SELECT DISTINCT district_name
+		FROM tblFacility
+		WHERE facility_type = #{facilityType}
+			AND district_name IS NOT NULL
+		ORDER BY district_name
+	</select>
+
+	<!-- 시설 상세: 기본정보 + 담당 업체 + 변경자 + 식당 · 주차장 상세(한쪽만 값이 있음) -->
+	<select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminFacilityDto">
+		SELECT f.facility_id,
+			f.facility_type,
+			f.facility_name,
+			f.address,
+			f.address_detail,
+			f.district_name,
+			f.latitude,
+			f.longitude,
+			f.phone,
+			f.operation_status,
+			f.usable_flag,
+			f.api_source_type,
+			f.api_source_id,
+			TO_CHAR(f.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+			TO_CHAR(f.updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at,
+			(SELECT MAX(m.login_id)
+			FROM tblBusinessManager bm
+				INNER JOIN tblMember m ON bm.member_id = m.member_id
+			WHERE bm.facility_id = f.facility_id
+				AND bm.usable_flag = 'Y') AS manager_login_id,
+			(SELECT u.login_id FROM tblMember u WHERE u.member_id = f.updated_by) AS updater_login_id,
+			p.parking_type,
+			p.total_spaces,
+			p.fee_text,
+			p.base_minutes,
+			p.base_fee,
+			p.extra_minutes,
+			p.extra_fee,
+			p.daily_fee,
+			p.free_flag,
+			p.large_car_flag,
+			p.guide_text,
+			r.food_type,
+			r.intro_text,
+			r.parking_text
+		FROM tblFacility f
+			LEFT JOIN tblParkingDetail p ON p.facility_id = f.facility_id
+			LEFT JOIN tblRestaurantDetail r ON r.facility_id = f.facility_id
+		WHERE f.facility_id = #{facilityId}
+	</select>
+
+	<!-- 서비스 노출 바꾸기: 이미 같은 값이면 바꾸지 않음(0건) -->
+	<update id="updateUsable" parameterType="com.hankki.app.admin.model.AdminFacilityUsableRequest">
+		UPDATE tblFacility
+			SET usable_flag = #{usableFlag},
+				updated_at = SYSDATE
+			WHERE facility_id = #{facilityId}
+				AND usable_flag &lt;&gt; #{usableFlag}
+	</update>
+
+</mapper>
