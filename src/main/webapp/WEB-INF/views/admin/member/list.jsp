@@ -14,7 +14,7 @@
 	<h1>회원 관리</h1>
 	
 	<form method="get" action="<c:url value='/admin/member/list'/>">
-		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 닉네임, 이름">
+		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 이름, 이메일">
 		<select name="status">
 			<option value="">전체</option>
 			<option value="normal" ${search.status eq 'normal' ? 'selected' : ''}>정상</option>

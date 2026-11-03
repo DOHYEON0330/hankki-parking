@@ -15,7 +15,6 @@ public class AdminMemberDto {
 	private String memberName;
 	private String email;
 	private String phone;
-	private String profilePath;
 	private String blockedFlag;
 	private String blockReason;
 	private String blockedAt;
@@ -24,8 +23,5 @@ public class AdminMemberDto {
 	private Long pointBalance;
 	private String createdAt;
 	private String updatedAt;
-	private String usableFlag;
-	private Long createdBy;
-	private Long updatedBy;
 	
 }

@@ -21,7 +21,6 @@ public class AdminBusinessApplicationDto {
 	private String revokedReason;
 	private String revokedAt;
 	private String createdAt;
-	private String updatedAt;
 	
 	private String loginId;
 	private String nickname;

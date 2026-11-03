@@ -39,7 +39,6 @@
            a.review_note AS reviewNote,
            a.revoked_reason AS revokedReason,
            TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
-           TO_CHAR(a.updated_at, 'YYYY-MM-DD HH24:MI') AS updatedAt,
            TO_CHAR(a.reviewed_at, 'YYYY-MM-DD HH24:MI') AS reviewedAt,
            TO_CHAR(a.approved_at, 'YYYY-MM-DD HH24:MI') AS approvedAt,
            TO_CHAR(a.revoked_at, 'YYYY-MM-DD HH24:MI') AS revokedAt,

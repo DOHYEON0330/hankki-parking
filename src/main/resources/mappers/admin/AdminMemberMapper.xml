@@ -4,7 +4,6 @@
     <select id="findList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="com.hankki.app.admin.model.AdminMemberDto">
     	SELECT member_id As memberId,
        		login_id As loginId,
-       		nickname,
        		member_name As memberName,
        		email,
        		blocked_flag As blockedFlag,
@@ -15,7 +14,7 @@
   		<where>
   			<if test="keyword != null and keyword !=''">
   				AND (login_id LIKE '%' || #{keyword} || '%'
-  					OR nickname LIKE '%' || #{keyword} || '%'
+  					OR email LIKE '%' || #{keyword} || '%'
   					OR member_name LIKE '%' || #{keyword} || '%')
   			</if>
   			<choose>
@@ -40,7 +39,6 @@
            	member_name AS memberName,
            	email,
            	phone,
-           	profile_path AS profilePath,
            	blocked_flag AS blockedFlag,
            	block_reason AS blockReason,
            	TO_CHAR(blocked_at, 'YYYY-MM-DD HH24:MI') AS blockedAt,
@@ -48,8 +46,7 @@
            	TO_CHAR(withdrawn_at, 'YYYY-MM-DD HH24:MI') AS withdrawnAt,
            	point_balance  AS pointBalance,
            	TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
-           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updatedAt,
-           	usable_flag AS usableFlag
+           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updatedAt
   		FROM tblMember
   		WHERE member_id = #{memberId}
     </select>
