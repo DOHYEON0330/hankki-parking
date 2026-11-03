@@ -164,6 +164,12 @@
       "errors": 0
     },
     "oracleSchemaDdlExecuted": false,
-    "mergeApproved": false
+    "mergeApproved": false,
+    "documentsCommit": "ca3acd946113d84ceb831f51f422116972aaa7bd",
+    "remoteRequiredDocumentBlobsMatched": 5,
+    "reviewRequest": "https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6591827906",
+    "gitHubCheckRuns": 0,
+    "gitHubCommitStatuses": 0,
+    "documentationLinkAndPowerShellSyntaxCheck": "PASS: 0 broken links, 11 examples, 0 parse errors"
   }
 }

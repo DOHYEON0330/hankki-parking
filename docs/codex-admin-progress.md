@@ -170,6 +170,6 @@
 - 관리자 전용 head/footer를 admin/inc로 100% 이동(bf9842d)하고 모든 관리자 참조를 갱신했다. 팀 메인/header/CSS 및 승인 XML 유지. 루트 CLAUDE를 docs/CLAUDE.md로 내용 보존 이동해 현재 참조를 수정했다. 후속 Claude는 해당 문서를 명시적으로 읽어야 하며 자동 적용/루트 지침 재생성을 가정하지 않는다.
 - 현재 코드 Java11 Maven package57/Jasper38/실제Oracle82SELECT+18PARSE/HTTP56 PASS. 잔액 NUMBER19·음수 금지 CHECK 없음/UNIQUE 확인. 공유 DML/DDL 없음. 증분 WAR의 이전 JSP 생성 잔재2개만 검증 후 제거해 최종 WAR 재포장. fixture/H2/JUnit 등 운영 제외.
 - 자체8095/8096만 PID/base 검사 후 새 코드로 재배포했고 시작/로그오류0 확인. 첫 index10초 준비 실패는 준비조회200 후 HTTP56 재실행 PASS. Windows PowerShell5 UTF8파싱 실패는 문서 기준 PowerShell7 실행으로 해결.
-- Chrome 정책 선택/설정폼/회원/검색/음수 안내·취소 모달/Escape/비활성 저장을 확인한다. 디자인 원본 해시 동일, 소스 CSS/JS/모바일 변경 없음. 상세 증거/경계는 admin-recovery-20261103.md와 admin-validation.json.
+- Chrome 정책 선택/설정폼/회원/검색/음수 안내·취소 모달/Escape/비활성 저장을 확인했다. 디자인 원본 해시 동일, 소스 CSS/JS/모바일 변경 없음. 상세 증거/경계는 admin-recovery-20261103.md와 admin-validation.json.
 - BLOCKED: 실제 관리자 로그인/미확정 코드·번호/격리 Oracle 변경 E2E. NOT TESTED: 새 PC/OS, 타 담당자 전체 E2E, GitHub CI·병합 후 테스트. dev 직접 Commit/Push/Ready/Merge 없음.
-- 코드2커밋 완료, 문서/PR 마무리 단계. 다음은 문서 Commit/Push → 원격 head/필수 blob 검증 → PR 설명·팀원 리뷰 요청 갱신 → 최종 결과 기록. 자동 재실행 환경을 가정하지 않는다.
+- 코드 fb14ecb/bf9842d 및 문서 이동 ca3acd9 Commit/Push 완료. 로컬/원격 head 일치와 필수 문서5개 GitHub blob 일치 확인. PR #1 제목/본문 갱신·담당자 재리뷰 요청 완료(#issuecomment-6591827906). 마지막 완료 체크포인트 문서 커밋은 PR head에서 확인한다. 작업 트리/원격/PR를 최종 재확인 후 종료하며 다음은 담당자 리뷰/실제 계약 연결이다. 팀 승인 전 dev 병합 보류. 자동 재실행 환경을 가정하지 않는다.

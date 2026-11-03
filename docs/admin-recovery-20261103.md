@@ -1,6 +1,6 @@
 # 2026-11-03 관리자 작업 복구·팀 리뷰 반영
 
-진행 상태: **코드·실행 검증 완료, 문서/원격 반영 마무리 중**. 시작 기준은 feature/admin-dohyun / e24a5c4, 로컬·원격 일치/미커밋 없음. 기존 worktree와 원본 작업물은 보존했다. 최신 dev는 1597ff1이며 PR #1은 Open/Draft/미병합이다.
+진행 상태: **코드·실행 검증, 문서 Commit/Push 및 PR 갱신·재리뷰 요청 완료**. 시작 기준은 feature/admin-dohyun / e24a5c4, 로컬·원격 일치/미커밋 없음. 기존 worktree와 원본 작업물은 보존했다. 최신 dev는 1597ff1이며 PR #1은 Open/Draft/미병합이다.
 
 GitHub의 yohan-02 댓글에서 스캔 분리·트랜잭션·@Mapper·DB 환경변수 구조 승인과 세 가지 수정 요청을 직접 확인했다. 해당 댓글은 병합 승인이 아니다. 세션 키는 담당자 후속 통보 예정이므로 기존 인증 차단을 유지한다.
 
@@ -45,4 +45,5 @@ GitHub의 yohan-02 댓글에서 스캔 분리·트랜잭션·@Mapper·DB 환경�
 - 증거는 Git 제외 `target-admin/recovery-*.log`, `http-results.json`, `surefire-reports/`, `recovery-point-reversal.png`다. 새 PC에 Clone되지 않으며 해당 PC에서 재실행해야 한다.
 - 포인트 설정/회원·거래 조회 및 조건부 정책 저장/원지급 취소는 이미 구현돼 있다. 임의 지급/차감·미정 사용 정책·누적 정책 이력은 구현했다고 표시하지 않는다. 실제 정책이 빈 DB에 가상 기본값을 만들지 않는다.
 - 로그인 담당자 계약 → 포인트 거래 코드/번호·생산자 규칙/정책 데이터 → 승인된 격리 Oracle E2E 순으로 후속 작업한다. 실행 방법은 docs/handoff/admin-handoff.md, 시작 문구는 docs/handoff/claude-start-prompt.md를 읽는다.
-- 최종 문서 Commit/Push 후 PR #1 설명과 팀 리뷰 요청을 갱신하고 원격 head/문서 blob을 확인한다. dev 직접 Commit/Push·Ready·Merge는 하지 않는다. 사용량 제한 후 자동 재실행을 가정하지 않는다.
+- 코드와 문서 `ca3acd946113d84ceb831f51f422116972aaa7bd` Push 후 원격 head 일치와 docs/CLAUDE.md·handoff·self-review·points·이 문서의 GitHub blob 일치를 확인했다. PR #1 제목/본문을 갱신하고 [담당자 재리뷰를 요청했다](https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6591827906). 마지막 문서 체크포인트의 커밋은 PR head와 최종 전달 메시지로 확인한다. GitHub Check Runs/statuses는 0이다.
+- dev 직접 Commit/Push·Ready·Merge는 하지 않았다. 병합 커밋은 없다. 작업 종료 후 서버/개발 도구를 유지한다. 다음 세션은 실제 계약이 확보된 작업 또는 후속 리뷰부터 이어가며 사용량 제한 후 자동 재실행을 가정하지 않는다.
