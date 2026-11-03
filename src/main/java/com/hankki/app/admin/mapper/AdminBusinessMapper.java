@@ -12,4 +12,6 @@ public interface AdminBusinessMapper {
 
 	List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search);
 	
+	AdminBusinessApplicationDto findById(Long applicationId);
+	
 }

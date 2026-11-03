@@ -41,6 +41,7 @@
 			<th>대상 시설</th>
 			<th>상태</th>
 			<th>신청일</th>
+			<th>처리</th>
 		</tr>
 		<c:forEach items="${list}" var="dto">
 			<tr>
@@ -65,6 +66,12 @@
 					</c:choose>
 				</td>
 				<td>${dto.createdAt}</td>
+				<td>
+					<c:url var="viewUrl" value="/admin/business/application/view">
+						<c:param name="applicationId" value="${dto.applicationId}" />
+					</c:url>
+					<a href="${viewUrl}">상세</a>
+				</td>
 			</tr>
 		</c:forEach>
 	</table>

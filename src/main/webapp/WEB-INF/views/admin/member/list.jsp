@@ -28,32 +28,34 @@
 	
 	<table border="1">
 		<tr>
-			<th>번호</th>
 			<th>아이디</th>
-			<th>닉네임</th>
 			<th>이름</th>
 			<th>이메일</th>
+			<th>상태</th>
 			<th>포인트</th>
-			<th>차단</th>
-			<th>탈퇴</th>
 			<th>가입일</th>
+			<th>관리</th>
 		</tr>
 		<c:forEach items="${list}" var="dto">
 			<tr>
-				<td>${dto.memberId}</td>
 				<td>
 					<c:url var="viewUrl" value="/admin/member/view">
 						<c:param name="memberId" value="${dto.memberId}" />
 					</c:url>
-					<a href="${viewUrl}"><c:out value="${dto.loginId}"/></a>
+					<a href="${viewUrl}"><c:out value="${dto.loginId}" /></a>
 				</td>
-				<td><c:out value="${dto.nickname}"/></td>
-				<td><c:out value="${dto.memberName}"/></td>
-				<td><c:out value="${dto.email}"/></td>
+				<td><c:out value="${dto.memberName}" /></td>
+				<td><c:out value="${dto.email}" /></td>
+				<td>
+					<c:choose>
+						<c:when test="${dto.withdrawnFlag eq 'Y'}">탈퇴</c:when>
+						<c:when test="${dto.blockedFlag eq 'Y'}">차단</c:when>
+						<c:otherwise>정상</c:otherwise>
+					</c:choose>
+				</td>
 				<td>${dto.pointBalance}</td>
-				<td>${dto.blockedFlag}</td>
-				<td>${dto.withdrawnFlag}</td>
 				<td>${dto.createdAt}</td>
+				<td><a href="${viewUrl}">상세</a></td>
 			</tr>
 		</c:forEach>
 	</table>

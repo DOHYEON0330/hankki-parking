@@ -23,8 +23,19 @@ public class AdminMemberService {
 	}
 	
 	public AdminMemberDto findById(Long memberId) {
-		
-		return aMapper.findById(memberId);
+
+		AdminMemberDto dto = aMapper.findById(memberId);
+
+		if (dto != null && dto.getPhone() != null) {
+			dto.setPhone(maskPhone(dto.getPhone()));
+		}
+
+		return dto;
+	}
+
+	//전화번호 가운데 자리를 *로 가림: 010-1234-5678 → 010-****-5678
+	private String maskPhone(String phone) {
+		return phone.replaceAll("(\\d{2,3})-?(\\d{3,4})-?(\\d{4})", "$1-****-$3");
 	}
 	
 	public boolean block(AdminMemberBlockRequest request) {

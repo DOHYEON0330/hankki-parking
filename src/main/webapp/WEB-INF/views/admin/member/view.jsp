@@ -77,6 +77,13 @@
 			<td><c:out value="${dto.updatedAt}" default="-"/></td>
 		</tr>
 	</table>
+	<h2>차단 · 해제</h2>
+	<p>
+		차단은 기간 없이 관리자가 해제할 때까지 유지됩니다.
+		차단 중에는 조회와 건의게시판만 이용할 수 있고,
+		그룹톡 · 제보 · 리뷰 · 게시글 · 댓글은 쓸 수 없습니다.
+		다음 요청부터 바로 적용됩니다.
+	</p>
 	<c:choose>
 		<c:when test="${dto.withdrawnFlag eq 'Y'}">
 			<p>탈퇴한 회원은 차단할 수 없습니다.</p>

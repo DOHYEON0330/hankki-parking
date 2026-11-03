@@ -20,4 +20,9 @@ public class AdminBusinessService {
 		
 		return businessMapper.findList(search);
 	}
+	
+	public AdminBusinessApplicationDto findById(Long applicationId) {
+		
+		return businessMapper.findById(applicationId);
+	}
 }
