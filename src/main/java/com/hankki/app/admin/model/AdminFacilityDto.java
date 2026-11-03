@@ -47,4 +47,19 @@ public class AdminFacilityDto {
 	private String foodType;
 	private String introText;
 	private String parkingText;
+
+	//tblReview 요약 (숨김 · 미사용 리뷰는 빼고 셈)
+	private Integer reviewCount;
+	private Double reviewAvg;
+
+	//주차장 업체 현황: tblParkingDrawing · tblParkingStatus (가장 최근 현황 1건)
+	private Integer drawingCount;
+	private String drawingSavedAt;
+	private String statusInputMode;
+	private Integer statusFreeSpaces;
+	private Integer statusBaseSpaces;
+	private Integer statusOccupiedRate;
+	private String statusCheckedAt;
+	private String statusValidUntil;
+	private String statusValid;		//Y(유효) · N(만료) · null(현황 없음)
 }

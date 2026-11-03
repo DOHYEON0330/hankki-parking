@@ -48,6 +48,12 @@ public class AdminFacilityController {
 		}
 
 		model.addAttribute("dto", dto);
+		model.addAttribute("hours", facilityService.findHours(facilityId));
+
+		//맛집이면 필터 속성(서비스 선택)도 보여 줌
+		if ("RESTAURANT".equals(dto.getFacilityType())) {
+			model.addAttribute("services", facilityService.findServices(facilityId));
+		}
 
 		return "admin/facility/view";
 	}

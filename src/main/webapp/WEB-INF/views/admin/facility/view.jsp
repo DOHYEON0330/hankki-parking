@@ -13,6 +13,21 @@
 </head>
 <body>
 	<h1>시설 상세</h1>
+	<p>시설의 현재 기본정보와 출처를 확인하고, 사용 상태를 정리합니다.</p>
+
+	<%-- 시설 요약 배지 (TestMain admin/place/view.jsp) --%>
+	<p>
+		[${isPark ? '주차장' : '맛집'}]
+		[${dto.usableFlag eq 'Y' ? '사용' : '미사용'}]
+		<c:if test="${isPark}">
+			<c:choose>
+				<c:when test="${dto.statusValid eq 'Y'}">[현황 유효]</c:when>
+				<c:when test="${dto.statusValid eq 'N'}">[현황 만료]</c:when>
+				<c:otherwise>[현황 없음]</c:otherwise>
+			</c:choose>
+		</c:if>
+	</p>
+
 	<c:if test="${not empty message}">
 		<p><c:out value="${message}" /></p>
 	</c:if>
@@ -58,6 +73,42 @@
 			<th>연락처</th>
 			<td><c:out value="${dto.phone}" default="-" /></td>
 		</tr>
+		<tr>
+			<th>운영시간</th>
+			<td>
+				<c:if test="${empty hours}">정보 없음</c:if>
+				<c:forEach items="${hours}" var="h">
+					<c:choose>
+						<c:when test="${h.dayType eq 'MON'}">월</c:when>
+						<c:when test="${h.dayType eq 'TUE'}">화</c:when>
+						<c:when test="${h.dayType eq 'WED'}">수</c:when>
+						<c:when test="${h.dayType eq 'THU'}">목</c:when>
+						<c:when test="${h.dayType eq 'FRI'}">금</c:when>
+						<c:when test="${h.dayType eq 'SAT'}">토</c:when>
+						<c:when test="${h.dayType eq 'SUN'}">일</c:when>
+						<c:when test="${h.dayType eq 'HOLIDAY'}">공휴일</c:when>
+						<c:otherwise><c:out value="${h.dayType}" /></c:otherwise>
+					</c:choose>
+					<c:choose>
+						<c:when test="${h.closedFlag eq 'Y'}">휴무</c:when>
+						<c:when test="${h.allDayFlag eq 'Y'}">24시간</c:when>
+						<c:otherwise>${h.startTime} ~ ${h.endDayOffset eq 1 ? '다음 날 ' : ''}${h.endTime}</c:otherwise>
+					</c:choose>
+					<br>
+				</c:forEach>
+			</td>
+		</tr>
+		<c:if test="${not isPark}">
+			<tr>
+				<th>평점 · 리뷰</th>
+				<td>
+					<c:choose>
+						<c:when test="${dto.reviewCount > 0}">${dto.reviewAvg}점 · 리뷰 ${dto.reviewCount}개</c:when>
+						<c:otherwise>리뷰 없음</c:otherwise>
+					</c:choose>
+				</td>
+			</tr>
+		</c:if>
 		<tr>
 			<th>담당 업체</th>
 			<td><c:out value="${dto.managerLoginId}" default="없음" /></td>
@@ -109,16 +160,79 @@
 					</td>
 				</tr>
 				<tr>
-					<th>무료 주차</th>
-					<td>${dto.freeFlag eq 'Y' ? '무료' : dto.freeFlag eq 'N' ? '유료' : '-'}</td>
-				</tr>
-				<tr>
-					<th>대형차</th>
-					<td>${dto.largeCarFlag eq 'Y' ? '가능' : dto.largeCarFlag eq 'N' ? '불가' : '-'}</td>
-				</tr>
-				<tr>
 					<th>이용 안내</th>
 					<td><c:out value="${dto.guideText}" default="-" /></td>
+				</tr>
+			</table>
+
+			<%-- 업체가 입력한 도면 · 현황 (주차장 담당 기능의 테이블을 조회만 함) --%>
+			<h2>업체 현황</h2>
+			<table border="1">
+				<tr>
+					<th>도면</th>
+					<td>
+						<c:choose>
+							<c:when test="${dto.drawingCount > 0}">${dto.drawingCount}개</c:when>
+							<c:otherwise>없음</c:otherwise>
+						</c:choose>
+					</td>
+				</tr>
+				<tr>
+					<th>도면 저장일</th>
+					<td><c:out value="${dto.drawingSavedAt}" default="-" /></td>
+				</tr>
+				<tr>
+					<th>현황 입력 방식</th>
+					<td><c:out value="${dto.statusInputMode}" default="-" /></td>
+				</tr>
+				<tr>
+					<th>마지막 현황 갱신</th>
+					<td>
+						<c:out value="${dto.statusCheckedAt}" default="-" />
+						<c:choose>
+							<c:when test="${dto.statusValid eq 'Y'}">(유효 · ${dto.statusValidUntil}까지)</c:when>
+							<c:when test="${dto.statusValid eq 'N'}">(만료 · ${dto.statusValidUntil})</c:when>
+						</c:choose>
+					</td>
+				</tr>
+				<tr>
+					<th>빈자리 / 기준 면수</th>
+					<td>
+						<c:choose>
+							<c:when test="${not empty dto.statusFreeSpaces}">${dto.statusFreeSpaces} / ${dto.statusBaseSpaces}</c:when>
+							<c:otherwise>-</c:otherwise>
+						</c:choose>
+					</td>
+				</tr>
+				<tr>
+					<th>점유율</th>
+					<td>
+						<c:choose>
+							<c:when test="${not empty dto.statusOccupiedRate}">${dto.statusOccupiedRate}%</c:when>
+							<c:otherwise>-</c:otherwise>
+						</c:choose>
+					</td>
+				</tr>
+			</table>
+			<p>도면 면수와 API 면수는 구분해 표시합니다. 혼잡도(회원 제보 · 점유율 산정)는 주차장 담당 기능과 연결되면 추가됩니다.</p>
+
+			<h2>필터 속성</h2>
+			<table border="1">
+				<tr>
+					<th>속성</th>
+					<th>값</th>
+				</tr>
+				<tr>
+					<td>무료 주차</td>
+					<td>${dto.freeFlag eq 'Y' ? '무료' : dto.freeFlag eq 'N' ? '유료' : '정보 없음'}</td>
+				</tr>
+				<tr>
+					<td>대형차</td>
+					<td>${dto.largeCarFlag eq 'Y' ? '가능' : dto.largeCarFlag eq 'N' ? '불가' : '정보 없음'}</td>
+				</tr>
+				<tr>
+					<td>주차 가능 시간</td>
+					<td>${empty hours ? '정보 없음' : '운영시간 참고'}</td>
 				</tr>
 			</table>
 		</c:when>
@@ -137,6 +251,24 @@
 					<th>주차 안내</th>
 					<td><c:out value="${dto.parkingText}" default="-" /></td>
 				</tr>
+			</table>
+
+			<h2>필터 속성</h2>
+			<table border="1">
+				<tr>
+					<th>속성</th>
+					<th>값</th>
+				</tr>
+				<tr>
+					<td>영업 중</td>
+					<td>${empty hours ? '정보 없음' : '판단 가능 (영업시간 있음)'}</td>
+				</tr>
+				<c:forEach items="${services}" var="s">
+					<tr>
+						<td><c:out value="${s.serviceName}" /></td>
+						<td>${s.selectedFlag eq 'Y' ? '있음' : '정보 없음'}</td>
+					</tr>
+				</c:forEach>
 			</table>
 		</c:otherwise>
 	</c:choose>

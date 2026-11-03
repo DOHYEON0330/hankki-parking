@@ -69,7 +69,17 @@
 			<th>번호</th>
 			<th>${isPark ? '주차장명' : '상호명'}</th>
 			<th>주소</th>
-			<c:if test="${isPark}"><th>API 면수</th></c:if>
+			<c:choose>
+				<c:when test="${isPark}">
+					<th>API 면수</th>
+					<th>도면</th>
+					<th>업체 현황</th>
+				</c:when>
+				<c:otherwise>
+					<th>평점</th>
+					<th>리뷰</th>
+				</c:otherwise>
+			</c:choose>
 			<th>담당 업체</th>
 			<th>운영 상태</th>
 			<th>최종 수정</th>
@@ -85,7 +95,23 @@
 					<a href="${viewUrl}"><c:out value="${dto.facilityName}" /></a>
 				</td>
 				<td><c:out value="${dto.address}" default="-" /></td>
-				<c:if test="${isPark}"><td><c:out value="${dto.totalSpaces}" default="-" /></td></c:if>
+				<c:choose>
+					<c:when test="${isPark}">
+						<td><c:out value="${dto.totalSpaces}" default="-" /></td>
+						<td>${dto.drawingCount > 0 ? '있음' : '없음'}</td>
+						<td>
+							<c:choose>
+								<c:when test="${dto.statusValid eq 'Y'}">유효</c:when>
+								<c:when test="${dto.statusValid eq 'N'}">만료</c:when>
+								<c:otherwise>없음</c:otherwise>
+							</c:choose>
+						</td>
+					</c:when>
+					<c:otherwise>
+						<td><c:out value="${dto.reviewAvg}" default="-" /></td>
+						<td>${dto.reviewCount}</td>
+					</c:otherwise>
+				</c:choose>
 				<td><c:out value="${dto.managerLoginId}" default="미연결" /></td>
 				<td>
 					<c:choose>

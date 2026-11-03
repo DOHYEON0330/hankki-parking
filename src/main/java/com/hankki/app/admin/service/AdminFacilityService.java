@@ -6,7 +6,9 @@ import org.springframework.stereotype.Service;
 
 import com.hankki.app.admin.mapper.AdminFacilityMapper;
 import com.hankki.app.admin.model.AdminFacilityDto;
+import com.hankki.app.admin.model.AdminFacilityHoursDto;
 import com.hankki.app.admin.model.AdminFacilitySearchRequest;
+import com.hankki.app.admin.model.AdminFacilityServiceDto;
 import com.hankki.app.admin.model.AdminFacilityStatsDto;
 import com.hankki.app.admin.model.AdminFacilityUsableRequest;
 
@@ -41,6 +43,16 @@ public class AdminFacilityService {
 	public AdminFacilityDto findById(Long facilityId) {
 
 		return facilityMapper.findById(facilityId);
+	}
+
+	public List<AdminFacilityHoursDto> findHours(Long facilityId) {
+
+		return facilityMapper.findHours(facilityId);
+	}
+
+	public List<AdminFacilityServiceDto> findServices(Long facilityId) {
+
+		return facilityMapper.findServices(facilityId);
 	}
 
 	public boolean updateUsable(AdminFacilityUsableRequest request) {
