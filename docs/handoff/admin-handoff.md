@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **6074ac32779682f9a23e74994e7a17c5ca96c0fd**다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 88/JSP 38/실제 Oracle SELECT 88+PARSE 24/HTTP 68 PASS다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8**다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 95/JSP 38/실제 Oracle SELECT 88+PARSE 24/HTTP 86 PASS다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -156,7 +156,7 @@ javac -version
 if ($LASTEXITCODE -ne 0) { throw '빌드/테스트 실패. 로그를 확인하세요.' }
 ```
 
-현재 코드의 예상 JUnit 결과는 88개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
+현재 코드의 예상 JUnit 결과는 95개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
 
 ### 3. 읽기 전용 관리자 미리보기만 실행 (Oracle 불필요)
 
@@ -244,7 +244,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 68건을 검사한다. 기존 38건에 포인트 18건, 리뷰 처리 6건과 홈 기간/검증 오류/전용CSS/인증 차단 6건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 86건을 검사한다. 기존 68건에 메뉴별 오류 복귀 8건·업체 요청 GET 인증 1건·나머지 변경 URL POST 인증 9건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -269,9 +269,13 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-**2026-11-03 현재 수치는 88개 테스트/JSP 38/Oracle 112/HTTP 68 PASS다.** 홈15개 테스트와 HTTP6개를 추가했다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
+**2026-11-03 현재 수치는 95개 테스트/JSP 38/Oracle 112/HTTP 86 PASS다.** 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
 
-검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 개발 재개에서는 Maven package/JUnit 36개를 새로 실행했다. 이후 JSP의 예시 링크 한 줄 제거에 한해 테스트 생략 package로 WAR를 다시 만들고 Jasper 및 두 서버의 HTTP/브라우저 검증을 다시 수행했다. Java/테스트 코드는 36개 통과 후 변경하지 않았다.
+검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다.
+
+### 이전 재개 시점의 검증 이력 (5d76082)
+
+아래 36/72/38/28개는 현재 95/112/86/38개 이전의 실행 기록이다. 당시 개발 재개에서는 Maven package/JUnit 36개를 새로 실행했다. 이후 JSP의 예시 링크 한 줄 제거에 한해 테스트 생략 package로 WAR를 다시 만들고 Jasper 및 두 서버의 HTTP/브라우저 검증을 다시 수행했다. 당시 Java/테스트 코드는 36개 통과 후 변경하지 않았다. 현재 전체 리뷰에서는 테스트 생략 없이 95개를 실행했다.
 
 이전 인수인계 세션의 4건 재확인과 구분해, 이번에는 전체 HTTP 38건과 Oracle SELECT/PARSE 72건을 재실행했다. 신규 회귀는 미설정 번호 생성/답변 정책의 모델 상태·수동 POST 차단·미변경 행, 기존 공지 수정/숨김 유지, 입력 오류 후 등록 준비 상태 및 토큰 유지, 실제 XML의 `/`와 `/index` 보존이다.
 
@@ -309,8 +313,8 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 1. fetch 및 Git status로 기존 변경을 보존하고 이 기록과 실제 소스/PR head를 대조한다. docs/CLAUDE.md를 명시적으로 읽는다.
 2. 로그인 담당자가 확정한 세션 키/실제 타입, 관리자 역할 번호, 건의 종류 코드로 어댑터를 연결한다. 미확정 중에는 차단을 유지한다.
-3. 공지/답변 번호 및 답변 정책을 확정하고 격리된 Oracle에서 로그인·등록·수정·숨김·답변 전체 흐름을 검증한다.
-4. 담당자와 리뷰 상태/평점·일반 사용자 숨김 조회 및 대시보드 집계를 연동한다. 공통 설정/다른 팀원 기능을 임의 수정하지 않는다.
+3. 공지/답변/거래 번호·건의/리뷰/포인트 코드·답변 정책과 공개 리뷰 소비 계약을 확정한다. 격리된 Oracle에서 실제 로그인·등록·수정·숨김·답변·리뷰 승인/반려·포인트 정책 저장/음수 취소·경합/rollback을 검증한다.
+4. 홈 미정 집계·정책 이력/사용 정책·일반 사용자 숨김 조회는 담당자와 근거를 확인하고 별도 요청된 범위만 연결한다. 공통 설정/다른 팀원 기능을 임의 수정하지 않는다. 상세 순서는 [전체 리뷰](../admin-six-menu-review.md)를 따른다.
 5. 개인 브랜치 Commit/Push 및 Draft PR 검토를 계속한다. 팀원 리뷰·명시적 승인 전 dev에 병합하지 않는다.
 
 위 항목 중 실제 팀 계약이 필요한 항목은 계속 BLOCKED다. 이번 재개에서 독립적으로 가능한 저장 준비 상태와 실제 링크·최신 dev 회귀를 보완했다. 다음 담당자가 사용할 복사 가능한 시작 문구는 [claude-start-prompt.md](claude-start-prompt.md)에 있다. 팀 계약 확정 없이 코드값/권한을 임의 부여하지 않는다.
@@ -345,7 +349,7 @@ git status --short --branch
 - 담당자는 F-30/F-30-03, 첨부 원문은 F-31/F-31-03으로 같은 취소 정책을 인용한다. 번호 차이는 원문을 보존해 기록했다.
 - 현황/환경/실행 명령은 위 절차를 그대로 사용한다. PowerShell 7을 사용한다. 이번 Windows PowerShell 5 호출은 UTF-8 한글 스크립트 파싱에 실패했고, PowerShell 7에서 정상 실행했다. 첫 HTTP /index 10초 제한은 준비 조회(60초) 후 전체 56건 PASS로 재확인했다.
 - 남은 우선순위: 실제 로그인 키/타입/role → 포인트 거래 코드·번호·생산자 잠금/합산 계약 및 정책 데이터 → 승인된 격리 Oracle 정책 저장/음수 취소·중복·동시성·rollback E2E. 미정 사용 정책/이력/자유 지급은 확정 전 차단한다.
-- 최신 애플리케이션 d87d4f22a9f88f69bcbe008e44f9a67e8478f083; 최종 문서 커밋은 PR head/`git rev-parse HEAD`로 확인한다. PR #1 Open/Draft·미병합을 유지한다.
+- 해당 단계 애플리케이션 d87d4f22a9f88f69bcbe008e44f9a67e8478f083(현재 최신은 문서 상단/전체 리뷰 참고); 최종 문서 커밋은 PR head/`git rev-parse HEAD`로 확인한다. PR #1 Open/Draft·미병합을 유지한다.
 
 ## 리뷰 숨김·복구와 업체 요청 후속 연동
 
@@ -362,3 +366,11 @@ git status --short --branch
 이 지표는 고유 계정 승인 역사, 인정 혼잡도/GPS 비율, 리뷰/제보별 자동 지급, 실제 API 수집 성공/실패와 다르다. 의미가 확정되지 않은 지표와 주차 방식별 부분 만료는 대기 상태를 유지한다. 집계 의미·사용 상태/일자 범위·실제 컬럼 근거는 [홈 집계](../admin-dashboard-metrics.md)를 명시적으로 읽는다.
 
 새 테스트15개 포함 전체88 PASS, Jasper38, 실제Oracle88SELECT+24PARSE=112, HTTP68 PASS. 미리보기 H2 데이터 준비의 날짜 연산 오류로 첫500을 기록했으며 Timestamp 바인딩과 기동 회귀를 추가해 해결했다. 이후 fixture만 재기동했고 실제8095 WAR의 모든 파일 내용이 최종 WAR와 같음을 해시 대조해 정상 서버를 재사용했다. 최신 두 로그 오류0, CSS자산Check0, 운영 WAR 테스트 산출물 제외. 일반 로그인·다른 담당자 전체E2E·격리Oracle쓰기는 여전히 미검증/차단이다.
+
+## 6개 메뉴 전체 자체 리뷰 후 이어받기
+
+코드 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8에서 오류 화면의 메뉴/복귀 경로와 잘못된 유니코드 답변·검색어 검증을 수정했다. Controller/권한·CSRF·트랜잭션/SQL·JSP/CSS/JS를 전체 검토했으며 메뉴별 완료 범위·남은 기능·팀 결정 계약은 [전체 리뷰](../admin-six-menu-review.md)의 표를 따른다. 다른 업무/공통 XML·CSS·JS·의존성·실제 DB는 변경하지 않았다.
+
+수정 전 신규 7개 중 4개 실패를 재현하고 수정 후 전체95/오류0·JSP38·Oracle SELECT88/PARSE24·HTTP86을 재실행했다. 11개 변경 URL 모두의 세션 없음/CSRF 없음/일반 회원/역할 회수 차단을 확인했다. 배포 WAR 해시 일치·두 자체 Tomcat 최신 오류0·Chrome 6메뉴/모달/설정 선택/입력 오류 복귀를 확인했다. 8095는 실제 Oracle WAR(미정 인증503), 8096은 격리 H2 읽기 전용 fixture(변경405)이며 이 경계를 유지한다.
+
+남은 순서는 실제 세션 키/타입·role_id → 건의/리뷰/거래 코드·번호 생성·답변/공개 소비 정책 → 승인된 격리 Oracle의 실제 로그인/쓰기·중복·동시성·rollback E2E다. 홈 미정 집계/정책 누적 이력·사용 정책/타 담당자 일반 조회는 별도 계약·요청 후 연결한다. H2/SELECT/PARSE 통과는 실제 Oracle 쓰기 PASS가 아니다. 새 PC·다른 담당자 전체 E2E·GitHub CI·병합 후 검증은 NOT TESTED다. 팀 승인 전 PR #1 Open/Draft·dev 병합 보류를 유지한다.

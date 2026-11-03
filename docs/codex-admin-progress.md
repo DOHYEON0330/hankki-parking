@@ -200,3 +200,10 @@
 - 최초진단의 process_status 오류는 analysis_status로 수정. 최초미리보기H2 TIMESTAMP-UNKNOWN/HTTP500은 테스트날짜 바인딩+기동회귀로 수정. 전체88(신규15)0실패·오류/package PASS; Jasper38/Oracle88SELECT+24PARSE112/HTTP68 PASS. 첫실패 로그 보존, 최신로그0. 공유 DML/DDL 없음.
 - 8095는 최종WAR와 모든파일해시 일치로재사용,8096만재기동. Chrome월/주·표·새로고침기간유지·168셀·대기/원본연결 표시·넘침없음/콘솔0. 증거 target-admin/dashboard-*.log/png. 원본해시동일, WAR테스트제외·자산Check0.
 - 새홈집계 문서와 지침/인수인계/리뷰/검증JSON/시작문구/README 갱신. 개인브랜치 코드·문서Push/PR설명갱신 후 원격head/문서blob/Draft미병합을 확인한다. 최종문서커밋은 PRhead를 기준으로 확인한다. 다음은 실제계약/팀리뷰이며 dev직접변경·Ready·Merge는 하지 않는다.
+
+## 2026-11-03 — 담당 6개 메뉴 전체 리뷰와 회귀
+
+- 시작9b7b035, 코드 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8. 전체 요청 범위의 권한/SQL·트랜잭션/DTO·revision/JSP·메뉴 연결 검토 후 오류 복귀 문맥·유니코드 검증 두 문제를 재현·수정했다. 기존 기능·원지급 음수 취소·관리자inc/docs지침 이동 유지.
+- RED 신규7중4실패 → GREEN 전체95/실패오류0; JSP38, Oracle88SELECT+24PARSE(공유DML/DDL없음), HTTP86 PASS. 새WAR로 자체8095/8096만 재배포했고 다른 서버/IDE는 중지하지 않았다. 최신실행로그오류0/Chrome6메뉴·모달/오류복귀·저장차단 확인. CI·새PC·타담당자전체E2E·실제Oracle쓰기는 PASS로 보고하지 않는다.
+- 상세 docs/admin-six-menu-review.md, 최신기계기록 docs/admin-validation.json. 메뉴별남은기능·15개설정키·DB쓰기/공개소비 정책을 인수인계에 연결했다. 원본·공통CSS/JS/XML·의존성·다른팀업무 변경 없음. GitHub 연결플러그인404는 기존GCM REST로 대체했고 비밀값은 출력/저장하지 않았다.
+- PR #1 Open/Draft·미병합, dev승인없음·병합보류. 개인브랜치만 Commit/Push하며 이번 요청 이후 새기능은 임의시작하지 않는다.

@@ -105,3 +105,12 @@
 - 최초 메타데이터 도구의 잘못된 process_status는 실제 analysis_status 확인 후 고쳤다. 첫 미리보기 기동의 H2 TIMESTAMP-UNKNOWN 오류는 테스트 데이터 날짜 Timestamp 바인딩으로 고치고 기동 회귀를 추가했다. 첫HTTP500/실패로그는 보존하며 최종68건 PASS·최신로그오류0과 구분한다. 제품 OracleSQL은 해당 오류를 포함하지 않는다.
 - 수정 뒤 실제8095와 최종 WAR의 모든 파일 내용을 해시 대조해 차이0을 확인하고 정상 서버를 재사용했다. 8096 fixture만 재기동했다. 운영 WAR 테스트자료/H2/JUnit 제외, 자산Check0·원본HTML해시 동일. 공유 DML/DDL·공통XML·다른 업무/CSS/JS 변경 없음.
 - 주차 방식별 만료·GPS/인정·수집/정제·업무별 포인트 등 미확정 지표는 BLOCKED. 실제 관리자 로그인/타 담당자 전체E2E·새PC·GitHubCI/병합후 검증을 완료로 표시하지 않는다. PR Open/Draft·dev병합 보류. 자세한 근거와 범위는 [홈 집계](admin-dashboard-metrics.md).
+
+## 담당 6개 메뉴 전체 자체 리뷰·회귀 (2026-11-03, 6a1c6c5)
+
+- 홈/콘텐츠/건의/공지/포인트 설정/포인트 관리의 Controller·Service·Mapper/SQL·DTO/revision·JSP/CSS/JS와 인증/CSRF/트랜잭션/바인딩/원문 이스케이프를 검토했다. 상세 메뉴별 결과·미완료·팀 계약은 [전체 리뷰](admin-six-menu-review.md)를 따른다.
+- 오류가 모두 공지 메뉴/목록으로 복귀하는 문제, 건의 답변·일부 검색의 잘못된 UTF-16/NUL 검증 누락을 수정했다. 새7개에서4실패/0오류를 먼저 재현한 뒤 수정했다. 허용 복귀 경로는 서버의 고정 목록이며 외부 returnUrl/Referer를 신뢰하지 않는다.
+- 전체95개 테스트 실패/오류/skip0·Java11 package PASS. 기존 공지/게시글·댓글/건의/리뷰/포인트/홈의 변경·중복·경합·rollback 회귀를 재실행했다. 모든 변경11URL의 비로그인/CSRF누락/일반회원/페이지를 연 뒤 역할회수 차단을 확인했다. 정상 보조평면문자5000자 답변 왕복은 H2에서 검증했다.
+- Jasper38/Oracle88SELECT+24PARSE112/HTTP86 PASS. 공유 DML/DDL 없음. 두 자체 Tomcat 최신 오류0·배포WAR와 빌드WAR 해시 일치·WAR테스트자료 제외·자산Check0·원본HTML해시 동일. 팀dev 메인/공통자산6개 동일, 이번 공유XML·의존성·다른 업무/CSS/JS 변경 없음.
+- Chrome6메뉴·정책선택·미리보기 저장차단·취소모달/음수안내/Escape/초점복귀·잘못된날짜 오류의 포인트목록복귀/활성메뉴·가로넘침없음·수집warn/error0 확인. 오래된 탭 제어 지연은 같은 Chrome의 새 검증 탭으로 복구했다.
+- git merge-tree 충돌없음. 실제 로그인/격리Oracle쓰기/미확정 정책은 BLOCKED, 새PC/타담당자전체E2E/CI·병합후검증은 NOT TESTED. 팀확정전 차단·Open/Draft·dev병합보류 유지. 현재 결과를 과거 팀원의 독립 테스트 또는 병합 승인으로 기록하지 않는다.

@@ -3,7 +3,7 @@
 2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
 
 - 먼저 `docs/handoff/admin-handoff.md`, `docs/admin-self-review.md`, `docs/admin-integration.md`를 읽고 실제 Git 상태와 비교한다. 기존 구현을 처음부터 재작성하지 않는다.
-- 현재 병합 전 최종 결과는 `docs/admin-premerge-verification.md`를 읽는다. 검증 시작 head는 90be7d4이며 f42aa11은 이전 커밋이다. 로컬 PASS와 GitHub CI/실제 로그인/Oracle 쓰기 성공을 구분한다.
+- 이전 병합 전 검증 이력은 `docs/admin-premerge-verification.md`를 읽는다. 해당 검증 시작 head는 90be7d4이며 f42aa11도 이전 커밋이다. 최신 수치는 이 문서 마지막의 전체 메뉴 리뷰를 따른다. 로컬 PASS와 GitHub CI/실제 로그인/Oracle 쓰기 성공을 구분한다.
 - 이후 추가한 포인트 기능의 최신 기준은 `docs/admin-points.md`와 admin-validation.json이다. 코드 bf9842d(취소 fb14ecb + JSP 이동), 테스트 57/JSP 38/Oracle SELECT·PARSE 100/HTTP 56을 2026-11-03 재검증했다. 이전 병합 전 검증 기록의 수치는 그 시점의 이력이다.
 - 2026-11-03 팀 확인에 따라 원지급 전액 취소는 부족한 잔액도 음수로 허용한다. 취소 전용 GRANT_REVERSAL 모드만 사용하고 일반 사용/임의 차감까지 음수 허용을 확장하지 않는다. 기존 NON_NEGATIVE 지침은 폐기한다. 실제 거래 코드/번호/인증의 미확정 차단은 유지한다.
 - 다른 PC의 설치·실행·Oracle 설정·디자인 자료 전달 방법은 인수인계 문서의 재현 절차를 따른다. 실행 스크립트는 Windows용이며 JDK 11의 JAVA_HOME과 PATH를 함께 맞춘다. `.env`는 자동 로드되지 않는다.
@@ -28,3 +28,5 @@
 - 이전 리뷰 숨김·복구/업체 요청 승인·반려 코드는 d87d4f22a9f88f69bcbe008e44f9a67e8478f083이며 docs/admin-review-moderation.md를 읽는다. 전체 테스트 73/JSP38/Oracle SELECT84·PARSE24/HTTP62 PASS. 이전 57개는 포인트 수정 시점 이력이다. 새 ADMIN_REVIEW_* 4개 계약은 운영 기본값이 없으며 공개 목록·직접 상세·동적 평점 소비 계약 확인 전 모든 리뷰 상태 변경을 차단한다. TEST_*는 운영 값이 아니다. 실제 로그인/격리 Oracle 쓰기 E2E·일반 화면 연동은 여전히 BLOCKED다.
 
 - 최신 서비스 관리자 홈 집계는 6074ac32779682f9a23e74994e7a17c5ca96c0fd와 docs/admin-dashboard-metrics.md를 읽는다. 전체88/JSP38/Oracle SELECT88·PARSE24/HTTP68 PASS. 승인·회수 시각 기록/공개 채팅·전체 제보 접수/금액 부호별 변동/API 원본 연결 사실만 집계한다. 이를 고유 계정 이력·혼잡도 인정·자동 지급·수집 성공으로 바꾸어 설명하지 않는다. 주차 부분 만료·GPS·업무 분류·수집/정제 이력은 계약 대기다. 원본/공통 설정·다른 담당자 코드와 미확정 인증/쓰기 차단을 유지한다.
+
+- 최신 전체 메뉴 리뷰·회귀 기준은 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8와 docs/admin-six-menu-review.md다. 전체95/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의88/68 등은 이전 단계 이력이다. 오류 화면의 원래 메뉴/고정 복귀 링크와 잘못된 유니코드 답변·검색어 거부를 보존한다. 11개 변경 URL의 세션/CSRF/현재 역할 차단을 유지한다. 실제 로그인·격리 Oracle 쓰기는 BLOCKED이며 일반 사용자 전체 E2E/새 PC/GitHub CI·병합 후 검증은 NOT TESTED다. 남은 기능과 팀 확정 계약은 전체 리뷰 표를 먼저 읽고 별도 요청된 범위만 이어서 개발한다.

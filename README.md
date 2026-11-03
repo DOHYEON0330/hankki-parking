@@ -8,10 +8,10 @@ Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·�
 
 작업을 이어갈 때는 [개발 지침](docs/CLAUDE.md), [관리자 인수인계](docs/handoff/admin-handoff.md), [자체 코드 리뷰](docs/admin-self-review.md)를 먼저 읽습니다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다.
 
-현재 PR #1은 팀 승인 전 Draft/미병합입니다. [최신 병합 전 검증](docs/admin-premerge-verification.md)의 로컬 PASS·CI 미실행·미확정 계약과 후속 브랜치 절차를 확인합니다.
+현재 PR #1은 팀 승인 전 Draft/미병합입니다. [이전 병합 전 검증 기록](docs/admin-premerge-verification.md)의 승인/후속 브랜치 절차를 유지하며, 현재 코드의 검증·미확정 계약은 아래 [전체 리뷰](docs/admin-six-menu-review.md)를 따릅니다.
 
-포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 포인트 수정 시점의 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 최신 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
+포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 포인트 수정 시점의 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 당시 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
 
-리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 전체 검증은 테스트 88개/JSP 38개/Oracle SELECT 88·구문 24건/HTTP 68건입니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.
+리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 전체 검증은 테스트 95개/JSP 38개/Oracle SELECT 88·구문 24건/HTTP 86건입니다. 6개 메뉴 전체 자체 리뷰·수정 사항과 남은 기능/팀 결정 계약은 [전체 리뷰](docs/admin-six-menu-review.md)를 읽습니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.
 
 관리자 홈의 월/주 승인·회수 시각 기록, 제보 접수 히트맵, 채팅·포인트 변동·API 원본 연결 집계와 대기 지표는 [홈 집계 인수인계](docs/admin-dashboard-metrics.md)를 참고합니다.
