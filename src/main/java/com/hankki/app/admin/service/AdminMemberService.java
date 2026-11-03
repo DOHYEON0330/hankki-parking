@@ -1,5 +1,6 @@
 package com.hankki.app.admin.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -45,8 +46,9 @@ public class AdminMemberService {
 		if (reason == null || reason.trim().isEmpty()) {
 			throw new IllegalArgumentException("차단 사유를 입력해 주세요.");
 		}
-		if (reason.trim().length() > 500) {
-			throw new IllegalArgumentException("차단 사유는 500자 이내로 입력해 주세요.");
+		//DB(block_reason)가 500 BYTE라서 바이트로 셈. 한글은 1자에 3바이트(약 160자)
+		if (reason.trim().getBytes(StandardCharsets.UTF_8).length > 500) {
+			throw new IllegalArgumentException("차단 사유가 너무 깁니다. (한글 약 160자 이내)");
 		}
 		
 		request.setBlockReason(reason.trim());

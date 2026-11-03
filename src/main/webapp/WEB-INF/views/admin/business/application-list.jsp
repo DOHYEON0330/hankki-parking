@@ -12,7 +12,13 @@
 </head>
 <body>
 	<h1>업체 신청 관리</h1>
-	
+
+	<%-- 신청 목록과 업체 계정 목록을 탭처럼 오감 (TestMain owner/list.jsp의 탭) --%>
+	<p>
+		<b>신청 목록</b> |
+		<a href="<c:url value='/admin/business/manager/list'/>">업체 계정 목록</a>
+	</p>
+
 	<form method="get" action="<c:url value='/admin/business/application/list'/>">
 		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 이름, 시설 이름">
 		<select name="status">

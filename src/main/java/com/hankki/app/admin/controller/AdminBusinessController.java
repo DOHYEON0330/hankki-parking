@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.admin.model.AdminBusinessApplicationDto;
+import com.hankki.app.admin.model.AdminBusinessManagerDto;
+import com.hankki.app.admin.model.AdminBusinessManagerSearchRequest;
 import com.hankki.app.admin.model.AdminBusinessReviewRequest;
 import com.hankki.app.admin.model.AdminBusinessSearchRequest;
 import com.hankki.app.admin.service.AdminBusinessService;
@@ -63,6 +65,16 @@ public class AdminBusinessController {
 		rttr.addAttribute("applicationId", request.getApplicationId());
 
 		return "redirect:/admin/business/application/view";
+	}
+	
+	@GetMapping(value = "/admin/business/manager/list")
+	public String managerList(@ModelAttribute("search") AdminBusinessManagerSearchRequest search, Model model) {
+
+		List<AdminBusinessManagerDto> list = businessService.findManagerList(search);
+
+		model.addAttribute("list", list);
+
+		return "admin/business/manager-list";
 	}
 	
 }

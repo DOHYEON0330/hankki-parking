@@ -99,7 +99,7 @@
 			<form method="post" action="<c:url value='/admin/member/block'/>"
 					onsubmit="return confirm('이 회원을 차단할까요?');">
 				<input type="hidden" name="memberId" value="${dto.memberId}">
-				<textarea name="blockReason" maxlength="500" required placeholder="차단 사유 (500자 이내)"></textarea>
+				<textarea name="blockReason" maxlength="160" required placeholder="차단 사유 (한글 160자 이내)"></textarea>
 				<button type="submit">차단하기</button>
 			</form>
 		</c:otherwise>

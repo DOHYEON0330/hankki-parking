@@ -91,4 +91,47 @@
 	       AND approval_status = 'PENDING'
 	</update>
 
+	<select id="findManagerList"
+        parameterType="com.hankki.app.admin.model.AdminBusinessManagerSearchRequest"
+        resultType="com.hankki.app.admin.model.AdminBusinessManagerDto">
+	    SELECT bm.business_manager_id,
+	           bm.facility_id,
+	           bm.member_id,
+	           bm.usable_flag,
+	           TO_CHAR(bm.created_at, 'YYYY-MM-DD') AS created_at,
+	           m.login_id,
+	           m.member_name,
+	           m.blocked_flag,
+	           m.withdrawn_flag,
+	           f.facility_name,
+	           f.facility_type
+	      FROM tblBusinessManager bm
+	           INNER JOIN tblMember   m ON bm.member_id   = m.member_id
+	           INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
+	    <where>
+	        <if test="keyword != null and keyword != ''">
+	            AND (m.login_id      LIKE '%' || #{keyword} || '%'
+	              OR f.facility_name LIKE '%' || #{keyword} || '%')
+	        </if>
+	        <if test="facilityType != null and facilityType != ''">
+	            AND f.facility_type = #{facilityType}
+	        </if>
+	        <choose>
+	            <when test="status == 'normal'">
+	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
+	            </when>
+	            <when test="status == 'blocked'">
+	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'Y'
+	            </when>
+	            <when test="status == 'withdrawn'">
+	                AND m.withdrawn_flag = 'Y'
+	            </when>
+	            <when test="status == 'revoked'">
+	                AND bm.usable_flag = 'N'
+	            </when>
+	        </choose>
+	    </where>
+	     ORDER BY bm.created_at DESC
+	</select>
+
 </mapper>

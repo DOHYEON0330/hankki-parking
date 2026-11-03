@@ -157,7 +157,7 @@
 			      onsubmit="return confirm('이 신청을 반려할까요?');">
 				<input type="hidden" name="applicationId" value="${dto.applicationId}">
 				<p>판단 메모</p>
-				<textarea name="reviewNote" maxlength="1000" required placeholder="승인 · 반려 판단 내용을 기록합니다."></textarea>
+				<textarea name="reviewNote" maxlength="330" required placeholder="승인 · 반려 판단 내용을 기록합니다."></textarea>
 				<button type="submit">반려</button>
 			</form>
 			<p>승인은 업체 역할 번호가 정해지면 추가됩니다.</p>
