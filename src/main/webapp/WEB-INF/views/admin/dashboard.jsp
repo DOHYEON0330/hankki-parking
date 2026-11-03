@@ -6,10 +6,11 @@
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=99770a9133c4'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/dashboard-metrics.css?v=4de410ce1d66'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=26668e0d5637'/>">
 </script>
 </head>
-<body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
+<body class="sa-app admin sa-dashboard"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
 <main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %>
 <div class="page-head">
@@ -17,7 +18,7 @@
 <h1>서비스 관리자 홈</h1>
 <p>회원 · 업체 · 시설 · 콘텐츠 · 포인트 현황과 처리할 일을 한 화면에서 보고 분석합니다.</p>
 </div>
-<form class="actions" method="get" action="<c:url value='/admin/dashboard'/>"><span class="text-sub" style="align-self:center">기준 <fmt:formatDate value="${stats.generatedAt}" pattern="yyyy-MM-dd HH:mm"/></span><button class="btn" type="submit">새로고침</button>
+<form class="actions" method="get" action="<c:url value='/admin/dashboard'/>"><input type="hidden" name="businessPeriod" value="<c:out value='${businessPeriod}'/>"><span class="text-sub" style="align-self:center">기준 <fmt:formatDate value="${stats.generatedAt}" pattern="yyyy-MM-dd HH:mm"/></span><button class="btn" type="submit">새로고침</button>
 </form>
 </div>
 <div class="stats">
@@ -51,7 +52,7 @@
 <div class="label">업체 권한 신청 대기</div>
 <div class="value"><c:out value="${stats.pendingApplications}"/><small>건</small>
 </div>
-<div class="delta">업체 담당자 화면 연동 대기</div>
+<div class="delta">사용 중인 대기 신청 기록</div>
 </div><a class="stat alert" href="<c:url value='/admin/reviews/requests'/>">
 <div class="label">업체 리뷰 요청</div>
 <div class="value"><c:out value="${stats.pendingRequests}"/><small>건</small>
@@ -73,15 +74,15 @@
 <div class="card">
 <div class="card-head">
 <div>
-<h2>업체 계정 추이</h2><span class="sub">신규 승인 · 권한 회수 집계</span>
+<h2>업체 승인 · 회수 추이</h2><span class="sub">사용 중인 신청 기록 · 처리 일시 기준</span>
 </div>
 <div class="chart-tools">
-<div class="segmented"><button type="button" class="active" disabled>월별</button><button type="button" disabled>주별</button>
-</div><button class="btn sm" type="button" disabled>표 보기</button>
+<form class="segmented" method="get" action="<c:url value='/admin/dashboard'/>"><button type="submit" name="businessPeriod" value="MONTH" class="${businessPeriod eq 'MONTH' ? 'active' : ''}">월별</button><button type="submit" name="businessPeriod" value="WEEK" class="${businessPeriod eq 'WEEK' ? 'active' : ''}">주별</button></form>
 </div>
-</div><div class="card-body"><div class="chart-legend" style="margin-bottom:10px"><span><i style="background:var(--series-food)"></i>식당 업체 신규</span><span><i style="background:var(--series-park)"></i>주차장 업체 신규</span></div><div class="chart-box reference-pending">
-<p>업체 종류 코드와 승인·회수 집계 계약을 연결한 후 추이를 표시합니다. 원본의 예시 수치는 운영 데이터로 사용하지 않습니다.</p>
-</div>
+</div><div class="card-body"><div class="chart-legend" style="margin-bottom:10px"><span><i style="background:var(--series-food)"></i>승인 시각 기록</span><span><i style="background:var(--series-park)"></i>권한 회수 시각 기록</span></div>
+<div class="business-chart" role="img" aria-label="최근 6개 기간의 업체 승인과 회수 기록. 정확한 수치는 아래 표에서 확인할 수 있습니다."><c:forEach var="row" items="${businessRows}"><div class="business-bucket"><div class="business-columns"><span class="business-column approvals" style="height:${row.approvalHeight}%"><b><fmt:formatNumber value="${row.approvals}"/></b></span><span class="business-column revocations" style="height:${row.revocationHeight}%"><b><fmt:formatNumber value="${row.revocations}"/></b></span></div><span class="period-label"><fmt:formatDate value="${row.periodStart}" pattern="${businessPeriod eq 'MONTH' ? 'yyyy/MM' : 'MM/dd'}"/>${businessPeriod eq 'WEEK' ? ' 주' : ''}</span></div></c:forEach></div>
+<details class="business-table"><summary class="btn sm">표 보기</summary><table class="tbl"><caption class="sa-visually-hidden">기간별 승인·회수 시각 기록</caption><thead><tr><th>기간 시작</th><th>승인 기록</th><th>회수 기록</th></tr></thead><tbody><c:forEach var="row" items="${businessRows}"><tr><td><fmt:formatDate value="${row.periodStart}" pattern="yyyy-MM-dd"/></td><td><fmt:formatNumber value="${row.approvals}"/>건</td><td><fmt:formatNumber value="${row.revocations}"/>건</td></tr></c:forEach></tbody></table></details>
+<p class="help">신청 행의 승인·회수 시각을 집계합니다. 고유 계정 수나 식당·주차장별 분류가 아닙니다. 주별은 월요일 시작입니다.</p>
 </div>
 </div>
 <div class="card">
@@ -107,10 +108,10 @@
 <div class="card" style="margin-top:20px">
 <div class="card-head">
 <div>
-<h2>요일 · 시간대별 혼잡도 제보</h2><span class="sub">최근 4주 합계</span>
+<h2>요일 · 시간대별 제보 접수</h2><span class="sub">오늘 포함 최근 28일 · 전체 항목</span>
 </div>
 <div class="heat-scale">적음 <span class="ramp"><i style="background:#f1f4f8"></i><i style="background:var(--seq-100)"></i><i style="background:var(--seq-250)"></i><i style="background:var(--seq-400)"></i><i style="background:var(--seq-600)"></i><i style="background:var(--seq-700)"></i></span> 많음</div>
-</div><div class="card-body"><div class="reference-pending"><p>제보 분류·집계 기준 연결 후 표시합니다. 근거가 없는 제보 건수나 GPS 통과 비율은 생성하지 않습니다.</p></div></div>
+</div><div class="card-body"><div class="heatmap" role="img" aria-label="최근 28일 요일별 시간대별 제보 접수 건수"><span></span><c:forEach var="hour" begin="0" end="23"><span class="hd">${hour}</span></c:forEach><c:forEach var="row" items="${reportHeatmap}"><span class="rh"><c:out value="${row[0].dayLabel}"/></span><c:forEach var="cell" items="${row}"><span class="cell heat-level-${cell.level}" title="${cell.dayLabel} ${cell.hourOfDay}시: ${cell.total}건" aria-label="${cell.dayLabel} ${cell.hourOfDay}시 ${cell.total}건"></span></c:forEach></c:forEach></div><p class="help">총 <fmt:formatNumber value="${reportTotal}"/>건 · 원본 제보 시각 기준 접수량이며 인정 건수·현재 혼잡도를 의미하지 않습니다. 혼잡도 항목·인정 상태 코드는 연동 대기입니다.</p></div>
 </div>
 </div>
 <div class="grid side" style="margin-top:20px">
@@ -124,9 +125,9 @@
 <div class="card">
 <div class="card-head">
 <h2>오늘 그룹톡 · 제보</h2>
-</div><div class="card-body"><div class="legend-row"><span>그룹톡 메시지</span><b>—</b></div><div class="progress">
+</div><div class="card-body"><div class="legend-row"><span>오늘 공개 그룹톡 메시지</span><b><fmt:formatNumber value="${metrics.todayMessages}"/>건</b></div><div class="progress">
 </div>
-<div class="legend-row"><span>형식 제보 (혼잡도)</span><b>—</b>
+<div class="legend-row"><span>오늘 접수 제보 (전체 항목)</span><b><fmt:formatNumber value="${metrics.todayReports}"/>건</b>
 </div>
 <div class="progress">
 </div>
@@ -136,31 +137,31 @@
 </div>
 <div class="legend-row"><span>자유채팅 추출 후보 → 인정</span><b>—</b>
 </div>
-<p class="help">채팅·제보 담당자의 집계 계약 연동 대기</p>
+<p class="help">메시지 전송·원본 제보 시각 기준입니다. GPS 통과·형식/자유 분류·인정 상태는 계약 확인 전 집계하지 않습니다.</p>
 </div>
 </div>
 </div>
 <div class="grid cols-2">
 <div class="card">
 <div class="card-head">
-<h2>API 수집 상태</h2><button class="btn sm" type="button" disabled>상세 보기</button>
-</div><div class="card-body flush table-wrap"><table class="tbl"><thead><tr><th>데이터</th><th>최근 수집</th><th class="num">신규 추가</th><th>상태</th></tr></thead><tbody><tr><td>식당 기본정보</td><td>—</td><td class="num">—</td><td><span class="badge warning">연동 대기</span></td></tr><tr><td>주차장 기본정보</td><td>—</td><td class="num">—</td><td><span class="badge warning">연동 대기</span></td></tr></tbody></table></div></div>
+<h2>API 원본 연결 현황</h2><button class="btn sm" type="button" disabled>수집 기록 연동 대기</button>
+</div><div class="card-body flush table-wrap"><table class="tbl"><thead><tr><th>데이터 · 활성 시설</th><th>최근 시설 등록</th><th class="num">오늘 등록</th><th>수집 작업 상태</th></tr></thead><tbody><c:forEach var="source" items="${apiSources}"><tr><td><c:out value="${source.label}"/> · <fmt:formatNumber value="${source.facilities}"/>곳</td><td><c:choose><c:when test="${not empty source.lastCreatedAt}"><fmt:formatDate value="${source.lastCreatedAt}" pattern="MM-dd HH:mm"/></c:when><c:otherwise>등록 기록 없음</c:otherwise></c:choose></td><td class="num"><fmt:formatNumber value="${source.todayFacilities}"/>곳</td><td><span class="badge warning">연동 대기</span></td></tr></c:forEach></tbody></table><p class="help dashboard-note">원본 키가 연결된 시설 등록 기록입니다. 실제 수집 실행 시각·성공·실패·배치 신규 건수는 작업 이력이 없어 표시하지 않습니다.</p></div></div>
 <div class="card">
 <div class="card-head">
-<h2>포인트 현황</h2><a class="btn sm" href="<c:url value='/admin/points'/>">포인트 관리</a>
-</div><div class="card-body"><div class="legend-row"><span>오늘 자동 지급 · 리뷰</span><b>—</b></div><div class="progress">
+<h2>포인트 변동 현황</h2><a class="btn sm" href="<c:url value='/admin/points'/>">포인트 관리</a>
+</div><div class="card-body"><div class="legend-row"><span>오늘 양수 변동 합계</span><b><fmt:formatNumber value="${metrics.positivePoints}"/>P</b></div><div class="progress">
 </div>
-<div class="legend-row"><span>오늘 자동 지급 · 인정 제보</span><b>—</b>
+<div class="legend-row"><span>오늘 음수 변동 합계</span><b><fmt:formatNumber value="${metrics.negativePoints}"/>P</b>
 </div>
 <div class="progress">
 </div>
-<div class="legend-row"><span>한도 초과로 지급 안 함</span><b>—</b>
+<div class="legend-row"><span>오늘 원거래 연결 음수 기록</span><b><fmt:formatNumber value="${metrics.linkedNegativeTransactions}"/>건</b>
 </div>
 <div class="progress">
 </div>
 <div class="legend-row"><span>음수 잔액 회원</span><b><c:out value="${stats.negativeBalances}"/>명</b>
 </div>
-<p class="help">지급·취소·한도 집계는 포인트 담당자 계약 연동 대기</p>
+<p class="help">전체 거래의 처리 시각·금액 부호 기준입니다. 리뷰/제보별 자동 지급·취소 종류·한도 초과 건수는 코드와 별도 기록 계약 확인 전 집계하지 않습니다.</p>
 </div>
 </div>
 </div>

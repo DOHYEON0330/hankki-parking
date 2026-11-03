@@ -22,8 +22,46 @@
   </select>
   <select id="recentSignups" resultType="com.hankki.app.admin.model.AdminDailyCount">
     SELECT TRUNC(created_at) day_date, COUNT(*) total FROM tblMember
-    WHERE created_at &gt;= TRUNC(SYSDATE)-6 AND created_at &lt; TRUNC(SYSDATE)+1
+    WHERE created_at &gt;= TRUNC(CAST(#{asOf} AS DATE))-6 AND created_at &lt;= #{asOf}
       AND usable_flag = 'Y' AND withdrawn_flag = 'N'
     GROUP BY TRUNC(created_at) ORDER BY TRUNC(created_at)
+  </select>
+  <sql id="reportScope">FROM tblMemberReport r JOIN tblFacility f ON f.facility_id=r.facility_id WHERE r.usable_flag='Y' AND f.usable_flag='Y'</sql>
+  <select id="metrics" resultType="com.hankki.app.admin.model.AdminDashboardMetrics">
+    SELECT
+      (SELECT COUNT(*) FROM tblChatMessage m JOIN tblChatRoom r ON r.room_id=m.room_id JOIN tblFacility f ON f.facility_id=r.facility_id
+       WHERE m.usable_flag='Y' AND m.hidden_flag='N' AND r.usable_flag='Y' AND f.usable_flag='Y'
+         AND m.sent_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND m.sent_at &lt;= #{asOf}) today_messages,
+      (SELECT COUNT(*) <include refid="reportScope"/> AND r.reported_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND r.reported_at &lt;= #{asOf}) today_reports,
+      (SELECT NVL(SUM(point_amount),0) FROM tblPointTransaction WHERE point_amount &gt; 0
+         AND processed_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND processed_at &lt;= #{asOf}) positive_points,
+      (SELECT NVL(SUM(point_amount),0) FROM tblPointTransaction WHERE point_amount &lt; 0
+         AND processed_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND processed_at &lt;= #{asOf}) negative_points,
+      (SELECT COUNT(*) FROM tblPointTransaction WHERE point_amount &lt; 0 AND original_transaction_id IS NOT NULL
+         AND processed_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND processed_at &lt;= #{asOf}) linked_negative_transactions
+    FROM dual
+  </select>
+  <!-- Timestamp occurrences in active application records, not reconstructed unique accounts/status transitions. -->
+  <select id="businessDays" resultType="com.hankki.app.admin.model.AdminBusinessPeriod">
+    SELECT period_start,SUM(approvals) approvals,SUM(revocations) revocations FROM (
+      SELECT TRUNC(approved_at) period_start,COUNT(*) approvals,0 revocations FROM tblBusinessApplication
+      WHERE usable_flag='Y' AND approved_at &gt;= #{start} AND approved_at &lt;= #{asOf} GROUP BY TRUNC(approved_at)
+      UNION ALL
+      SELECT TRUNC(revoked_at) period_start,0 approvals,COUNT(*) revocations FROM tblBusinessApplication
+      WHERE usable_flag='Y' AND revoked_at &gt;= #{start} AND revoked_at &lt;= #{asOf} GROUP BY TRUNC(revoked_at)
+    ) GROUP BY period_start ORDER BY period_start
+  </select>
+  <!-- All received report categories/statuses; not inferred crowding, approval, GPS, or live-valid counts. -->
+  <select id="reportHours" resultType="com.hankki.app.admin.model.AdminReportHour">
+    SELECT TRUNC(r.reported_at) event_day,EXTRACT(HOUR FROM CAST(r.reported_at AS TIMESTAMP)) hour_of_day,COUNT(*) total
+    <include refid="reportScope"/> AND r.reported_at &gt;= TRUNC(CAST(#{asOf} AS DATE))-27 AND r.reported_at &lt;= #{asOf}
+    GROUP BY TRUNC(r.reported_at),EXTRACT(HOUR FROM CAST(r.reported_at AS TIMESTAMP))
+  </select>
+  <!-- Source codes are verified by the actual CK_FACILITY_API_SOURCE_TYPE. These are facility records, not collector runs. -->
+  <select id="apiSources" resultType="com.hankki.app.admin.model.AdminApiSourceSummary">
+    SELECT api_source_type source_type,COUNT(*) facilities,
+      SUM(CASE WHEN created_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) THEN 1 ELSE 0 END) today_facilities,MAX(created_at) last_created_at
+    FROM tblFacility WHERE usable_flag='Y' AND api_source_id IS NOT NULL AND api_source_type IN ('RESTAURANT_API','PARKING_API')
+      AND created_at &lt;= #{asOf} GROUP BY api_source_type
   </select>
 </mapper>

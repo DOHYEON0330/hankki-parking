@@ -210,3 +210,77 @@ CREATE TABLE tblPointTransaction (
  usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,created_by NUMBER(19),updated_by NUMBER(19),source_id NUMBER(19),
  CHECK(original_transaction_id IS NULL OR original_transaction_id<>transaction_id)
 );
+
+-- Fixture-only copy of confirmed table structure; no shared DB schema changes.
+CREATE TABLE tblReportCategory (
+    report_item_id NUMBER(19) NOT NULL PRIMARY KEY, /* 제보 항목 번호 */
+    item_code VARCHAR2(30 CHAR) NOT NULL, /* 제보 항목 코드 */
+    item_name VARCHAR2(100 CHAR) NOT NULL /* 제보 항목 명 */
+);
+
+-- Fixture-only copy of confirmed table structure; no shared DB schema changes.
+CREATE TABLE tblChatRoom (
+    room_id NUMBER(19) NOT NULL PRIMARY KEY, /* 방 번호 */
+    facility_id NUMBER(19) NOT NULL, /* 시설 번호 */
+    room_name VARCHAR2(200 CHAR), /* 방 이름 */
+    place_type VARCHAR2(20 CHAR) NOT NULL, /* 장소 종류 */
+    created_at DATE DEFAULT SYSDATE NOT NULL, /* 등록일 */
+    updated_at DATE, /* 수정일 */
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL, /* 사용 여부 */
+    created_by NUMBER(19), /* 등록자 */
+    updated_by NUMBER(19), /* 수정자 */
+
+    CONSTRAINT fk_croom_facility_id FOREIGN KEY ( facility_id ) REFERENCES tblFacility ( facility_id )
+);
+
+-- Fixture-only copy of confirmed table structure; no shared DB schema changes.
+CREATE TABLE tblChatMessage (
+    message_id NUMBER(19) NOT NULL PRIMARY KEY, /* 메시지 번호 */
+    room_id NUMBER(19), /* 방 번호 */
+    member_id NUMBER(19), /* 회원 번호 */
+    message_type VARCHAR2(20 CHAR) NOT NULL, /* 메시지 종류 */
+    content VARCHAR2(300 CHAR) NOT NULL, /* 메시지 내용 */
+    request_key VARCHAR2(100 CHAR) NOT NULL, /* 중복 전송 확인값 */
+    sent_at DATE NOT NULL, /* 보낸 시각 */
+    gps_status VARCHAR2(30 CHAR) DEFAULT 'NOT_CHECKED' NOT NULL, /* 위치 확인 결과 */
+    gps_checked_at DATE, /* 위치 확인 시각 */
+    analysis_status VARCHAR2(20 CHAR), /* 분석 상태 */
+    analysis_at DATE, /* 분석 시각 */
+    analysis_note VARCHAR2(500 CHAR), /* 분석 안내 */
+    hidden_flag CHAR(1) DEFAULT 'N' NOT NULL, /* 숨김 여부 */
+    hidden_at DATE, /* 숨김 시각 */
+    created_at DATE DEFAULT SYSDATE NOT NULL, /* 등록일 */
+    updated_at DATE, /* 수정일 */
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL, /* 사용 여부 */
+    created_by NUMBER(19), /* 등록자 */
+    updated_by NUMBER(19), /* 수정자 */
+
+    CONSTRAINT fk_cmsg_room_id FOREIGN KEY ( room_id ) REFERENCES tblChatRoom ( room_id ),
+    CONSTRAINT fk_cmsg_member_id FOREIGN KEY ( member_id ) REFERENCES tblMember ( member_id )
+);
+
+-- Fixture-only copy of confirmed table structure; no shared DB schema changes.
+CREATE TABLE tblMemberReport (
+    report_id NUMBER(19) NOT NULL PRIMARY KEY, /* 제보 번호 */
+    facility_id NUMBER(19) NOT NULL, /* 시설 번호 */
+    message_id NUMBER(19), /* 메시지 번호 */
+    report_item_id NUMBER(19) NOT NULL, /* 제보 항목 번호 */
+    report_source VARCHAR2(20 CHAR) NOT NULL, /* 제보 방식 */
+    text_value VARCHAR2(30 CHAR), /* 선택한 값 */
+    unit_name VARCHAR2(20 CHAR), /* 단위 */
+    reported_at DATE NOT NULL, /* 제보 시각 */
+    check_status VARCHAR2(20 CHAR) DEFAULT 'PENDING' NOT NULL, /* 인정 상태 */
+    check_reason VARCHAR2(500 CHAR), /* 판정 사유 */
+    checked_at DATE, /* 판정 시각 */
+    gps_status VARCHAR2(30 CHAR) DEFAULT 'NOT_CHECKED' NOT NULL, /* 위치 확인 결과 */
+    gps_checked_at DATE, /* 위치 확인 시각 */
+    created_at DATE DEFAULT SYSDATE NOT NULL, /* 등록일 */
+    updated_at DATE, /* 수정일 */
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL, /* 사용 여부 */
+    created_by NUMBER(19), /* 등록자 */
+    updated_by NUMBER(19), /* 수정자 */
+
+    CONSTRAINT fk_mreport_facility_id FOREIGN KEY ( facility_id ) REFERENCES tblFacility ( facility_id ),
+    CONSTRAINT fk_mreport_message_id FOREIGN KEY ( message_id ) REFERENCES tblChatMessage ( message_id ),
+    CONSTRAINT fk_mreport_report_item_id FOREIGN KEY ( report_item_id ) REFERENCES tblReportCategory ( report_item_id )
+);

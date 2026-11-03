@@ -17,6 +17,7 @@ public class AdminRenderFixtureServlet extends HttpServlet {
     @Override public void init() {
         fixture=new AdminDatabaseIntegrationTest(); fixture.setup();
         PointFixtureData.seed(fixture.jdbc);
+        DashboardFixtureData.seed(fixture.jdbc);
         session=new MockHttpSession();session.setAttribute("TEST_MEMBER_ID",1L);
         ServiceNoticeWriteRequest notice=new ServiceNoticeWriteRequest();notice.setTitle("화면 검증용 공지");notice.setContent("격리된 메모리 DB의 예시입니다. 실제 운영 자료가 아닙니다.");
         fixture.notices.create(1,notice);

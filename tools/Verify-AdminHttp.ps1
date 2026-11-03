@@ -61,6 +61,12 @@ try {
         $null=Check-Page $FixtureUrl $path 405 '' 'POST'
         $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
     }
+    $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=MONTH' 200 '승인 시각 기록'
+    $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=WEEK' 200 '월요일 시작'
+    $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=DAY' 400
+    $null=Check-Page $FixtureUrl '/admin/dashboard' 200 '오늘 양수 변동 합계'
+    $null=Check-Page $FixtureUrl '/resources/css/admin/dashboard-metrics.css' 200
+    $null=Check-Page $ApplicationUrl '/admin/dashboard?businessPeriod=WEEK' 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'

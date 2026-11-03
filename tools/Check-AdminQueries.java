@@ -46,6 +46,7 @@ class CheckAdminQueries {
                 params.put("id",-1L);params.put("memberId",-1L);params.put("roleId",-1L);params.put("offset",0L);params.put("end",10L);
                 params.put("actor",-1L);params.put("type","__UNMATCHED_TEST_TYPE__");params.put("hidden","Y");params.put("reason","parse only");
                 params.put("facilityId",-1L);params.put("status","__PARSE_ONLY__");params.put("note","parse only");
+                params.put("asOf",Timestamp.valueOf("2026-11-03 12:00:00"));params.put("start",java.sql.Date.valueOf("2026-06-01"));
                 List<Boolean> modes=name.contains("PostMapper")?List.of(false,true):List.of(false);
                 for(boolean comments:modes) {
                     params.put("comments",comments); params.put("row",name.contains("InquiryMapper")?reply:post);
