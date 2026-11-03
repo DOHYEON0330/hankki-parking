@@ -28,7 +28,7 @@
 | Java11 Maven package/기존 회귀 | PASS:113개, 실패/오류/skip0. UI 변경으로 새 JUnit은 추가하지 않음 |
 | Jasper / JS | PASS:JSP38/오류0, Node --check admin.js 통과 |
 | HTTP/Tomcat | PASS:89건(기존88+전용CSS1). 관리자HTML68응답의 초기 닫힘·트리거 연결·계정5항목/로그아웃 비활성·동작 미연결 확인. 새 WAR/시작/오류로그0·배포WAR=빌드해시 |
-| Chrome PC | PASS:6메뉴의220px 팝업/항목순서·비활성, 클릭/Enter·Escape/초점 복귀·외부 클릭·Tab·새로고침 닫힘. 기본1920px에서 팝업 화면 밖 넘침·가로 넘침 없음·수집warn/error0 |
+| Chrome PC | PASS:6메뉴의220px 팝업/항목순서·비활성, 클릭/Enter·Escape/초점 복귀·외부 클릭·Tab·새로고침 닫힘. 기존 리뷰 숨김 모달도 열기/Escape/초점 복귀·비활성 제출 유지 확인. 기본1920px에서 팝업 화면 밖 넘침·가로 넘침 없음·수집warn/error0 |
 | 파일/배포 | PASS:팀dev 메인/공통자산6개 동일·원본HTML SHA256 동일·자산Check0·운영WAR 테스트/H2/JUnit/spring-test 제외. 화면 캡처의 영역 지정 지연은 일반 화면 캡처로 복구했고 제품 오류는 아님 |
 | Oracle SQL | 이번 NOT TESTED(미재실행):Java업무/SQL/DB변경 없음. 이전e4977bc의88SELECT+24PARSE PASS를 이력으로 유지. 공유DML/DDL 없음 |
 | 실제 계정/로그아웃·로그인/Oracle쓰기 | BLOCKED:계약/실제 인증·격리 Oracle 필요. UI 표시/열림을 실제 계정 기능 완료로 보고하지 않음 |

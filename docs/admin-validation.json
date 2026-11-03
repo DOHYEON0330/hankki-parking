@@ -450,6 +450,7 @@
     "oracleRerun": false,
     "sqlOrOtherTeamCodeChanged": false,
     "actualMemberAndLogoutE2E": "BLOCKED",
-    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged"
+    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
+    "existingReviewModalRegression": "PASS: open/disabled submit/Escape close/focus return; account disclosure remains closed"
   }
 }
