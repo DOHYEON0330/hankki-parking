@@ -13,7 +13,7 @@ Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세�
 작업 트리가 깨끗할 때 원격 최신 상태를 안전하게 반영하세요. 강제 덮어쓰기는 금지합니다.
 실제 병합 완료 후에는 팀과 합의한 자신의 브랜치를 최신 origin/dev에서 만드세요.
 예시 이름 feature/admin-claude는 합의용이며 기존 담당 브랜치를 삭제/강제 변경하지 마세요.
-CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-self-review.md,
+docs/CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-self-review.md,
 docs/admin-points.md, docs/admin-premerge-verification.md(이전 이력), docs/admin-integration.md와 docs/admin-validation.json을
 읽고 실제 코드/원격 head와 대조하세요. GitHub Checks 0건을 CI PASS로 표시하지 마세요.
 
@@ -22,7 +22,7 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
 세션 키/실제 타입, 관리자 role_id, 건의 코드 및 번호·답변 정책을 추측하거나 우회하지 마세요.
-기준 검증은 테스트 51개·JSP 38개·Oracle SELECT 82/구문 18건·HTTP 56건 PASS입니다.
+기준 검증은 테스트 57개·JSP 38개·Oracle SELECT 82/구문 18건·HTTP 56건 PASS입니다.
 최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
 공지/답변의 번호 생성 계약이 미확정이면 UI와 서버에서 신규 저장을 차단합니다.
 신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
@@ -32,7 +32,12 @@ PC 디자인 원본 hankki-all.html은 Git에 없으며 별도 전달과 SHA256 
 원본이 없어도 현재 구현의 빌드·실행은 가능하지만 원본 비교 UI 변경은 자료 확보 후 진행하세요.
 포인트 설정/관리와 명시적 계약이 필요한 원지급 취소가 추가됐습니다.
 ADMIN_POINT_* 5개 계약은 기본 미설정이며 테스트 값을 운영에 복사하지 마세요.
-최신 사용자 지시에 따라 잔액 부족 취소를 거부합니다. 기존 음수 허용 명세와의 차이를 팀과 확인하세요.
+2026-11-03 확정 리뷰에 따라 원지급 전액 취소는 잔액 부족 시 음수를 허용합니다.
+GRANT_REVERSAL 모드이며 일반 사용/임의 지급·차감으로 확대하지 마세요.
+관리자 전용 head/footer는 WEB-INF/views/admin/inc/에 있습니다.
+승인된 스캔 분리·트랜잭션·@Mapper·DB 환경변수 구성을 유지하세요.
+서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다.
+루트 관리자 CLAUDE.md를 다시 만들거나 자동 적용을 가정하지 마세요.
 임의 수동 지급/차감, 미정 사용 정책/정책 이력을 추가하지 마세요.
 기존 구현을 재작성하지 말고 실제 계약이 확인된 미완료 기능부터, 요청받은 범위만 이어서 작업하세요.
 다른 팀원 기능/공통 설정을 임의 변경하지 말고 테스트·인수인계를 갱신한 뒤 개인 브랜치에 Commit/Push하세요.

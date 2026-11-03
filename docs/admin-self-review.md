@@ -2,7 +2,7 @@
 
 2026-11-02, 검토 시작 head `caab82e453914718cd334b3fbace2ae1e91549f1`, base dev `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`. 기준 PR의 109개 변경 파일을 대상으로 인증·인가/서비스·MyBatis SQL·DTO·JSP/JS/CSS·Spring XML·의존성·테스트/실행 도구·문서의 변경과 연결 관계를 검토했다. dev와 다른 담당자 브랜치는 변경/병합하지 않았다.
 
-최초 리뷰 f42aa11·재개 5d76082·병합 전 문서 0206a7e는 이전 이력이다. 현재 포인트 추가 코드 기준은 **b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f**이며 최신 범위는 [admin-points.md](admin-points.md), 실행/미검증 경계는 [인수인계](handoff/admin-handoff.md)를 따른다. 결과는 이 PC의 검증이며 다른 PC에서 재실행한 결과가 아니다.
+최초 리뷰 f42aa11·재개 5d76082·병합 전 문서 0206a7e는 이전 이력이다. 현재 코드 기준은 **bf9842d8e3354387a39a4bdc9797d00d04b3f96b** (2026-11-03 취소 수정/JSP 이동)이며 최신 범위는 [admin-points.md](admin-points.md), 실행/미검증 경계는 [인수인계](handoff/admin-handoff.md)를 따른다. 결과는 이 PC의 검증이며 다른 PC에서 재실행한 결과가 아니다.
 
 ## 발견 및 수정
 
@@ -66,3 +66,15 @@
 - PASS: 전체 51개(기존 36+포인트 15), 실패/오류 0; JSP 38; Oracle SELECT 82+PARSE_ONLY 18=100; HTTP 56; Tomcat 오류 0. 정책 입력/서버 처리자·19자리 잔액·검색/기간/회원 스코프·중복/동시 취소·실제 SQL 이후 rollback 포함.
 - 기존 콘텐츠/건의/공지/리뷰 업무 파일·팀 공통 CSS/DB XML은 변경하지 않았다. 사이드바/포인트 헤더/대시보드 링크와 테스트·검증 도구를 확장했다. 브라우저 설정·검색·회원 정합성·읽기 전용 모달/콘솔을 확인했고 운영 WAR 테스트/fixture는 제외했다.
 - 실제 로그인·격리 Oracle 쓰기 E2E는 BLOCKED다. 생산자·코드/기간·번호·request_key 공간·합산 기준은 팀 계약이 필요하다. Draft PR과 승인 전 dev 병합 보류를 유지한다.
+
+## 팀 리뷰 반영 재검증 (2026-11-03)
+
+- GitHub yohan-02의 실제 댓글과 첨부 명세를 대조했다. 승인된 스캔/트랜잭션/@Mapper/DB 환경변수 구성을 유지했다. 로그인 세션 키는 미확정이며 기존 권한 차단을 유지했다.
+- 부족 잔액 원지급 전액 취소를 음수 허용으로 수정(fb14ecb). 원지급/회원 잠금·revision·합계 일치·UNIQUE·재시도·단일 트랜잭션·처리자 검사는 유지했다. 일반 사용/임의 지급·차감은 확대하지 않았다. NUMBER(19) 범위도 검사한다.
+- 새 회귀 21개로 기존 정책 실패 3/오류 3을 먼저 재현(RED)하고 수정 후 21개 PASS. 전체 57개 실패/오류 0, Maven package/Java 11 PASS. 동시 같은 원지급은 한 번만 취소해 -700, 서로 다른 원지급도 잔액 손실 없이 -110, 실제 SQL 후 강제 실패는 잔액 300/기존 이력으로 rollback한다.
+- 관리자 head/footer 100% 이동(bf9842d) 및 모든 관리자 include 갱신. 팀 메인/공통 header/CSS/승인 XML 불변. JSP 38개 및 전체 관리자 HTTP 렌더링 PASS. 증분 WAR의 옛 JSP 두 개 잔재는 생성 경로/해시 확인 후 제거해 재포장했다. 최종 WAR 테스트/H2/JUnit/fixture 및 옛 공통 JSP 없음.
+- 실제 Oracle SELECT 82/PARSE_ONLY 18 PASS; 잔액 NUMBER(19,0)·음수 금지 CHECK 없음/원지급 및 request_key UNIQUE 확인. 공유 DML/DDL 없음. 이것은 실제 취소 E2E 성공이 아니다.
+- 두 자체 Tomcat 시작, HTTP 56 PASS, 최신 로그 오류 0. 첫 /index 10초 제한 실패는 준비 조회 200 후 56건 재실행 PASS. Windows PowerShell 5의 UTF-8 스크립트 파싱 실패는 문서 기준 PowerShell 7로 실행해 해결했다.
+- Chrome 설정/회원/검색/취소 모달·음수 안내·Escape/초점 복귀·비활성 저장과 기존 화면을 확인했다. 원본 HTML 해시 동일, 기존 디자인/CSS/JS 내용 변경 없음.
+- 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 루트 지침을 다시 만들지 않는다. 상세 [복구 기록](admin-recovery-20261103.md), [포인트](admin-points.md).
+- BLOCKED: 실제 로그인/미확정 코드·번호/격리 Oracle 변경 E2E. NOT TESTED: 새 PC, 다른 담당자 전체 회원·식당·주차장 E2E, GitHub CI(Checks 없음), 병합 후 빌드. 팀 승인 전 PR Draft/병합 보류.

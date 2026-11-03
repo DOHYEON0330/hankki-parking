@@ -1,15 +1,15 @@
 {
-  "date": "2026-11-02",
+  "date": "2026-11-03",
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f",
+  "applicationCommit": "bf9842d8e3354387a39a4bdc9797d00d04b3f96b",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 51,
+    "tests": 57,
     "failuresOrErrors": 0
   },
   "oracle": {
@@ -34,7 +34,7 @@
   "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
   "desktopBrowser": "PASS: point settings selection, ledger source filter, member balance/reconciliation, cancellation modal/Escape and disabled preview save; no console errors or horizontal overflow; existing admin regressions rechecked by HTTP and tests",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Historical f42aa11 timeout was resolved. Latest deployment used a 60-second readiness request, then all 56 HTTP checks passed.",
+  "startupRetry": "Current first HTTP /index 10-second timeout resolved by readiness GET (60-second limit), then all 56 checks passed.",
   "javascriptSyntax": "PASS: current Chrome executed admin.js and modal/Escape/focus actions with no console errors; standalone Node syntax command not run this session",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -121,15 +121,14 @@
   },
   "points": {
     "report": "docs/admin-points.md",
-    "implementationCommit": "b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f",
-    "newIntegrationTests": 15,
+    "implementationCommit": "bf9842d8e3354387a39a4bdc9797d00d04b3f96b",
+    "newIntegrationTests": 21,
     "pointOracleChecks": 28,
     "newHttpChecks": 18,
     "policyUpdateExistingRows": "PASS in isolated H2; Oracle PARSE_ONLY",
     "memberAndLedgerQueries": "PASS in H2 and Oracle SELECT",
     "policyAndRewardTablesInitiallyEmptyInOracle": true,
     "cancellation": "Implemented with explicit contract; default BLOCKED",
-    "nonNegativeBalanceGuard": "PASS in H2; insufficient balance rejected",
     "idempotentAndConcurrentCancellation": "PASS in H2",
     "balanceAndLedgerRollback": "PASS in H2 after real SQL update",
     "manualArbitraryAwardOrDeduction": "BLOCKED: not defined by requirements",
@@ -138,6 +137,33 @@
     "productionPointAuthentication": "BLOCKED",
     "sharedDmlOrDdlExecuted": false,
     "existingContentSuggestionNoticeBusinessFilesUnchanged": true,
-    "negativeBalancePolicyConflict": "Latest user instruction overrides older negative cancellation specification; team confirmation required"
+    "policyImplementationCommit": "b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f",
+    "negativeGrantReversal": "PASS in H2: grant 1000/current 300 -> -700; confirmed team review 2026-11-03",
+    "cancellationMode": "GRANT_REVERSAL; no default; actual codes/ID/authentication remain BLOCKED",
+    "oracleBalanceSchema": "NUMBER(19,0), no nonnegative CHECK; original transaction/request key UNIQUE retained; no DDL",
+    "number19Overflow": "PASS: rejected before writes",
+    "otherAwardUseDeductionPolicy": "Unchanged; arbitrary administrator adjustments remain BLOCKED"
+  },
+  "recovery": {
+    "date": "2026-11-03",
+    "startHead": "e24a5c4d14278d45273e022d94f98ccec0021cb3",
+    "report": "docs/admin-recovery-20261103.md",
+    "negativeReversalCommit": "fb14ecb",
+    "jspMoveCommit": "bf9842d",
+    "administratorIncludes": "WEB-INF/views/admin/inc/head.jsp and footer.jsp; old general paths absent from WAR",
+    "claudeInstructions": "docs/CLAUDE.md must be explicitly read; root file removed",
+    "approvedInfrastructurePreserved": true,
+    "redBeforeFix": {
+      "tests": 21,
+      "failures": 3,
+      "errors": 3
+    },
+    "finalGreen": {
+      "tests": 57,
+      "failures": 0,
+      "errors": 0
+    },
+    "oracleSchemaDdlExecuted": false,
+    "mergeApproved": false
   }
 }

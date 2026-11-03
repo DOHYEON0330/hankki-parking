@@ -160,3 +160,16 @@
 - Jasper 38 PASS, 실제 Oracle SELECT 82+PARSE_ONLY 18=100 PASS(포인트 28 포함), HTTP 56 PASS(포인트 18 포함), 두 Tomcat 로그 오류 0. 공유 DML/DDL 없음. 운영 WAR 테스트/H2/JUnit/fixture 제외, 자산 해시 불일치 0.
 - Chrome 정책 1/2 선택·원인 검색·회원 잔액/거래 합계·취소 모달/Escape/읽기 전용 저장 비활성 확인. 최종 sidebar232/topbar60/가로 넘침 없음/콘솔 오류 없음. target-admin/screenshots/point-settings.png, point-management.png에 저장했고 서버/도구를 유지했다.
 - 코드 커밋 b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f. admin-points.md 및 CLAUDE/인수인계/리뷰/검증 JSON/팀 문구를 갱신한다. 이전 0206a7e 병합 전 기록은 이력으로 구분한다. 실제 로그인·격리 Oracle 변경·미정 사용/정책 이력은 BLOCKED/NOT TESTED다. 팀 승인 전 dev 병합 보류, Draft PR #1을 갱신한다.
+
+## 중단 상태 복구·확정 팀 리뷰 반영 (2026-11-03)
+
+- 기존 worktree/feature/admin-dohyun을 보존해 e24a5c4 로컬/원격 일치·미커밋 없음에서 재개했다. PR #1 Open/Draft/미병합, origin/dev 1597ff1 포함을 확인했다. 원본/다른 checkout/worktree 삭제·재작성·강제 변경 없음.
+- GitHub yohan-02 실제 댓글 #issuecomment-6572525310의 세 요청을 확인했다. 스캔 분리/트랜잭션/@Mapper/DB 환경변수 승인은 보존하며 dev 병합 승인은 아니다. 로그인 세션 키는 담당자 추후 통보 예정으로 차단 유지.
+- 이전 b33be83 포인트 기능을 재작성하지 않았다. 원지급 전액 취소만 음수 허용으로 수정(fb14ecb). 부족한 300P에서 지급 1,000P 취소 → -700P. 일반 사용·임의 지급/차감으로 확대하지 않는다. GRANT_REVERSAL 명시 모드이며 코드/ID/인증 미설정은 차단한다.
+- 기존 정책에 새 회귀 21개 실행 시 실패3/오류3을 재현한 뒤 수정 후 21개 및 전체57개 실패/오류0으로 통과했다. 기존 51개/음수 거부 기록은 과거 이력이며 현재 지침이 아니다.
+- 관리자 전용 head/footer를 admin/inc로 100% 이동(bf9842d)하고 모든 관리자 참조를 갱신했다. 팀 메인/header/CSS 및 승인 XML 유지. 루트 CLAUDE를 docs/CLAUDE.md로 내용 보존 이동해 현재 참조를 수정했다. 후속 Claude는 해당 문서를 명시적으로 읽어야 하며 자동 적용/루트 지침 재생성을 가정하지 않는다.
+- 현재 코드 Java11 Maven package57/Jasper38/실제Oracle82SELECT+18PARSE/HTTP56 PASS. 잔액 NUMBER19·음수 금지 CHECK 없음/UNIQUE 확인. 공유 DML/DDL 없음. 증분 WAR의 이전 JSP 생성 잔재2개만 검증 후 제거해 최종 WAR 재포장. fixture/H2/JUnit 등 운영 제외.
+- 자체8095/8096만 PID/base 검사 후 새 코드로 재배포했고 시작/로그오류0 확인. 첫 index10초 준비 실패는 준비조회200 후 HTTP56 재실행 PASS. Windows PowerShell5 UTF8파싱 실패는 문서 기준 PowerShell7 실행으로 해결.
+- Chrome 정책 선택/설정폼/회원/검색/음수 안내·취소 모달/Escape/비활성 저장을 확인한다. 디자인 원본 해시 동일, 소스 CSS/JS/모바일 변경 없음. 상세 증거/경계는 admin-recovery-20261103.md와 admin-validation.json.
+- BLOCKED: 실제 관리자 로그인/미확정 코드·번호/격리 Oracle 변경 E2E. NOT TESTED: 새 PC/OS, 타 담당자 전체 E2E, GitHub CI·병합 후 테스트. dev 직접 Commit/Push/Ready/Merge 없음.
+- 코드2커밋 완료, 문서/PR 마무리 단계. 다음은 문서 Commit/Push → 원격 head/필수 blob 검증 → PR 설명·팀원 리뷰 요청 갱신 → 최종 결과 기록. 자동 재실행 환경을 가정하지 않는다.

@@ -1,11 +1,11 @@
-# Hankki Parking 개발 지침
+# Hankki Parking 서비스 관리자 개발 지침
 
 2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
 
 - 먼저 `docs/handoff/admin-handoff.md`, `docs/admin-self-review.md`, `docs/admin-integration.md`를 읽고 실제 Git 상태와 비교한다. 기존 구현을 처음부터 재작성하지 않는다.
 - 현재 병합 전 최종 결과는 `docs/admin-premerge-verification.md`를 읽는다. 검증 시작 head는 90be7d4이며 f42aa11은 이전 커밋이다. 로컬 PASS와 GitHub CI/실제 로그인/Oracle 쓰기 성공을 구분한다.
-- 이후 추가한 포인트 기능의 최신 기준은 `docs/admin-points.md`와 admin-validation.json이다. 코드 b33be83, 테스트 51/JSP 38/Oracle SELECT·PARSE 100/HTTP 56을 검증했다. 이전 병합 전 검증 기록의 수치는 그 시점의 이력이다.
-- 포인트는 기존 정책 수정·회원/거래 조회와 명시적 계약이 필요한 원지급 취소를 제공한다. 실제 거래 코드/번호/취소 모드 기본값은 없으며 미설정 쓰기는 차단한다. 최신 사용자 지시가 기존 음수 허용 명세보다 우선하므로 잔액 부족 취소는 거부한다. 임의 수동 지급·차감/미정 사용 정책/정책 이력 테이블을 추가하지 않는다.
+- 이후 추가한 포인트 기능의 최신 기준은 `docs/admin-points.md`와 admin-validation.json이다. 코드 bf9842d(취소 fb14ecb + JSP 이동), 테스트 57/JSP 38/Oracle SELECT·PARSE 100/HTTP 56을 2026-11-03 재검증했다. 이전 병합 전 검증 기록의 수치는 그 시점의 이력이다.
+- 2026-11-03 팀 확인에 따라 원지급 전액 취소는 부족한 잔액도 음수로 허용한다. 취소 전용 GRANT_REVERSAL 모드만 사용하고 일반 사용/임의 차감까지 음수 허용을 확장하지 않는다. 기존 NON_NEGATIVE 지침은 폐기한다. 실제 거래 코드/번호/인증의 미확정 차단은 유지한다.
 - 다른 PC의 설치·실행·Oracle 설정·디자인 자료 전달 방법은 인수인계 문서의 재현 절차를 따른다. 실행 스크립트는 Windows용이며 JDK 11의 JAVA_HOME과 PATH를 함께 맞춘다. `.env`는 자동 로드되지 않는다.
 - 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단한다. 8096은 테스트 전용 H2 읽기 전용 미리보기다. 미리보기 성공을 실제 로그인/Oracle 쓰기 검증으로 해석하지 않는다.
 - Java 11, Spring Legacy MVC 5.3.39, MyBatis, JSP/JSTL, Oracle, Tomcat 9, Maven wrapper를 유지한다.
@@ -20,3 +20,6 @@
 - 빌드는 `mvnw -Padmin-validation package`를 사용한다. 팀 dev가 추적하는 target 산출물은 업로드하지 않는다. 테스트 fixture/H2/JUnit은 운영 WAR에 포함하지 않는다.
 - 변경에 맞는 테스트·JSP/SQL/실행 검증을 하고 PASS/FAIL/BLOCKED를 구분해 인수인계 문서를 갱신한 후 개인 브랜치 Commit/Push와 Draft PR 설명을 갱신한다.
 - 최종 인수인계 검증만 요청된 세션에서는 문서 확인·필요한 문서 수정·Commit/Push 후 종료한다. 새 기능 개발은 별도 요청을 받은 뒤 시작한다. 다음 개발 세션의 시작 문구는 `docs/handoff/claude-start-prompt.md`에 있다.
+
+- 이 문서는 팀 요청으로 루트에서 docs/CLAUDE.md로 이동했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 자동 적용을 가정하거나 루트 관리자 지침을 다시 생성하지 않는다.
+- 2026-11-03 복구/리뷰 검증은 docs/admin-recovery-20261103.md를 읽는다. admin/inc/head.jsp와 footer.jsp를 사용하며 승인된 스캔/트랜잭션/@Mapper/DB 환경변수 구조를 유지한다.
