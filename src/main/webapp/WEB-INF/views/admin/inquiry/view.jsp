@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="ko">
-<head><%@ include file="/WEB-INF/views/inc/head.jsp" %>
+<head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=26668e0d5637'/>">
 </script>  <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=99770a9133c4'/>">
@@ -21,7 +21,7 @@
 </div><a class="sa-button btn" href="<c:url value='/admin/suggestions'/>">목록으로</a>
 </section>
 <%@ include file="fragment/detail.jsp" %>
-</main><%@ include file="/WEB-INF/views/inc/footer.jsp" %>
+</main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
 </div>
 </body>
 </html>

@@ -5,4 +5,4 @@
 <a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %><main class="sa-main content sa-points" id="main-content" tabindex="-1">
 <%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %><%@ include file="inc/settings.jsp" %>
-</main><%@ include file="/WEB-INF/views/inc/footer.jsp" %></div></body></html>
+</main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %></div></body></html>

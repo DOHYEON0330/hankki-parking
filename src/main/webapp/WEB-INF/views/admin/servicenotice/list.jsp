@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <%@ include file="/WEB-INF/views/inc/head.jsp" %>
+  <%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
   <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
   <script defer src="<c:url value='/resources/js/admin/admin.js?v=26668e0d5637'/>"></script>
   <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=99770a9133c4'/>">
@@ -41,7 +41,7 @@
 <p class="sa-page-note">식당별 소식과 구분되는 서비스 전체 공지입니다. 숨김 처리한 공지의 원문은 보존됩니다.</p>
 
     </main>
-    <%@ include file="/WEB-INF/views/inc/footer.jsp" %>
+    <%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
   </div>
 </body>
 </html>

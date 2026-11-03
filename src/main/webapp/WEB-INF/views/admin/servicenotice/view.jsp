@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <%@ include file="/WEB-INF/views/inc/head.jsp" %>
+  <%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
   <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
   <script defer src="<c:url value='/resources/js/admin/admin.js?v=26668e0d5637'/>"></script>
   <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=99770a9133c4'/>">
@@ -31,7 +31,7 @@
 </c:when><c:otherwise><section class="sa-card sa-empty card empty"><span class="sa-empty-icon" aria-hidden="true">▤</span><h2>공지사항을 표시할 수 없습니다.</h2><p>목록으로 돌아가 다시 선택해 주세요.</p><a class="sa-button btn" href="<c:url value='/admin/notices'/>">목록으로</a></section></c:otherwise></c:choose>
 
     </main>
-    <%@ include file="/WEB-INF/views/inc/footer.jsp" %>
+    <%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
   </div>
 </body>
 </html>
