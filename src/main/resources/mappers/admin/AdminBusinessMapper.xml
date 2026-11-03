@@ -37,22 +37,44 @@
     
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
     	SELECT a.application_id AS applicationId,
-           a.facility_id AS facilityId,
-           a.member_id AS memberId,
-           a.place_type AS placeType,
-           a.proof_note AS proofNote,
-           a.approval_status AS approvalStatus,
-           a.review_note AS reviewNote,
-           a.revoked_reason AS revokedReason,
-           TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
-           TO_CHAR(a.reviewed_at, 'YYYY-MM-DD HH24:MI') AS reviewedAt,
-           TO_CHAR(a.approved_at, 'YYYY-MM-DD HH24:MI') AS approvedAt,
-           TO_CHAR(a.revoked_at, 'YYYY-MM-DD HH24:MI') AS revokedAt,
-           m.login_id AS loginId,
-           m.nickname,
-           m.withdrawn_flag AS withdrawnFlag,
-           f.facility_name AS facilityName,
-           f.address
+       		a.facility_id AS facilityId,
+           	a.member_id AS memberId,
+           	a.place_type AS placeType,
+           	a.proof_note AS proofNote,
+           	a.approval_status AS approvalStatus,
+           	a.review_note AS reviewNote,
+           	a.revoked_reason AS revokedReason,
+           	TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
+           	TO_CHAR(a.reviewed_at, 'YYYY-MM-DD HH24:MI') AS reviewedAt,
+           	TO_CHAR(a.approved_at, 'YYYY-MM-DD HH24:MI') AS approvedAt,
+           	TO_CHAR(a.revoked_at, 'YYYY-MM-DD HH24:MI') AS revokedAt,
+           	m.login_id AS loginId,
+           	m.nickname,
+           	m.withdrawn_flag AS withdrawnFlag,
+           	f.facility_name AS facilityName,
+           	f.address,
+           	m.member_name   AS memberName,
+           	m.blocked_flag  AS blockedFlag,
+           	f.usable_flag   AS facilityUsableFlag,
+           	(SELECT COUNT(*)
+          	FROM tblBusinessManager bm
+           	WHERE bm.facility_id = a.facility_id
+               AND bm.usable_flag = 'Y') AS facilityManagerCount,
+            (SELECT MAX(m2.login_id)
+           	FROM tblBusinessManager bm
+            	INNER JOIN tblMember m2 ON bm.member_id = m2.member_id
+            WHERE bm.facility_id = a.facility_id
+               AND bm.usable_flag = 'Y') AS facilityManagerLoginId,
+            (SELECT MAX(f2.facility_name)
+            FROM tblBusinessManager bm
+            	INNER JOIN tblFacility f2 ON bm.facility_id = f2.facility_id
+            WHERE bm.member_id = a.member_id
+               	AND bm.usable_flag = 'Y') AS memberFacilityName,
+            (SELECT COUNT(*)
+           	FROM tblBusinessApplication a2
+            WHERE a2.facility_id = a.facility_id
+            	AND a2.approval_status = 'PENDING'
+            	AND a2.application_id &lt;&gt; a.application_id) AS samePendingCount
     	FROM tblBusinessApplication a
     		INNER JOIN tblMember   m ON a.member_id   = m.member_id
        		INNER JOIN tblFacility f ON a.facility_id = f.facility_id

@@ -55,25 +55,37 @@
 		<tr>
 			<th>회원 번호</th>
 			<td>
+				<c:url var="memberUrl" value="/admin/member/view">
+					<c:param name="memberId" value="${dto.memberId}" />
+				</c:url>
 				<a href="${memberUrl}">${dto.memberId}</a>
 			</td>
 		</tr>
 		<tr>
 			<th>아이디</th>
-			<td>
-				<c:url var="viewUrl" value="/admin/business/application/view">
-					<c:param name="applicationId" value="${dto.applicationId}" />
-				</c:url>
-				<c:out value="${dto.loginId}" />
-			</td>
+			<td><c:out value="${dto.loginId}" /></td>
 		</tr>
 		<tr>
 			<th>닉네임</th>
 			<td><c:out value="${dto.nickname}" /></td>
 		</tr>
 		<tr>
-			<th>탈퇴 여부</th>
-			<td>${dto.withdrawnFlag eq 'Y' ? '탈퇴한 회원' : '정상'}</td>
+			<th>이름</th>
+			<td><c:out value="${dto.memberName}" /></td>
+		</tr>
+		<tr>
+			<th>계정 상태</th>
+			<td>
+				<c:choose>
+					<c:when test="${dto.withdrawnFlag eq 'Y'}">탈퇴</c:when>
+					<c:when test="${dto.blockedFlag eq 'Y'}">차단</c:when>
+					<c:otherwise>정상</c:otherwise>
+				</c:choose>
+			</td>
+		</tr>
+		<tr>
+			<th>연결된 업체</th>
+			<td><c:out value="${dto.memberFacilityName}" default="없음" /></td>
 		</tr>
 	</table>
 	
@@ -90,6 +102,23 @@
 		<tr>
 			<th>주소</th>
 			<td><c:out value="${dto.address}" default="-" /></td>
+		</tr>
+		<tr>
+			<th>사용 상태</th>
+			<td>${dto.facilityUsableFlag eq 'Y' ? '사용' : '사용 안 함'}</td>
+		</tr>
+		<tr>
+			<th>담당 업체</th>
+			<td><c:out value="${dto.facilityManagerLoginId}" default="없음" /></td>
+		</tr>
+		<tr>
+			<th>같은 시설 신청</th>
+			<td>
+				<c:choose>
+					<c:when test="${dto.samePendingCount > 0}">대기 중인 신청 ${dto.samePendingCount}건 더 있음</c:when>
+					<c:otherwise>없음</c:otherwise>
+				</c:choose>
+			</td>
 		</tr>
 	</table>
 	
