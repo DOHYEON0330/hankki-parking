@@ -21,17 +21,16 @@ public class AdminNoticeInterceptor implements HandlerInterceptor {
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", "DENY");
-        request.setAttribute(MEMBER, identity.memberId(request));
-        request.setAttribute("adminMemberId", request.getAttribute(MEMBER));
-        HttpSession session = request.getSession(false);
+        long memberId = identity.memberId(request);
+        HttpSession session = AdminSessionAccess.require(request.getSession(false));
         String token;
         synchronized (session) {
-            token = (String) session.getAttribute(CSRF);
+            token = (String) AdminSessionAccess.get(session, CSRF);
             if (token == null) {
                 byte[] bytes = new byte[32];
                 random.nextBytes(bytes);
                 token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-                session.setAttribute(CSRF, token);
+                AdminSessionAccess.set(session, CSRF, token);
             }
         }
         if (!"GET".equals(request.getMethod()) && !"HEAD".equals(request.getMethod())) {
@@ -42,6 +41,8 @@ public class AdminNoticeInterceptor implements HandlerInterceptor {
             }
         }
         request.setAttribute("csrfToken", token);
+        request.setAttribute(MEMBER, memberId);
+        request.setAttribute("adminMemberId", memberId);
         return true;
     }
 }

@@ -20,11 +20,12 @@ public final class AdminSubmissionTokens {
     }
     @SuppressWarnings("unchecked")
     private static Map<String,Entry> entries(HttpSession session) {
-        Map<String,Entry> entries = (Map<String,Entry>) session.getAttribute(KEY);
-        if (entries == null) { entries = new LinkedHashMap<>(); session.setAttribute(KEY, entries); }
+        Map<String,Entry> entries = (Map<String,Entry>) AdminSessionAccess.get(session, KEY);
+        if (entries == null) { entries = new LinkedHashMap<>(); AdminSessionAccess.set(session, KEY, entries); }
         return entries;
     }
     public static String issue(HttpSession session, long actor) {
+        AdminSessionAccess.require(session);
         synchronized(session) {
             Map<String,Entry> values = entries(session);
             values.entrySet().removeIf(e -> e.getValue().expires.isBefore(Instant.now()));
@@ -33,7 +34,7 @@ public final class AdminSubmissionTokens {
         }
     }
     public static long execute(HttpSession session, long actor, String token, LongSupplier operation) {
-        if (session == null) throw new NoticeProblem(401,"로그인이 필요합니다.");
+        AdminSessionAccess.require(session);
         synchronized(session) {
             Entry entry = entries(session).get(token);
             if (entry == null || entry.actor != actor || entry.expires.isBefore(Instant.now()))

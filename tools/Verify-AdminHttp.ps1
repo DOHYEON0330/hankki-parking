@@ -84,6 +84,10 @@ try {
         '/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {
         $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
     }
+    # A private flag restricts ordinary readers, not the authorized service administrator.
+    $privateSuggestionPath='/admin/suggestions?selectedId=1&q=&status=ALL&publicFlag=ALL&page=1'
+    $null=Check-Page $FixtureUrl $privateSuggestionPath 200 '비공개 원문'
+    $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'
