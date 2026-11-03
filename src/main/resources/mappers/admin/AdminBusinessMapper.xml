@@ -81,4 +81,14 @@
        	WHERE a.application_id = #{applicationId}
     </select>
     
+    <update id="reject" parameterType="com.hankki.app.admin.model.AdminBusinessReviewRequest">
+	    UPDATE tblBusinessApplication
+	       SET approval_status = 'REJECTED',
+	           review_note     = #{reviewNote},
+	           reviewed_at     = SYSDATE,
+	           updated_at      = SYSDATE
+	     WHERE application_id  = #{applicationId}
+	       AND approval_status = 'PENDING'
+	</update>
+    
 </mapper>

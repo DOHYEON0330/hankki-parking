@@ -12,6 +12,10 @@
 </head>
 <body>
 	<h1>업체 신청 상세</h1>
+	<c:if test="${not empty message}">
+		<p><c:out value="${message}" /></p>
+	</c:if>	
+	
 	<h2>신청 정보</h2>
 	<table border="1">
 		<tr>
@@ -145,6 +149,23 @@
 			<td><c:out value="${dto.revokedAt}" default="-" /></td>
 		</tr>
 	</table>
+	
+	<h2>승인 시점 확인 · 처리</h2>
+	<c:choose>
+		<c:when test="${dto.approvalStatus eq 'PENDING'}">
+			<form method="post" action="<c:url value='/admin/business/application/reject'/>"
+			      onsubmit="return confirm('이 신청을 반려할까요?');">
+				<input type="hidden" name="applicationId" value="${dto.applicationId}">
+				<p>판단 메모</p>
+				<textarea name="reviewNote" maxlength="1000" required placeholder="승인 · 반려 판단 내용을 기록합니다."></textarea>
+				<button type="submit">반려</button>
+			</form>
+			<p>승인은 업체 역할 번호가 정해지면 추가됩니다.</p>
+		</c:when>
+		<c:otherwise>
+			<p>이미 처리된 신청입니다.</p>
+		</c:otherwise>
+	</c:choose>
 	
 	<a href="<c:url value='/admin/business/application/list'/>">목록으로</a>
 	
