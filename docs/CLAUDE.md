@@ -38,3 +38,7 @@
 - 최신 UI 준비는 929e59ca46d9eba66e6ab9b1b05729c9dac8a444와 docs/admin-logout-integration.md다. 공통 헤더에 native disabled/type=button 로그아웃·연동대기를 표시한다. URL/폼/클릭 핸들러·임시 로그아웃 API·활성화 설정은 없다. 계약 확정 후 공통 처리에 연결하고 실제 인증 종료/재접근 차단을 검증한다. 기존113/JSP38/HTTP88(헤더68) PASS, PC6메뉴/겹침없음 확인. SQL미변경으로Oracle은 이번미재실행(이전e4977bc의88SELECT/24PARSE PASS). 실제로그아웃/로그인·쓰기BLOCKED·Draft/dev병합보류를 유지한다.
 
 - 최신 계정 UI는 92463da1dc685b607d13962c47ff31ab80a7c107와 docs/admin-logout-integration.md다. 관리자버튼(활성 disclosure)으로220px 계정팝업을 열고 내정보/활동/포인트/업체신청/탈퇴/로그아웃을 표시한다. 항목5개/로그아웃은 native disabled·동작미연결을 유지한다. 새CSS는관리자에만한정, admin.js접기동작/16JSP자산버전만변경. 113/JSP38/HTTP89(헤더68)/Node구문/PC6메뉴PASS. Oracle이번미재실행·실제계정/로그아웃·로그인/쓰기BLOCKED·Draft/dev병합보류 유지.
+
+## 최신 dev 설정 통합 재검증
+
+현재 애플리케이션 검증 기준은 37638f86b6124aaa6435dec7c0327997f4cd9d1e다. origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 MyBatis 설정을 개인 브랜치에서 통합했고 서식 충돌은 팀 파일 그대로 채택했다. mapUnderscoreToCamelCase=true는 중복 없이 유지한다. 이 결과에서113개 테스트·Oracle SELECT88/PARSE24·HTTP89건을 다시 통과했다. 이전 UI 단계의 Oracle 미재실행 기록은 그 단계 이력이며 이번 재검증과 구분한다. 계정 UI 코드는92463da 그대로이고 회원5항목/로그아웃은 계약 확정 전 disabled다. 공유 DML/DDL·실제 인증/Oracle 쓰기 E2E는 수행하지 않았고 Draft/미확정 차단/dev 병합 보류를 유지한다. 다른 담당자의 전체 E2E까지 완료했다고 보고하지 않는다.

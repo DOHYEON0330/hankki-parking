@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **92463da1dc685b607d13962c47ff31ab80a7c107**다. 계정 드롭다운의 최신 구조/연동조건은 [계정 메뉴](../admin-logout-integration.md)를 읽는다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP89 PASS다. Oracle SELECT88+PARSE24 PASS는 이전e4977bc의 이력이며 이번SQL미변경으로 미재실행했다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **37638f86b6124aaa6435dec7c0327997f4cd9d1e** (최신 dev 통합; 계정 UI 구현은 92463da1dc685b607d13962c47ff31ab80a7c107)다. 계정 드롭다운의 최신 구조/연동조건은 [계정 메뉴](../admin-logout-integration.md)를 읽는다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP89 PASS다. 최신 dev 설정 통합 후 이 커밋에서 Maven113개·Oracle SELECT88+PARSE24·Tomcat/HTTP89건을 다시 통과했다. 공유 DML/DDL과 실제 로그인/Oracle 쓰기 E2E는 실행하지 않았다. JSP38·Node 구문·Chrome 계정 UI 검증은 동일한 UI 코드92463da에서 수행한 결과다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -26,7 +26,7 @@
 
 - 저장소: https://github.com/yohan-02/hankki-parking (Private)
 - 계정: DOHYEON0330. GCM 브라우저 로그인 및 Git fetch/Push 정상. 연결 플러그인의 기존 404는 로컬 Git/REST로 대체했다.
-- 개인 브랜치: feature/admin-dohyun. 최초 분기 기준은 24b09bc이며 현재 통합한 origin/dev는 **1597ff176278e50097b5888f994bdcea6cca823a**다. 개인 브랜치의 65a7c20에서 병합했으며 dev 자체에는 Commit/Push하지 않았다.
+- 개인 브랜치: feature/admin-dohyun. 최초 분기 기준은 24b09bc이며 현재 통합한 origin/dev는 **fa103ca4f9fc993b9cce0d17a971e868cc014bb0**다. 이전1597ff1 통합65a7c20 이후, 개인 브랜치의37638f8에서 최신 dev를 추가 통합했다. dev 자체에는 Commit/Push하지 않았다. 단일 MyBatis XML 서식 충돌은 팀 dev 파일을 바이트 그대로 채택해 해결했으며 mapUnderscoreToCamelCase=true를 유지한다.
 - Draft PR #1: https://github.com/yohan-02/hankki-parking/pull/1. 팀 승인 전 병합 금지.
 - 실제 작업 트리: C:/Users/user/Documents/ChatGPT/spring_project/.codex-tmp/hankki-admin-worktree. 원본 C:/요구사항_spring/hankki-parking 및 처음 작업 폴더의 미커밋 자료는 보존한다.
 - 2026-11-03 복구 시 fetch 후 원격 개인 head는 e24a5c4였고 로컬과 같았으며 미커밋 변경은 없었다. 이전 cdc5c65/f42aa11은 과거 기록이다. 최신 문서 포함 커밋은 git log/원격 head/PR에서 확인한다. 별도 신규 저장소를 만들지 않는다.
@@ -400,3 +400,12 @@ git status --short --branch
 92463da1dc685b607d13962c47ff31ab80a7c107에서 사용자 첨부 이미지/원본main.css의 계정팝업 구조로 구현했다. 활성 관리자트리거·아바타/화살표·220px흰색카드·역할표시·내정보/활동/포인트/업체신청/회원탈퇴/하단로그아웃이다. 실제 사용자이름 조회/가상로그인은추가하지않았다. 팝업은클릭/Enter로열고 Escape/외부클릭/Tab이탈/새로고침으로닫는다. 서비스화면보기는유지한다.
 
 계정5항목/로그아웃은 실제담당URL·공통인증계약전 native disabled이며 동작URL/임시API가없다. [계정 메뉴 계약](../admin-logout-integration.md)을 받은뒤에만 실제처리에 연결한다. 현재113/JSP38/HTTP89·헤더68·Node구문·Chrome6메뉴PASS. 관리자전용새CSS/admin.js·16JSP캐시참조외업무/공통코드는보존했다. Oracle미재실행/실제인증·계정·쓰기BLOCKED·Open/Draft·dev병합보류 유지.
+
+## 최신 dev 설정 통합 재검증 (2026-11-03, 37638f8)
+
+- 최종 fetch에서 origin/dev가1597ff1에서 **fa103ca4f9fc993b9cce0d17a971e868cc014bb0**로 갱신됨을 확인했다. 변경 파일은 src/main/resources/config/mybatis-config.xml 한 개이며 팀원이 mapUnderscoreToCamelCase=true를 추가했다. 개인 브랜치에는 같은 값이 이미 있어 XML 서식만 충돌했다.
+- 개인 브랜치에서 dev를 통합한 **37638f86b6124aaa6435dec7c0327997f4cd9d1e**에서 해당 파일을 origin/dev와 동일한 Git blob으로 보존했다. 설정은 한 번만 true로 존재한다. 다른 팀원의 코드를 덮어쓰거나 dev에 관리자 기능을 병합한 작업이 아니다.
+- 이 통합 결과에서 Java11 Maven package **113개/실패·오류·skip0**, 공유 Oracle **SELECT88+PARSE_ONLY24**, 자체 Tomcat9의 **HTTP89건/헤더68검증**, 배포WAR=빌드해시·최신 오류로그0을 다시 확인했다. HTTP 검증을 감싼 셸의 남은 LASTEXITCODE를 실패로 오독한 기록은 실제 요청 실패와 구분했다. 개별89건 모두PASS/FAIL0임을 로그에서 재확인했다.
+- UI 소스는92463da와 같으므로 해당 코드에서 실행한 Jasper38/Node 구문/Chrome6메뉴·키보드/기존 리뷰 모달 검증 결과를 유지한다. 원본 HTML·팀 메인/공통자산6개 및 최신 MyBatis 파일은 보존했다.
+- 실제 관리자 로그인·공통 로그아웃·회원 메뉴 이동과 격리 Oracle 쓰기 E2E는 **BLOCKED**다. 공유 DML/DDL은 실행하지 않았다. 다른 팀원의 전체 사용자 흐름·새 PC·GitHub CI·병합 후 검증은 **NOT TESTED**다. 최신 dev 변경과 관리자6메뉴 영향 검토를 전체 서비스 E2E 완료로 확대 해석하지 않는다.
+- 계약 미확정 항목은 서버 접근 차단/계정 항목 disabled를 유지한다. PR #1 Open/Draft·팀 승인 전 dev 병합 보류다. 문서 포함 최종 개인 브랜치 head는 원격/PR에서 확인한다.

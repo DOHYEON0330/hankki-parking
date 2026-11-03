@@ -12,7 +12,7 @@ Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·�
 
 포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 포인트 수정 시점의 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 당시 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
 
-리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 UI 변경 검증은 테스트113개/JSP38개/HTTP89건입니다. Oracle SELECT88·구문24 PASS는 이전 세션 검증 이력이며 이번 SQL 변경이 없는 UI 준비에서는 재실행하지 않았습니다. 6개 메뉴 전체 자체 리뷰·수정 사항과 남은 기능/팀 결정 계약은 [전체 리뷰](docs/admin-six-menu-review.md)를 읽습니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.
+리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 UI 변경 검증은 테스트113개/JSP38개/HTTP89건입니다. 최신 dev의 MyBatis 설정을 개인 브랜치에 통합한 37638f8에서 Maven113개와 Oracle SELECT88·구문24, Tomcat/HTTP89건을 다시 통과했습니다. 공유 Oracle의 DML/DDL은 실행하지 않았습니다. 6개 메뉴 전체 자체 리뷰·수정 사항과 남은 기능/팀 결정 계약은 [전체 리뷰](docs/admin-six-menu-review.md)를 읽습니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.
 
 관리자 홈의 월/주 승인·회수 시각 기록, 제보 접수 히트맵, 채팅·포인트 변동·API 원본 연결 집계와 대기 지표는 [홈 집계 인수인계](docs/admin-dashboard-metrics.md)를 참고합니다.
 

@@ -1,9 +1,9 @@
 {
   "date": "2026-11-03",
   "timezone": "Asia/Seoul",
-  "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
+  "baseDev": "fa103ca4f9fc993b9cce0d17a971e868cc014bb0",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "92463da1dc685b607d13962c47ff31ab80a7c107",
+  "applicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
@@ -13,14 +13,14 @@
     "failuresOrErrors": 0
   },
   "oracle": {
-    "result": "NOT TESTED",
+    "result": "PASS",
     "selects": 88,
     "parseOnly": 24,
     "sharedDmlExecuted": false,
     "previousResult": "PASS",
-    "lastVerifiedApplicationCommit": "e4977bcc7a405196f928cb480b35c11d13e90df8",
-    "rerunThisUpdate": false,
-    "scope": "UI-only update; Mapper SQL unchanged; previous 88 SELECT/24 PARSE retained as historical"
+    "lastVerifiedApplicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
+    "rerunThisUpdate": true,
+    "scope": "88 SELECT and 24 PARSE_ONLY rerun after latest dev MyBatis configuration integration; no shared DML/DDL or actual write E2E"
   },
   "http": {
     "result": "PASS",
@@ -40,7 +40,7 @@
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
   "desktopBrowser": "PASS: six menu disclosure at220px; Enter/Escape/focus/outside click/Tab/reload; all unconnected destinations disabled; no overflow or collected warn/error at1920px",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Account dropdown WAR redeployed; readiness GETs200 and all89 HTTP checks including68 account/header assertions passed",
+  "startupRetry": "Latest dev integrated WAR deployed; readiness GETs200, all89 HTTP checks and68 header assertions passed; build/deployed WAR hashes equal",
   "javascriptSyntax": "PASS: Node --check src/main/webapp/resources/js/admin/admin.js; Chrome disclosure and existing pages executed without collected warn/error",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -451,6 +451,27 @@
     "sqlOrOtherTeamCodeChanged": false,
     "actualMemberAndLogoutE2E": "BLOCKED",
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
-    "existingReviewModalRegression": "PASS: open/disabled submit/Escape close/focus return; account disclosure remains closed"
+    "existingReviewModalRegression": "PASS: open/disabled submit/Escape close/focus return; account disclosure remains closed",
+    "latestIntegratedApplicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e"
+  },
+  "devIntegration": {
+    "source": "fa103ca4f9fc993b9cce0d17a971e868cc014bb0",
+    "mergeCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
+    "direction": "origin/dev into feature/admin-dohyun only; no update to dev",
+    "conflictPath": "src/main/resources/config/mybatis-config.xml",
+    "conflictResolution": "Exact origin/dev Git blob; same existing true setting, XML formatting conflict only",
+    "exactDevFilePreserved": true,
+    "camelCaseSettingTrueOnce": true,
+    "mavenTests": 113,
+    "oracleSelects": 88,
+    "oracleParseOnly": 24,
+    "httpChecks": 89,
+    "headerAssertions": 68,
+    "runtimeErrorLines": 0,
+    "deployedWarMatchesBuild": true,
+    "sharedDmlOrDdlExecuted": false,
+    "actualAuthenticationAndOracleWriteE2E": "BLOCKED",
+    "allOtherTeamFeaturesEndToEnd": "NOT TESTED",
+    "mergeIntoDev": "ON HOLD: no team approval; Open/Draft/unmerged"
   }
 }

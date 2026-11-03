@@ -232,3 +232,12 @@
 - 시작b571213/개인원격동일·깨끗함. 사용자요청을계정팝업형식으로정정해 원본JSON의menu/main.css를읽고 원본보존적용. 코드 92463da1dc685b607d13962c47ff31ab80a7c107. 트리거활성·5항목/로그아웃미연결차단/별도서비스화면보기유지.
 - 새CSS관리자scope/admin.js disclosure·16JSP자산참조·검증도구만변경,113/JSP38/Node구문/HTTP89(헤더68)PASS. Chrome6메뉴220px팝업·열닫기/키보드/바깥클릭/Tab/새로고침·콘솔0. 새WAR자체서버/로그0·배포동일·원본/팀공통보존.
 - docs/admin-logout-integration.md를최종구조/미정계약으로갱신. Oracle은이번미재실행이며실제계정/로그아웃·인증·쓰기BLOCKED·Draft·dev병합보류 유지. 새회원URL/인증값을추측하거나타담당기능을수정하지않았다.
+
+## 최신 dev 설정 통합 재검증 (2026-11-03, 37638f8)
+
+- 최종 fetch에서 origin/dev가1597ff1에서 **fa103ca4f9fc993b9cce0d17a971e868cc014bb0**로 갱신됨을 확인했다. 변경 파일은 src/main/resources/config/mybatis-config.xml 한 개이며 팀원이 mapUnderscoreToCamelCase=true를 추가했다. 개인 브랜치에는 같은 값이 이미 있어 XML 서식만 충돌했다.
+- 개인 브랜치에서 dev를 통합한 **37638f86b6124aaa6435dec7c0327997f4cd9d1e**에서 해당 파일을 origin/dev와 동일한 Git blob으로 보존했다. 설정은 한 번만 true로 존재한다. 다른 팀원의 코드를 덮어쓰거나 dev에 관리자 기능을 병합한 작업이 아니다.
+- 이 통합 결과에서 Java11 Maven package **113개/실패·오류·skip0**, 공유 Oracle **SELECT88+PARSE_ONLY24**, 자체 Tomcat9의 **HTTP89건/헤더68검증**, 배포WAR=빌드해시·최신 오류로그0을 다시 확인했다. HTTP 검증을 감싼 셸의 남은 LASTEXITCODE를 실패로 오독한 기록은 실제 요청 실패와 구분했다. 개별89건 모두PASS/FAIL0임을 로그에서 재확인했다.
+- UI 소스는92463da와 같으므로 해당 코드에서 실행한 Jasper38/Node 구문/Chrome6메뉴·키보드/기존 리뷰 모달 검증 결과를 유지한다. 원본 HTML·팀 메인/공통자산6개 및 최신 MyBatis 파일은 보존했다.
+- 실제 관리자 로그인·공통 로그아웃·회원 메뉴 이동과 격리 Oracle 쓰기 E2E는 **BLOCKED**다. 공유 DML/DDL은 실행하지 않았다. 다른 팀원의 전체 사용자 흐름·새 PC·GitHub CI·병합 후 검증은 **NOT TESTED**다. 최신 dev 변경과 관리자6메뉴 영향 검토를 전체 서비스 E2E 완료로 확대 해석하지 않는다.
+- 계약 미확정 항목은 서버 접근 차단/계정 항목 disabled를 유지한다. PR #1 Open/Draft·팀 승인 전 dev 병합 보류다. 문서 포함 최종 개인 브랜치 head는 원격/PR에서 확인한다.

@@ -2,7 +2,7 @@
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
-사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 92463da1dc685b607d13962c47ff31ab80a7c107(원본 형태 관리자 계정 드롭다운)다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
+사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 37638f86b6124aaa6435dec7c0327997f4cd9d1e이며 원본 형태 계정 드롭다운 UI 코드는 92463da1dc685b607d13962c47ff31ab80a7c107다. 이후 origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 단일 MyBatis 설정 변경을 개인 브랜치37638f8에 추가 통합했다. XML 서식 충돌은 팀 dev 파일 그대로 채택했으며 기존 mapUnderscoreToCamelCase=true 값도 유지했다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
 
 ## 구현 범위
 
@@ -92,7 +92,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 
 Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑터, 답변 정책, 리뷰 상태/평점 연동을 검토한다. 팀원 리뷰와 승인이 끝나기 전에는 dev에 병합하지 않는다.
 
-현재 UI 검증은 Maven113개/Jasper38개/HTTP89건 PASS다. Oracle112건 PASS는 이전e4977bc 이력이며 이번SQL미변경으로미재실행했다. 최신 메뉴별 검토·수정·남은 계약은 [전체 리뷰](admin-six-menu-review.md)를 따른다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
+현재 UI 검증은 Maven113개/Jasper38개/HTTP89건 PASS다. 최신 dev 설정 통합37638f8에서 Maven113개·Oracle SELECT88/PARSE24·Tomcat/HTTP89건을 다시 통과했다. 공유 DML/DDL은 실행하지 않았다. Jasper38/Node/Chrome 계정 메뉴 결과는 동일한 UI 코드92463da의 검증이다. 최신 메뉴별 검토·수정·남은 계약은 [전체 리뷰](admin-six-menu-review.md)를 따른다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
 
 Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
 
