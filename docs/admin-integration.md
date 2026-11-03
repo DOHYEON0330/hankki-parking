@@ -2,14 +2,14 @@
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
-사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 d87d4f2(리뷰 관리 추가)다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
+사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 6074ac3(홈 기록 집계 추가)다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
 
 ## 구현 범위
 
 | 영역 | 구현 | 연동 경계 |
 | --- | --- | --- |
 | 공통 | 헤더·사이드바·활성 메뉴·사용자 번호·서비스 화면 링크, 검색·페이지 이동·확인창·오류·빈 결과 | 기존 로그인 화면·회원/업체/시설/포인트 담당 기능은 수정하지 않음 |
-| 대시보드 | 회원·업체 계정·시설·오늘 콘텐츠, 노출 콘텐츠·사용 공지·업체 리뷰 요청 대기 집계 | 원본 패널 레이아웃과 최근 7일 가입 차트 구현. 주차장 현황·API·포인트 등 미확정 집계는 연동 대기 |
+| 대시보드 | 회원·업체 계정·시설·오늘 콘텐츠, 노출 콘텐츠·사용 공지·업체 리뷰 요청 대기 집계 | 기본 집계·가입 차트 외 승인/회수 시각 기록·접수 분포·금액 부호별 변동·API 원본 연결 추가. 주차 부분 만료/GPS·인정/자동지급 분류·수집/정제 작업 상태는 연동 대기 |
 | 공지 | 목록·검색·상태 필터·상세·등록·수정·숨김/복구 | 번호 생성 계약 필요. 같은 등록 폼 재전송은 같은 결과로 이동 |
 | 커뮤니티 | 게시글·댓글·대댓글 목록/상세·검색·상태 필터·숨김/복구, 게시글별 연결 댓글 | 타인 원문·별점 편집 및 물리 삭제 없음. 일반 사용자 조회의 숨김 조건은 해당 담당자와 통합 필요 |
 | 건의 | 공개 범위·답변 상태·제목/내용/작성자 검색, 목록과 상세/답변 분할 화면, 미답변/월별/답변 시간 집계, 공식 답변 등록 코드 | 건의 코드·번호 생성·답변 등록 정책 미설정 시 쓰기 차단 |
@@ -92,7 +92,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 
 Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑터, 답변 정책, 리뷰 상태/평점 연동을 검토한다. 팀원 리뷰와 승인이 끝나기 전에는 dev에 병합하지 않는다.
 
-현재 결과는 Maven 테스트 73개, Jasper JSP 38개, 실제 Oracle SELECT/PARSE_ONLY 108건, HTTP 62건 PASS다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
+현재 결과는 Maven 테스트 88개, Jasper JSP 38개, 실제 Oracle SELECT/PARSE_ONLY 112건, HTTP 68건 PASS다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
 
 Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
 
@@ -101,3 +101,5 @@ Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문�
 포인트 추가 후 기존 콘텐츠·건의·공지·리뷰 업무 코드와 팀 공통 CSS/DB XML은 유지했다. point 전용 패키지/Mapper/JSP/CSS와 기존 메뉴·포인트 링크, 테스트/검증 도구만 확장했다. 원지급 전액 취소의 음수 허용은 2026-11-03 팀 리뷰로 확정됐다. GRANT_REVERSAL을 사용하며 실제 ADMIN_POINT_* 코드/번호·인증이 미확정이면 기본 차단이다. 관리자 head/footer는 WEB-INF/views/admin/inc/에 있고 기존 공통 header.jsp는 보존했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다.
 
 리뷰 후속 구현은 [admin-review-moderation.md](admin-review-moderation.md)를 따른다. ADMIN_REVIEW_* 4개 계약은 기본 미설정이며 이전 로그인/업무 코드 차단을 유지한다. Oracle에 저장형 평점 컬럼이 없어 활성·비숨김 COUNT/AVG 쿼리를 제공했으며 실제 공개 화면 적용은 담당자와 확인해야 한다.
+
+관리자 홈 집계의 정확한 의미/날짜·범위는 [admin-dashboard-metrics.md](admin-dashboard-metrics.md)를 따른다. source_type 의미를 임의 생성하지 않고 실제 DB 제약의 API 원본 연결만 분류한다. 기존 공유 CSS/JS는 유지하고 dashboard-metrics.css를 해당 페이지에서만 읽는다. 사용자 본문·정밀 위치·비공개 원문을 통계에 반환하지 않는다.

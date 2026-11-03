@@ -25,4 +25,6 @@
 - 2026-11-03 복구/리뷰 검증은 docs/admin-recovery-20261103.md를 읽는다. admin/inc/head.jsp와 footer.jsp를 사용하며 승인된 스캔/트랜잭션/@Mapper/DB 환경변수 구조를 유지한다.
 - 2026-11-03 yohan-02가 PR 댓글 https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6592085590 에서 10467ea의 세 가지 수정을 코드·문서로 확인했다. 팀원은 테스트를 직접 실행하지 않았고 기존 보고 수치로 확인했다. 미확정 계약의 차단과 Oracle 조회/구문 검사·H2/실제 쓰기 검증의 구분에 동의했지만 **병합 승인은 명시적으로 보류**했다. Open/Draft 및 dev 병합 보류를 유지하며, 세션 키/타입은 로그인 담당자의 통보 후 연결한다. 별도의 팀 승인 전 Ready/Merge하지 않는다.
 
-- 최신 리뷰 숨김·복구/업체 요청 승인·반려 코드는 d87d4f22a9f88f69bcbe008e44f9a67e8478f083이며 docs/admin-review-moderation.md를 읽는다. 전체 테스트 73/JSP38/Oracle SELECT84·PARSE24/HTTP62 PASS. 이전 57개는 포인트 수정 시점 이력이다. 새 ADMIN_REVIEW_* 4개 계약은 운영 기본값이 없으며 공개 목록·직접 상세·동적 평점 소비 계약 확인 전 모든 리뷰 상태 변경을 차단한다. TEST_*는 운영 값이 아니다. 실제 로그인/격리 Oracle 쓰기 E2E·일반 화면 연동은 여전히 BLOCKED다.
+- 이전 리뷰 숨김·복구/업체 요청 승인·반려 코드는 d87d4f22a9f88f69bcbe008e44f9a67e8478f083이며 docs/admin-review-moderation.md를 읽는다. 전체 테스트 73/JSP38/Oracle SELECT84·PARSE24/HTTP62 PASS. 이전 57개는 포인트 수정 시점 이력이다. 새 ADMIN_REVIEW_* 4개 계약은 운영 기본값이 없으며 공개 목록·직접 상세·동적 평점 소비 계약 확인 전 모든 리뷰 상태 변경을 차단한다. TEST_*는 운영 값이 아니다. 실제 로그인/격리 Oracle 쓰기 E2E·일반 화면 연동은 여전히 BLOCKED다.
+
+- 최신 서비스 관리자 홈 집계는 6074ac32779682f9a23e74994e7a17c5ca96c0fd와 docs/admin-dashboard-metrics.md를 읽는다. 전체88/JSP38/Oracle SELECT88·PARSE24/HTTP68 PASS. 승인·회수 시각 기록/공개 채팅·전체 제보 접수/금액 부호별 변동/API 원본 연결 사실만 집계한다. 이를 고유 계정 이력·혼잡도 인정·자동 지급·수집 성공으로 바꾸어 설명하지 않는다. 주차 부분 만료·GPS·업무 분류·수집/정제 이력은 계약 대기다. 원본/공통 설정·다른 담당자 코드와 미확정 인증/쓰기 차단을 유지한다.

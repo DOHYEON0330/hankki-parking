@@ -3,24 +3,24 @@
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "d87d4f22a9f88f69bcbe008e44f9a67e8478f083",
+  "applicationCommit": "6074ac32779682f9a23e74994e7a17c5ca96c0fd",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 73,
+    "tests": 88,
     "failuresOrErrors": 0
   },
   "oracle": {
     "result": "PASS",
-    "selects": 84,
+    "selects": 88,
     "parseOnly": 24,
     "sharedDmlExecuted": false
   },
   "http": {
     "result": "PASS",
-    "checks": 62,
+    "checks": 68,
     "failures": 0
   },
   "jsp": {
@@ -31,10 +31,10 @@
   "productionLogin": "BLOCKED",
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
-  "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
-  "desktopBrowser": "PASS: review hide and request approve/reject modals, escaped original, byte limits, Escape/focus return, disabled final submission, no console warnings/errors or horizontal overflow",
+  "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
+  "desktopBrowser": "PASS: dashboard MONTH/WEEK navigation, native details table, period preserved on refresh, 168 heatmap cells, source-link and unconfigured labels, scoped CSS, no overflow or console errors",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Historical first-read timeouts resolved; current deployment readiness GET /index 200 followed by all 62 HTTP checks PASS",
+  "startupRetry": "Historical timeouts resolved; current first fixture HTTP500 from test seed TIMESTAMP-UNKNOWN fixed with Timestamp binding and startup regression, then all68 HTTP checks PASS",
   "javascriptSyntax": "PASS: current Chrome executed admin.js and modal/Escape/focus actions with no console errors; standalone Node syntax command not run this session",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -216,6 +216,38 @@
     "unconfiguredWrites": "BLOCKED by server; actual authentication still unconfigured",
     "sharedDmlOrDdlExecuted": false,
     "originalScoreAndPointDataPreserved": true,
-    "otherTeamBusinessAndCommonConfigurationUnchanged": true
+    "otherTeamBusinessAndCommonConfigurationUnchanged": true,
+    "historicalBeforeDashboardMetrics": true
+  },
+  "dashboardMetrics": {
+    "report": "docs/admin-dashboard-metrics.md",
+    "implementationCommit": "6074ac32779682f9a23e74994e7a17c5ca96c0fd",
+    "newTests": 15,
+    "totalTests": 88,
+    "oracleSelects": 88,
+    "oracleParseOnly": 24,
+    "httpChecks": 68,
+    "connected": [
+      "Active application approval/revocation timestamps in 6 monthly/Monday-week buckets",
+      "Today visible chat messages and all-category report receipts",
+      "28-calendar-day receipt heatmap, ISO weekday/24 hours",
+      "All ledger status signed point sums and linked negative rows by processed_at",
+      "Active API-source-linked facility registration counts/timestamps using verified source CHECK"
+    ],
+    "notInferred": [
+      "Unique account transition history or place classification",
+      "GPS/approval/crowding business code meanings",
+      "Automatic point award/cancellation types and skipped limits",
+      "Collector success/failure or batch additions",
+      "Parking mode/slot partial expiry"
+    ],
+    "sameDbAsOfBoundary": true,
+    "singleScnSnapshotClaimed": false,
+    "newProductionDefaults": false,
+    "sharedDmlOrDdlExecuted": false,
+    "productionWarContentsMatchLatestBuild": true,
+    "previewStartupRegression": "PASS after fixing test-only bound date arithmetic",
+    "latestRuntimeErrors": 0,
+    "otherTeamAndSharedConfigurationUnchanged": true
   }
 }

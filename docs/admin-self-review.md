@@ -2,7 +2,7 @@
 
 2026-11-02, 검토 시작 head `caab82e453914718cd334b3fbace2ae1e91549f1`, base dev `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`. 기준 PR의 109개 변경 파일을 대상으로 인증·인가/서비스·MyBatis SQL·DTO·JSP/JS/CSS·Spring XML·의존성·테스트/실행 도구·문서의 변경과 연결 관계를 검토했다. dev와 다른 담당자 브랜치는 변경/병합하지 않았다.
 
-최초 리뷰 f42aa11·재개 5d76082·병합 전 문서 0206a7e는 이전 이력이다. 현재 코드 기준은 **d87d4f22a9f88f69bcbe008e44f9a67e8478f083** (2026-11-03 리뷰 관리 추가)이며 최신 범위는 [admin-points.md](admin-points.md), 실행/미검증 경계는 [인수인계](handoff/admin-handoff.md)를 따른다. 결과는 이 PC의 검증이며 다른 PC에서 재실행한 결과가 아니다.
+최초 리뷰 f42aa11·재개 5d76082·병합 전 문서 0206a7e는 이전 이력이다. 현재 코드 기준은 **6074ac32779682f9a23e74994e7a17c5ca96c0fd** (2026-11-03 홈 집계 추가)이며 최신 범위는 [admin-points.md](admin-points.md), 실행/미검증 경계는 [인수인계](handoff/admin-handoff.md)를 따른다. 결과는 이 PC의 검증이며 다른 PC에서 재실행한 결과가 아니다.
 
 ## 발견 및 수정
 
@@ -96,3 +96,12 @@
 - 실제 Oracle84 SELECT+24 PARSE_ONLY=108 PASS. 최초 Java 인자의 PowerShell 파싱 오류는 인자를 인용해 재실행했다. 공유 DML/DDL 없음. 운영 WAR 테스트/H2/JUnit/fixture 제외, 자산 Check0.
 - 최신 두 자체 Tomcat/HTTP62 PASS·로그 오류0. Chrome 리뷰 상세의 공개 집계/숨김 모달, 업체 승인/반려 모달·바이트 안내·Escape/초점 복귀·비활성 제출/이스케이프 원문/콘솔 오류0 확인. 가로 넘침 없음. 팀 CSS/JS/로그인/공통 XML·다른 업무 코드 불변.
 - BLOCKED: 실제 로그인·일반 소비자 목록/직접 상세/평점 연결·격리 Oracle 쓰기 E2E. NOT TESTED: 새 PC/다른 팀원 전체 E2E/GitHub CI·병합 후 빌드. PR Open/Draft·dev 병합 보류. 자세한 계약·소스·다음 순서는 [리뷰 관리](admin-review-moderation.md)를 따른다.
+
+## 서비스 관리자 홈 기록 집계 검증 (2026-11-03, 6074ac3)
+
+- F-39-01·원본과 실제 Oracle를 대조했다. 신규 지표는 저장된 승인/회수 시각·원본 전송/제보 시각·처리 금액 부호·API 원본 연결에 한정한다. 고유 계정·인정/GPS·자동 지급/수집 성공으로 추정하지 않는다.
+- 원본시각/오늘·28일/미래 제외, 월별/ISO월요일 시작6기간, 빈 결과와 미확정 대기, BigDecimal 합계, 현재 사용/공개 조건과 원본키/등록일·수정일 구분을 검증했다. 모든 조회는 기존 관리자 권한 검사 후 실행한다. SQL바인딩/허용 기간 고정·위치/비공개 원문 미반환, 기존 쓰기 차단 유지.
+- 전체88(기존73+신규15)·Java11 package PASS, JSP38, 실제Oracle88SELECT+24PARSE112, HTTP68 PASS. 0실패·오류. 브라우저 월/주·표·새로고침 기간유지·168셀·전용CSS/가로넘침 없음·콘솔오류0 확인.
+- 최초 메타데이터 도구의 잘못된 process_status는 실제 analysis_status 확인 후 고쳤다. 첫 미리보기 기동의 H2 TIMESTAMP-UNKNOWN 오류는 테스트 데이터 날짜 Timestamp 바인딩으로 고치고 기동 회귀를 추가했다. 첫HTTP500/실패로그는 보존하며 최종68건 PASS·최신로그오류0과 구분한다. 제품 OracleSQL은 해당 오류를 포함하지 않는다.
+- 수정 뒤 실제8095와 최종 WAR의 모든 파일 내용을 해시 대조해 차이0을 확인하고 정상 서버를 재사용했다. 8096 fixture만 재기동했다. 운영 WAR 테스트자료/H2/JUnit 제외, 자산Check0·원본HTML해시 동일. 공유 DML/DDL·공통XML·다른 업무/CSS/JS 변경 없음.
+- 주차 방식별 만료·GPS/인정·수집/정제·업무별 포인트 등 미확정 지표는 BLOCKED. 실제 관리자 로그인/타 담당자 전체E2E·새PC·GitHubCI/병합후 검증을 완료로 표시하지 않는다. PR Open/Draft·dev병합 보류. 자세한 근거와 범위는 [홈 집계](admin-dashboard-metrics.md).

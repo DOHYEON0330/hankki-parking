@@ -191,3 +191,12 @@
 - Chrome 숨김/승인/반려 모달·비활성 제출·BYTE안내·Escape/초점복귀·원문이스케이프·콘솔오류0/가로넘침없음. Git 제외 증거 target-admin/review-moderation-*.log/png. 원본HTML 해시동일, CSS/JS/공통XML·다른 업무 불변.
 - ADMIN_REVIEW_PUBLIC_READ_MODE/REQUEST_APPROVED_STATUS/REQUEST_REJECTED_STATUS/REQUEST_TYPES는 운영 기본값 없음. 세션/role 등 기존 차단 유지. 실제 로그인·일반 소비자/격리Oracle쓰기E2E BLOCKED. 팀원10467ea 확인은 새 코드 승인 아님. Draft/dev보류 유지.
 - 인수인계/지침/리뷰/검증JSON/시작문구/README 갱신. 코드·문서를 개인 브랜치 Push 후 PR설명과 원격 head·필수문서 blob·미병합 상태를 확인한다. 최종 문서커밋은 PR head로 확인하며 다음은 실제 계약/새 리뷰다.
+
+## 서비스 관리자 홈 집계 연결 (2026-11-03)
+
+- 2b3380c 로컬/원격 일치·깨끗함에서 재개, origin/dev1597ff1·PR1 Open/Draft/미병합 확인. 요구사항F39·실제Oracle 7테이블 컬럼/제약/코드·수집이력 부재를 읽기전용 대조했다.
+- 코드 6074ac32779682f9a23e74994e7a17c5ca96c0fd 커밋: 승인/회수 시각 기록6개월/6주, 오늘공개채팅·전체제보/28일168셀, 금액부호별 포인트 변동·원거래연결음수, API원본연결 시설 등록 집계. 같은 DB기준시각·미래제외, GET월/주·표·전용CSS. 기존원본/공통설정/타업무·인증/쓰기 차단 유지.
+- 의미미확정인 주차부분만료·GPS/인정/종류별집계·수집/정제작업·자동지급/한도는 대기. 새 지표를 고유계정/혼잡도성공/수집실행으로 표시하지 않는다.
+- 최초진단의 process_status 오류는 analysis_status로 수정. 최초미리보기H2 TIMESTAMP-UNKNOWN/HTTP500은 테스트날짜 바인딩+기동회귀로 수정. 전체88(신규15)0실패·오류/package PASS; Jasper38/Oracle88SELECT+24PARSE112/HTTP68 PASS. 첫실패 로그 보존, 최신로그0. 공유 DML/DDL 없음.
+- 8095는 최종WAR와 모든파일해시 일치로재사용,8096만재기동. Chrome월/주·표·새로고침기간유지·168셀·대기/원본연결 표시·넘침없음/콘솔0. 증거 target-admin/dashboard-*.log/png. 원본해시동일, WAR테스트제외·자산Check0.
+- 새홈집계 문서와 지침/인수인계/리뷰/검증JSON/시작문구/README 갱신. 개인브랜치 코드·문서Push/PR설명갱신 후 원격head/문서blob/Draft미병합을 확인한다. 최종문서커밋은 PRhead를 기준으로 확인한다. 다음은 실제계약/팀리뷰이며 dev직접변경·Ready·Merge는 하지 않는다.

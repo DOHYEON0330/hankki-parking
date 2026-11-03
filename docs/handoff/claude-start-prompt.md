@@ -1,6 +1,6 @@
 # Claude Code 시작 프롬프트
 
-현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 d87d4f22a9f88f69bcbe008e44f9a67e8478f083이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 수정 검증은 ../admin-recovery-20261103.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-premerge-verification.md는 이전 이력이다.
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 6074ac32779682f9a23e74994e7a17c5ca96c0fd이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 수정 검증은 ../admin-recovery-20261103.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-premerge-verification.md는 이전 이력이다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
@@ -18,7 +18,7 @@ Oracle 검증 경계에 동의했습니다. 팀원이 테스트를 직접 실행
 실제 병합 완료 후에는 팀과 합의한 자신의 브랜치를 최신 origin/dev에서 만드세요.
 예시 이름 feature/admin-claude는 합의용이며 기존 담당 브랜치를 삭제/강제 변경하지 마세요.
 docs/CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-self-review.md,
-docs/admin-points.md, docs/admin-review-moderation.md, docs/admin-premerge-verification.md(이전 이력), docs/admin-integration.md와 docs/admin-validation.json을
+docs/admin-points.md, docs/admin-review-moderation.md, docs/admin-dashboard-metrics.md, docs/admin-premerge-verification.md(이전 이력), docs/admin-integration.md와 docs/admin-validation.json을
 읽고 실제 코드/원격 head와 대조하세요. GitHub Checks 0건을 CI PASS로 표시하지 마세요.
 
 Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유지하세요.
@@ -26,7 +26,7 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
 세션 키/실제 타입, 관리자 role_id, 건의 코드 및 번호·답변 정책을 추측하거나 우회하지 마세요.
-기준 검증은 테스트 73개·JSP 38개·Oracle SELECT 84/구문 24건·HTTP 62건 PASS입니다.
+기준 검증은 테스트 88개·JSP 38개·Oracle SELECT 88/구문 24건·HTTP 68건 PASS입니다.
 최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
 공지/답변의 번호 생성 계약이 미확정이면 UI와 서버에서 신규 저장을 차단합니다.
 신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
@@ -47,6 +47,9 @@ GRANT_REVERSAL 모드이며 일반 사용/임의 지급·차감으로 확대하�
 리뷰 숨김/복구·업체 요청 승인/반려의 조건부 API/SQL은 구현됐습니다.
 새 ADMIN_REVIEW_* 4개 계약과 실제 공개 목록/직접 상세/평점 소비 계약 확인 전 쓰기를 차단하세요.
 TEST_* 값은 운영에 복사하지 말고 격리 Oracle에서 실제 로그인/쓰기 E2E를 검증하세요.
+홈의 추가 집계는 승인/회수 시각 기록·채팅/제보 접수·금액 부호별 변동·API 원본 연결 사실입니다.
+고유 계정 역사·혼잡도 인정/GPS·자동 지급·수집 성공으로 해석하지 마세요.
+주차 부분 만료/업무 분류/수집·정제 이력은 계약 대기를 유지하세요.
 다른 팀원 기능/공통 설정을 임의 변경하지 말고 테스트·인수인계를 갱신한 뒤 개인 브랜치에 Commit/Push하세요.
 현재 PR #1은 팀 승인 전 Draft를 유지하고 dev 직접 Commit/Push/병합은 하지 마세요.
 승인·필수 Checks/보호 규칙·Merge 방식 확인 없이 Ready 전환/병합하지 마세요.
