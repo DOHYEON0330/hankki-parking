@@ -3,7 +3,7 @@
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
+  "applicationCommit": "92463da1dc685b607d13962c47ff31ab80a7c107",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
@@ -24,9 +24,10 @@
   },
   "http": {
     "result": "PASS",
-    "checks": 88,
+    "checks": 89,
     "failures": 0,
-    "logoutHeaderChecks": 68
+    "logoutHeaderChecks": 68,
+    "accountMenuChecks": 68
   },
   "jsp": {
     "result": "PASS",
@@ -37,10 +38,10 @@
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
-  "desktopBrowser": "PASS: six menus at default1920px; logout disabled/typebutton/no action; header has no overlap or horizontal overflow; collected warn/error0",
+  "desktopBrowser": "PASS: six menu disclosure at220px; Enter/Escape/focus/outside click/Tab/reload; all unconnected destinations disabled; no overflow or collected warn/error at1920px",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Logout UI WAR redeployed; readiness GETs200 and all88 HTTP checks including68 header assertions passed",
-  "javascriptSyntax": "No JS changes; existing admin.js loaded in current six-menu Chrome traversal without collected warn/error; standalone Node syntax check not run",
+  "startupRetry": "Account dropdown WAR redeployed; readiness GETs200 and all89 HTTP checks including68 account/header assertions passed",
+  "javascriptSyntax": "PASS: Node --check src/main/webapp/resources/js/admin/admin.js; Chrome disclosure and existing pages executed without collected warn/error",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
     "account": "DOHYEON0330",
@@ -51,7 +52,7 @@
     "merged": false
   },
   "htmlReference": {
-    "metricsBaseline": "f42aa11; admin CSS/JS unchanged in this follow-up, source SHA256 rechecked",
+    "metricsBaseline": "Original layout baseline f42aa11; current account styles read from unchanged hankki-all.html main.css and scoped to administrator header",
     "sha256": "bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711",
     "unchanged": true,
     "viewportPx": [
@@ -68,7 +69,8 @@
     "desktopColumnsPx": [
       697,
       360
-    ]
+    ],
+    "layoutMetricsHistorical": true
   },
   "selfReview": {
     "reviewedFiles": 109,
@@ -383,7 +385,7 @@
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
     "historicalBeforeLogoutUi": true
   },
-  "sharedLogout": "BLOCKED: button prepared disabled; common logout contract and real authentication termination not integrated",
+  "sharedLogout": "BLOCKED: disabled logout item in account dropdown; common logout and member destinations unconfirmed",
   "logoutHeader": {
     "report": "docs/admin-logout-integration.md",
     "implementationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
@@ -407,6 +409,47 @@
     "sqlChanged": false,
     "sharedDmlOrDdlExecuted": false,
     "actualLogoutAndLoginWriteE2E": "BLOCKED",
+    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
+    "historicalBeforeAccountDropdown": true
+  },
+  "accountDropdown": {
+    "implementationCommit": "92463da1dc685b607d13962c47ff31ab80a7c107",
+    "report": "docs/admin-logout-integration.md",
+    "startedHead": "b57121329b72e3c8c51939f040331ccee95ec9f9",
+    "triggerEnabled": true,
+    "initiallyHidden": true,
+    "panelWidth": 220,
+    "destinations": [
+      "내 정보",
+      "내 활동",
+      "내 포인트",
+      "업체 신청",
+      "회원탈퇴",
+      "로그아웃"
+    ],
+    "unconfirmedDestinationsDisabled": true,
+    "logoutUrlOrEndpointAdded": false,
+    "profileDataOrAuthenticationAssumed": false,
+    "interactions": [
+      "click toggle",
+      "Enter open",
+      "Escape close and focus return",
+      "outside click",
+      "Tab departure",
+      "reload closed"
+    ],
+    "mavenTests": 113,
+    "jspClasses": 38,
+    "httpChecks": 89,
+    "headerAssertions": 68,
+    "jsSyntax": "PASS: Node --check",
+    "browserMenus": 6,
+    "newCssScopedToAdmin": true,
+    "assetReferencesUpdated": 16,
+    "runtimeErrorLines": 0,
+    "oracleRerun": false,
+    "sqlOrOtherTeamCodeChanged": false,
+    "actualMemberAndLogoutE2E": "BLOCKED",
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged"
   }
 }

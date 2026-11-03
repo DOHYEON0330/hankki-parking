@@ -226,3 +226,9 @@
 - 시작1b03b25/원격일치·깨끗함·PR Open/Draft. 코드 929e59ca46d9eba66e6ab9b1b05729c9dac8a444: 공통헤더로그아웃·연동대기버튼 native disabled/typebutton/aria설명, URL/폼/핸들러없음. 실제공통로그아웃계약미확정으로 인증해제/임시API는구현하지않았다.
 - Java11package/113·JSP38·HTTP88(헤더68) PASS. PC6메뉴 비활성·겹침/넘침없음/콘솔0. 자체서버새WAR기동·최신로그0·배포동일·원본/팀공통/CSS/JS/Java업무/SQL보존. Oracle미재실행을직전e4977bc의112PASS와구분했다.
 - docs/admin-logout-integration.md와 인수인계·검증JSON갱신. 실제공통URL/메서드/CSRF·세션/SecurityContext·쿠키/이동정보확정후 연결·검증필요. 계약차단·Draft·dev병합보류 유지.
+
+## 2026-11-03 — 사용자 첨부 형식의 계정 드롭다운
+
+- 시작b571213/개인원격동일·깨끗함. 사용자요청을계정팝업형식으로정정해 원본JSON의menu/main.css를읽고 원본보존적용. 코드 92463da1dc685b607d13962c47ff31ab80a7c107. 트리거활성·5항목/로그아웃미연결차단/별도서비스화면보기유지.
+- 새CSS관리자scope/admin.js disclosure·16JSP자산참조·검증도구만변경,113/JSP38/Node구문/HTTP89(헤더68)PASS. Chrome6메뉴220px팝업·열닫기/키보드/바깥클릭/Tab/새로고침·콘솔0. 새WAR자체서버/로그0·배포동일·원본/팀공통보존.
+- docs/admin-logout-integration.md를최종구조/미정계약으로갱신. Oracle은이번미재실행이며실제계정/로그아웃·인증·쓰기BLOCKED·Draft·dev병합보류 유지. 새회원URL/인증값을추측하거나타담당기능을수정하지않았다.

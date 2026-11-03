@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **929e59ca46d9eba66e6ab9b1b05729c9dac8a444**다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP88 PASS다. Oracle SELECT88+PARSE24 PASS는 이전e4977bc의 이력이며 이번SQL미변경으로 미재실행했다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **92463da1dc685b607d13962c47ff31ab80a7c107**다. 계정 드롭다운의 최신 구조/연동조건은 [계정 메뉴](../admin-logout-integration.md)를 읽는다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP89 PASS다. Oracle SELECT88+PARSE24 PASS는 이전e4977bc의 이력이며 이번SQL미변경으로 미재실행했다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -244,7 +244,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 88건을 검사한다. 기존86건에 사용자가 지정한 비공개 건의 selectedId URL의 fixture200/운영 인증미정503 검증2건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로89건을 검사한다. 기존88건에 관리자 계정 전용CSS1건을 추가하고 관리자HTML68응답의 트리거/초기닫힘/미연결항목차단을 검사한다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -269,7 +269,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-**2026-11-03 현재 UI 검증은113개 테스트/JSP38/HTTP88 PASS다.** 헤더68건 검증을 추가했고 실제로그아웃은 미정 계약으로 차단한다. Oracle112 PASS는 e4977bc 시점 이력이며 이번SQL변경이없어 미재실행했다. 자세한 내용은 [로그아웃 UI](../admin-logout-integration.md)를 따른다. 세션 만료/비공개 건의 새10개와 사용자 URL HTTP2개를 추가했고 기존103개도 재실행했다. 최신 범위는 [세션 검증](../admin-session-lifecycle.md)을 따른다. 아래103개는 번호생성기 보강 시점 이력이다. 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
+**2026-11-03 현재 UI 검증은113개 테스트/JSP38/HTTP89 PASS다.** 계정 드롭다운/전용CSS·JS구문/PC6메뉴 동작을 확인했다. 헤더68건 검증을 추가했고 실제로그아웃은 미정 계약으로 차단한다. Oracle112 PASS는 e4977bc 시점 이력이며 이번SQL변경이없어 미재실행했다. 자세한 내용은 [로그아웃 UI](../admin-logout-integration.md)를 따른다. 세션 만료/비공개 건의 새10개와 사용자 URL HTTP2개를 추가했고 기존103개도 재실행했다. 최신 범위는 [세션 검증](../admin-session-lifecycle.md)을 따른다. 아래103개는 번호생성기 보강 시점 이력이다. 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
 
 검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다.
 
@@ -394,3 +394,9 @@ git status --short --branch
 코드 929e59ca46d9eba66e6ab9b1b05729c9dac8a444에서 공통 헤더에 ‘로그아웃 · 연동 대기’를 추가했다. disabled/type=button·설명 연결을 사용하며 동작URL/폼/클릭핸들러나 임시API는 없다. 실제세션삭제/인증해제/이동은 수행하지 않는다. 서비스화면보기와 기존레이아웃/권한·미정계약차단을 유지했다. 로그인 담당자의 실제URL/HTTP메서드/CSRF·세션/SecurityContext/쿠키정리·이동계약을 받은뒤 공통처리에 연결한다. 상세 [로그아웃 인수인계](../admin-logout-integration.md).
 
 이번113개/JSP38/HTTP88 PASS이며 관리자HTML68응답의 비활성·동작미연결과 PC6메뉴 헤더를 확인했다. SQL/스키마/Java업무코드변경이없어Oracle검사는 미재실행했고 이전88SELECT/24PARSE와 구분한다. 실제로그아웃·로그인/쓰기E2E는BLOCKED다. 버튼표시가 기능완료/병합승인은 아니며 Open/Draft·dev병합보류를 유지한다.
+
+## 관리자 계정 드롭다운 최종 형태
+
+92463da1dc685b607d13962c47ff31ab80a7c107에서 사용자 첨부 이미지/원본main.css의 계정팝업 구조로 구현했다. 활성 관리자트리거·아바타/화살표·220px흰색카드·역할표시·내정보/활동/포인트/업체신청/회원탈퇴/하단로그아웃이다. 실제 사용자이름 조회/가상로그인은추가하지않았다. 팝업은클릭/Enter로열고 Escape/외부클릭/Tab이탈/새로고침으로닫는다. 서비스화면보기는유지한다.
+
+계정5항목/로그아웃은 실제담당URL·공통인증계약전 native disabled이며 동작URL/임시API가없다. [계정 메뉴 계약](../admin-logout-integration.md)을 받은뒤에만 실제처리에 연결한다. 현재113/JSP38/HTTP89·헤더68·Node구문·Chrome6메뉴PASS. 관리자전용새CSS/admin.js·16JSP캐시참조외업무/공통코드는보존했다. Oracle미재실행/실제인증·계정·쓰기BLOCKED·Open/Draft·dev병합보류 유지.

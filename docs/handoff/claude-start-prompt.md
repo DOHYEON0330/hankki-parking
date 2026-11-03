@@ -1,6 +1,6 @@
 # Claude Code 시작 프롬프트
 
-현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 929e59ca46d9eba66e6ab9b1b05729c9dac8a444이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 92463da1dc685b607d13962c47ff31ab80a7c107이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
@@ -26,7 +26,7 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
 세션 키/실제 타입, 관리자 role_id, 건의 코드 및 번호·답변 정책을 추측하거나 우회하지 마세요.
-최신 UI 검증은 테스트113개·JSP38개·HTTP88건 PASS입니다. Oracle SELECT88/구문24 PASS는 이전e4977bc 이력이고 이번SQL미변경으로미재실행했습니다. docs/admin-six-menu-review.md에서 메뉴별 남은 기능·팀 확정 계약·실제 Oracle 쓰기 BLOCKED를 확인하세요.
+최신 UI 검증은 테스트113개·JSP38개·HTTP89건 PASS입니다. Oracle SELECT88/구문24 PASS는 이전e4977bc 이력이고 이번SQL미변경으로미재실행했습니다. docs/admin-six-menu-review.md에서 메뉴별 남은 기능·팀 확정 계약·실제 Oracle 쓰기 BLOCKED를 확인하세요.
 최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
 공지/답변의 번호 생성 계약이 미확정이면 UI와 서버에서 신규 저장을 차단합니다.
 신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
@@ -64,3 +64,5 @@ TEST_* 값은 운영에 복사하지 말고 격리 Oracle에서 실제 로그인
 세션 후속 연결은 ../admin-session-lifecycle.md를 읽는다. 세션API만 만료401로 처리하고 업무예외/트랜잭션 의미를 보존한다. 관리자는 비공개 건의도 조회한다. 실제 로그인·동시로그아웃/만료/역할회수와 격리Oracle쓰기를 팀 계약 확정 후 재검증한다. 미리보기 읽기전용·Draft·dev병합보류를 해제하지 않는다.
 
 로그아웃 UI는 ../admin-logout-integration.md를 읽는다. 현재버튼은disabled/type=button이며 URL/폼/이벤트·임시API가 없다. 실제공통로그아웃계약 확정전 활성화하지 않고, 연결후 세션·SecurityContext인증종료/재접근차단을 검증한다. 미리보기읽기전용·Draft·dev병합보류 유지.
+
+최신헤더는 docs/admin-logout-integration.md의 계정 드롭다운이다. 트리거는활성/팝업기본hidden, 회원5항목/로그아웃은연결계약전disabled다. 별도로그아웃단독버튼으로되돌리거나 임의회원URL/가상로그인에연결하지않는다. 새CSS관리자범위/JS disclosure·자산캐시참조를유지한다.

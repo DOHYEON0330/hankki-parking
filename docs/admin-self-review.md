@@ -134,3 +134,9 @@
 - header.jsp에 native disabled/type=button·aria설명·미정안내를 가진 로그아웃버튼추가. 기존CSS재사용, 동작URL/폼/핸들러·임시API/환경변수 없음. 팀로그인·Java업무/SQL/공통설정/CSS/JS·다른업무 보존.
 - 기존113개/실패오류skip0·JSP38·HTTP88 PASS. HTTP관리자HTML68응답에서 비활성/설명/동작미연결검증. 새WAR자체두Tomcat·로그오류0·배포WAR동일·테스트제외·자산Check0·원본HTML동일·팀공통6파일동일. Chrome1920px의6메뉴 겹침/가로넘침/수집warn/error0 확인.
 - SQL미변경으로Oracle은이번미재실행(NOT TESTED); e4977bc의88SELECT/24PARSE PASS는이력으로구분. 실제공통로그아웃·로그인/Oracle쓰기BLOCKED, CI/새PC/타업무전체·병합후NOT TESTED. 계약확정전URL추측/버튼활성화하지않는다. [로그아웃 연동조건](admin-logout-integration.md).
+
+## 원본 계정 드롭다운 형태 적용 (2026-11-03, 92463da)
+
+- 첨부이미지와원본main.css/user-menu를읽어 관리자트리거·관아바타/화살표·220px팝업·프로필구분선·5계정항목/로그아웃을같은순서로구성했다. 트리거aria-expanded/controls·hidden disclosure, 클릭/Enter/Escape초점/외부클릭/Tab/pageshow접기를검증했다. 5항목/로그아웃은native disabled·URL/폼/임시API없음유지.
+- 관리자에한정한admin-account.css추가, admin.js접기동작·공통head/header·16JSP자산해시참조변경. 공통/다른팀원CSS·JS·Java업무/SQL·인증값보존. 113/실패오류skip0·JSP38·Node구문·HTTP89/헤더68PASS, 새WAR두서버최신로그0/배포동일·테스트제외·원본해시동일·자산Check0·팀6파일동일.
+- Chrome6메뉴에서220px/내부화면범위·모든미연결항목차단·가로넘침없음·수집warn/error0 확인. 영역지정캡처지연은일반화면캡처로복구. SQL미변경/Oracle이번미재실행, 실제계정/로그아웃·로그인/쓰기BLOCKED·CI/새PC/타업무전체·병합후NOT TESTED. [최종UI/계약](admin-logout-integration.md).
