@@ -4,6 +4,7 @@ Add-Type -AssemblyName System.Net.Http
 $client=New-Object System.Net.Http.HttpClient
 $client.Timeout=[TimeSpan]::FromSeconds(10)
 $results=New-Object System.Collections.Generic.List[object]
+$script:logoutHeaderChecks=0
 function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains='',[string]$method='GET') {
     $message=New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::new($method),($base+$path))
     $response=$null
@@ -16,6 +17,18 @@ function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains
         $body=$response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
         $actual=[int]$response.StatusCode
         $pass=($actual -eq $expected) -and (-not $contains -or $body.Contains($contains))
+        if($body.Contains('<header class="sa-header topbar">')) {
+            $logout=[regex]::Match($body,'(?s)<button\b(?=[^>]*\bid="admin-logout")(?<attributes>[^>]*)>(?<label>.*?)</button>')
+            $attributes=$logout.Groups['attributes'].Value
+            $safeLogout=$logout.Success -and $attributes.Contains('type="button"') -and
+                [regex]::IsMatch($attributes,'(?:^|\s)disabled(?:\s|=|$)') -and
+                $attributes.Contains('aria-describedby="admin-logout-status"') -and
+                -not [regex]::IsMatch($attributes,'(?i)\b(?:href|form|formaction|onclick)\s*=') -and
+                $logout.Groups['label'].Value.Contains('로그아웃') -and
+                $logout.Groups['label'].Value.Contains('연동 대기')
+            $pass=$pass -and $safeLogout
+            $script:logoutHeaderChecks++
+        }
         $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
         if(-not $pass){throw "HTTP check failed: $method $path expected=$expected actual=$actual"}
         return $body
@@ -89,6 +102,7 @@ try {
     $null=Check-Page $FixtureUrl $privateSuggestionPath 200 '비공개 원문'
     $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
     $results | Format-Table -AutoSize
+    Write-Output "Disabled shared-logout header checks: $script:logoutHeaderChecks"
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'
     $results | ConvertTo-Json | Set-Content -LiteralPath $output -Encoding utf8
