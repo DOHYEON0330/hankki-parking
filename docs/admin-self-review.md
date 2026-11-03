@@ -114,3 +114,10 @@
 - Jasper38/Oracle88SELECT+24PARSE112/HTTP86 PASS. 공유 DML/DDL 없음. 두 자체 Tomcat 최신 오류0·배포WAR와 빌드WAR 해시 일치·WAR테스트자료 제외·자산Check0·원본HTML해시 동일. 팀dev 메인/공통자산6개 동일, 이번 공유XML·의존성·다른 업무/CSS/JS 변경 없음.
 - Chrome6메뉴·정책선택·미리보기 저장차단·취소모달/음수안내/Escape/초점복귀·잘못된날짜 오류의 포인트목록복귀/활성메뉴·가로넘침없음·수집warn/error0 확인. 오래된 탭 제어 지연은 같은 Chrome의 새 검증 탭으로 복구했다.
 - git merge-tree 충돌없음. 실제 로그인/격리Oracle쓰기/미확정 정책은 BLOCKED, 새PC/타담당자전체E2E/CI·병합후검증은 NOT TESTED. 팀확정전 차단·Open/Draft·dev병합보류 유지. 현재 결과를 과거 팀원의 독립 테스트 또는 병합 승인으로 기록하지 않는다.
+
+## 공지·건의 답변 번호 생성기 후속 검증 (2026-11-03, b5c746a)
+
+- 생성기가0/음수여도 공지/답변INSERT를 시도하고 답변PK충돌을 즉시 실패하던 경계를 보강했다. 기존 포인트처럼 양수 검사 후 저장하며 답변은 부모잠금·revision·활성답변확인·같은트랜잭션 안에서 최대3회 시도한다. 운영 생성기 방식/코드/인증은 임의확정하지 않았다.
+- 새8개에서4실패/1오류를 먼저 재현하고 수정후8개/전체103개 실패·오류·skip0 PASS. 실제MyBatis와 현재SpringTransactionInterceptor/H2로 잘못된번호·PK충돌후성공·3회소진·기존행보존·중복/권한/준비차단·삽입후강제오류rollback을 검증했다. 테스트를 운영WAR에 포함하지 않는다.
+- Oracle메타데이터2조회로 공지/답변ID가NUMBER(19,0)/PK임을 확인했다. Mapper88SELECT+24PARSE112/JSP38/HTTP86 PASS. 공유DML/DDL없음, 자체두Tomcat최신오류0·배포WAR해시일치, CSS자산Check0·원본HTML해시동일·팀공통6파일동일. 코드3파일/테스트1파일 외 업무/UI·SQL·의존성·공통설정 변경없음.
+- Chrome공지목록/등록·건의분할/등록버튼비활성·가로넘침없음·수집warn/error0. 현재조회/구문/H2를 실제Oracle충돌/쓰기/로그인E2E성공으로 표시하지 않는다. 실제Oracle쓰기BLOCKED, 다른PC/전체타업무/CI·병합후검증NOT TESTED. 상세 [번호 생성기 연결 검증](admin-generated-id-safety.md).

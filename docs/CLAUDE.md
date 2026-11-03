@@ -30,3 +30,5 @@
 - 최신 서비스 관리자 홈 집계는 6074ac32779682f9a23e74994e7a17c5ca96c0fd와 docs/admin-dashboard-metrics.md를 읽는다. 전체88/JSP38/Oracle SELECT88·PARSE24/HTTP68 PASS. 승인·회수 시각 기록/공개 채팅·전체 제보 접수/금액 부호별 변동/API 원본 연결 사실만 집계한다. 이를 고유 계정 이력·혼잡도 인정·자동 지급·수집 성공으로 바꾸어 설명하지 않는다. 주차 부분 만료·GPS·업무 분류·수집/정제 이력은 계약 대기다. 원본/공통 설정·다른 담당자 코드와 미확정 인증/쓰기 차단을 유지한다.
 
 - 최신 전체 메뉴 리뷰·회귀 기준은 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8와 docs/admin-six-menu-review.md다. 전체95/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의88/68 등은 이전 단계 이력이다. 오류 화면의 원래 메뉴/고정 복귀 링크와 잘못된 유니코드 답변·검색어 거부를 보존한다. 11개 변경 URL의 세션/CSRF/현재 역할 차단을 유지한다. 실제 로그인·격리 Oracle 쓰기는 BLOCKED이며 일반 사용자 전체 E2E/새 PC/GitHub CI·병합 후 검증은 NOT TESTED다. 남은 기능과 팀 확정 계약은 전체 리뷰 표를 먼저 읽고 별도 요청된 범위만 이어서 개발한다.
+
+- 최신 후속 검증은 b5c746a505f7234312aadd69648c148192610f2c와 docs/admin-generated-id-safety.md다. 공지/답변의 0·음수 발급 번호를503으로 차단하고 답변 PK충돌을 부모잠금/같은트랜잭션에서 최대3회 시도한다. 전체103/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의95개는 전체메뉴 검토 시점 이력이다. 새번호 알고리즘·시퀀스·운영모드를 추가하지 않았고 인증/번호·쓰기 정책 차단과 Open/Draft·dev병합보류는 그대로다. 실제Oracle쓰기 E2E는 계약 확정 후 격리환경에서 검증한다.

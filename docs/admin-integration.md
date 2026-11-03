@@ -2,7 +2,7 @@
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
-사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8(6개 메뉴 전체 자체 리뷰 수정)다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
+사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 b5c746a505f7234312aadd69648c148192610f2c(공지·답변 번호 생성기 연결 보강)다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
 
 ## 구현 범위
 
@@ -92,7 +92,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 
 Draft PR에서 공통 설정, 실제 역할 테이블 차이, 로그인 어댑터, 답변 정책, 리뷰 상태/평점 연동을 검토한다. 팀원 리뷰와 승인이 끝나기 전에는 dev에 병합하지 않는다.
 
-현재 결과는 Maven 테스트 95개, Jasper JSP 38개, 실제 Oracle SELECT/PARSE_ONLY 112건, HTTP 86건 PASS다. 최신 메뉴별 검토·수정·남은 계약은 [전체 리뷰](admin-six-menu-review.md)를 따른다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
+현재 결과는 Maven 테스트 103개, Jasper JSP 38개, 실제 Oracle SELECT/PARSE_ONLY 112건, HTTP 86건 PASS다. 최신 메뉴별 검토·수정·남은 계약은 [전체 리뷰](admin-six-menu-review.md)를 따른다. 상세는 admin-review-moderation.md와 admin-validation.json을 따른다. 포인트 결과와 H2/실제 Oracle 쓰기 차이는 admin-points.md를 따른다. 이번에는 최신 메인 공통 자산과 실제 fixture 공지 번호의 상세·수정을 포함한다. 최초 UI 검증에서는 원본과 JSP의 1365px PC 화면 주요 크기/색상 및 모달·필터를 비교했다. 이번 변경은 관리자 CSS/JS를 바꾸지 않았고 Chrome에서 공지 동선/저장 비활성 및 팀 메인 헤더/로고를 확인했다. 고정 예시 번호 링크는 제거했다. 상세 근거와 미완료 항목은 admin-validation.json을 참고한다.
 
 Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문구는 admin-team-message.md에 작성했다. 외부 메신저로 전송하지 않았다.
 
@@ -105,3 +105,5 @@ Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문�
 관리자 홈 집계의 정확한 의미/날짜·범위는 [admin-dashboard-metrics.md](admin-dashboard-metrics.md)를 따른다. source_type 의미를 임의 생성하지 않고 실제 DB 제약의 API 원본 연결만 분류한다. 기존 공유 CSS/JS는 유지하고 dashboard-metrics.css를 해당 페이지에서만 읽는다. 사용자 본문·정밀 위치·비공개 원문을 통계에 반환하지 않는다.
 
 6개 메뉴 전체 리뷰에서 오류의 원래 메뉴/목록 복귀와 잘못된 유니코드 답변·검색어 검증을 수정했다. 인증·거래/요청/건의 코드·번호/쓰기 정책의 기본 차단과 팀 승인 전 Draft·병합 보류는 유지한다. 실제 로그인/격리 Oracle 쓰기·다른 담당자 전체 E2E는 로컬 회귀와 구분한다.
+
+최신 후속 보강은 [번호 생성기 연결 검증](admin-generated-id-safety.md)을 따른다. 공지·답변의 양수 번호 반환 검사와 답변 PK충돌 최대3회 시도만 추가했다. 기존 권한·답변 부모잠금·원문·트랜잭션과 미정 계약 기본차단을 유지한다. Oracle 생성 방식/스키마/운영 설정 변경은 없다.

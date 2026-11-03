@@ -207,3 +207,10 @@
 - RED 신규7중4실패 → GREEN 전체95/실패오류0; JSP38, Oracle88SELECT+24PARSE(공유DML/DDL없음), HTTP86 PASS. 새WAR로 자체8095/8096만 재배포했고 다른 서버/IDE는 중지하지 않았다. 최신실행로그오류0/Chrome6메뉴·모달/오류복귀·저장차단 확인. CI·새PC·타담당자전체E2E·실제Oracle쓰기는 PASS로 보고하지 않는다.
 - 상세 docs/admin-six-menu-review.md, 최신기계기록 docs/admin-validation.json. 메뉴별남은기능·15개설정키·DB쓰기/공개소비 정책을 인수인계에 연결했다. 원본·공통CSS/JS/XML·의존성·다른팀업무 변경 없음. GitHub 연결플러그인404는 기존GCM REST로 대체했고 비밀값은 출력/저장하지 않았다.
 - PR #1 Open/Draft·미병합, dev승인없음·병합보류. 개인브랜치만 Commit/Push하며 이번 요청 이후 새기능은 임의시작하지 않는다.
+
+## 2026-11-03 — 번호 생성기 연결 경계 보강
+
+- 사용자 이어서 작업 요청. fetch후9f8a9b2일치/깨끗함, PR1Open/Draft·새댓글/리뷰없음·dev1597ff1동일. 미확정계약이 없어진 것으로 간주하지 않았다.
+- 코드 b5c746a505f7234312aadd69648c148192610f2c: 공지·답변양수ID검증/답변PK최대3회시도, 부모잠금·동일트랜잭션유지. 새8개RED4실패/1오류→GREEN전체103/실패오류0. 원본/공통/다른업무/UI/SQL/스키마/운영설정은 보존했다.
+- Java11package/JSP38/Oracle88SELECT+24PARSE112/HTTP86 PASS. 번호메타데이터2조회별도, 공유쓰기없음. 자체8095/8096새WAR기동·로그오류0·WAR동일/테스트제외·Chrome공지/건의읽기전용확인. 실제Oracle쓰기·로그인E2E는BLOCKED다.
+- docs/admin-generated-id-safety.md 및 인수인계·검증JSON 갱신. PR1Draft·dev병합보류 유지. 현재값이 없는 역할/건의·리뷰·거래코드/번호·답변·쓰기정책을 자동활성화하지 않는다.
