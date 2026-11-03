@@ -3,7 +3,7 @@
   "timezone": "Asia/Seoul",
   "baseDev": "fa103ca4f9fc993b9cce0d17a971e868cc014bb0",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
+  "applicationCommit": "664a712ffb49d0bb8104c66bfc4aca99b8bda7e0",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
@@ -13,14 +13,14 @@
     "failuresOrErrors": 0
   },
   "oracle": {
-    "result": "PASS",
+    "result": "NOT TESTED",
     "selects": 88,
     "parseOnly": 24,
     "sharedDmlExecuted": false,
     "previousResult": "PASS",
     "lastVerifiedApplicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
-    "rerunThisUpdate": true,
-    "scope": "88 SELECT and 24 PARSE_ONLY rerun after latest dev MyBatis configuration integration; no shared DML/DDL or actual write E2E"
+    "rerunThisUpdate": false,
+    "scope": "UI-only removal of member account actions; SQL unchanged. Prior 88 SELECT/24 PARSE_ONLY PASS at37638f8 are historical; no shared DML/DDL"
   },
   "http": {
     "result": "PASS",
@@ -38,9 +38,9 @@
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
-  "desktopBrowser": "PASS: six menu disclosure at220px; Enter/Escape/focus/outside click/Tab/reload; all unconnected destinations disabled; no overflow or collected warn/error at1920px",
+  "desktopBrowser": "PASS: all6 menus contain administrator identity and disabled logout only; 220px disclosure, Enter/Escape/focus/outside click/Tab/reload; no overflow or collected warn/error",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Latest dev integrated WAR deployed; readiness GETs200, all89 HTTP checks and68 header assertions passed; build/deployed WAR hashes equal",
+  "startupRetry": "Account menu cleanup WAR redeployed; readiness GETs200 and89 HTTP checks/68 header assertions passed; deployed WAR matches build",
   "javascriptSyntax": "PASS: Node --check src/main/webapp/resources/js/admin/admin.js; Chrome disclosure and existing pages executed without collected warn/error",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -385,7 +385,7 @@
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
     "historicalBeforeLogoutUi": true
   },
-  "sharedLogout": "BLOCKED: disabled logout item in account dropdown; common logout and member destinations unconfirmed",
+  "sharedLogout": "BLOCKED: only logout remains in administrator account panel; common logout contract unconfirmed",
   "logoutHeader": {
     "report": "docs/admin-logout-integration.md",
     "implementationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
@@ -413,18 +413,13 @@
     "historicalBeforeAccountDropdown": true
   },
   "accountDropdown": {
-    "implementationCommit": "92463da1dc685b607d13962c47ff31ab80a7c107",
+    "implementationCommit": "664a712ffb49d0bb8104c66bfc4aca99b8bda7e0",
     "report": "docs/admin-logout-integration.md",
     "startedHead": "b57121329b72e3c8c51939f040331ccee95ec9f9",
     "triggerEnabled": true,
     "initiallyHidden": true,
     "panelWidth": 220,
     "destinations": [
-      "내 정보",
-      "내 활동",
-      "내 포인트",
-      "업체 신청",
-      "회원탈퇴",
       "로그아웃"
     ],
     "unconfirmedDestinationsDisabled": true,
@@ -445,14 +440,23 @@
     "jsSyntax": "PASS: Node --check",
     "browserMenus": 6,
     "newCssScopedToAdmin": true,
-    "assetReferencesUpdated": 16,
+    "assetReferencesUpdated": 1,
     "runtimeErrorLines": 0,
     "oracleRerun": false,
     "sqlOrOtherTeamCodeChanged": false,
     "actualMemberAndLogoutE2E": "BLOCKED",
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
-    "existingReviewModalRegression": "PASS: open/disabled submit/Escape close/focus return; account disclosure remains closed",
-    "latestIntegratedApplicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e"
+    "existingReviewModalRegression": "PASS at92463da; not rerun for markup/CSS-only cleanup",
+    "latestIntegratedApplicationCommit": "37638f86b6124aaa6435dec7c0327997f4cd9d1e",
+    "removedMemberActions": [
+      "내 정보",
+      "내 활동",
+      "내 포인트",
+      "업체 신청",
+      "회원탈퇴"
+    ],
+    "memberActionsExcludedFromAdminScope": true,
+    "logoutOnly": true
   },
   "devIntegration": {
     "source": "fa103ca4f9fc993b9cce0d17a971e868cc014bb0",
@@ -473,5 +477,25 @@
     "actualAuthenticationAndOracleWriteE2E": "BLOCKED",
     "allOtherTeamFeaturesEndToEnd": "NOT TESTED",
     "mergeIntoDev": "ON HOLD: no team approval; Open/Draft/unmerged"
+  },
+  "accountMenuSimplification": {
+    "implementationCommit": "664a712ffb49d0bb8104c66bfc4aca99b8bda7e0",
+    "previousHead": "e0d0d97e6ba08b1a96c0c8f68626b3691794c64b",
+    "memberItemsRemoved": 5,
+    "remainingActions": 1,
+    "logoutNativeDisabled": true,
+    "mavenTests": 113,
+    "jspClasses": 38,
+    "httpChecks": 89,
+    "headerAssertions": 68,
+    "browserMenus": 6,
+    "runtimeErrorLines": 0,
+    "deployedWarMatchesBuild": true,
+    "originalHtmlUnchanged": true,
+    "protectedTeamFilesUnchanged": 7,
+    "sqlChanged": false,
+    "oracleRerun": false,
+    "actualLoginLogoutAndOracleWriteE2E": "BLOCKED",
+    "mergedIntoDev": false
   }
 }

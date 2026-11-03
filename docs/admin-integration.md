@@ -2,7 +2,7 @@
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
-사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 37638f86b6124aaa6435dec7c0327997f4cd9d1e이며 원본 형태 계정 드롭다운 UI 코드는 92463da1dc685b607d13962c47ff31ab80a7c107다. 이후 origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 단일 MyBatis 설정 변경을 개인 브랜치37638f8에 추가 통합했다. XML 서식 충돌은 팀 dev 파일 그대로 채택했으며 기존 mapUnderscoreToCamelCase=true 값도 유지했다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
+사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 664a712ffb49d0bb8104c66bfc4aca99b8bda7e0이며 원본 형태 계정 드롭다운 UI 코드는 92463da1dc685b607d13962c47ff31ab80a7c107다. 이후 origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 단일 MyBatis 설정 변경을 개인 브랜치37638f8에 추가 통합했다. XML 서식 충돌은 팀 dev 파일 그대로 채택했으며 기존 mapUnderscoreToCamelCase=true 값도 유지했다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
 
 ## 구현 범위
 
@@ -112,4 +112,4 @@ Draft PR: https://github.com/yohan-02/hankki-parking/pull/1. 팀 공유용 문�
 
 관리자 헤더의 비활성 로그아웃 UI와 실제공통처리 연결조건은 [로그아웃 인수인계](admin-logout-integration.md)를 따른다. 버튼표시/안내만 준비했고 URL/폼/이벤트·Controller·인증해제는 추가하지 않았다. 계약과 실제로그아웃E2E가확정되기전 차단/Draft/병합보류를 유지한다.
 
-현재계정UI는 관리자트리거→220px계정드롭다운이며 [계정 메뉴](admin-logout-integration.md)를 따른다. 내정보/내활동/내포인트/업체신청/탈퇴/로그아웃은 담당계약전비활성이다. 관리자전용새CSS와기존admin.js disclosure만추가했고 실제회원/로그아웃URL은추정하지않았다.
+현재 계정UI는 관리자 트리거→220px 계정 드롭다운이며 [계정 메뉴](admin-logout-integration.md)를 따른다. 관리자 표시·로그아웃만 유지하며 일반 회원5항목은 사용자 요청으로 제거했다. 로그아웃만 공통 계약 전 비활성이다. 이번664a712에서113개/JSP38/HTTP89·Chrome6메뉴를 재검증했고 Oracle SQL은 미변경으로 미재실행했다. 직전37638f8의112건PASS는 이력이다. 회원/로그아웃 URL은 추정하지 않았다.

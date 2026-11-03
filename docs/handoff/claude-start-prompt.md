@@ -1,6 +1,6 @@
 # Claude Code 시작 프롬프트
 
-현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 37638f86b6124aaa6435dec7c0327997f4cd9d1e이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 664a712ffb49d0bb8104c66bfc4aca99b8bda7e0이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
@@ -65,4 +65,4 @@ TEST_* 값은 운영에 복사하지 말고 격리 Oracle에서 실제 로그인
 
 로그아웃 UI는 ../admin-logout-integration.md를 읽는다. 현재버튼은disabled/type=button이며 URL/폼/이벤트·임시API가 없다. 실제공통로그아웃계약 확정전 활성화하지 않고, 연결후 세션·SecurityContext인증종료/재접근차단을 검증한다. 미리보기읽기전용·Draft·dev병합보류 유지.
 
-최신헤더는 docs/admin-logout-integration.md의 계정 드롭다운이다. 트리거는활성/팝업기본hidden, 회원5항목/로그아웃은연결계약전disabled다. 별도로그아웃단독버튼으로되돌리거나 임의회원URL/가상로그인에연결하지않는다. 새CSS관리자범위/JS disclosure·자산캐시참조를유지한다.
+최신 헤더는 docs/admin-logout-integration.md의 관리자 표시·로그아웃만 있는 계정 드롭다운이다. 사용자 요청으로 일반 회원용 내 정보/내 활동/내 포인트/업체 신청/회원탈퇴는 제거했다. 이를 미연동 항목으로 간주해 재추가하지 않는다. 트리거는 활성/팝업 기본hidden, 로그아웃은 공통 계약 전disabled다. 이번664a712에서113개/JSP38/HTTP89·Chrome6메뉴를 재검증했고 Oracle은 SQL미변경으로 미재실행했다. 직전37638f8의 조회/구문112PASS는 이력이다. 관리자 범위 CSS/JS disclosure·자산 캐시 참조와 Draft/dev병합보류를 유지한다.

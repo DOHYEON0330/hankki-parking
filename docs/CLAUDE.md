@@ -42,3 +42,7 @@
 ## 최신 dev 설정 통합 재검증
 
 현재 애플리케이션 검증 기준은 37638f86b6124aaa6435dec7c0327997f4cd9d1e다. origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 MyBatis 설정을 개인 브랜치에서 통합했고 서식 충돌은 팀 파일 그대로 채택했다. mapUnderscoreToCamelCase=true는 중복 없이 유지한다. 이 결과에서113개 테스트·Oracle SELECT88/PARSE24·HTTP89건을 다시 통과했다. 이전 UI 단계의 Oracle 미재실행 기록은 그 단계 이력이며 이번 재검증과 구분한다. 계정 UI 코드는92463da 그대로이고 회원5항목/로그아웃은 계약 확정 전 disabled다. 공유 DML/DDL·실제 인증/Oracle 쓰기 E2E는 수행하지 않았고 Draft/미확정 차단/dev 병합 보류를 유지한다. 다른 담당자의 전체 E2E까지 완료했다고 보고하지 않는다.
+
+## 현재 관리자 계정 메뉴
+
+최신664a712의 계정 팝업은 관리자 표시·로그아웃만 유지한다. 사용자 요청으로 내 정보/내 활동/내 포인트/업체 신청/회원탈퇴는 제거했으며 관리자 연동 대기 항목으로 재추가하지 않는다. 앞선92463da/37638f8 기록의 회원5항목은 이전 UI 이력이다. 로그아웃만 공통 계약 확정 전disabled/동작미연결이다. 113개/JSP38/HTTP89·Chrome6메뉴를 다시 검증했다. SQL미변경으로 Oracle은 이번미재실행이고 직전37638f8의88SELECT/24PARSE PASS와 구분한다. 상세는 docs/admin-logout-integration.md와 검증JSON을 읽는다. 미확정 계약 차단·Open/Draft·dev병합보류를 유지한다.
