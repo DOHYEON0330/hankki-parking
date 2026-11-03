@@ -3,6 +3,7 @@ import com.hankki.app.post.model.PostDto;
 import com.hankki.app.inquiry.model.SuggestionReplyDto;
 import com.hankki.app.servicenotice.model.*;
 import com.hankki.app.point.model.*;
+import com.hankki.app.review.model.ReviewDto;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
@@ -30,6 +31,7 @@ class CheckAdminQueries {
             ServiceNoticeQuery noticeQuery=new ServiceNoticeQuery();noticeQuery.setQ("__admin_verification_no_match__");
             AdminPageQuery query=new AdminPageQuery();query.setQ("__admin_verification_no_match__");
             PostDto post=new PostDto();post.setPostId(-1L);post.setCommentId(-1L);post.setHiddenFlag("N");
+            ReviewDto review=new ReviewDto();review.setReviewId(-1L);review.setHiddenFlag("N");
             ServiceNoticeDto notice=new ServiceNoticeDto();notice.setNoticeId(-1L);notice.setAdminMemberId(-1L);notice.setCreatedBy(-1L);notice.setTitle("parse only");notice.setContent("parse only");notice.setUsableFlag("N");notice.setUpdatedBy(-1L);
             SuggestionReplyDto reply=new SuggestionReplyDto();reply.setReplyId(-1L);reply.setInquiryId(-1L);reply.setAdminMemberId(-1L);reply.setContent("parse only");
             PointQuery pointQuery=new PointQuery();pointQuery.setQ("__admin_verification_no_match__");pointQuery.normalizePoints();
@@ -43,13 +45,15 @@ class CheckAdminQueries {
                 if(name.contains("PointMapper")) {params.put("query",pointQuery);params.put("form",pointForm);params.put("amount",BigDecimal.ONE);params.put("expectedBalance",BigDecimal.ONE);}
                 params.put("id",-1L);params.put("memberId",-1L);params.put("roleId",-1L);params.put("offset",0L);params.put("end",10L);
                 params.put("actor",-1L);params.put("type","__UNMATCHED_TEST_TYPE__");params.put("hidden","Y");params.put("reason","parse only");
+                params.put("facilityId",-1L);params.put("status","__PARSE_ONLY__");params.put("note","parse only");
                 List<Boolean> modes=name.contains("PostMapper")?List.of(false,true):List.of(false);
                 for(boolean comments:modes) {
                     params.put("comments",comments); params.put("row",name.contains("InquiryMapper")?reply:post);
                     if(name.contains("PointMapper"))params.put("row",pointRow);
+                    if(name.contains("ReviewMapper"))params.put("row",review);
                     Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
                     org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
-                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock(?:Policy|Member|Transaction)?");
+                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock.*");
                     List<Map<String,Object>> variants=new ArrayList<>(); variants.add(new HashMap<>(params));
                     List<String> statuses=Collections.emptyList();
                     if(name.endsWith(".count") || name.endsWith(".search")) {
@@ -67,6 +71,7 @@ class CheckAdminQueries {
                         for(String flag:List.of("Y","N")) {Map<String,Object> variant=new HashMap<>(params);AdminPageQuery q=new AdminPageQuery();q.setQ(query.getQ());q.setPublicFlag(flag);variant.put("query",q);variants.add(variant);}
                     }
                     if(name.contains("PostMapper") && name.endsWith(".visibility")) {Map<String,Object> variant=new HashMap<>(params);variant.put("hidden","N");variants.add(variant);}
+                    if(name.contains("ReviewMapper") && name.endsWith(".visibility")) {Map<String,Object> variant=new HashMap<>(params);variant.put("hidden","N");variants.add(variant);}
                     if(name.contains("AdminDashboardMapper") && name.endsWith(".summary")) {Map<String,Object> variant=new HashMap<>(params);variant.put("suggestionType","__UNMATCHED_TEST_TYPE__");variants.add(variant);}
                     if(name.contains("PointMapper") && (name.endsWith(".countTransactions") || name.endsWith(".transactions"))) {
                         for(String status:List.of("CREDIT","DEBIT","CANCELLATION")) {

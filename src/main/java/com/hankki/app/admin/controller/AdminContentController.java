@@ -1,11 +1,13 @@
 package com.hankki.app.admin.controller;
 import com.hankki.app.common.model.*;
 import com.hankki.app.review.service.ReviewService;
+import com.hankki.app.review.model.ReviewDto;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/reviews")
 public class AdminContentController {
@@ -20,8 +22,19 @@ public class AdminContentController {
     }
     @GetMapping("/{reviewId:[0-9]+}")
     public String detail(@PathVariable("reviewId") long id, HttpServletRequest request, Model model) {
-        model.addAttribute("review", service.detail(AdminServiceNoticeController.actor(request), id));
+        long actor=AdminServiceNoticeController.actor(request);
+        ReviewDto review=service.detail(actor,id);
+        model.addAttribute("review",review);
+        model.addAttribute("rating",service.rating(actor,review.getFacilityId()));
+        model.addAttribute("reviewVisibilityConfigured",service.isVisibilityConfigured());
         common(model, "콘텐츠 상세"); return "admin/content/review-view";
+    }
+    @PostMapping("/{reviewId:[0-9]+}/visibility")
+    public String visibility(@PathVariable("reviewId") long id,@RequestParam String hidden,
+            @RequestParam(defaultValue="") String reason,@RequestParam String revision,HttpServletRequest request,RedirectAttributes redirect) {
+        service.visibility(AdminServiceNoticeController.actor(request),id,hidden,reason,revision);
+        redirect.addFlashAttribute("successMessage","리뷰 공개 상태를 변경했습니다. 원문과 별점은 보존됩니다.");
+        return "redirect:/admin/reviews/"+id;
     }
     static void common(Model model, String title) {
         AdminServiceNoticeController.common(model, title); model.addAttribute("activeMenu", "reviews");

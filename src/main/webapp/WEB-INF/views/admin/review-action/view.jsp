@@ -31,9 +31,21 @@
 <div class="card" style="margin-top:20px">
 <div class="card-head">
 <h2>처리</h2>
-</div><div class="card-body"><p class="help" style="margin-bottom:16px">승인하면 리뷰 숨김과 공개 평균 별점 반영을 함께 처리해야 합니다. 상태 코드와 일반 사용자 조회 계약 연동 전에는 처리할 수 없습니다.</p><div class="form-actions"><button class="btn" type="button" disabled>반려</button><button class="btn danger solid" type="button" disabled>승인 · 리뷰 숨김</button></div></div>
+</div><div class="card-body"><p class="help" style="margin-bottom:16px">승인은 리뷰 숨김과 요청 결과를 같은 트랜잭션으로 저장합니다. 반려는 리뷰를 변경하지 않습니다. 원문·별점과 기존 포인트는 보존합니다.</p>
+<c:if test="${not reviewRequestConfigured}"><p class="notice-box warning">요청 종류·승인/반려 상태 코드와 공개 목록·상세·평점 연동 계약 확인 전에는 서버에서 처리를 차단합니다.</p></c:if>
+<c:choose><c:when test="${actionRequest.state eq 'PENDING' and not empty review and review.state ne 'INACTIVE'}"><div class="form-actions"><button class="btn" type="button" data-modal="review-request-reject">반려 검토</button><button class="btn danger solid" type="button" data-modal="review-request-approve" <c:if test="${review.state eq 'HIDDEN'}">disabled</c:if>>승인 · 숨김 검토</button></div></c:when><c:otherwise><p class="notice-box">이미 처리했거나 대상 연결을 확인해야 하는 요청입니다. 중복 처리하지 않습니다.</p></c:otherwise></c:choose>
+<c:if test="${not empty actionRequest.processedAt}"><p class="help">처리 관리자 #<c:out value="${actionRequest.updatedBy}"/> · <fmt:formatDate value="${actionRequest.processedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></p></c:if></div>
 </div></c:when><c:otherwise>
 <div class="card empty">업체 요청을 찾을 수 없습니다.</div></c:otherwise></c:choose>
+<c:if test="${not empty actionRequest and actionRequest.state eq 'PENDING' and not empty review}">
+<c:forEach var="mode" items="${['reject','approve']}"><c:set var="approve" value="${mode eq 'approve'}"/>
+<div class="modal" id="review-request-${mode}" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="review-request-${mode}-title"><div class="dialog">
+<div class="dialog-head"><h3 id="review-request-${mode}-title">업체 요청 ${approve ? '승인' : '반려'}</h3><button class="close" type="button" data-close aria-label="닫기">×</button></div>
+<form method="post" action="<c:url value='/admin/reviews/requests/${actionRequest.id}/decision'/>" data-submit-lock>
+<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="revision" value="<c:out value='${actionRequest.revision}'/>"><input type="hidden" name="reviewRevision" value="<c:out value='${review.revision}'/>"><input type="hidden" name="decision" value="${approve ? 'APPROVE' : 'REJECT'}">
+<div class="dialog-body"><p class="help">${approve ? '리뷰를 숨기고 요청을 승인 처리합니다. 원문을 직접 수정하지 않습니다.' : '처리 결과만 저장하며 리뷰 공개 상태와 원문은 유지합니다.'}</p><div class="form-row"><label for="request-note-${mode}">처리 사유</label><textarea class="textarea" id="request-note-${mode}" name="note" required maxlength="${approve ? 500 : 1000}" aria-describedby="request-note-${mode}-help"></textarea><p class="help" id="request-note-${mode}-help">1~${approve ? 500 : 1000}바이트 · 한글은 글자당 3바이트</p></div></div>
+<div class="dialog-foot"><button class="btn" type="button" data-close>취소</button><button class="btn ${approve ? 'danger' : 'primary'} solid" type="submit" <c:if test="${preview or not reviewRequestConfigured}">disabled</c:if>>${approve ? '승인 · 리뷰 숨김' : '반려 확인'}</button></div>
+</form></div></div></c:forEach></c:if>
 </main>
 </div>
 </body>

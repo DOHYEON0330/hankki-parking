@@ -16,6 +16,14 @@ public class ReviewActionRequestDto {
     private String resultNote;
     private Timestamp createdAt;
     private Timestamp processedAt;
+    private Timestamp updatedAt;
+    private String usableFlag;
+    private Long createdBy;
+    private Long updatedBy;
+    public String getRevision() {
+        return com.hankki.app.common.Revision.of(reviewRequestId,reviewId,businessManagerId,requestType,processStatus,
+            reason,resultNote,processedAt,createdAt,updatedAt,usableFlag,createdBy,updatedBy);
+    }
     public Long getId() { return reviewRequestId; }
     public String getState() { return "PENDING".equals(processStatus) ? "PENDING" : "PROCESSED"; }
     public String getStateLabel() { return processStatus; }

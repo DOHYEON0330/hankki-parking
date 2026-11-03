@@ -44,4 +44,23 @@
     SELECT <include refid="requestColumns"/> <include refid="requestFrom"/> <include refid="requestFilter"/> ORDER BY r.created_at DESC, r.review_request_id DESC
     ) x WHERE ROWNUM &lt;= #{query.end}) WHERE rn_ &gt; #{query.offset}</select>
   <select id="findRequest" resultType="com.hankki.app.review.model.ReviewActionRequestDto">SELECT <include refid="requestColumns"/> <include refid="requestFrom"/> WHERE r.review_request_id = #{id} AND r.usable_flag = 'Y'</select>
+  <!-- Only single base tables are locked: Oracle disallows locking some outer-join projections. -->
+  <select id="lockReview" resultMap="review">SELECT r.* FROM tblReview r WHERE r.review_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="lockRequest" resultType="com.hankki.app.review.model.ReviewActionRequestDto">SELECT r.* FROM tblReviewActionRequest r WHERE r.review_request_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="lockRequestOwner" resultType="com.hankki.app.review.model.ReviewRequestOwner">SELECT business_manager_id,facility_id,usable_flag FROM tblBusinessManager WHERE business_manager_id=#{id} FOR UPDATE WAIT 5</select>
+  <!-- Public list/detail/rating consumers must share this predicate before moderation is enabled. -->
+  <sql id="publicVisibility">r.usable_flag='Y' AND r.hidden_flag='N'</sql>
+  <select id="findVisible" resultMap="review">SELECT <include refid="reviewColumns"/> <include refid="reviewFrom"/> WHERE r.review_id=#{id} AND <include refid="publicVisibility"/></select>
+  <select id="visibleRating" resultType="com.hankki.app.review.model.ReviewRating">SELECT COUNT(*) review_count,AVG(r.score) average_score FROM tblReview r WHERE r.facility_id=#{facilityId} AND <include refid="publicVisibility"/></select>
+  <update id="visibility">
+    UPDATE tblReview SET hidden_flag=#{hidden},
+      hidden_reason=<choose><when test="hidden == &quot;Y&quot;">#{reason}</when><otherwise>NULL</otherwise></choose>,
+      hidden_at=<choose><when test="hidden == &quot;Y&quot;">SYSDATE</when><otherwise>NULL</otherwise></choose>,
+      updated_at=SYSDATE,updated_by=#{actor}
+    WHERE review_id=#{row.reviewId} AND usable_flag='Y' AND hidden_flag=#{row.hiddenFlag}
+  </update>
+  <update id="processRequest">
+    UPDATE tblReviewActionRequest SET process_status=#{status},result_note=#{note},processed_at=SYSDATE,updated_at=SYSDATE,updated_by=#{actor}
+    WHERE review_request_id=#{id} AND usable_flag='Y' AND process_status='PENDING' AND processed_at IS NULL
+  </update>
 </mapper>

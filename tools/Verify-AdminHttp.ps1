@@ -55,6 +55,12 @@ try {
     foreach($path in @('/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {$null=Check-Page $FixtureUrl $path 405 '' 'POST'}
     foreach($path in @('/admin/points/settings','/admin/points','/admin/points/members/2')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
     $null=Check-Page $FixtureUrl '/resources/css/admin/point-management.css' 200
+    $null=Check-Page $FixtureUrl '/admin/reviews/1' 200 '공개 평균 별점'
+    $null=Check-Page $FixtureUrl '/admin/reviews/requests/1' 200 '반려 검토'
+    foreach($path in @('/admin/reviews/1/visibility','/admin/reviews/requests/1/decision')) {
+        $null=Check-Page $FixtureUrl $path 405 '' 'POST'
+        $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
+    }
     $results | Format-Table -AutoSize
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'

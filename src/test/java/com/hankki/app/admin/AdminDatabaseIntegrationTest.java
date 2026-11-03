@@ -63,6 +63,9 @@ class AdminDatabaseIntegrationTest {
     ReviewService reviews;
     MockMvc mvc;
     @BeforeEach void setup() {
+        setup(Collections.emptyMap());
+    }
+    void setup(Map<String,Object> additionalProperties) {
         context = new AnnotationConfigApplicationContext();
         context.getEnvironment().setActiveProfiles("admin-fixture");
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("testOnly", Map.of(
@@ -72,6 +75,7 @@ class AdminDatabaseIntegrationTest {
             "ADMIN_POINT_CANCELLATION_MODE","GRANT_REVERSAL","ADMIN_POINT_REWARD_TRANSACTION_TYPE","TEST_REWARD",
             "ADMIN_POINT_CANCEL_TRANSACTION_TYPE","TEST_CANCEL","ADMIN_POINT_CANCEL_SOURCE_TYPE","TEST_CANCEL_SOURCE",
             "ADMIN_POINT_TRANSACTION_ID_MODE","RANDOM_LONG")));
+        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("additionalTestOnly",additionalProperties));
         context.register(FixtureConfig.class); context.refresh();
         jdbc = new JdbcTemplate(context.getBean(DataSource.class));
         for (long id : new long[] {1,2}) jdbc.update("INSERT INTO tblMember(member_id,login_id,password_hash,nickname,member_name,email) VALUES (?,?,?,?,?,?)",
