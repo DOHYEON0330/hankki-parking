@@ -128,3 +128,9 @@
 - 테스트준비DTO없는getter 컴파일오류는 테스트를 고쳐 별도로그보존. 그후 제품RED신규10중5실패/2오류→GREEN전체113/실패오류skip0. 6메뉴9조회/11변경URL의 만료401/모델비노출/DB무변경, 다른회원 비공개건의·공식답변 관리자200/일반회원·역할회수403을 확인했다.
 - Java11package/JSP38/Oracle88SELECT+24PARSE112/HTTP88 PASS. 공유DML/DDL없음. 새WAR두자체Tomcat·최신로그오류0·배포WAR동일·테스트/H2/JUnit제외·원본HTML동일·자산Check0·팀공통6파일동일. 팀로그인/공통XML·SQL·JSP/CSS/JS·의존성 변경없음.
 - 사용자가 지정한selectedId URL은 fixture에서 비공개원문이표시된다. ‘비공개 원문’은실제차단메시지가아닌테스트본문이다. Chrome원문/답변등록비활성/가로넘침없음·수집warn/error0. 운영인증미정503/실제쓰기BLOCKED·타업무전체/새PC/CI·병합후NOT TESTED를 유지한다. 상세 [세션 검증](admin-session-lifecycle.md).
+
+## 관리자 헤더 로그아웃 UI 준비 (2026-11-03, 929e59c)
+
+- header.jsp에 native disabled/type=button·aria설명·미정안내를 가진 로그아웃버튼추가. 기존CSS재사용, 동작URL/폼/핸들러·임시API/환경변수 없음. 팀로그인·Java업무/SQL/공통설정/CSS/JS·다른업무 보존.
+- 기존113개/실패오류skip0·JSP38·HTTP88 PASS. HTTP관리자HTML68응답에서 비활성/설명/동작미연결검증. 새WAR자체두Tomcat·로그오류0·배포WAR동일·테스트제외·자산Check0·원본HTML동일·팀공통6파일동일. Chrome1920px의6메뉴 겹침/가로넘침/수집warn/error0 확인.
+- SQL미변경으로Oracle은이번미재실행(NOT TESTED); e4977bc의88SELECT/24PARSE PASS는이력으로구분. 실제공통로그아웃·로그인/Oracle쓰기BLOCKED, CI/새PC/타업무전체·병합후NOT TESTED. 계약확정전URL추측/버튼활성화하지않는다. [로그아웃 연동조건](admin-logout-integration.md).

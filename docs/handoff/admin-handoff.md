@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **e4977bcc7a405196f928cb480b35c11d13e90df8**다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 113/JSP 38/실제 Oracle SELECT 88+PARSE 24/HTTP 88 PASS다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **929e59ca46d9eba66e6ab9b1b05729c9dac8a444**다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP88 PASS다. Oracle SELECT88+PARSE24 PASS는 이전e4977bc의 이력이며 이번SQL미변경으로 미재실행했다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -269,7 +269,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-**2026-11-03 현재 수치는 113개 테스트/JSP 38/Oracle 112/HTTP 88 PASS다.** 세션 만료/비공개 건의 새10개와 사용자 URL HTTP2개를 추가했고 기존103개도 재실행했다. 최신 범위는 [세션 검증](../admin-session-lifecycle.md)을 따른다. 아래103개는 번호생성기 보강 시점 이력이다. 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
+**2026-11-03 현재 UI 검증은113개 테스트/JSP38/HTTP88 PASS다.** 헤더68건 검증을 추가했고 실제로그아웃은 미정 계약으로 차단한다. Oracle112 PASS는 e4977bc 시점 이력이며 이번SQL변경이없어 미재실행했다. 자세한 내용은 [로그아웃 UI](../admin-logout-integration.md)를 따른다. 세션 만료/비공개 건의 새10개와 사용자 URL HTTP2개를 추가했고 기존103개도 재실행했다. 최신 범위는 [세션 검증](../admin-session-lifecycle.md)을 따른다. 아래103개는 번호생성기 보강 시점 이력이다. 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
 
 검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다.
 
@@ -388,3 +388,9 @@ git status --short --branch
 서비스 관리자는 다른 회원의 비공개 건의 본문/공식답변을 조회할 수 있다. 관리자 URL의 일반회원/역할회수는403이다. 8096의 ‘비공개 원문’은 테스트본문이고 잠금은 일반공개범위 표시다. 8096답변등록은 읽기전용으로 비활성, 8095는 계약미정503을 유지한다. 일반회원 자신의 일반서비스 화면을 구현한 결과는 아니다.
 
 새10개/전체113·JSP38·Oracle88SELECT/24PARSE·HTTP88 PASS. 실제로그인/Oracle쓰기E2E는BLOCKED이며 세션만료Mock검증/H2/조회·구문 검사를 운영성공으로 확대하지 않는다. 원본/팀공통·다른업무·SQL/JSP/CSS/JS·의존성 보존. PR Open/Draft·dev병합보류 유지.
+
+## 관리자 헤더 로그아웃 연결 준비
+
+코드 929e59ca46d9eba66e6ab9b1b05729c9dac8a444에서 공통 헤더에 ‘로그아웃 · 연동 대기’를 추가했다. disabled/type=button·설명 연결을 사용하며 동작URL/폼/클릭핸들러나 임시API는 없다. 실제세션삭제/인증해제/이동은 수행하지 않는다. 서비스화면보기와 기존레이아웃/권한·미정계약차단을 유지했다. 로그인 담당자의 실제URL/HTTP메서드/CSRF·세션/SecurityContext/쿠키정리·이동계약을 받은뒤 공통처리에 연결한다. 상세 [로그아웃 인수인계](../admin-logout-integration.md).
+
+이번113개/JSP38/HTTP88 PASS이며 관리자HTML68응답의 비활성·동작미연결과 PC6메뉴 헤더를 확인했다. SQL/스키마/Java업무코드변경이없어Oracle검사는 미재실행했고 이전88SELECT/24PARSE와 구분한다. 실제로그아웃·로그인/쓰기E2E는BLOCKED다. 버튼표시가 기능완료/병합승인은 아니며 Open/Draft·dev병합보류를 유지한다.

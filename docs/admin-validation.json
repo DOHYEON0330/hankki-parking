@@ -3,7 +3,7 @@
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "e4977bcc7a405196f928cb480b35c11d13e90df8",
+  "applicationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
@@ -13,15 +13,20 @@
     "failuresOrErrors": 0
   },
   "oracle": {
-    "result": "PASS",
+    "result": "NOT TESTED",
     "selects": 88,
     "parseOnly": 24,
-    "sharedDmlExecuted": false
+    "sharedDmlExecuted": false,
+    "previousResult": "PASS",
+    "lastVerifiedApplicationCommit": "e4977bcc7a405196f928cb480b35c11d13e90df8",
+    "rerunThisUpdate": false,
+    "scope": "UI-only update; Mapper SQL unchanged; previous 88 SELECT/24 PARSE retained as historical"
   },
   "http": {
     "result": "PASS",
     "checks": 88,
-    "failures": 0
+    "failures": 0,
+    "logoutHeaderChecks": 68
   },
   "jsp": {
     "result": "PASS",
@@ -32,10 +37,10 @@
   "oracleWriteEndToEnd": "BLOCKED",
   "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
-  "desktopBrowser": "PASS: exact user-selected private suggestion URL renders private test body; reply disabled in read-only preview; no overflow; collected warn/error 0",
+  "desktopBrowser": "PASS: six menus at default1920px; logout disabled/typebutton/no action; header has no overlap or horizontal overflow; collected warn/error0",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Current session followup WAR redeployed; readiness GETs 200 and all88 HTTP checks passed",
-  "javascriptSyntax": "PASS: unchanged admin.js loaded on current selected private suggestion page without collected warnings/errors; standalone Node syntax command not run",
+  "startupRetry": "Logout UI WAR redeployed; readiness GETs200 and all88 HTTP checks including68 header assertions passed",
+  "javascriptSyntax": "No JS changes; existing admin.js loaded in current six-menu Chrome traversal without collected warn/error; standalone Node syntax check not run",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
     "account": "DOHYEON0330",
@@ -375,6 +380,33 @@
     "teamLoginSqlUiAndCommonConfigurationChanged": false,
     "actualLoginAndOracleWriteE2E": "BLOCKED",
     "newPcOtherTeamsFullE2EAndCi": "NOT TESTED",
+    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
+    "historicalBeforeLogoutUi": true
+  },
+  "sharedLogout": "BLOCKED: button prepared disabled; common logout contract and real authentication termination not integrated",
+  "logoutHeader": {
+    "report": "docs/admin-logout-integration.md",
+    "implementationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
+    "startedHead": "1b03b2599b443736c0a251b1a068f046d09695ef",
+    "nativeDisabled": true,
+    "type": "button",
+    "explanationAndAriaDescription": true,
+    "actionUrlFormOrClickHandlerAdded": false,
+    "logoutControllerOrAuthenticationChangeAdded": false,
+    "newActivationEnvironmentVariable": false,
+    "mavenTests": 113,
+    "jspClasses": 38,
+    "httpChecks": 88,
+    "logoutHeaderChecks": 68,
+    "browserMenus": 6,
+    "browserWidth": 1920,
+    "headerOverlapOrOverflow": false,
+    "runtimeErrorLines": 0,
+    "oracleRerun": false,
+    "previousOracleVerifiedCommit": "e4977bcc7a405196f928cb480b35c11d13e90df8",
+    "sqlChanged": false,
+    "sharedDmlOrDdlExecuted": false,
+    "actualLogoutAndLoginWriteE2E": "BLOCKED",
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged"
   }
 }

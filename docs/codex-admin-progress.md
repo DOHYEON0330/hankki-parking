@@ -220,3 +220,9 @@
 - 사용자6메뉴독립수정계속요청. 시작79edc8f/원격일치·깨끗함·새팀리뷰/확정계약없음. 코드 e4977bcc7a405196f928cb480b35c11d13e90df8: 세션API만료401/가드통과후요청속성·제출토큰보호 유지. 사용자 비공개조회 질문은 실제URL/코드/브라우저로 관리자열람가능 확인 후 회귀에 추가했다.
 - 테스트준비컴파일오류1별도보존후 RED10중5실패/2오류→전체113PASS. JSP38·Oracle88SELECT/24PARSE·HTTP88/실패오류0, 자체8095/8096재배포·로그오류0·WAR동일/테스트제외, Chrome비공개원문표시/답변비활성 확인. 공유쓰기·팀로그인/공통·SQL/UI수정없음.
 - docs/admin-session-lifecycle.md/검증JSON·인수인계/PR갱신. 실제세션/역할·업무코드·번호·쓰기 계약차단·Draft·dev병합보류 유지. 새기능이나운영권한을 임의활성화하지 않았다.
+
+## 2026-11-03 — 관리자 헤더 로그아웃 준비
+
+- 시작1b03b25/원격일치·깨끗함·PR Open/Draft. 코드 929e59ca46d9eba66e6ab9b1b05729c9dac8a444: 공통헤더로그아웃·연동대기버튼 native disabled/typebutton/aria설명, URL/폼/핸들러없음. 실제공통로그아웃계약미확정으로 인증해제/임시API는구현하지않았다.
+- Java11package/113·JSP38·HTTP88(헤더68) PASS. PC6메뉴 비활성·겹침/넘침없음/콘솔0. 자체서버새WAR기동·최신로그0·배포동일·원본/팀공통/CSS/JS/Java업무/SQL보존. Oracle미재실행을직전e4977bc의112PASS와구분했다.
+- docs/admin-logout-integration.md와 인수인계·검증JSON갱신. 실제공통URL/메서드/CSRF·세션/SecurityContext·쿠키/이동정보확정후 연결·검증필요. 계약차단·Draft·dev병합보류 유지.

@@ -34,3 +34,5 @@
 - 최신 후속 검증은 b5c746a505f7234312aadd69648c148192610f2c와 docs/admin-generated-id-safety.md다. 공지/답변의 0·음수 발급 번호를503으로 차단하고 답변 PK충돌을 부모잠금/같은트랜잭션에서 최대3회 시도한다. 전체103/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의95개는 전체메뉴 검토 시점 이력이다. 새번호 알고리즘·시퀀스·운영모드를 추가하지 않았고 인증/번호·쓰기 정책 차단과 Open/Draft·dev병합보류는 그대로다. 실제Oracle쓰기 E2E는 계약 확정 후 격리환경에서 검증한다.
 
 - 최신 보강은 e4977bcc7a405196f928cb480b35c11d13e90df8와 docs/admin-session-lifecycle.md다. 관리자 전용 세션 API 접근 중 만료를401로 처리하고 대체 세션/인증을 만들지 않는다. 업무 콜백의 IllegalStateException을401로 바꾸지 않는다. 6메뉴9조회/11변경URL의 만료 차단과 비공개 건의 관리자 열람/일반회원403을 확인했다. 전체113/JSP38/Oracle SELECT88·PARSE24/HTTP88 PASS이며103개는 이전 번호생성기 검증 이력이다. 실제로그인/Oracle쓰기BLOCKED와 미확정계약/Draft·dev병합보류를 유지한다.
+
+- 최신 UI 준비는 929e59ca46d9eba66e6ab9b1b05729c9dac8a444와 docs/admin-logout-integration.md다. 공통 헤더에 native disabled/type=button 로그아웃·연동대기를 표시한다. URL/폼/클릭 핸들러·임시 로그아웃 API·활성화 설정은 없다. 계약 확정 후 공통 처리에 연결하고 실제 인증 종료/재접근 차단을 검증한다. 기존113/JSP38/HTTP88(헤더68) PASS, PC6메뉴/겹침없음 확인. SQL미변경으로Oracle은 이번미재실행(이전e4977bc의88SELECT/24PARSE PASS). 실제로그아웃/로그인·쓰기BLOCKED·Draft/dev병합보류를 유지한다.
