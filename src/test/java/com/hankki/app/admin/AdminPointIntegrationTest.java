@@ -128,11 +128,50 @@ class AdminPointIntegrationTest {
             .param("reason","취소").param("revision",original(100).getRevision()).param("actor","2").param("createdBy","2")).andReturn().getResponse().getStatus());
         assertEquals(1L,mapper.cancellation(100).getCreatedBy());assertBalance("50");
     }
-    @Test void insufficientBalanceAndLedgerMismatchCannotCreateNegativeOrPartialRows() {
+    @Test void ledgerMismatchStillRejectsCancellationBeforeAnyWrite() {
         fixture.jdbc.update("UPDATE tblMember SET point_balance=40 WHERE member_id=2");
         assertEquals(409,assertThrows(NoticeProblem.class,()->points.cancel(1,100,"취소",original(100).getRevision())).getStatus());assertEquals(2,count());assertBalance("40");
         fixture.jdbc.update("UPDATE tblMember SET point_balance=200 WHERE member_id=2");
         assertEquals(409,assertThrows(NoticeProblem.class,()->points.cancel(1,100,"취소",original(100).getRevision())).getStatus());assertEquals(2,count());assertBalance("200");
+    }
+    @Test void spentGrantIsReversedInFullEvenWhenBalanceBecomesNegative() {
+        prepareSpentGrant("1000","300");PointTransaction before=original(100);
+        long id=points.cancel(1,100,"원지급 취소",before.getRevision());
+        assertBalance("-700");assertEquals(3,count());PointTransaction reversed=mapper.cancellation(100);
+        assertEquals(id,reversed.getTransactionId());assertEquals(new BigDecimal("-1000"),reversed.getPointAmount());
+        assertEquals(new BigDecimal("-700"),reversed.getBalanceAfter());assertEquals(100L,reversed.getOriginalTransactionId());
+        assertEquals(1L,reversed.getCreatedBy());assertEquals("원지급 취소",reversed.getCancelReason());
+        assertEquals(before.getRevision(),original(100).getRevision());assertTrue(points.member(1,2).isBalanceConsistent());
+        assertEquals(id,points.cancel(1,100,"원지급 취소",before.getRevision()));assertBalance("-700");assertEquals(3,count());
+    }
+    @Test void exactRemainingBalanceCanBeReversedToZero() {
+        points.cancel(1,100,"첫 지급 취소",original(100).getRevision());
+        points.cancel(1,101,"남은 지급 취소",original(101).getRevision());
+        assertBalance("0");assertEquals(4,count());assertTrue(points.member(1,2).isBalanceConsistent());
+    }
+    @Test void missingOriginalCannotCreateReversal() {
+        assertEquals(404,assertThrows(NoticeProblem.class,()->points.cancel(1,999,"없는 지급 취소","missing")).getStatus());
+        assertEquals(2,count());assertBalance("150");
+    }
+    @Test void negativeReversalDoesNotEnableUseReversalOrArbitraryAdjustments() {
+        prepareSpentGrant("1000","300");
+        assertEquals(409,assertThrows(NoticeProblem.class,()->points.cancel(1,102,"사용 거래 취소 시도",original(102).getRevision())).getStatus());
+        assertEquals(503,assertThrows(NoticeProblem.class,()->points.rejectManualAdjustment(1)).getStatus());
+        assertEquals("TEST_USE",original(102).getTransactionType());assertEquals(new BigDecimal("-700"),original(102).getPointAmount());
+        assertBalance("300");assertEquals(2,count());
+    }
+    @Test void onlyExplicitGrantReversalContractEnablesCancellation() {
+        assertTrue(new PointCancellationContract("GRANT_REVERSAL","TEST_REWARD","TEST_CANCEL","TEST_CANCEL_SOURCE").isConfigured());
+        for(String mode:Arrays.asList(null,"","NON_NEGATIVE","ALLOW_ALL"))
+            assertFalse(new PointCancellationContract(mode,"TEST_REWARD","TEST_CANCEL","TEST_CANCEL_SOURCE").isConfigured());
+    }
+    @Test void reversalBeyondOracleNumber19RangeIsRejectedWithoutPartialRows() {
+        prepareSpentGrant("9999999999999999999","0");
+        fixture.jdbc.update("INSERT INTO tblPointTransaction(transaction_id,member_id,transaction_type,point_amount,balance_after,source_type,request_key,processed_at) VALUES (103,2,'TEST_LEGACY',-1,-1,'TEST_LEGACY','test-range-history',SYSDATE)");
+        fixture.jdbc.update("UPDATE tblMember SET point_balance=-1 WHERE member_id=2");
+        NoticeProblem failure=assertThrows(NoticeProblem.class,()->points.cancel(1,100,"저장 범위 확인",original(100).getRevision()));
+        assertEquals(409,failure.getStatus());assertTrue(failure.getMessage().contains("저장 범위"));
+        assertEquals(3,count());assertBalance("-1");assertNull(mapper.cancellation(100));
     }
     @Test void invalidReasonWrongKindAndStaleRevisionNeverChangeLedger() {
         for(String reason:List.of(" ","가".repeat(167),"bad\0reason","\uD800"))assertThrows(IllegalArgumentException.class,()->points.cancel(1,100,reason,original(100).getRevision()));
@@ -141,18 +180,29 @@ class AdminPointIntegrationTest {
         assertEquals(409,assertThrows(NoticeProblem.class,()->points.cancel(1,100,"취소",original(100).getRevision())).getStatus());assertEquals(2,count());assertBalance("150");
     }
     @Test void concurrentSameOriginalCancellationCommitsOnce() throws Exception {
+        prepareSpentGrant("1000","300");
         String revision=original(100).getRevision();List<Long> ids=race(()->points.cancel(1,100,"동시 취소",revision),()->points.cancel(1,100,"동시 취소",revision));
-        assertEquals(ids.get(0),ids.get(1));assertEquals(3,count());assertBalance("50");
+        assertEquals(ids.get(0),ids.get(1));assertEquals(3,count());assertBalance("-700");
     }
     @Test void differentOriginalsForOneMemberSerializeWithoutLostBalance() throws Exception {
+        fixture.jdbc.update("INSERT INTO tblPointTransaction(transaction_id,member_id,transaction_type,point_amount,balance_after,source_type,request_key,processed_at) VALUES (102,2,'TEST_USE',-110,40,'TEST_EXCHANGE','test-concurrent-use',SYSDATE)");
+        fixture.jdbc.update("UPDATE tblMember SET point_balance=40 WHERE member_id=2");
         String first=original(100).getRevision(),second=original(101).getRevision();
         race(()->points.cancel(1,100,"첫 지급 취소",first),()->points.cancel(1,101,"둘째 지급 취소",second));
-        assertBalance("0");assertEquals(4,count());assertTrue(points.member(1,2).isBalanceConsistent());
+        assertBalance("-110");assertEquals(5,count());assertTrue(points.member(1,2).isBalanceConsistent());
     }
     @Test void failureAfterRealBalanceUpdateRollsBackCancellationAndBalance() {
+        prepareSpentGrant("1000","300");
         ((Advised)points).addAdvice((org.aopalliance.intercept.MethodInterceptor) invocation->{Object result=invocation.proceed();if(invocation.getMethod().getName().equals("cancel"))throw new DataIntegrityViolationException("test-only failure");return result;});
         String revision=original(100).getRevision();assertThrows(DataIntegrityViolationException.class,()->points.cancel(1,100,"롤백 확인",revision));
-        assertEquals(2,count());assertBalance("150");assertNull(mapper.cancellation(100));
+        assertEquals(2,count());assertBalance("300");assertNull(mapper.cancellation(100));
+    }
+    private void prepareSpentGrant(String grant,String balance) {
+        BigDecimal given=new BigDecimal(grant),remaining=new BigDecimal(balance);
+        fixture.jdbc.update("DELETE FROM tblPointTransaction WHERE transaction_id=101");
+        fixture.jdbc.update("UPDATE tblPointTransaction SET point_amount=?,balance_after=? WHERE transaction_id=100",given,given);
+        fixture.jdbc.update("INSERT INTO tblPointTransaction(transaction_id,member_id,transaction_type,point_amount,balance_after,source_type,request_key,processed_at,created_by) VALUES (102,2,'TEST_USE',?,?,'TEST_EXCHANGE','test-spent-grant',SYSDATE,2)",remaining.subtract(given),remaining);
+        fixture.jdbc.update("UPDATE tblMember SET point_balance=? WHERE member_id=2",remaining);
     }
     private PointTransaction original(long id) {return mapper.lockTransaction(id);}
     private int count() {return fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblPointTransaction",Integer.class);}

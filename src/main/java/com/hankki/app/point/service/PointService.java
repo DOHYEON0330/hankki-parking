@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly=true)
 public class PointService {
+    private static final BigDecimal MAX_STORED_BALANCE=new BigDecimal("9999999999999999999");
     private final PointMapper mapper;
     private final AdminAuthorization auth;
     private final PointCancellationContract contract;
@@ -72,11 +73,13 @@ public class PointService {
         }
         PointMember member=found(mapper.lockMember(original.getMemberId()),"회원을 찾을 수 없습니다.");
         BigDecimal balance=member.getPointBalance(), amount=original.getPointAmount();
-        if(balance.compareTo(amount)<0) throw new NoticeProblem(409,"잔액이 부족하여 취소할 수 없습니다. 음수 잔액은 만들지 않습니다.");
         if(balance.compareTo(mapper.transactionSum(member.getMemberId()))!=0) throw new NoticeProblem(409,"잔액과 거래 합계가 다릅니다. 기존 자료를 먼저 확인해 주세요.");
+        // Reverse the full original grant even after spending, as confirmed by the team.
+        BigDecimal balanceAfter=balance.subtract(amount);
+        if(balanceAfter.abs().compareTo(MAX_STORED_BALANCE)>0) throw new NoticeProblem(409,"취소 후 잔액이 데이터베이스 저장 범위를 벗어납니다.");
         PointTransaction row=new PointTransaction();
         row.setMemberId(member.getMemberId());row.setOriginalTransactionId(transactionId);row.setPolicyId(original.getPolicyId());
-        row.setTransactionType(contract.getCancelType());row.setPointAmount(amount.negate());row.setBalanceAfter(balance.subtract(amount));
+        row.setTransactionType(contract.getCancelType());row.setPointAmount(amount.negate());row.setBalanceAfter(balanceAfter);
         row.setSourceType(contract.getSourceType());row.setSourceId(transactionId);row.setRewardType(original.getRewardType());
         row.setRequestKey("admin:point:cancel:"+transactionId);row.setCancelReason(reason);row.setCreatedBy(actor);
         for(int attempt=0;attempt<3;attempt++) {
@@ -85,7 +88,7 @@ public class PointService {
             try { changed(mapper.insertCancellation(row));break; }
             catch(DuplicateKeyException collision) { if(attempt==2)throw collision; }
         }
-        changed(mapper.subtractBalance(member.getMemberId(),amount,balance,actor));
+        changed(mapper.reverseGrantBalance(member.getMemberId(),amount,balance,actor));
         return row.getTransactionId();
     }
     public void rejectManualAdjustment(long actor) {

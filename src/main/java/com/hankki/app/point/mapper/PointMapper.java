@@ -22,6 +22,6 @@ public interface PointMapper {
     PointMember lockMember(@Param("id") long id);
     BigDecimal transactionSum(@Param("id") long memberId);
     int insertCancellation(@Param("row") PointTransaction row);
-    int subtractBalance(@Param("id") long memberId, @Param("amount") BigDecimal amount,
+    int reverseGrantBalance(@Param("id") long memberId, @Param("amount") BigDecimal amount,
         @Param("expectedBalance") BigDecimal balance, @Param("actor") long actor);
 }

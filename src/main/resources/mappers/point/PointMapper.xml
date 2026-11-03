@@ -75,8 +75,9 @@
     VALUES(#{row.transactionId},#{row.memberId},#{row.originalTransactionId},#{row.policyId,jdbcType=NUMERIC},#{row.transactionType},#{row.pointAmount},#{row.balanceAfter},
       #{row.sourceType},#{row.rewardType,jdbcType=VARCHAR},#{row.sourceId},#{row.requestKey},#{row.cancelReason},SYSDATE,SYSDATE,'Y',#{row.createdBy})
   </insert>
-  <update id="subtractBalance">
+  <!-- Cancellation only: the full original award is reversed, including into a negative balance. -->
+  <update id="reverseGrantBalance">
     UPDATE tblMember SET point_balance=point_balance-#{amount},updated_at=SYSDATE,updated_by=#{actor}
-    WHERE member_id=#{id} AND point_balance=#{expectedBalance} AND point_balance&gt;=#{amount}
+    WHERE member_id=#{id} AND point_balance=#{expectedBalance}
   </update>
 </mapper>
