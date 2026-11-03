@@ -1,6 +1,29 @@
 /* Progressive enhancement only. Data and authorization are handled by the server. */
 (function () {
   'use strict';
+  var account = document.getElementById('admin-account');
+  var accountToggle = document.getElementById('admin-account-toggle');
+  var accountPanel = document.getElementById('admin-account-panel');
+  function setAccount(open, returnFocus) {
+    if (!account || !accountToggle || !accountPanel) return;
+    accountPanel.hidden = !open;
+    accountToggle.setAttribute('aria-expanded', String(open));
+    if (!open && returnFocus) accountToggle.focus();
+  }
+  if (account && accountToggle && accountPanel) {
+    accountToggle.addEventListener('click', function () { setAccount(accountPanel.hidden, false); });
+    document.addEventListener('click', function (event) {
+      if (!account.contains(event.target)) setAccount(false, false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !accountPanel.hidden) { event.preventDefault(); setAccount(false, true); }
+    });
+    account.addEventListener('focusout', function (event) {
+      if (!account.contains(event.relatedTarget)) setAccount(false, false);
+    });
+    window.addEventListener('pageshow', function () { setAccount(false, false); });
+    setAccount(false, false);
+  }
   var sidebar = document.getElementById('service-admin-sidebar');
   var toggle = document.querySelector('[data-menu-toggle]');
   var backdrop = document.querySelector('[data-menu-close]');

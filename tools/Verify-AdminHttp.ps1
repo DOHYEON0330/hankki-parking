@@ -27,6 +27,11 @@ function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains
                 $logout.Groups['label'].Value.Contains('로그아웃') -and
                 $logout.Groups['label'].Value.Contains('연동 대기')
             $pass=$pass -and $safeLogout
+            $pass=$pass -and [regex]::IsMatch($body,'(?s)<button\b(?=[^>]*id="admin-account-toggle")(?=[^>]*aria-expanded="false")(?=[^>]*aria-controls="admin-account-panel")[^>]*>') -and
+                [regex]::IsMatch($body,'(?s)<div\b(?=[^>]*id="admin-account-panel")(?=[^>]*\shidden(?:\s|>|=))[^>]*>')
+            foreach($label in @('내 정보','내 활동','내 포인트','업체 신청','회원탈퇴')) {
+                $pass=$pass -and [regex]::IsMatch($body,('(?s)<button\b(?=[^>]*class="sa-account-item")(?=[^>]*\sdisabled(?:\s|>|=))[^>]*>'+[regex]::Escape($label)+'</button>'))
+            }
             $script:logoutHeaderChecks++
         }
         $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
@@ -101,6 +106,7 @@ try {
     $privateSuggestionPath='/admin/suggestions?selectedId=1&q=&status=ALL&publicFlag=ALL&page=1'
     $null=Check-Page $FixtureUrl $privateSuggestionPath 200 '비공개 원문'
     $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
+    $null=Check-Page $FixtureUrl '/resources/css/admin/admin-account.css' 200
     $results | Format-Table -AutoSize
     Write-Output "Disabled shared-logout header checks: $script:logoutHeaderChecks"
 } finally {

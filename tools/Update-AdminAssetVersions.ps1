@@ -1,7 +1,7 @@
 param([switch]$Check)
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
-$assets=@('/resources/css/admin/admin.css','/resources/css/admin/admin-reference.css','/resources/css/admin/point-management.css','/resources/css/admin/dashboard-metrics.css','/resources/js/admin/admin.js','/resources/images/admin/logo-mark.svg')
+$assets=@('/resources/css/admin/admin.css','/resources/css/admin/admin-reference.css','/resources/css/admin/point-management.css','/resources/css/admin/dashboard-metrics.css','/resources/css/admin/admin-account.css','/resources/js/admin/admin.js','/resources/images/admin/logo-mark.svg')
 $utf8=New-Object System.Text.UTF8Encoding($false)
 $changed=0
 foreach($view in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src\main\webapp\WEB-INF\views\admin') -Recurse -Filter '*.jsp') {
