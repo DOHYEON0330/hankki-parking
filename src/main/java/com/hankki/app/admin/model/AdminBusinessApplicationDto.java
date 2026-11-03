@@ -27,4 +27,12 @@ public class AdminBusinessApplicationDto {
 	private String withdrawnFlag;
 	private String facilityName; 
 	private String address;
+	
+	private String memberName;
+	private String blockedFlag;
+	private String facilityUsableFlag;
+	private Integer facilityManagerCount;
+	private String facilityManagerLoginId;
+	private String memberFacilityName;
+	private Integer samePendingCount;
 }

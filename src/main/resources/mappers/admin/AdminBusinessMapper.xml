@@ -8,15 +8,21 @@
        		a.approval_status AS approvalStatus,
        		TO_CHAR(a.created_at, 'YYYY-MM-DD') AS createdAt,
       	 	m.login_id AS loginId,
-       		m.nickname,
-       		f.facility_name AS facilityName
+      	 	m.member_name AS memberName,
+           	m.blocked_flag AS blockedFlag,
+           	m.withdrawn_flag AS withdrawnFlag,
+       		f.facility_name AS facilityName,
+          	(SELECT COUNT(*)
+            FROM tblBusinessManager bm
+            WHERE bm.facility_id = a.facility_id
+               	AND bm.usable_flag = 'Y') AS facilityManagerCount
     	FROM tblBusinessApplication a
     		INNER JOIN tblMember m ON a.member_id = m.member_id
     		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
     	<where>
     		<if test="keyword != null and keyword != ''">
     			AND (m.login_id LIKE '%' || #{keyword} || '%'
-    				OR m.nickname LIKE '%' || #{keyword} || '%'
+    				OR m.member_name LIKE '%' || #{keyword} || '%'
     				OR f.facility_name LIKE '%' || #{keyword} || '%')
     		</if>
     		<if test="status != null and status != ''">

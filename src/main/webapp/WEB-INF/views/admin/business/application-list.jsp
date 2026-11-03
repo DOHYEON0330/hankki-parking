@@ -14,7 +14,7 @@
 	<h1>업체 신청 관리</h1>
 	
 	<form method="get" action="<c:url value='/admin/business/application/list'/>">
-		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 닉네임, 시설 이름">
+		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="아이디, 이름, 시설 이름">
 		<select name="status">
 			<option value="">전체 상태</option>
 			<option value="PENDING" ${search.status eq 'PENDING' ? 'selected' : ''}>대기</option>
@@ -35,19 +35,20 @@
 	<table border="1">
 		<tr>
 			<th>번호</th>
-			<th>신청자 아이디</th>
-			<th>닉네임</th>
+			<th>신청자</th>
 			<th>업체 종류</th>
 			<th>대상 시설</th>
 			<th>상태</th>
+			<th>승인 시점 확인</th>
 			<th>신청일</th>
 			<th>처리</th>
 		</tr>
 		<c:forEach items="${list}" var="dto">
 			<tr>
 				<td>${dto.applicationId}</td>
-				<td><c:out value="${dto.loginId}" /></td>
-				<td><c:out value="${dto.nickname}" /></td>
+				<td>
+					<c:out value="${dto.loginId}" /> (<c:out value="${dto.memberName}" />)
+				</td>
 				<td>
 					<c:choose>
 						<c:when test="${dto.placeType eq 'RESTAURANT'}">식당</c:when>
@@ -63,6 +64,23 @@
 						<c:when test="${dto.approvalStatus eq 'REJECTED'}">반려</c:when>
 						<c:when test="${dto.approvalStatus eq 'REVOKED'}">회수</c:when>
 						<c:otherwise><c:out value="${dto.approvalStatus}" /></c:otherwise>
+					</c:choose>
+				</td>
+				<td>
+					<c:choose>
+						<c:when test="${dto.approvalStatus ne 'PENDING'}">-</c:when>
+						<c:otherwise>
+							<c:choose>
+								<c:when test="${dto.facilityManagerCount > 0}">✗ 시설에 이미 연결된 계정 있음</c:when>
+								<c:otherwise>✓ 시설에 연결된 계정 없음</c:otherwise>
+							</c:choose>
+							<br>
+							<c:choose>
+								<c:when test="${dto.withdrawnFlag eq 'Y'}">✗ 신청자 탈퇴</c:when>
+								<c:when test="${dto.blockedFlag eq 'Y'}">✗ 신청자 차단</c:when>
+								<c:otherwise>✓ 신청자 정상 회원</c:otherwise>
+							</c:choose>
+						</c:otherwise>
 					</c:choose>
 				</td>
 				<td>${dto.createdAt}</td>
