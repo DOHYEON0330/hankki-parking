@@ -35,6 +35,6 @@ body.sa-app .topbar .sa-account-item {
 }
 body.sa-app .topbar .sa-account-item:disabled { opacity: .7; cursor: not-allowed; }
 body.sa-app .topbar .sa-account-logout {
-  margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; color: var(--text-sub);
+  color: var(--text-sub);
 }
 body.sa-app .topbar .sa-account-logout small { font-size: 10px; }

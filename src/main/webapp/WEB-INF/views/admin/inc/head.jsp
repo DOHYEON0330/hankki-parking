@@ -6,4 +6,4 @@
 <title><c:out value="${pageTitle}" default="한끼주차" /> | 한끼주차 관리자</title>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-account.css?v=0fe2d8c9174b'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-account.css?v=e28e777b8e91'/>">

@@ -29,9 +29,9 @@ function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains
             $pass=$pass -and $safeLogout
             $pass=$pass -and [regex]::IsMatch($body,'(?s)<button\b(?=[^>]*id="admin-account-toggle")(?=[^>]*aria-expanded="false")(?=[^>]*aria-controls="admin-account-panel")[^>]*>') -and
                 [regex]::IsMatch($body,'(?s)<div\b(?=[^>]*id="admin-account-panel")(?=[^>]*\shidden(?:\s|>|=))[^>]*>')
-            foreach($label in @('내 정보','내 활동','내 포인트','업체 신청','회원탈퇴')) {
-                $pass=$pass -and [regex]::IsMatch($body,('(?s)<button\b(?=[^>]*class="sa-account-item")(?=[^>]*\sdisabled(?:\s|>|=))[^>]*>'+[regex]::Escape($label)+'</button>'))
-            }
+            # The administrator account panel has one action: the disabled shared logout.
+            # Member actions must not be reintroduced by another JSP or stale deployment.
+            $pass=$pass -and ([regex]::Matches($body,'<button\b[^>]*class="sa-account-item(?:\s[^"]*)?"').Count -eq 1)
             $script:logoutHeaderChecks++
         }
         $results.Add([PSCustomObject]@{method=$method;path=$path;expected=$expected;actual=$actual;result=$(if($pass){'PASS'}else{'FAIL'})})
