@@ -121,3 +121,10 @@
 - 새8개에서4실패/1오류를 먼저 재현하고 수정후8개/전체103개 실패·오류·skip0 PASS. 실제MyBatis와 현재SpringTransactionInterceptor/H2로 잘못된번호·PK충돌후성공·3회소진·기존행보존·중복/권한/준비차단·삽입후강제오류rollback을 검증했다. 테스트를 운영WAR에 포함하지 않는다.
 - Oracle메타데이터2조회로 공지/답변ID가NUMBER(19,0)/PK임을 확인했다. Mapper88SELECT+24PARSE112/JSP38/HTTP86 PASS. 공유DML/DDL없음, 자체두Tomcat최신오류0·배포WAR해시일치, CSS자산Check0·원본HTML해시동일·팀공통6파일동일. 코드3파일/테스트1파일 외 업무/UI·SQL·의존성·공통설정 변경없음.
 - Chrome공지목록/등록·건의분할/등록버튼비활성·가로넘침없음·수집warn/error0. 현재조회/구문/H2를 실제Oracle충돌/쓰기/로그인E2E성공으로 표시하지 않는다. 실제Oracle쓰기BLOCKED, 다른PC/전체타업무/CI·병합후검증NOT TESTED. 상세 [번호 생성기 연결 검증](admin-generated-id-safety.md).
+
+## 관리자 세션 만료·비공개 건의 회귀 (2026-11-03, e4977bc)
+
+- 세션식별 후 소멸/속성읽기·쓰기 중 만료가NullPointer/IllegalState로500을 일으키는 문제를 재현했다. AdminSessionAccess가 세션API접근만401로 변환하고 관리자번호/CSRF요청속성은 가드성공후 지정한다. 업무 콜백 IllegalState는 그대로 전파하고 실패후재시도/동시같은토큰1회처리를 보존했다.
+- 테스트준비DTO없는getter 컴파일오류는 테스트를 고쳐 별도로그보존. 그후 제품RED신규10중5실패/2오류→GREEN전체113/실패오류skip0. 6메뉴9조회/11변경URL의 만료401/모델비노출/DB무변경, 다른회원 비공개건의·공식답변 관리자200/일반회원·역할회수403을 확인했다.
+- Java11package/JSP38/Oracle88SELECT+24PARSE112/HTTP88 PASS. 공유DML/DDL없음. 새WAR두자체Tomcat·최신로그오류0·배포WAR동일·테스트/H2/JUnit제외·원본HTML동일·자산Check0·팀공통6파일동일. 팀로그인/공통XML·SQL·JSP/CSS/JS·의존성 변경없음.
+- 사용자가 지정한selectedId URL은 fixture에서 비공개원문이표시된다. ‘비공개 원문’은실제차단메시지가아닌테스트본문이다. Chrome원문/답변등록비활성/가로넘침없음·수집warn/error0. 운영인증미정503/실제쓰기BLOCKED·타업무전체/새PC/CI·병합후NOT TESTED를 유지한다. 상세 [세션 검증](admin-session-lifecycle.md).

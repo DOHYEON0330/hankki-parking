@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **b5c746a505f7234312aadd69648c148192610f2c**다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 103/JSP 38/실제 Oracle SELECT 88+PARSE 24/HTTP 86 PASS다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **e4977bcc7a405196f928cb480b35c11d13e90df8**다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 113/JSP 38/실제 Oracle SELECT 88+PARSE 24/HTTP 88 PASS다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -156,7 +156,7 @@ javac -version
 if ($LASTEXITCODE -ne 0) { throw '빌드/테스트 실패. 로그를 확인하세요.' }
 ```
 
-현재 코드의 예상 JUnit 결과는 103개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
+현재 코드의 예상 JUnit 결과는 113개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
 
 ### 3. 읽기 전용 관리자 미리보기만 실행 (Oracle 불필요)
 
@@ -244,7 +244,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 86건을 검사한다. 기존 68건에 메뉴별 오류 복귀 8건·업체 요청 GET 인증 1건·나머지 변경 URL POST 인증 9건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 88건을 검사한다. 기존86건에 사용자가 지정한 비공개 건의 selectedId URL의 fixture200/운영 인증미정503 검증2건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -269,7 +269,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-**2026-11-03 현재 수치는 103개 테스트/JSP 38/Oracle 112/HTTP 86 PASS다.** 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
+**2026-11-03 현재 수치는 113개 테스트/JSP 38/Oracle 112/HTTP 88 PASS다.** 세션 만료/비공개 건의 새10개와 사용자 URL HTTP2개를 추가했고 기존103개도 재실행했다. 최신 범위는 [세션 검증](../admin-session-lifecycle.md)을 따른다. 아래103개는 번호생성기 보강 시점 이력이다. 번호 생성기 보강8개를 추가했고 기존95개도 재실행했다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다. 전체 메뉴 회귀 7개와 HTTP18개를 추가했다. 상세는 [전체 리뷰](../admin-six-menu-review.md)를 따른다. 홈15개 테스트와 HTTP6개 추가 시점의 88/112/68은 이전 이력이다. 이전 리뷰의73/108/62는 해당 단계 이력이다. 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
 
 검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다.
 
@@ -380,3 +380,11 @@ git status --short --branch
 코드 b5c746a505f7234312aadd69648c148192610f2c에서 공지/답변의 0·음수 생성 번호 INSERT를503으로 차단하고 답변 PK충돌을 같은 부모잠금/트랜잭션에서 최대3회 시도하도록 수정했다. 운영 모드/생성 알고리즘을 정하거나 다른 업무·SQL/JSP/CSS/JS/공통 설정을 변경하지 않았다. 상세는 [번호 생성기 연결 검증](../admin-generated-id-safety.md)을 따른다.
 
 격리H2의 실제MyBatis/Spring트랜잭션으로 신규8개/전체103개 PASS, JSP38·Oracle88SELECT/24PARSE·HTTP86을 재검증했다. 실제Oracle에서 두번호 NUMBER(19,0)/PK를 메타데이터 조회만으로 확인했다. 실제Oracle 충돌/INSERT/rollback 성공을 이 결과로 대체하지 않는다. 후속 생성기는 양수long 반환/중복 충돌 계약을 합의하고 격리Oracle에서 재검증한다. 미확정세션/역할·업무코드/번호·답변정책 차단과 PR Open/Draft·dev병합보류는 유지한다.
+
+## 세션 만료·비공개 건의 후속 연결
+
+코드 e4977bcc7a405196f928cb480b35c11d13e90df8는 관리자 세션 속성 접근 중 만료/소멸을401로 거부한다. 회원번호·CSRF모델은 가드 통과후 지정하며 공지 제출토큰 저장소에도 적용한다. 업무 콜백 예외는 만료로 바꾸지 않고 기존 재전송/동시제출·권한·CSRF를 유지한다. 팀 로그인 모듈/실제 키·타입은 바꾸지 않았다. 자세한 경계/검증은 [세션 검증](../admin-session-lifecycle.md)을 따른다.
+
+서비스 관리자는 다른 회원의 비공개 건의 본문/공식답변을 조회할 수 있다. 관리자 URL의 일반회원/역할회수는403이다. 8096의 ‘비공개 원문’은 테스트본문이고 잠금은 일반공개범위 표시다. 8096답변등록은 읽기전용으로 비활성, 8095는 계약미정503을 유지한다. 일반회원 자신의 일반서비스 화면을 구현한 결과는 아니다.
+
+새10개/전체113·JSP38·Oracle88SELECT/24PARSE·HTTP88 PASS. 실제로그인/Oracle쓰기E2E는BLOCKED이며 세션만료Mock검증/H2/조회·구문 검사를 운영성공으로 확대하지 않는다. 원본/팀공통·다른업무·SQL/JSP/CSS/JS·의존성 보존. PR Open/Draft·dev병합보류 유지.

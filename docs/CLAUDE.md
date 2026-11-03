@@ -32,3 +32,5 @@
 - 최신 전체 메뉴 리뷰·회귀 기준은 6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8와 docs/admin-six-menu-review.md다. 전체95/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의88/68 등은 이전 단계 이력이다. 오류 화면의 원래 메뉴/고정 복귀 링크와 잘못된 유니코드 답변·검색어 거부를 보존한다. 11개 변경 URL의 세션/CSRF/현재 역할 차단을 유지한다. 실제 로그인·격리 Oracle 쓰기는 BLOCKED이며 일반 사용자 전체 E2E/새 PC/GitHub CI·병합 후 검증은 NOT TESTED다. 남은 기능과 팀 확정 계약은 전체 리뷰 표를 먼저 읽고 별도 요청된 범위만 이어서 개발한다.
 
 - 최신 후속 검증은 b5c746a505f7234312aadd69648c148192610f2c와 docs/admin-generated-id-safety.md다. 공지/답변의 0·음수 발급 번호를503으로 차단하고 답변 PK충돌을 부모잠금/같은트랜잭션에서 최대3회 시도한다. 전체103/JSP38/Oracle SELECT88·PARSE24/HTTP86 PASS이며 앞의95개는 전체메뉴 검토 시점 이력이다. 새번호 알고리즘·시퀀스·운영모드를 추가하지 않았고 인증/번호·쓰기 정책 차단과 Open/Draft·dev병합보류는 그대로다. 실제Oracle쓰기 E2E는 계약 확정 후 격리환경에서 검증한다.
+
+- 최신 보강은 e4977bcc7a405196f928cb480b35c11d13e90df8와 docs/admin-session-lifecycle.md다. 관리자 전용 세션 API 접근 중 만료를401로 처리하고 대체 세션/인증을 만들지 않는다. 업무 콜백의 IllegalStateException을401로 바꾸지 않는다. 6메뉴9조회/11변경URL의 만료 차단과 비공개 건의 관리자 열람/일반회원403을 확인했다. 전체113/JSP38/Oracle SELECT88·PARSE24/HTTP88 PASS이며103개는 이전 번호생성기 검증 이력이다. 실제로그인/Oracle쓰기BLOCKED와 미확정계약/Draft·dev병합보류를 유지한다.
