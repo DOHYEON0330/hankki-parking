@@ -10,4 +10,6 @@ Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·�
 
 현재 PR #1은 팀 승인 전 Draft/미병합입니다. [최신 병합 전 검증](docs/admin-premerge-verification.md)의 로컬 PASS·CI 미실행·미확정 계약과 후속 브랜치 절차를 확인합니다.
 
-포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 최신 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
+포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 포인트 수정 시점의 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 최신 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
+
+리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 전체 검증은 테스트 73개/JSP 38개/Oracle SELECT 84·구문 24건/HTTP 62건입니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.

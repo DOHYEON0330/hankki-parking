@@ -181,3 +181,13 @@
 - 팀원은 코드/문서만 읽었고 테스트를 직접 돌리지 않았다. 기존 57/JSP38/Oracle100/HTTP56은 개발자 실행 보고이며 팀원 독립 재실행이나 이번 문서 반영의 새 PASS가 아니다. 실제 로그인·격리 Oracle 쓰기 E2E는 계속 BLOCKED다.
 - 세션 키/타입은 로그인 담당자의 후속 통보, 관리자 역할·건의/포인트 코드·공지/답변/포인트 번호는 팀 확정 후 설정한다. 코드/환경변수/DB 및 인증 차단 변경 없음.
 - 인수인계·docs/CLAUDE.md·자체 리뷰·복구/검증 기록·시작 문구 등 문서7개에 실제 확인 댓글과 위 구분을 기록했다. 문서 링크 오류0/JSON 해석/문서만 변경된 범위를 확인했으며 애플리케이션과 인증·DB 설정은 10467ea와 동일하다. 이번 문서 커밋의 원격 반영 결과와 PR 설명·Open/Draft·미병합 상태는 PR head/최종 전달 결과로 확인한다. 다음은 실제 계약 통보 또는 새 리뷰이며 자동 재실행을 가정하지 않는다.
+
+## 리뷰 숨김·복구와 업체 요청 승인·반려 (2026-11-03)
+
+- e322534 로컬/원격 일치·깨끗함에서 재개. origin/dev1597ff1 포함, PR1 Open/Draft·미병합 확인. ZIP 작업은 재개하지 않았다.
+- F-26-01~05/F-30-02·DML·실제 Oracle 컬럼/기본값/제약/트리거를 대조했다. 요청 종류/승인·반려 값은 미확정, 저장형 평점 없음. 공개 소비자 계약 확인 전 기본 차단을 유지한다.
+- 코드 d87d4f22a9f88f69bcbe008e44f9a67e8478f083 커밋: 상태 변경/요청 처리 API·Service/Mapper/모델/JSP모달/공개 COUNT·AVG·직접조회 쿼리, 사유BYTE검사/서버처리자, 요청→업체관계→리뷰 잠금·두 revision/시설일치·중복차단/단일트랜잭션 구현. 포인트/원문/점수 불변.
+- 신규16/전체73 테스트0실패·오류 PASS. Jasper38, 실제Oracle84SELECT+24PARSE108, HTTP62·최신2Tomcat로그오류0, WAR 테스트산출물 제외/자산Check0. 초기 Oracle 도구 Java인자 파싱 실패는 인용해 재실행했다. 공유 DML/DDL 없음.
+- Chrome 숨김/승인/반려 모달·비활성 제출·BYTE안내·Escape/초점복귀·원문이스케이프·콘솔오류0/가로넘침없음. Git 제외 증거 target-admin/review-moderation-*.log/png. 원본HTML 해시동일, CSS/JS/공통XML·다른 업무 불변.
+- ADMIN_REVIEW_PUBLIC_READ_MODE/REQUEST_APPROVED_STATUS/REQUEST_REJECTED_STATUS/REQUEST_TYPES는 운영 기본값 없음. 세션/role 등 기존 차단 유지. 실제 로그인·일반 소비자/격리Oracle쓰기E2E BLOCKED. 팀원10467ea 확인은 새 코드 승인 아님. Draft/dev보류 유지.
+- 인수인계/지침/리뷰/검증JSON/시작문구/README 갱신. 코드·문서를 개인 브랜치 Push 후 PR설명과 원격 head·필수문서 blob·미병합 상태를 확인한다. 최종 문서커밋은 PR head로 확인하며 다음은 실제 계약/새 리뷰다.

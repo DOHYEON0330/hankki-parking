@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **bf9842d8e3354387a39a4bdc9797d00d04b3f96b**다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 57/JSP 38/실제 Oracle SELECT 82+PARSE 18/HTTP 56 PASS다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 애플리케이션 검증 기준은 **d87d4f22a9f88f69bcbe008e44f9a67e8478f083**다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 결과는 JUnit 73/JSP 38/실제 Oracle SELECT 84+PARSE 24/HTTP 62 PASS다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -35,7 +35,7 @@
 
 ## 구현과 계약
 
-단일 Spring MVC DispatcherServlet, 기존 JSP resolver와 /resources, 패키지 계층을 유지한다. 관리자 URL은 /admin/dashboard, /admin/notices, /admin/community, /admin/suggestions, /admin/reviews, /admin/reviews/requests다. 조회/검색/필터/페이지/상세, 공지 CRUD/공개 상태, 게시글·댓글 숨김/복구, 건의 공식 답변 코드, 실제 대시보드 집계와 7일 가입 차트가 있다. 리뷰 처리/평점과 미확정 집계는 비활성/연동 대기다.
+단일 Spring MVC DispatcherServlet, 기존 JSP resolver와 /resources, 패키지 계층을 유지한다. 관리자 URL은 /admin/dashboard, /admin/notices, /admin/community, /admin/suggestions, /admin/reviews, /admin/reviews/requests다. 조회/검색/필터/페이지/상세, 공지 CRUD/공개 상태, 게시글·댓글 숨김/복구, 건의 공식 답변 코드, 실제 대시보드 집계와 7일 가입 차트가 있다. 리뷰 처리 API/SQL과 동적 공개 평점 조회는 구현했으나 실제 코드·공개 소비자 계약 미확정으로 변경 실행은 차단한다. 미확정 집계는 연동 대기다.
 
 인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. ADMIN_SESSION_MEMBER_ID_ATTRIBUTE, ADMIN_SERVICE_ROLE_ID, ADMIN_SUGGESTION_TYPE는 합의된 값만 설정한다. 기본값이 없다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 운영 기본값이 아니다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
 
@@ -156,7 +156,7 @@ javac -version
 if ($LASTEXITCODE -ne 0) { throw '빌드/테스트 실패. 로그를 확인하세요.' }
 ```
 
-현재 코드의 예상 JUnit 결과는 57개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
+현재 코드의 예상 JUnit 결과는 73개, 실패/오류 0이다. H2 격리 테스트이며 Oracle 계정/원본 HTML이 없어도 실행한다. Maven profile은 반드시 admin-validation을 사용한다. 결과 WAR는 target-admin/app-1.0.0-SNAPSHOT.war, 테스트 보고서는 target-admin/surefire-reports다. 기본 target은 팀 저장소가 추적하는 파일이 있으므로 업로드하지 않는다. 실행 중인 서버와 로그도 target-admin 아래에 있으므로 해당 폴더를 clean/삭제하지 않는다.
 
 ### 3. 읽기 전용 관리자 미리보기만 실행 (Oracle 불필요)
 
@@ -205,7 +205,7 @@ if ($LASTEXITCODE -ne 0) { throw 'DB 접속/메타데이터 검사 실패' }
 if ($LASTEXITCODE -ne 0) { throw 'DB SQL 검사 실패' }
 ```
 
-첫 도구의 CONNECTED는 기본 접속과 일부 메타데이터 조회다. 그 출력만으로 관리자 전체 스키마가 검증됐다고 판단하지 않는다. 두 번째 도구의 현재 기준 결과는 SELECT 82건/PARSE_ONLY 18건이다. 테이블·컬럼·문자셋/길이·DBMS_SQL 권한 등이 다르면 오류 코드를 DB 담당자와 확인한다. 이 문서에는 DB 권한 부여/DDL/DML 명령이 없으며 공유 DB에서 변경 전체 흐름을 시험하지 않는다.
+첫 도구의 CONNECTED는 기본 접속과 일부 메타데이터 조회다. 그 출력만으로 관리자 전체 스키마가 검증됐다고 판단하지 않는다. 두 번째 도구의 현재 기준 결과는 SELECT 84건/PARSE_ONLY 24건이다. 테이블·컬럼·문자셋/길이·DBMS_SQL 권한 등이 다르면 오류 코드를 DB 담당자와 확인한다. 이 문서에는 DB 권한 부여/DDL/DML 명령이 없으며 공유 DB에서 변경 전체 흐름을 시험하지 않는다.
 
 ### 5. 실제 WAR 서비스 실행과 Tomcat 설정
 
@@ -244,7 +244,7 @@ $hankkiAntHome = 'C:\tools\apache-ant' # 실제 Ant 또는 STS 번들 Ant 폴더
 .\tools\Show-AdminRuntime.ps1 -Follow
 ```
 
-HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 56건을 검사한다. 기존 38건에 포인트 설정·거래/회원·회원 상세·검색·필터·오류·쓰기 차단·CSS 18건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
+HTTP 검사기는 **현재 인증 계약 미설정 상태**를 기준으로 62건을 검사한다. 기존 38건에 포인트 18건, 리뷰 처리 모달 렌더링과 실제/fixture 쓰기 차단 6건을 추가했다. 실제 관리자는 503, 테스트 fixture의 변경 요청은 405가 기대값이다. 향후 정상 인증을 연동하면 기대 상태도 팀 계약에 맞춰 검토해야 하며, 검사 통과를 위해 인증을 다시 끄거나 우회하지 않는다. 사용자 요청으로 포트를 바꿨다면 Start의 -Port와 HTTP 검사의 -ApplicationUrl/-FixtureUrl을 함께 지정하고 URL도 맞춘다.
 
 JSP는 Tomcat의 실제 요청 시에도 컴파일된다. Jasper 검사 실패/미설치는 별도로 기록하며 성공이라고 표시하지 않는다. Show-AdminRuntime은 현재 Git/JDK/마지막 Maven 결과와 민감 접속 줄을 숨긴 로그를 표시한다. 그 창의 Ctrl+C는 로그 보기만 중지한다. 다른 PC의 브라우저 콘솔·오류 로그·CSS/JS 로딩·메뉴/필터/모달도 별도 확인한다.
 
@@ -269,7 +269,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 
 ## 최신 검증과 리뷰
 
-**2026-11-03 현재 수치는 57개 테스트/JSP 38/Oracle 100/HTTP 56 PASS다.** 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
+**2026-11-03 현재 수치는 73개 테스트/JSP 38/Oracle 108/HTTP 62 PASS다.** 리뷰 관리 16개와 변경 경로 HTTP 6개를 추가했다. 이전 57/100/56은 포인트 수정 시점 이력이다. 상세는 admin-recovery-20261103.md와 admin-points.md를 따른다. 아래 5d76082 및 33/36/51개 결과는 각 과거 시점 이력이다. 이번에는 부족 잔액 전액 취소·동시 취소·실제 SQL 이후 rollback을 재검증했다. 새 WAR에 이전 일반 inc/head.jsp·footer.jsp가 남지 않은 것도 확인했다.
 
 검증 요약은 Git의 [../admin-validation.json](../admin-validation.json)에도 있다. 이 PC의 원본 테스트 XML·HTTP/Oracle 로그·스크린샷은 **Git 제외 target-admin**에만 있다. 새 PC에서는 자동 전달되지 않으며 해당 PC에서 명령을 재실행하고 새 결과를 기록해야 한다. 이번 개발 재개에서는 Maven package/JUnit 36개를 새로 실행했다. 이후 JSP의 예시 링크 한 줄 제거에 한해 테스트 생략 package로 WAR를 다시 만들고 Jasper 및 두 서버의 HTTP/브라우저 검증을 다시 수행했다. Java/테스트 코드는 36개 통과 후 변경하지 않았다.
 
@@ -290,7 +290,7 @@ Oracle SQL Developer를 시작 페이지로 열었다. GUI에서 임의 계정 �
 | ADMIN_SUGGESTION_TYPE | 미설정 시 건의 조회/답변 503. 추측 코드 사용 금지 |
 | 공지 ID 생성 ADMIN_NOTICE_ID_MODE | 신규 공지 등록 503. 기존 자료 수정/숨김은 별도의 인증·CSRF·revision 검사 필요. 번호 생성기 미설정이 모든 기존 공지 작업의 차단을 뜻하지는 않음 |
 | 답변 ID/ADMIN_SUGGESTION_REPLY_MODE | 답변 등록 503. RANDOM_LONG/SINGLE_ACTIVE는 팀이 명시적으로 선택할 제안이며 기본값 아님 |
-| 리뷰 승인/반려·숨김/평점 | 변경 UI 비활성, 실제 처리 API/공개 평점 계약 미연동 |
+| 리뷰 승인/반려·숨김/평점 | 처리 API/SQL·모달·공개 집계 구현, ADMIN_REVIEW_* 4개 계약과 실제 일반 화면·격리 Oracle 연동 전 쓰기 차단. 상세 admin-review-moderation.md |
 | 일반 사용자 숨김 조회·추가 대시보드 집계 | 담당자 연동 대기. 원문/근거 없는 수치 생성 금지 |
 | Oracle 변경 E2E | 격리된 Oracle와 실제 로그인 계약 확정 후 별도 검증. H2 CRUD/Oracle PARSE PASS로 대체할 수 없음 |
 | 포인트 정책/취소 | 기존 정책 수정과 원지급 취소의 서비스·SQL·검증 구현. 실제 정책/종류 데이터는 확인 시 비어 있음. 취소는 ADMIN_POINT_* 5개 계약 미설정 시 차단. 한도 기간 변경·최소/최대 사용·정책 누적 이력·수동 지급/차감은 연동 대기/미지원 |
@@ -345,4 +345,12 @@ git status --short --branch
 - 담당자는 F-30/F-30-03, 첨부 원문은 F-31/F-31-03으로 같은 취소 정책을 인용한다. 번호 차이는 원문을 보존해 기록했다.
 - 현황/환경/실행 명령은 위 절차를 그대로 사용한다. PowerShell 7을 사용한다. 이번 Windows PowerShell 5 호출은 UTF-8 한글 스크립트 파싱에 실패했고, PowerShell 7에서 정상 실행했다. 첫 HTTP /index 10초 제한은 준비 조회(60초) 후 전체 56건 PASS로 재확인했다.
 - 남은 우선순위: 실제 로그인 키/타입/role → 포인트 거래 코드·번호·생산자 잠금/합산 계약 및 정책 데이터 → 승인된 격리 Oracle 정책 저장/음수 취소·중복·동시성·rollback E2E. 미정 사용 정책/이력/자유 지급은 확정 전 차단한다.
-- 최신 애플리케이션 bf9842d8e3354387a39a4bdc9797d00d04b3f96b; 최종 문서 커밋은 PR head/`git rev-parse HEAD`로 확인한다. PR #1 Open/Draft·미병합을 유지한다.
+- 최신 애플리케이션 d87d4f22a9f88f69bcbe008e44f9a67e8478f083; 최종 문서 커밋은 PR head/`git rev-parse HEAD`로 확인한다. PR #1 Open/Draft·미병합을 유지한다.
+
+## 리뷰 숨김·복구와 업체 요청 후속 연동
+
+코드 d87d4f22a9f88f69bcbe008e44f9a67e8478f083에서 조건부 처리 구현·격리 H2 검증을 완료했다. POST `/admin/reviews/{id}/visibility`와 `/admin/reviews/requests/{id}/decision`은 현재 관리자/CSRF·명시 계약·행 잠금/revision을 검증한다. 승인은 숨김과 결과를 같은 트랜잭션으로, 반려는 결과만 저장한다. 다른 시설/누락/중지 관계·이미 처리한 요청을 거부하며 원문·별점·포인트는 보존한다.
+
+실제 DB의 승인/반려·요청 종류 코드는 확인되지 않았다. `ADMIN_REVIEW_PUBLIC_READ_MODE`, `ADMIN_REVIEW_REQUEST_APPROVED_STATUS`, `ADMIN_REVIEW_REQUEST_REJECTED_STATUS`, `ADMIN_REVIEW_REQUEST_TYPES`에는 운영 기본값이 없다. VISIBLE_ONLY_DYNAMIC도 소비 담당자가 공개 목록/직접 상세/평점을 같은 활성·비숨김 조건으로 조회함을 확인한 뒤 선택할 연동 방식이다. 단순 UI 버튼 활성화를 위해 설정하지 않는다. findVisible/visibleRating 쿼리를 제공했으며 일반 화면을 임의 수정하거나 실제 연동 완료로 보고하지 않았다.
+
+실행 명령과 포트/DB 설정은 기존 절차를 따른다. 전체73/Jasper38/실제Oracle84SELECT+24PARSE/HTTP62 및 Chrome 모달·Escape/비활성 제출·콘솔 오류0을 확인했다. 실제 로그인·일반 화면·격리 Oracle 쓰기 E2E는 BLOCKED다. 상세 계약/소스/시험은 [리뷰 관리 문서](../admin-review-moderation.md)를 명시적으로 읽는다. 이전 10467ea의 팀원 확인은 이번 새 코드의 리뷰/병합 승인이 아니다.

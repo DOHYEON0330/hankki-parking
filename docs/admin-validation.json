@@ -3,24 +3,24 @@
   "timezone": "Asia/Seoul",
   "baseDev": "1597ff176278e50097b5888f994bdcea6cca823a",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "bf9842d8e3354387a39a4bdc9797d00d04b3f96b",
+  "applicationCommit": "d87d4f22a9f88f69bcbe008e44f9a67e8478f083",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 57,
+    "tests": 73,
     "failuresOrErrors": 0
   },
   "oracle": {
     "result": "PASS",
-    "selects": 82,
-    "parseOnly": 18,
+    "selects": 84,
+    "parseOnly": 24,
     "sharedDmlExecuted": false
   },
   "http": {
     "result": "PASS",
-    "checks": 56,
+    "checks": 62,
     "failures": 0
   },
   "jsp": {
@@ -30,11 +30,11 @@
   "productionWarTestArtifacts": [],
   "productionLogin": "BLOCKED",
   "oracleWriteEndToEnd": "BLOCKED",
-  "reviewMutationAndRating": "BLOCKED",
+  "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
   "remainingDashboardCharts": "BLOCKED: reference panel layout implemented; unconfirmed metrics not connected",
-  "desktopBrowser": "PASS: point settings selection, ledger source filter, member balance/reconciliation, cancellation modal/Escape and disabled preview save; no console errors or horizontal overflow; existing admin regressions rechecked by HTTP and tests",
+  "desktopBrowser": "PASS: review hide and request approve/reject modals, escaped original, byte limits, Escape/focus return, disabled final submission, no console warnings/errors or horizontal overflow",
   "freshWarIndex": "PASS: / and /index HTTP 200; latest dev common header/assets preserved",
-  "startupRetry": "Current first HTTP /index 10-second timeout resolved by readiness GET (60-second limit), then all 56 checks passed.",
+  "startupRetry": "Historical first-read timeouts resolved; current deployment readiness GET /index 200 followed by all 62 HTTP checks PASS",
   "javascriptSyntax": "PASS: current Chrome executed admin.js and modal/Escape/focus actions with no console errors; standalone Node syntax command not run this session",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -195,6 +195,27 @@
       "applicationCodeChanged": false,
       "mavenAndRuntimeTestsRerun": false,
       "previousResultsRetained": true
-    }
+    },
+    "historicalBeforeReviewModeration": true
+  },
+  "reviewModeration": {
+    "report": "docs/admin-review-moderation.md",
+    "implementationCommit": "d87d4f22a9f88f69bcbe008e44f9a67e8478f083",
+    "newTests": 16,
+    "totalTests": 73,
+    "oracleSelects": 84,
+    "oracleParseOnly": 24,
+    "httpChecks": 62,
+    "hiddenReasonBytes": 500,
+    "resultNoteBytes": 1000,
+    "publicReadMode": "VISIBLE_ONLY_DYNAMIC is explicit agreement, no production default",
+    "requestCodes": "Unconfirmed; environment contracts required; TEST_* only in tests",
+    "atomicApprovalRejectionAndConcurrency": "PASS in isolated H2 with production MyBatis/Spring transaction",
+    "actualOracleWriteE2E": "BLOCKED",
+    "publicConsumersIntegrated": "BLOCKED",
+    "unconfiguredWrites": "BLOCKED by server; actual authentication still unconfigured",
+    "sharedDmlOrDdlExecuted": false,
+    "originalScoreAndPointDataPreserved": true,
+    "otherTeamBusinessAndCommonConfigurationUnchanged": true
   }
 }
