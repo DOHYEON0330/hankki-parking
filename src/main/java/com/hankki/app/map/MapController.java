@@ -14,7 +14,7 @@ public class MapController {
 
 	private final FacilityService fService;
 	
-	@GetMapping(value = "/index")
+	@GetMapping(value = {"/", "/index"})
 	public String index(Model model) {
 
 		String time = fService.test();
