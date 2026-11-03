@@ -2,14 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminMemberMapper">
     <select id="findList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="com.hankki.app.admin.model.AdminMemberDto">
-    	SELECT member_id As memberId,
-       		login_id As loginId,
-       		member_name As memberName,
+    	SELECT member_id,
+       		login_id,
+       		member_name,
        		email,
-       		blocked_flag As blockedFlag,
-       		withdrawn_flag As withdrawnFlag,
-       		point_balance As pointBalance,
-       		TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt
+       		blocked_flag,
+       		withdrawn_flag,
+       		point_balance,
+       		TO_CHAR(created_at, 'YYYY-MM-DD') AS created_at
   		FROM tblMember
   		<where>
   			<if test="keyword != null and keyword !=''">
@@ -31,26 +31,26 @@
   		</where>
  		ORDER BY created_at DESC
     </select>
-    
+
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminMemberDto">
-    	SELECT member_id As memberId,
-    		login_id       AS loginId,
+    	SELECT member_id,
+    		login_id,
            	nickname,
-           	member_name AS memberName,
+           	member_name,
            	email,
            	phone,
-           	blocked_flag AS blockedFlag,
-           	block_reason AS blockReason,
-           	TO_CHAR(blocked_at, 'YYYY-MM-DD HH24:MI') AS blockedAt,
-           	withdrawn_flag AS withdrawnFlag,
-           	TO_CHAR(withdrawn_at, 'YYYY-MM-DD HH24:MI') AS withdrawnAt,
-           	point_balance  AS pointBalance,
-           	TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS createdAt,
-           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updatedAt
+           	blocked_flag,
+           	block_reason,
+           	TO_CHAR(blocked_at, 'YYYY-MM-DD HH24:MI') AS blocked_at,
+           	withdrawn_flag,
+           	TO_CHAR(withdrawn_at, 'YYYY-MM-DD HH24:MI') AS withdrawn_at,
+           	point_balance,
+           	TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at
   		FROM tblMember
   		WHERE member_id = #{memberId}
     </select>
-    
+
     <update id="block" parameterType="com.hankki.app.admin.model.AdminMemberBlockRequest">
     	UPDATE tblMember
     		SET blocked_flag = 'Y',
@@ -61,7 +61,7 @@
     			AND blocked_flag = 'N'
     			AND withdrawn_flag= 'N'
     </update>
-    
+
     <update id="unblock" parameterType="long">
     	UPDATE tblMember
     		SET blocked_flag = 'N',
@@ -71,9 +71,5 @@
     	WHERE member_id = #{memberId}
     		AND blocked_flag = 'Y'
     </update>
-    
+
 </mapper>
-
-
-
-
