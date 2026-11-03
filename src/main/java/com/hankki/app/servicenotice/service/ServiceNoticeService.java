@@ -44,6 +44,7 @@ public class ServiceNoticeService {
         apply(notice, form);
         for (int attempt = 0; attempt < 3; attempt++) {
             notice.setNoticeId(ids.nextId());
+            if (notice.getNoticeId() <= 0) throw new NoticeProblem(503, "공지사항 번호 발급 연동을 확인해 주세요.");
             try {
                 requireChanged(mapper.insert(notice));
                 return notice.getNoticeId();

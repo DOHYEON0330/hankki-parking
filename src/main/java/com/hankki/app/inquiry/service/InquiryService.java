@@ -9,6 +9,7 @@ import com.hankki.app.inquiry.model.*;
 import com.hankki.app.servicenotice.service.*;
 import java.util.*;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,9 +59,19 @@ public class InquiryService {
         // Serialize on the parent inquiry: duplicate submissions cannot create two active replies.
         if (!mapper.replies(id).isEmpty()) throw new NoticeProblem(409, "이미 공식 답변이 등록되어 있습니다. 상세 화면을 다시 열어 주세요.");
         SuggestionReplyDto row = new SuggestionReplyDto();
-        row.setReplyId(ids.nextId()); row.setInquiryId(id); row.setAdminMemberId(actor); row.setContent(content);
-        if (mapper.insertReply(row, actor) != 1) throw new NoticeProblem(409, "답변 저장을 확인할 수 없습니다.");
-        return row.getReplyId();
+        row.setInquiryId(id); row.setAdminMemberId(actor); row.setContent(content);
+        // Keep the parent lock and original request within the same transaction during bounded ID retries.
+        for (int attempt = 0; attempt < 3; attempt++) {
+            row.setReplyId(ids.nextId());
+            if (row.getReplyId() <= 0) throw new NoticeProblem(503, "답변 번호 발급 연동을 확인해 주세요.");
+            try {
+                if (mapper.insertReply(row, actor) != 1) throw new NoticeProblem(409, "답변 저장을 확인할 수 없습니다.");
+                return row.getReplyId();
+            } catch (DuplicateKeyException collision) {
+                if (attempt == 2) throw collision;
+            }
+        }
+        throw new IllegalStateException("Unreachable");
     }
     private static InquiryDto found(InquiryDto row) {
         if (row == null) throw new NoticeProblem(404, "건의를 찾을 수 없습니다.");
