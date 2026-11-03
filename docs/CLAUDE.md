@@ -23,3 +23,4 @@
 
 - 이 문서는 팀 요청으로 루트에서 docs/CLAUDE.md로 이동했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 자동 적용을 가정하거나 루트 관리자 지침을 다시 생성하지 않는다.
 - 2026-11-03 복구/리뷰 검증은 docs/admin-recovery-20261103.md를 읽는다. admin/inc/head.jsp와 footer.jsp를 사용하며 승인된 스캔/트랜잭션/@Mapper/DB 환경변수 구조를 유지한다.
+- 2026-11-03 yohan-02가 PR 댓글 https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6592085590 에서 10467ea의 세 가지 수정을 코드·문서로 확인했다. 팀원은 테스트를 직접 실행하지 않았고 기존 보고 수치로 확인했다. 미확정 계약의 차단과 Oracle 조회/구문 검사·H2/실제 쓰기 검증의 구분에 동의했지만 **병합 승인은 명시적으로 보류**했다. Open/Draft 및 dev 병합 보류를 유지하며, 세션 키/타입은 로그인 담당자의 통보 후 연결한다. 별도의 팀 승인 전 Ready/Merge하지 않는다.

@@ -6,6 +6,22 @@
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
+## 팀원 확인 결과 (2026-11-03, 검토 head 10467ea)
+
+[yohan-02의 PR 확인 댓글](https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6592085590)을 GitHub에서 직접 확인했다. 팀원은 `10467eaedfa45505e7f6fa566008922e56b02fe3`의 코드와 문서를 읽고 아래 세 가지 수정을 확인했다.
+
+1. 원지급 취소는 잔액이 부족해도 전액 취소해 음수를 허용한다. 일반 사용·임의 지급·차감 정책은 유지한다.
+2. 관리자 head.jsp·footer.jsp는 admin/inc/로 이동했으며 이전 경로 참조가 없다.
+3. 루트 CLAUDE.md는 docs/로 이동했다. 후속 개발자는 docs/CLAUDE.md를 명시적으로 읽는다.
+
+팀원은 테스트를 직접 실행하지 않았으며 테스트 수치는 개발자가 보고한 결과로 확인했다. 기존 57개/JSP 38/Oracle SELECT 82·PARSE 18/HTTP 56 결과의 실행 주체·범위를 바꾸지 않는다. 이번 확인 반영은 문서만 변경하며 Maven·H2·Oracle·실행 테스트를 새로 수행한 결과가 아니다.
+
+미확정 계약의 차단 상태 유지에 동의했다. 세션 키와 실제 타입은 로그인 담당자가 구현 후 통보한다. 관리자 role_id, 건의 inquiry_type, 포인트 거래 코드, 공지·답변·포인트 거래 번호 생성 방식은 팀이 정한 값만 사용한다. 합의되지 않은 값이나 fixture 계약을 운영에 넣지 않는다.
+
+공유 Oracle에서는 조회·구문 검사만 했으며 H2 PASS를 실제 Oracle 쓰기 성공으로 보지 않는다는 경계에도 동의했다. 실제 로그인과 쓰기 전체 흐름은 계약 확정 후 승인된 격리 Oracle에서 검증한다.
+
+**이 확인은 병합 승인이 아니다.** PR #1 Open/Draft와 dev 병합 보류를 유지한다. 추가 코드 수정 요청은 없으며 새 기능이나 인증 설정을 변경하지 않는다. 병합은 별도의 명시적 팀 승인·필수 검사/보호 규칙 확인 후 GitHub PR 절차로만 진행한다.
+
 ## Git과 작업 폴더
 
 - 저장소: https://github.com/yohan-02/hankki-parking (Private)

@@ -171,5 +171,30 @@
     "gitHubCheckRuns": 0,
     "gitHubCommitStatuses": 0,
     "documentationLinkAndPowerShellSyntaxCheck": "PASS: 0 broken links, 11 examples, 0 parse errors"
+  },
+  "teamConfirmation": {
+    "date": "2026-11-03",
+    "source": "https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6592085590",
+    "reviewer": "yohan-02",
+    "reviewedHead": "10467eaedfa45505e7f6fa566008922e56b02fe3",
+    "method": "Code and documentation inspection; reviewer did not run tests independently",
+    "accepted": [
+      "Full original grant reversal permits negative balance; other use/award/deduction unchanged",
+      "Administrator head/footer moved to admin/inc; old references removed",
+      "Root CLAUDE.md moved to docs/CLAUDE.md"
+    ],
+    "unconfirmedContractsRemainBlocked": true,
+    "sessionKeyAndType": "Login owner will supply after implementation",
+    "otherContracts": "Team must confirm administrator role ID, suggestion type, point transaction codes, and notice/reply/point transaction ID generation",
+    "oracleBoundary": "Shared Oracle SELECT/PARSE only; H2 PASS is not actual Oracle write success",
+    "nextIntegration": "Actual login and writes require confirmed contracts and approved isolated Oracle E2E",
+    "mergeApproved": false,
+    "requiredPullRequestState": "Open/Draft; dev merge on hold",
+    "thisUpdate": {
+      "scope": "Documentation only",
+      "applicationCodeChanged": false,
+      "mavenAndRuntimeTestsRerun": false,
+      "previousResultsRetained": true
+    }
   }
 }

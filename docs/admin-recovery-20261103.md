@@ -47,3 +47,11 @@ GitHub의 yohan-02 댓글에서 스캔 분리·트랜잭션·@Mapper·DB 환경�
 - 로그인 담당자 계약 → 포인트 거래 코드/번호·생산자 규칙/정책 데이터 → 승인된 격리 Oracle E2E 순으로 후속 작업한다. 실행 방법은 docs/handoff/admin-handoff.md, 시작 문구는 docs/handoff/claude-start-prompt.md를 읽는다.
 - 코드와 문서 `ca3acd946113d84ceb831f51f422116972aaa7bd` Push 후 원격 head 일치와 docs/CLAUDE.md·handoff·self-review·points·이 문서의 GitHub blob 일치를 확인했다. PR #1 제목/본문을 갱신하고 [담당자 재리뷰를 요청했다](https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6591827906). 마지막 문서 체크포인트의 커밋은 PR head와 최종 전달 메시지로 확인한다. GitHub Check Runs/statuses는 0이다.
 - dev 직접 Commit/Push·Ready·Merge는 하지 않았다. 병합 커밋은 없다. 작업 종료 후 서버/개발 도구를 유지한다. 다음 세션은 실제 계약이 확보된 작업 또는 후속 리뷰부터 이어가며 사용량 제한 후 자동 재실행을 가정하지 않는다.
+
+## 후속 팀원 확인 (검토 head 10467ea)
+
+2026-11-03 [yohan-02의 후속 댓글](https://github.com/yohan-02/hankki-parking/pull/1#issuecomment-6592085590)을 실제 GitHub에서 확인했다. 세 가지 수정은 코드·문서 검토로 확인됐으며 추가 코드 수정 요청은 없다. 팀원은 테스트를 직접 실행하지 않고 기존 보고 결과로 확인했다. 이번 문서 반영에서 테스트 수치를 새 PASS로 갱신하지 않는다.
+
+미확정 계약 차단, 로그인 담당자의 세션 키/타입 후속 통보, 나머지 역할·업무 코드·번호 계약의 팀 확정 후 설정에 동의했다. 공유 Oracle SELECT/PARSE 및 H2 결과와 실제 Oracle 쓰기 E2E를 구분하는 데 동의했으며 실제 로그인·쓰기 검증은 계약 확정 후 격리 Oracle에서 수행한다.
+
+**병합 승인은 명시적으로 유보됐다.** PR #1 Open/Draft·dev 병합 보류를 유지하고 Ready 전환/직접 dev Push/Merge하지 않는다. 이번에는 확인 내용과 인수인계 문서만 개인 브랜치에 반영한다.

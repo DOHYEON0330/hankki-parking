@@ -1,11 +1,15 @@
 # Claude Code 시작 프롬프트
 
-현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 b33be83c3c9e5f9983fe8a0dfe846ffa1da3972f이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 검증과 병합 보류 근거는 ../admin-premerge-verification.md에 있다.
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 bf9842d8e3354387a39a4bdc9797d00d04b3f96b이며 이후 문서 커밋이 추가될 수 있다. origin/dev 1597ff1까지 개인 브랜치에 통합했다. 최신 수정 검증은 ../admin-recovery-20261103.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-premerge-verification.md는 이전 이력이다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
 저장소: https://github.com/yohan-02/hankki-parking
 기존 개인 브랜치: feature/admin-dohyun / dev 대상 Draft PR #1
+
+2026-11-03 팀원은 10467ea의 세 가지 수정을 코드·문서로 확인하고 미확정 계약 차단과
+Oracle 검증 경계에 동의했습니다. 팀원이 테스트를 직접 실행한 것은 아니며 병합 승인도 아닙니다.
+별도의 명시적 팀 승인 전까지 Open/Draft·dev 병합 보류를 유지하세요.
 
 먼저 git status와 인증을 확인해 기존 로컬 작업을 보존하고 git fetch origin을 실행하세요.
 먼저 PR #1의 실제 Merged 상태와 최신 dev 포함 여부를 확인하세요. 아직 미병합이면
