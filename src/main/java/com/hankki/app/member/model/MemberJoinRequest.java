@@ -13,5 +13,6 @@ public class MemberJoinRequest {
 	private String memberName;	// 이름
 	private String email;		// 이메일
 	private String phone;		// 전화번호
+	private String profilePath;	// 프로필 사진 위치 (폼 값이 아니라 저장한 뒤 서버가 넣는다)
 
 }

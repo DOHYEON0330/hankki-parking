@@ -6,10 +6,13 @@ import java.util.regex.Pattern;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.hankki.app.member.mapper.MemberMapper;
+import com.hankki.app.member.mapper.MyPageMapper;
 import com.hankki.app.member.model.MemberDto;
 import com.hankki.app.member.model.MemberJoinRequest;
+import com.hankki.app.member.model.MyPageDto;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +26,8 @@ public class MemberService {
 
 	private final MemberMapper memberMapper;				// 회원 SQL을 부른다
 	private final BCryptPasswordEncoder passwordEncoder;	// 비밀번호를 암호화한다
+	private final MyPageMapper myPageMapper;				// 마이페이지 SQL을 부른다
+	private final ProfileImageStorageService profileImageStorageService;	// 프로필 사진을 저장한다
 
 	public static String normalizeLoginId(String loginId) {	// 중복 확인, 저장, 로그인이 같은 아이디 기준을 쓰게 한다
 		return loginId == null ? "" : loginId.trim().toLowerCase(Locale.ROOT);
@@ -55,12 +60,29 @@ public class MemberService {
 		return checkLoginId(request.getLoginId());
 	}
 
-	public int join(MemberJoinRequest request) {	// 회원가입을 처리하고, 저장된 줄 수를 돌려준다
+	public int join(MemberJoinRequest request, MultipartFile photo) {	// 회원가입을 처리하고, 저장된 줄 수를 돌려준다
+
+		String profilePath = profileImageStorageService.store(photo);	// 사진이 있으면 저장하고, 없으면 null을 받는다
+		request.setProfilePath(profilePath);
 
 		String hash = passwordEncoder.encode(request.getPassword());	// 비밀번호를 BCrypt 값으로 바꾼다
 		request.setPassword(hash);										// 상자의 비밀번호를 암호화한 값으로 교체한다
 
-		return memberMapper.insertMember(request);						// DB에 저장하고 결과를 돌려준다
+		try {
+			return memberMapper.insertMember(request);					// DB에 저장하고 결과를 돌려준다
+		} catch (RuntimeException e) {
+			profileImageStorageService.delete(profilePath);				// 저장에 실패하면 올린 사진도 지운다
+			throw e;
+		}
+	}
+
+	public MyPageDto findMyPage(Long memberId) {	// 마이페이지 화면이 읽을 내용을 모은다
+		MyPageDto page = new MyPageDto();
+		page.setActivity(myPageMapper.findActivitySummary(memberId));
+		page.setPointSummary(myPageMapper.findPointSummary(memberId));
+		page.setPointTransactions(myPageMapper.findPointTransactions(memberId));
+		page.setApplications(myPageMapper.findBusinessApplications(memberId));
+		return page;
 	}
 
 	public MemberDto authenticate(String loginId, String password) {	// 아이디와 비밀번호가 맞으면 회원을, 틀리면 null을 돌려준다

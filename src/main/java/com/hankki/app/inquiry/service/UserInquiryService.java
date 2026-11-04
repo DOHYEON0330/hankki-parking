@@ -1,0 +1,53 @@
+package com.hankki.app.inquiry.service;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.hankki.app.inquiry.mapper.UserInquiryMapper;
+import com.hankki.app.inquiry.model.InquiryWriteRequest;
+import com.hankki.app.inquiry.model.UserInquiryDto;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserInquiryService {	// 이용자 건의게시판 (관리자 답변 처리는 InquiryService가 맡는다)
+
+	private static final String INQUIRY_TYPE = "SERVICE";	// 화면에 종류 선택이 없어 하나로 저장한다. 관리자 화면의 ADMIN_SUGGESTION_TYPE과 같아야 한다
+
+	private final UserInquiryMapper userInquiryMapper;
+
+	public Long createInquiry(Long memberId, InquiryWriteRequest request) {	// 저장한 건의 번호를 돌려준다
+		String title = request.getTitle() == null ? "" : request.getTitle().trim();
+		String content = request.getContent() == null ? "" : request.getContent().trim();
+
+		if (title.isEmpty()) throw new IllegalArgumentException("제목을 입력해 주세요.");
+		if (title.getBytes(StandardCharsets.UTF_8).length > 200) throw new IllegalArgumentException("제목이 너무 길어요. 한글은 66자까지 쓸 수 있어요.");	// DB 칸이 200바이트
+		if (content.isEmpty()) throw new IllegalArgumentException("내용을 입력해 주세요.");
+		if (content.length() > 5000) throw new IllegalArgumentException("내용은 5,000자까지 쓸 수 있어요.");
+
+		UserInquiryDto inquiry = new UserInquiryDto();
+		inquiry.setInquiryId(userInquiryMapper.nextInquiryId());
+		inquiry.setTitle(title);
+		inquiry.setContent(content);
+		inquiry.setPublicFlag(request.isOpen() ? "Y" : "N");
+
+		if (userInquiryMapper.insertInquiry(inquiry, INQUIRY_TYPE, memberId) != 1) {
+			throw new IllegalArgumentException("탈퇴한 계정은 건의를 쓸 수 없어요.");
+		}
+		return inquiry.getInquiryId();
+	}
+
+	public List<UserInquiryDto> findInquiries() {
+		return userInquiryMapper.findInquiries();
+	}
+
+	public UserInquiryDto findInquiry(Long inquiryId) {	// 답변까지 함께 읽는다
+		UserInquiryDto inquiry = userInquiryMapper.findInquiry(inquiryId);
+		if (inquiry != null) inquiry.setOfficialReply(userInquiryMapper.findLatestReply(inquiryId));
+		return inquiry;
+	}
+
+}

@@ -19,7 +19,10 @@
 	<!-- 왼쪽 메뉴 (프로필, 내 정보, 포인트 잔액은 실제 회원 정보. 나머지 내용은 시연 데이터) -->
 	<aside class="mp-side">
 		<div class="mp-profile">
-			<span class="avatar lg"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
+			<c:choose>
+				<c:when test="${not empty member.profilePath}"><span class="avatar lg" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
+				<c:otherwise><span class="avatar lg"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span></c:otherwise>
+			</c:choose>
 			<div>
 				<b><c:out value="${sessionScope.auth.nickname}" /></b>
 				<span>
@@ -60,7 +63,10 @@
 			<form class="card" id="infoForm" novalidate>
 				<div class="card-title">프로필 사진 <span class="sub">선택</span></div>
 				<div class="photo-row">
-					<span class="avatar xl" id="infoAvatar"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span>
+					<c:choose>
+						<c:when test="${not empty member.profilePath}"><span class="avatar xl" id="infoAvatar" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
+						<c:otherwise><span class="avatar xl" id="infoAvatar"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span></c:otherwise>
+					</c:choose>
 					<div>
 						<div class="photo-btns">
 							<label class="btn line sm">사진 변경<input type="file" accept="image/*" id="infoPhoto" hidden></label>

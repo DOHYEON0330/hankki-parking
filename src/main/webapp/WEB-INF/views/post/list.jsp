@@ -51,16 +51,16 @@
 				<ul class="post-list">
 					<c:forEach items="${list}" var="dto" varStatus="st">
 						<li style="--i:${st.index}">
-							<a href="${path}/post/view?postId=${dto.seq}">
-								<span class="num">${dto.seq}</span>
+							<a href="${path}/post/view?postId=${dto.postId}">
+								<span class="num">${dto.postId}</span>
 								<div class="main">
 									<div class="title">
 										<c:out value="${dto.title}" />
 										<c:if test="${dto.commentCount > 0}"><em>[${dto.commentCount}]</em></c:if>
 									</div>
 									<div class="meta">
-										<c:out value="${dto.writer}" /> · ${dto.regdate}
-										<c:if test="${not empty dto.editdate}"> · 수정됨</c:if>
+										<c:out value="${dto.nickname}" /> · ${dto.createdAt}
+										<c:if test="${not empty dto.updatedAt}"> · 수정됨</c:if>
 									</div>
 								</div>
 							</a>

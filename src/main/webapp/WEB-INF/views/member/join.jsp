@@ -61,8 +61,8 @@
 			<div class="photo-pick">
 				<span class="avatar xl" id="photoPreview">+</span>
 				<div>
-					<input type="file" id="photo" name="photo" accept="image/*">
-					<p class="help">사진이 없으면 이름 첫 글자로 보여요.</p>
+					<input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
+					<p class="help">JPG, PNG 파일을 2MB까지 올릴 수 있어요. 사진이 없으면 이름 첫 글자로 보여요.</p>
 				</div>
 			</div>
 		</div>

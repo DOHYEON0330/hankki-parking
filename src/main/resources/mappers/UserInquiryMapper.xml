@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.inquiry.mapper.UserInquiryMapper">
+
+	<select id="nextInquiryId" resultType="long">
+		SELECT seq_inquiry.NEXTVAL FROM dual
+	</select>
+
+	<!-- 차단 회원도 건의는 쓸 수 있다 (F-04-01). 탈퇴 회원만 막는다 -->
+	<insert id="insertInquiry">
+		INSERT INTO tblInquiry (
+			inquiry_id, member_id, inquiry_type, title, content, public_flag,
+			created_at, usable_flag, created_by
+		)
+		SELECT #{inquiry.inquiryId}, m.member_id, #{inquiryType}, #{inquiry.title}, #{inquiry.content},
+			#{inquiry.publicFlag}, SYSDATE, 'Y', m.member_id
+		FROM tblMember m
+		WHERE m.member_id = #{memberId}
+			AND m.usable_flag = 'Y'
+			AND m.withdrawn_flag = 'N'
+	</insert>
+
+	<sql id="inquiryColumns">
+		SELECT i.inquiry_id AS inquiryId, i.member_id AS memberId, m.login_id AS loginId,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			i.title AS title, i.public_flag AS publicFlag,
+			TO_CHAR(i.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			CASE WHEN EXISTS (
+				SELECT 1 FROM tblSuggestionReply sr WHERE sr.inquiry_id = i.inquiry_id AND sr.usable_flag = 'Y'
+			) THEN 'ANSWERED' ELSE 'WAITING' END AS answerStatus
+	</sql>
+
+	<select id="findInquiries" resultType="com.hankki.app.inquiry.model.UserInquiryDto">
+		<include refid="inquiryColumns" />
+		FROM tblInquiry i
+		LEFT JOIN tblMember m ON m.member_id = i.member_id
+		WHERE i.usable_flag = 'Y'
+		ORDER BY i.created_at DESC, i.inquiry_id DESC
+	</select>
+
+	<select id="findInquiry" resultType="com.hankki.app.inquiry.model.UserInquiryDto">
+		<include refid="inquiryColumns" />
+			, i.content AS content
+		FROM tblInquiry i
+		LEFT JOIN tblMember m ON m.member_id = i.member_id
+		WHERE i.inquiry_id = #{inquiryId}
+			AND i.usable_flag = 'Y'
+	</select>
+
+	<select id="findLatestReply" resultType="com.hankki.app.inquiry.model.UserSuggestionReplyDto">
+		SELECT content, createdAt
+		FROM (
+			SELECT sr.content AS content, TO_CHAR(sr.created_at, 'YYYY.MM.DD') AS createdAt
+			FROM tblSuggestionReply sr
+			WHERE sr.inquiry_id = #{inquiryId}
+				AND sr.usable_flag = 'Y'
+			ORDER BY sr.reply_id DESC
+		)
+		WHERE ROWNUM = 1
+	</select>
+
+</mapper>

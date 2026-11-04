@@ -5,10 +5,10 @@
 	<insert id="insertMember" parameterType="com.hankki.app.member.model.MemberJoinRequest">
 		INSERT INTO tblMember (
 			member_id, login_id, password_hash, nickname,
-			member_name, email, phone, created_at, usable_flag
+			member_name, email, phone, profile_path, created_at, usable_flag
 		) VALUES (
 			seq_member.NEXTVAL, #{loginId}, #{password}, #{nickname},
-			#{memberName}, #{email}, #{phone}, SYSDATE, 'Y'
+			#{memberName}, #{email}, #{phone}, #{profilePath,jdbcType=VARCHAR}, SYSDATE, 'Y'
 		)
 	</insert>
 

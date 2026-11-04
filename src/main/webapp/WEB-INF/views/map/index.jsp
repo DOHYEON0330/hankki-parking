@@ -15,6 +15,7 @@
 	  data-login="${not empty sessionScope.auth}"
 	  data-blocked="${sessionScope.auth.blocked eq true}"
 	  data-nick="${fn:escapeXml(sessionScope.auth.nickname)}"
+	  data-member-id="${sessionScope.memberId}"
 	  data-start-mode="${fn:escapeXml(param.mode)}"
 	  data-start-place="${fn:escapeXml(param.place)}">
 
@@ -52,18 +53,10 @@
 	<!-- 상세 (목록 옆) -->
 	<aside class="detail-pane" id="detail"></aside>
 
-	<!-- 지도 (시안: 실제 구현 시 지도 API로 교체) -->
+	<!-- 지도 (카카오 지도. 마커와 반경 원은 map.js가 그림) -->
 	<section class="map-pane">
 		<div class="map" id="map">
-			<div class="map-layer" id="mapLayer">
-				<%-- 바탕 지도 그림은 map.css의 .map-layer 배경 (resources/images/defaults/map-sample.svg) --%>
-				<span class="map-label" style="left:63%;top:54%;">서울숲</span>
-				<span class="map-label" style="left:30%;top:86%;">한강</span>
-				<span class="map-label" style="left:15%;top:28%;">성수역</span>
-
-				<div class="radius" id="radius"></div>
-				<div id="markers"></div>
-			</div>
+			<div class="kakao-map" id="kakaoMap"></div>
 
 			<div class="map-top">
 				<div class="seg" id="mapFilter">
@@ -93,7 +86,6 @@
 				<button type="button" data-r="1000">1km</button>
 			</div>
 
-			<p class="map-note">시안 지도 · 실제 구현 시 지도 API로 교체</p>
 		</div>
 	</section>
 
@@ -155,6 +147,8 @@
 	</form>
 </div>
 
+	<%-- 지도 SDK는 지도 화면에서만 읽는다 (규칙 문서). 키는 등록한 도메인에서만 동작한다 --%>
+	<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fad2da304f84f3da7c15c369c9fb675a"></script>
 	<script src="${path}/resources/js/map/map.js?v=${ver}"></script>
 </body>
 </html>

@@ -1,47 +1,26 @@
 /* ==========================================================
-   한끼주차 - 마이페이지 (화면 확인용 시연 데이터)
+   한끼주차 - 마이페이지 (활동 건수, 포인트, 신청 내역은 DB 값. 업체 신청 시설과 저장 동작은 아직 시연)
    순서도 기준: 내 정보 · 내 활동 · 내 포인트 · 업체 신청 · 회원탈퇴 · 로그아웃
    ========================================================== */
 
-const TODAY = '2026-10-29';
+const NOW = new Date();
+const TODAY = `${NOW.getFullYear()}-${String(NOW.getMonth() + 1).padStart(2, '0')}-${String(NOW.getDate()).padStart(2, '0')}`;
 
 // 내 리뷰 (hidden: 관리자가 숨긴 리뷰는 수정 · 삭제 불가, F-29-02)
-const REVIEWS = [
-	{ id: 'RV-3', place: '한끼 파스타', cat: '양식', emoji: '🍝', star: 5, text: '분위기 좋고 음식도 맛있어요. 주차는 근처 공영주차장 이용했어요.', date: '2026-10-27', edited: null, hidden: false },
-	{ id: 'RV-2', place: '골목 돈까스', cat: '일식', emoji: '🍛', star: 4, text: '등심이 두툼해요. 점심에는 웨이팅이 조금 있어요.', date: '2026-10-20', edited: '2026-10-21', hidden: false },
-	{ id: 'RV-1', place: '성수 브런치카페', cat: '카페', emoji: '🥞', star: 3, text: '사진보다 양이 적었어요.', date: '2026-10-02', edited: null, hidden: true }
-];
+const REVIEWS = [];
 
 // 게시글 · 댓글 · 건의의 seq는 BoardController, SuggestionController의 시연 데이터와 같은 번호
-const POSTS = [
-	{ id: 8, board: '공유', title: '서울숲 주차장 출구 쪽이 덜 막혀요', date: '2026-10-24', comments: 0 },
-	{ id: 7, board: '질문', title: '성수역 근처 주말 주차 어디가 나아요?', date: '2026-10-12', comments: 3 }
-];
+const POSTS = [];
 
-const COMMENTS = [
-	{ id: 4, postSeq: 9, post: '한끼 파스타 웨이팅 팁 공유해요', text: '평일 1시 넘으면 바로 들어갈 수 있었어요.', date: '2026-10-26' },
-	{ id: 1, postSeq: 7, post: '성수역 근처 주말 주차 어디가 나아요?', text: '뚝섬 제1주차장도 괜찮아요.', date: '2026-10-13' }
-];
+const COMMENTS = [];
 
-const SUGGESTS = [
-	{ id: 14, title: '식당 주소가 실제와 달라요', open: false, date: '2026-10-25', answer: null },
-	{ id: 12, title: '주차 현황 갱신 시각을 더 크게 보여 주세요', open: true, date: '2026-10-08', answer: '의견 감사합니다. 상세 화면에서 갱신 시각이 잘 보이도록 바꿀게요.' }
-];
+const SUGGESTS = [];
 
 const PATH = document.body.dataset.path || '';
 
 // 포인트 거래 (최신순, 시연 데이터). 현재 잔액만 실제 값이고, 거래별 잔액은 거꾸로 계산
 const POINT_NOW = Number(document.body.dataset.point || 0);
-const POINTS = [
-	{ at: '2026-10-28 14:07', kind: 'give', why: '현장 제보 인정', target: '성수역 공영주차장', amount: 10 },
-	{ at: '2026-10-27 12:31', kind: 'give', why: '리뷰 작성', target: '한끼 파스타', amount: 100 },
-	{ at: '2026-10-25 09:12', kind: 'cancel', why: '지급 취소', target: '10월 2일 리뷰 지급 (성수 브런치카페)', amount: -100 },
-	{ at: '2026-10-21 19:03', kind: 'give', why: '현장 제보 인정', target: '한끼 파스타', amount: 10 },
-	{ at: '2026-10-20 18:40', kind: 'give', why: '리뷰 작성', target: '골목 돈까스', amount: 100 },
-	{ at: '2026-10-02 13:15', kind: 'give', why: '리뷰 작성', target: '성수 브런치카페', amount: 100 },
-	{ at: '2026-09-21 11:48', kind: 'give', why: '현장 제보 인정', target: '서울숲 주차장', amount: 10 },
-	{ at: '2026-09-15 20:02', kind: 'give', why: '리뷰 작성', target: '성수 소곱창', amount: 100 }
-];
+let POINTS = [];
 const KIND = { give: ['지급', 'success'], use: ['사용', 'info'], cancel: ['지급 취소', 'danger'] };
 
 // 업체 신청 대상 시설 (linked: 이미 다른 계정과 연결된 시설)
@@ -112,13 +91,14 @@ function stars(n) { return '<span class="star">' + '★'.repeat(n) + '</span>' +
 
 function renderActivity() {
 	const lists = { review: REVIEWS, post: POSTS, comment: COMMENTS, suggest: SUGGESTS };
-	Object.keys(lists).forEach(k => { $('#cnt-' + k).textContent = lists[k].length; });
+	Object.keys(lists).forEach(k => { $('#cnt-' + k).textContent = state.counts ? state.counts[k] : lists[k].length; });
 	document.querySelectorAll('#actTabs button').forEach(b => b.classList.toggle('on', b.dataset.act === state.act));
 
 	const list = lists[state.act];
 	const empty = { review: '쓴 리뷰가 없어요.', post: '쓴 게시글이 없어요.', comment: '쓴 댓글이 없어요.', suggest: '쓴 건의가 없어요.' };
 	if (!list.length) {
-		$('#actList').innerHTML = `<li class="empty">${empty[state.act]}</li>`;
+		const count = state.counts ? state.counts[state.act] : 0;
+		$('#actList').innerHTML = `<li class="empty">${count ? `${count}건이 있어요. 목록은 해당 기능을 연결할 때 보여 드려요.` : empty[state.act]}</li>`;
 	} else if (state.act === 'review') {
 		$('#actList').innerHTML = REVIEWS.map(r => {
 			const next = addDays(r.date, 30);
@@ -191,8 +171,7 @@ function renderActivity() {
 
 /* ---------- 내 포인트 ---------- */
 function renderPoint() {
-	let bal = POINT_NOW;
-	const rows = POINTS.map(p => { const r = Object.assign({}, p, { bal: bal }); bal -= p.amount; return r; });
+	const rows = POINTS;
 	const month = TODAY.slice(0, 7);
 	const inMonth = POINTS.filter(p => p.at.startsWith(month));
 	const sum = (arr) => arr.reduce((s, p) => s + p.amount, 0);
@@ -201,8 +180,8 @@ function renderPoint() {
 	$('#pointNow').classList.toggle('minus', POINT_NOW < 0);
 	$('#sidePoint').textContent = POINT_NOW.toLocaleString() + 'P';
 	$('#sidePoint').classList.toggle('minus', POINT_NOW < 0);
-	$('#pointIn').textContent = pt(sum(inMonth.filter(p => p.kind === 'give')));
-	$('#pointCancel').textContent = pt(sum(inMonth.filter(p => p.kind === 'cancel')));
+	$('#pointIn').textContent = pt(state.pointSummary ? state.pointSummary.monthEarned : sum(inMonth.filter(p => p.kind === 'give')));
+	$('#pointCancel').textContent = pt(state.pointSummary ? -state.pointSummary.monthCanceled : sum(inMonth.filter(p => p.kind === 'cancel')));
 
 	document.querySelectorAll('#period button').forEach(b => b.classList.toggle('on', b.dataset.period === state.period));
 	const from = state.period === '0' ? '0000' : addMonths(TODAY, -state.period);
@@ -386,3 +365,42 @@ renderActivity();
 renderPoint();
 renderApply();
 setTab(new URLSearchParams(location.search).get('tab') || 'info');
+
+/* ---------- 서버에서 읽은 값 넣기 ---------- */
+function applyMyPage(data) {
+	state.counts = {
+		review: data.activity.reviewCount, post: data.activity.postCount,
+		comment: data.activity.commentCount, suggest: data.activity.inquiryCount
+	};
+	state.pointSummary = data.pointSummary;
+	POINTS = data.pointTransactions.map(t => ({
+		at: t.processedAt.replace(/\./g, '-'),
+		kind: t.originalTransactionId != null ? 'cancel' : t.pointAmount > 0 ? 'give' : 'use',
+		why: t.rewardType || t.sourceType || t.transactionType || '포인트',
+		target: t.cancelReason || '',
+		amount: t.pointAmount,
+		bal: t.balanceAfter
+	}));
+	const stateOf = (code) => /APPROV/.test(code) ? 'ok' : /REJECT/.test(code) ? 'no' : 'wait';
+	const hist = data.applications.map(a => ({
+		date: a.createdAt.replace(/\./g, '-'),
+		kind: /PARK/.test(a.placeType) ? '주차장' : '식당',
+		name: a.facilityName,
+		state: stateOf(a.approvalStatus)
+	}));
+	if (hist.length) {
+		state.apply = hist[0].state;
+		APPLY_HISTORY[state.apply] = hist;
+	}
+	renderActivity();
+	renderPoint();
+	renderApply();
+}
+
+fetch(PATH + '/member/mypage/data')
+	.then(res => {
+		if (!res.ok) throw new Error('HTTP ' + res.status);
+		return res.json();
+	})
+	.then(applyMyPage)
+	.catch(() => toast('내 활동과 포인트 정보를 불러오지 못했어요.'));

@@ -33,7 +33,7 @@
 				<div class="btns">
 					<a href="${path}/inquiry/list" class="btn line">목록으로</a>
 					<c:if test="${empty sessionScope.auth}">
-						<c:url var="loginBack" value="/auth/login"><c:param name="back" value="/inquiry/view?inquiryId=${dto.seq}" /></c:url>
+						<c:url var="loginBack" value="/auth/login"><c:param name="back" value="/inquiry/view?inquiryId=${dto.inquiryId}" /></c:url>
 						<a href="${loginBack}" class="btn primary">로그인</a>
 					</c:if>
 				</div>
@@ -41,21 +41,22 @@
 		</c:when>
 
 		<c:otherwise>
-			<c:set var="mine" value="${not empty sessionScope.auth and sessionScope.auth.id eq dto.writerId}" />
+			<%-- 건의 수정과 삭제는 아직 서버 기능이 없어 숨긴다 --%>
+			<c:set var="mine" value="${false}" />
 
 			<!-- 건의 상세 (F-27-06, F-28-01) -->
 			<article class="card">
 				<div class="post-head">
 					<span class="badge ${dto.open ? '' : 'warning'}">${dto.open ? '공개' : '비공개'}</span>
 					<h1><c:out value="${dto.title}" /></h1>
-					<div class="meta"><c:out value="${dto.writer}" /> · ${dto.regdate} 작성</div>
+					<div class="meta"><c:out value="${dto.nickname}" /> · ${dto.createdAt} 작성</div>
 				</div>
 				<div class="post-body"><c:out value="${dto.content}" /></div>
 
 				<%-- 답변 등록은 서비스 관리자 화면에서 함 --%>
 				<c:choose>
-					<c:when test="${not empty dto.answer}">
-						<div class="answer-box"><b>관리자 답변 · ${dto.answerDate}</b><c:out value="${dto.answer}" /></div>
+					<c:when test="${not empty dto.officialReply}">
+						<div class="answer-box"><b>관리자 답변 · ${dto.officialReply.createdAt}</b><c:out value="${dto.officialReply.content}" /></div>
 					</c:when>
 					<c:otherwise>
 						<div class="answer-box wait">아직 답변이 없어요. 관리자가 확인하면 답변이 달려요.</div>
@@ -66,9 +67,9 @@
 					<a href="${path}/inquiry/list" class="btn line sm">목록</a>
 					<c:if test="${mine}">
 						<div class="right">
-							<a href="${path}/inquiry/edit?inquiryId=${dto.seq}" class="btn line sm">수정</a>
+							<a href="${path}/inquiry/edit?inquiryId=${dto.inquiryId}" class="btn line sm">수정</a>
 							<form method="post" action="${path}/inquiry/delete" data-confirm="건의를 삭제할까요?">
-								<input type="hidden" name="inquiryId" value="${dto.seq}">
+								<input type="hidden" name="inquiryId" value="${dto.inquiryId}">
 								<button type="submit" class="btn line sm">삭제</button>
 							</form>
 						</div>

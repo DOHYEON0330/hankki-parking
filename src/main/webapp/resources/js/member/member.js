@@ -31,21 +31,22 @@ if ($('#joinForm')) {
 		$('#idMsg').className = 'help ' + (cls || '');
 	};
 
-	$('#idCheck').addEventListener('click', async () => {
+	$('#idCheck').addEventListener('click', () => {
 		const id = normalizeId();
 		checkedId = '';
 		if (!id) return setIdMsg('아이디를 입력해 주세요.', 'bad');
 		if (!LOGIN_ID.test(id)) return setIdMsg('아이디는 영문 소문자, 숫자, 밑줄(_)로 20자까지 쓸 수 있어요.', 'bad');
-		try {
-			const res = await fetch(CHECK_URL + '?loginId=' + encodeURIComponent(id));
-			if (!res.ok) throw new Error('HTTP ' + res.status);
-			const data = await res.json();
-			$('#id').value = data.loginId;
-			if (data.available) checkedId = data.loginId;
-			setIdMsg(data.message, data.available ? 'ok' : 'bad');
-		} catch (err) {
-			setIdMsg('중복 확인에 실패했어요. 잠시 후 다시 해 주세요.', 'bad');
-		}
+		fetch(CHECK_URL + '?loginId=' + encodeURIComponent(id))
+			.then(res => {
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				return res.json();
+			})
+			.then(data => {
+				$('#id').value = data.loginId;
+				if (data.available) checkedId = data.loginId;
+				setIdMsg(data.message, data.available ? 'ok' : 'bad');
+			})
+			.catch(() => setIdMsg('중복 확인에 실패했어요. 잠시 후 다시 해 주세요.', 'bad'));
 	});
 
 	// 확인한 뒤 아이디를 바꾸면 다시 확인

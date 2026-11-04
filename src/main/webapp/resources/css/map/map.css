@@ -64,6 +64,8 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .map-pane { flex: 1; position: relative; min-width: 0; }
 .map { position: absolute; inset: 0; overflow: hidden; background: #eef0ec; }
 /* 바탕은 예시 그림. 지도 API를 붙이면 배경을 지움 */
+.kakao-map { position: absolute; inset: 0; }
+.kakao-map .map-error { display: grid; place-items: center; height: 100%; padding: 24px; text-align: center; color: var(--text-sub); }
 .map-layer { position: absolute; inset: 0; transform-origin: center; transition: transform .25s; background: url(../../images/defaults/map-sample.svg) center / 100% 100% no-repeat; }
 .map-label { position: absolute; transform: translate(-50%, -50%); font-size: 12px; color: #6a7a68; font-weight: 600; pointer-events: none; }
 

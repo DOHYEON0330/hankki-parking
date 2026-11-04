@@ -28,7 +28,7 @@
 
 	<form class="card" method="post" action="${path}/post/${isEdit ? 'edit' : 'write'}">
 		<c:if test="${isEdit}">
-			<input type="hidden" name="postId" value="${dto.seq}">
+			<input type="hidden" name="postId" value="${dto.postId}">
 		</c:if>
 
 		<div class="field">
@@ -36,7 +36,7 @@
 			<c:choose>
 				<c:when test="${isEdit}">
 					<input type="text" id="type" value="${dto.typeName} 게시판" readonly>
-					<input type="hidden" name="type" value="${dto.type}">
+					<input type="hidden" name="type" value="${dto.boardType}">
 					<p class="help">게시판 종류는 바꿀 수 없어요.</p>
 				</c:when>
 				<c:otherwise>
@@ -50,18 +50,20 @@
 
 		<div class="field">
 			<label for="title">제목</label>
-			<input type="text" id="title" name="title" value="${fn:escapeXml(dto.title)}" required>
+			<input type="text" id="title" name="title" value="${fn:escapeXml(isEdit ? dto.title : postWriteRequest.title)}" required>
 		</div>
 
 		<div class="field">
 			<label for="content">본문</label>
-			<textarea id="content" name="content" maxlength="5000" required><c:out value="${dto.content}" /></textarea>
+			<textarea id="content" name="content" maxlength="5000" required><c:out value="${isEdit ? dto.content : postWriteRequest.content}" /></textarea>
 			<span class="count" id="contentCount"></span>
 		</div>
 
+		<p class="form-error"><c:out value="${errorMessage}" /></p>
+
 		<div class="form-foot">
 			<c:choose>
-				<c:when test="${isEdit}"><a href="${path}/post/view?postId=${dto.seq}" class="btn line">취소</a></c:when>
+				<c:when test="${isEdit}"><a href="${path}/post/view?postId=${dto.postId}" class="btn line">취소</a></c:when>
 				<c:otherwise><a href="${path}/post/list?type=${type}" class="btn line">취소</a></c:otherwise>
 			</c:choose>
 			<button type="submit" class="btn primary">${isEdit ? '수정' : '등록'}</button>

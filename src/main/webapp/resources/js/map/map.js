@@ -1,96 +1,17 @@
 /* ==========================================================
-   한끼주차 - 사용자 메인 (화면 확인용 시연 데이터)
+   한끼주차 - 사용자 메인 (시설과 그룹톡은 서버 값, 리뷰 작성은 아직 시연)
    순서도 기준: 맛집찾기 · 주차장찾기 · 상세 · 그룹톡(자유 채팅 · 현장 제보)
    ========================================================== */
 
-// 맛집 (x, y: 시안 지도 위 위치 %)
-// 필터 속성은 확인된 값만 true. 값이 없으면(null) 만족한 것으로 보지 않음 (F-10-01)
-const FOODS = [
-	{ id: 'R-1', name: '한끼 파스타', cat: '양식', emoji: '🍝', rate: 4.8, review: 1234, x: 45, y: 46,
-	  addr: '서울 성동구 성수동2가 289', hours: '11:30 ~ 21:30', tel: '02-000-1001',
-	  attr: { open: true, group: true, room: false, baby: true, stroller: true, pet: false },
-	  crowd: { level: '보통', count: 3, time: 6, wait: 10 },
-	  menu: [['트러플 크림 파스타', 18000, '대표 메뉴'], ['봉골레', 16000, ''], ['마르게리타 피자', null, '가격은 매장에 문의']],
-	  news: [['평일 런치 세트 시작', '10-25'], ['10월 휴무 안내', '10-01']] },
-	{ id: 'R-2', name: '성수 브런치카페', cat: '카페', emoji: '🥞', rate: 4.7, review: 523, x: 58, y: 30,
-	  addr: '서울 성동구 성수동1가 13', hours: '09:00 ~ 18:00', tel: '02-000-1002',
-	  attr: { open: true, group: false, room: false, baby: true, stroller: null, pet: true },
-	  crowd: { level: '혼잡', count: 5, time: 3, wait: 25 },
-	  menu: [['에그 베네딕트', 15000, ''], ['프렌치 토스트', 13000, '']], news: [] },
-	{ id: 'R-3', name: '골목 돈까스', cat: '일식', emoji: '🍛', rate: 4.6, review: 892, x: 30, y: 58,
-	  addr: '서울 성동구 성수동2가 301', hours: '11:00 ~ 20:30', tel: '02-000-1003',
-	  attr: { open: true, group: true, room: true, baby: null, stroller: null, pet: false },
-	  crowd: null,
-	  menu: [['등심 돈까스', 11000, ''], ['치즈 돈까스', 13000, '']], news: [['신메뉴 치즈 돈까스', '10-20']] },
-	{ id: 'R-4', name: '성수 소곱창', cat: '한식', emoji: '🍲', rate: 4.5, review: 320, x: 72, y: 22,
-	  addr: '서울 성동구 성수동1가 685', hours: '17:00 ~ 02:00', tel: '02-000-1004',
-	  attr: { open: false, group: true, room: true, baby: false, stroller: false, pet: false },
-	  crowd: null,
-	  menu: [['소곱창 구이', 22000, '']], news: [] },
-	{ id: 'R-5', name: '서울숲 숯불갈비', cat: '고기', emoji: '🥩', rate: 4.5, review: 610, x: 56, y: 44,
-	  addr: '서울 성동구 성수동1가 668', hours: '11:30 ~ 22:00', tel: '02-000-1005',
-	  attr: { open: true, group: true, room: true, baby: true, stroller: true, pet: false },
-	  crowd: { level: '여유', count: 2, time: 12, wait: null },
-	  menu: [['돼지갈비', 16000, ''], ['냉면', 8000, '']], news: [] },
-	{ id: 'R-6', name: '성수 떡볶이', cat: '분식', emoji: '🍢', rate: null, review: 0, x: 48, y: 36,
-	  addr: '서울 성동구 성수동2가 277', hours: '10:30 ~ 21:00', tel: null,
-	  attr: { open: true, group: null, room: null, baby: null, stroller: null, pet: null },
-	  crowd: null,
-	  menu: [], news: [] }
-];
-
-// 주차장
-// floor: 업체가 도면을 등록했는지. total은 도면 면수, apiTotal은 공공데이터 면수
-// mode: 업체 현황 입력 방식 - seat(자리별, 도면 필요) / count(빈자리 수) / yesno(있음·없음) / expired(20분 지남) / none(입력 없음)
-// 도면이 없어도 빈자리 수 · 있음·없음은 입력할 수 있음 (F-23-03)
-const PARKS = [
-	{ id: 'P-1', name: '성수역 공영주차장', type: '공영', x: 40, y: 38, floor: true, total: 36, apiTotal: 40, mode: 'seat', free: 14, updated: 4,
-	  fee: '5분 250원 · 1일 최대 20,000원', hours: '24시간', tel: '02-2290-0001',
-	  attr: { free: false, large: false, now: true },
-	  crowdMember: { level: '보통', count: 3, time: 5 }, crowdOwner: { level: '보통', time: 14 } },
-	{ id: 'P-2', name: '서울숲 주차장', type: '공영', x: 60, y: 50, floor: true, total: 100, apiTotal: 98, mode: 'count', free: 18, updated: 9,
-	  fee: '10분 300원 · 1일 최대 15,000원', hours: '06:00 ~ 24:00', tel: '02-2290-0002',
-	  attr: { free: false, large: true, now: true },
-	  crowdMember: { level: '혼잡', count: 4, time: 2 }, crowdOwner: { level: '혼잡', time: 30 } },
-	{ id: 'P-3', name: '뚝섬 제1주차장', type: '공영', x: 70, y: 70, floor: true, total: 80, apiTotal: 80, mode: 'yesno', has: true, updated: 12,
-	  fee: '5분 250원', hours: '24시간', tel: null,
-	  attr: { free: false, large: true, now: true },
-	  crowdMember: null, crowdOwner: { level: '여유', time: 40 } },
-	{ id: 'P-4', name: '성수2가 제3주차장', type: '공영', x: 24, y: 70, floor: true, total: 90, apiTotal: 90, mode: 'expired', updated: 35,
-	  fee: '5분 200원', hours: '24시간', tel: null,
-	  attr: { free: null, large: null, now: true },
-	  crowdMember: null, crowdOwner: null },
-	{ id: 'P-5', name: '성수동 무료 공영주차장', type: '공영', x: 36, y: 26, floor: false, total: null, apiTotal: 24, mode: 'count', free: 9, updated: 6,
-	  fee: '무료', hours: '09:00 ~ 18:00', tel: null,
-	  attr: { free: true, large: false, now: true },
-	  crowdMember: { level: '여유', count: 1, time: 8 }, crowdOwner: null },
-	{ id: 'P-6', name: '응봉 공영주차장', type: '공영', x: 18, y: 44, floor: false, total: null, apiTotal: 64, mode: 'none',
-	  fee: '5분 150원', hours: '24시간', tel: null,
-	  attr: { free: false, large: null, now: true },
-	  crowdMember: null, crowdOwner: null }
-];
+// 맛집과 주차장은 서버에서 읽어 채운다 (GET /map/facilities)
+let FOODS = [];
+let PARKS = [];
 
 const FOOD_FILTERS = [['open', '영업 중'], ['rate', '평점 4.5 이상'], ['group', '단체석'], ['room', '개별 룸'], ['baby', '유아용 의자'], ['stroller', '유모차'], ['pet', '반려동물']];
 // now: 지금이 운영시간 안인지 (빈자리 여부와는 다름)
 const PARK_FILTERS = [['free', '무료 주차'], ['large', '대형차'], ['now', '지금 운영 중']];
 
-const TALKS = {
-	food: [
-		{ who: '맛집러버', time: '12:24', text: '지금 대기 몇 팀인가요?' },
-		{ who: '파스타왕', time: '12:26', text: '혼잡도 보통 · 대기 10분', report: true, gps: true },
-		{ who: '한끼 파스타', time: '12:27', text: '평일 런치 세트 오늘 2시까지 주문 가능합니다.', owner: true },
-		{ who: 'hong', time: '12:28', text: '감사합니다! 지금 가볼게요', gps: true, state: 'sent' },
-		{ who: 'hong', time: '12:29', text: '주차는 어디가 가까워요?', state: 'fail' }
-	],
-	park: [
-		{ who: '주차하는곰', time: '14:02', text: '혼잡도 보통 · 자리 있음', report: true, gps: true },
-		{ who: '성수산책', time: '14:04', text: '입구가 큰길 쪽인가요?' },
-		{ who: '성수역 공영주차장', time: '14:05', text: '건물 동쪽 입구를 이용해 주세요.', owner: true },
-		{ who: 'hong', time: '14:07', text: '들어가는 줄은 없어요', gps: true, state: 'sent' }
-	]
-};
-
-const state = { mode: 'food', filters: {}, selected: 'R-1', show: 'all', radius: 500, zoom: 1, tab: 0, floor: 0, chatFor: null, report: {}, star: 0 };
+const state = { mode: 'food', filters: {}, selected: null, area: null, show: 'all', radius: 500, zoom: 1, tab: 0, floor: 0, chatFor: null, report: {}, star: 0 };
 
 const $ = (s) => document.querySelector(s);
 const won = (n) => n == null ? '가격 정보 없음' : n.toLocaleString() + '원';
@@ -102,28 +23,68 @@ const AUTH = {
 	path: document.body.dataset.path || '',
 	login: document.body.dataset.login === 'true',
 	blocked: document.body.dataset.blocked === 'true',
-	nick: document.body.dataset.nick || ''
+	nick: document.body.dataset.nick || '',
+	memberId: Number(document.body.dataset.memberId) || null
 };
 const canWrite = () => AUTH.login && !AUTH.blocked;
 const loginUrl = (back) => AUTH.path + '/auth/login?back=' + encodeURIComponent(back);
-const isMine = (m) => AUTH.login && m.who === AUTH.nick;
 // 쓰기를 막을 때 보여 줄 안내 (비회원은 로그인 버튼). what은 조사까지 넣어 넘김 (예: '채팅을')
 function lockHtml(what, back) {
 	if (!AUTH.login) return `<span>로그인하면 ${what} 쓸 수 있어요.</span><a href="${loginUrl(back)}" class="btn primary sm">로그인</a>`;
 	return `<span>차단된 계정은 ${what} 쓸 수 없어요. 읽기는 할 수 있어요.</span>`;
 }
 
-// 시안 지도 좌표 → 직선거리(m)
-const gap = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 22);
+// 두 시설 사이 직선거리(m). 좌표가 없으면 반경 계산에서 빠진다
+function gap(a, b) {
+	if (a.lat == null || b.lat == null) return Infinity;
+	const rad = (d) => d * Math.PI / 180;
+	const dLat = rad(b.lat - a.lat);
+	const dLng = rad(b.lng - a.lng);
+	const h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.pow(Math.sin(dLng / 2), 2);
+	return Math.round(6371000 * 2 * Math.asin(Math.sqrt(h)));
+}
 const all = () => [...FOODS, ...PARKS];
 const byId = (id) => all().find(p => p.id === id);
 const isFood = (p) => p.id.startsWith('R-');
+
+/* ---------- 서버 값을 화면 값으로 바꾸기 ---------- */
+const CROWD = { LOW: '여유', MEDIUM: '보통', HIGH: '혼잡' };
+const safe = (v) => v == null ? null : esc(v);	// 화면에 그대로 넣는 값이라 미리 이스케이프한다
+
+function toPlace(f) {
+	const open = f.operationStatus === 'OPEN' ? true : f.operationStatus === 'CLOSED' ? false : null;
+	const base = {
+		facilityId: f.facilityId, name: safe(f.facilityName), addr: safe(f.address), tel: safe(f.phone),
+		hours: safe(f.operationHours) || '정보 없음', lat: f.latitude, lng: f.longitude
+	};
+	if (f.facilityType === 'PARKING') {
+		let mode = 'none';
+		if (f.parkingFreeSpaces != null) mode = 'count';
+		else if (f.parkingSpaceAvailable === 'Y' || f.parkingSpaceAvailable === 'N') mode = 'yesno';
+		const fee = safe(f.feeText);
+		return Object.assign(base, {
+			id: 'P-' + f.facilityId, type: '주차장', floor: false, total: null, apiTotal: f.parkingBaseSpaces,
+			mode, free: f.parkingFreeSpaces, has: f.parkingSpaceAvailable === 'Y',
+			fee: fee || '정보 없음',
+			attr: { free: fee && fee.includes('무료') ? true : null, large: null, now: open },
+			crowd: CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel] } : null
+		});
+	}
+	return Object.assign(base, {
+		id: 'R-' + f.facilityId, cat: '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
+		attr: { open, group: null, room: null, baby: null, stroller: null, pet: null },
+		crowd: CROWD[f.restaurantCrowdLevel] ? { level: CROWD[f.restaurantCrowdLevel] } : null,
+		menu: [], news: []
+	});
+}
+const openText = (p) => p.attr.open === true ? '영업 중' : p.attr.open === false ? '영업 전' : '영업 정보 없음';
 
 /* ---------- 주차 현황 표시 (F-24) ---------- */
 // 전체 면수: 도면이 있으면 도면 면수, 없으면 공공데이터 면수
 const totalOf = (p) => p.floor ? p.total : p.apiTotal;
 function availHtml(p) {
 	if (p.mode === 'seat' || p.mode === 'count') {
+		if (!totalOf(p)) return `<span class="avail">빈자리 ${p.free}</span>`;
 		const pct = Math.round(p.free / totalOf(p) * 100);
 		return `<span class="avail">빈자리 ${p.free}<small> / ${totalOf(p)}면 · ${pct}%</small></span>`;
 	}
@@ -132,7 +93,7 @@ function availHtml(p) {
 	return `<span class="avail none">주차 현황 정보 없음</span>`;
 }
 function pinText(p) {
-	if (p.mode === 'seat' || p.mode === 'count') return `${p.free}/${totalOf(p)}`;
+	if (p.mode === 'seat' || p.mode === 'count') return totalOf(p) ? `${p.free}/${totalOf(p)}` : `${p.free}`;
 	if (p.mode === 'yesno') return p.has ? '있음' : '없음';
 	return '-';
 }
@@ -158,6 +119,8 @@ function currentList() {
 		list = list.filter(p => k === 'rate' ? (p.rate != null && p.rate >= 4.5) : p.attr[k] === true);
 	});
 	if (q) list = list.filter(p => p.name.includes(q) || (p.addr || '').includes(q));
+	// '이 지역에서 검색'을 누르면 그때의 지도 영역 안 시설만 보여 준다
+	if (state.area) list = list.filter(p => p.lat != null && state.area.contain(new kakao.maps.LatLng(p.lat, p.lng)));
 	// 이용자 위치는 쓰지 않음. 거리순은 시설을 고른 뒤 '주변 장소'에서만 (F-09-01)
 	return list;
 }
@@ -197,7 +160,7 @@ function renderList() {
 				<div class="body">
 					<div class="name"><span>${p.name}</span><span class="badge food">${p.cat}</span></div>
 					<div class="line">${p.rate != null ? `<span class="star">★</span> ${p.rate} (${p.review.toLocaleString()})` : '리뷰 없음'}</div>
-					<div class="line">${p.attr.open ? '영업 중' : '영업 전'}${p.crowd ? ` · 혼잡도 ${p.crowd.level} (${p.crowd.count}명 제보)` : ''}</div>
+					<div class="line">${openText(p)}${p.crowd ? ` · 혼잡도 ${p.crowd.level}` : ''}</div>
 					${chips ? `<div class="chips">${chips}</div>` : ''}
 				</div>
 			</li>`;
@@ -208,43 +171,90 @@ function renderList() {
 			<div class="body">
 				<div class="name"><span>${p.name}</span><span class="badge park">${p.type}</span></div>
 				<div class="line">${availHtml(p)}</div>
-				<div class="line">${p.hours}${p.floor ? '' : ' · 도면 미등록'}${near.includes(p.id) ? ' · <span class="near-mark">식당 반경 안</span>' : ''}</div>
+				<div class="line">${p.hours}${near.includes(p.id) ? ' · <span class="near-mark">식당 반경 안</span>' : ''}</div>
 			</div>
 		</li>`;
 	}).join('');
 }
 
 /* ---------- 지도 ---------- */
+// 카카오 지도를 읽지 못해도 목록과 상세는 쓸 수 있게 둔다
+const kmap = window.kakao && kakao.maps
+	? new kakao.maps.Map($('#kakaoMap'), { center: new kakao.maps.LatLng(37.544, 127.056), level: 5 })
+	: null;
+if (!kmap) $('#kakaoMap').innerHTML = '<p class="map-error">지도를 불러오지 못했어요.<br>카카오 지도 키와 등록한 도메인을 확인해 주세요.</p>';
+
+const pins = new Map();	// 시설 id → 지도 위 마커
+let radiusCircle = null;
+const latLngOf = (p) => new kakao.maps.LatLng(p.lat, p.lng);
+
 function renderMap() {
+	if (!kmap) return;
 	const visible = currentList().map(p => p.id);
 	const near = nearParkIds();
 	const items = [];
 	if (state.show !== 'park') FOODS.forEach(f => items.push(f));
 	if (state.show !== 'food') PARKS.forEach(p => items.push(p));
+	const placed = items.filter(p => p.lat != null && p.lng != null);
 	// 새로 고른 마커만 한 번 튐
 	const pop = state.selected !== motion.pinId;
 	motion.pinId = state.selected;
 
-	$('#markers').innerHTML = items.map(p => {
+	pins.forEach((pin, id) => {
+		if (!placed.some(p => p.id === id)) { pin.overlay.setMap(null); pins.delete(id); }
+	});
+	placed.forEach(p => {
+		let pin = pins.get(p.id);
+		if (!pin) {
+			const el = document.createElement('div');
+			el.addEventListener('click', (e) => { e.stopPropagation(); select(p.id); });
+			const overlay = new kakao.maps.CustomOverlay({ position: latLngOf(p), content: el, xAnchor: 0, yAnchor: 0, clickable: true, map: kmap });
+			pin = { el, overlay };
+			pins.set(p.id, pin);
+		}
 		const kind = isFood(p) ? 'food' : 'park';
 		const dim = kind === state.mode && !visible.includes(p.id) ? 'dim' : '';
 		const on = state.selected === p.id ? (pop ? 'on pop' : 'on') : '';
+		pin.overlay.setZIndex(state.selected === p.id ? 5 : 1);
 		if (kind === 'food') {
-			return `<div class="mk food ${on} ${dim}" style="left:${p.x}%;top:${p.y}%;" data-id="${p.id}"><div class="pin"><i>${p.emoji}</i>${p.name}</div></div>`;
+			pin.el.className = `mk food ${on} ${dim}`;
+			pin.el.innerHTML = `<div class="pin"><i>${p.emoji}</i>${p.name}</div>`;
+		} else {
+			pin.el.className = `mk park ${hasLive(p) ? '' : 'none'} ${near.includes(p.id) ? 'near' : ''} ${on} ${dim}`;
+			pin.el.innerHTML = `<div class="pin"><i>P</i>${pinText(p)}</div>`;
 		}
-		return `<div class="mk park ${hasLive(p) ? '' : 'none'} ${near.includes(p.id) ? 'near' : ''} ${on} ${dim}" style="left:${p.x}%;top:${p.y}%;" data-id="${p.id}"><div class="pin"><i>P</i>${pinText(p)}</div></div>`;
-	}).join('');
+	});
 
-	// 반경 원은 식당을 골랐을 때만 (시안 지도 기준 2km = 지도 너비 약 90%)
+	// 반경 원은 식당을 골랐을 때만
 	const sel = byId(state.selected);
-	const r = $('#radius');
-	if (sel && isFood(sel)) {
-		const size = state.radius / 2000 * 90;
-		Object.assign(r.style, { display: 'block', left: sel.x + '%', top: sel.y + '%', width: size + '%', aspectRatio: '1' });
-	} else {
-		r.style.display = 'none';
+	if (radiusCircle) { radiusCircle.setMap(null); radiusCircle = null; }
+	if (sel && isFood(sel) && sel.lat != null) {
+		radiusCircle = new kakao.maps.Circle({
+			center: latLngOf(sel), radius: state.radius, map: kmap,
+			strokeWeight: 1.5, strokeColor: '#2f6fed', strokeOpacity: .5, strokeStyle: 'dashed',
+			fillColor: '#2f6fed', fillOpacity: .07
+		});
 	}
-	$('#mapLayer').style.transform = `scale(${state.zoom})`;
+	relayoutMap();
+}
+
+// 상세 패널과 그룹톡이 열리고 닫히면 지도 크기가 바뀐다
+function relayoutMap() {
+	if (!kmap) return;
+	kmap.relayout();
+	setTimeout(() => kmap.relayout(), 300);
+}
+
+// 시설이 모두 보이게 지도를 맞춘다
+function fitMap() {
+	if (!kmap) return;
+	const placed = all().filter(p => p.lat != null && p.lng != null);
+	if (!placed.length) return;
+	kmap.relayout();	// 지도 크기를 먼저 맞춰야 확대 수준이 제대로 계산된다
+	const bounds = new kakao.maps.LatLngBounds();
+	placed.forEach(p => bounds.extend(latLngOf(p)));
+	if (placed.length > 1) kmap.setBounds(bounds, 90, 60, 60, 60);	// 위쪽 버튼에 마커가 가리지 않게 위 여백을 더 둔다
+	else kmap.setCenter(latLngOf(placed[0]));
 }
 
 /* ---------- 상세 ---------- */
@@ -270,13 +280,12 @@ function foodDetail(f) {
 		body = `
 		<div class="sec-title">혼잡도 <span class="sub">최근 20분 회원 제보</span></div>
 		${f.crowd
-			? `<div class="box"><div class="head"><span>회원 제보 · ${f.crowd.count}명</span><span>${f.crowd.time}분 전 갱신</span></div>
-				${crowdBadge(f.crowd.level)}${f.crowd.wait != null ? ` <span class="sub">대기 약 ${f.crowd.wait}분</span>` : ''}</div>`
+			? `<div class="box"><div class="head"><span>회원 제보</span></div>${crowdBadge(f.crowd.level)}</div>`
 			: `<div class="box"><div class="head"><span>회원 제보</span></div><span class="sub">정보 없음 · 최근 20분 제보가 없어요</span></div>`}
 		<div class="sec-title">기본정보</div>
 		<table class="info-tbl">
-			<tr><th>주소</th><td>${f.addr}<span class="src api">공식</span></td></tr>
-			<tr><th>영업시간</th><td>${f.hours}<span class="src owner">업체</span></td></tr>
+			<tr><th>주소</th><td>${f.addr || '정보 없음'}</td></tr>
+			<tr><th>영업시간</th><td>${f.hours}</td></tr>
 			<tr><th>전화</th><td>${f.tel || '정보 없음'}</td></tr>
 			<tr><th>분류</th><td>${f.cat}</td></tr>
 		</table>`;
@@ -286,7 +295,7 @@ function foodDetail(f) {
 		body = (canWrite()
 			? `<div class="sec-title">리뷰 <button type="button" class="btn primary sm" data-open="reviewModal">리뷰 작성</button></div>`
 			: `<div class="sec-title">리뷰</div><div class="write-lock">${lockHtml('리뷰를', '/map?place=' + f.id)}</div>`) +
-			(f.review ? reviews() : '<div class="empty">리뷰 없음</div>');
+			(f.review ? `<div class="empty">리뷰 ${f.review.toLocaleString()}건이 있어요.<br>목록은 리뷰 기능을 연결할 때 보여 드려요.</div>` : '<div class="empty">리뷰 없음</div>');
 	}
 	if (state.tab === 2) {
 		body = f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${m[0]}</b><span>${m[2] || ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
@@ -303,7 +312,7 @@ function foodDetail(f) {
 	<div class="d-photo thumb food">${f.emoji}</div>
 	<div class="d-head">
 		<h2>${f.name} <span class="badge food">${f.cat}</span></h2>
-		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${f.attr.open ? '영업 중' : '영업 전'}</div>
+		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
 	</div>
 	<div class="d-actions">
 		<button type="button" class="btn line sm" data-tab="5">주변 주차장 ${nearParkIds().length}곳</button>
@@ -311,13 +320,6 @@ function foodDetail(f) {
 	</div>
 	${tabs(names)}
 	<div class="d-body">${body}</div>`;
-}
-
-function reviews() {
-	const rs = [['성수산책', 5, '분위기 좋고 음식도 맛있어요. 주차는 근처 공영주차장 이용했어요.', '10-27'],
-		['맛집러버', 4, '웨이팅이 조금 있었지만 그룹톡 보고 시간 맞춰 갔어요.', '10-25'],
-		['주차하는곰', 5, '양이 넉넉해요.', '10-20']];
-	return rs.map(r => `<div class="review"><div class="who"><b>${r[0]} <span class="star">${'★'.repeat(r[1])}</span></b><span>${r[3]}</span></div><p>${r[2]}</p></div>`).join('');
 }
 
 function nearList(base, pool, label) {
@@ -341,21 +343,19 @@ function parkDetail(p) {
 	if (state.tab === 0) {
 		body = `
 		<table class="info-tbl">
-			<tr><th>구분</th><td>${p.type}주차장</td></tr>
-			<tr><th>운영시간</th><td>${p.hours}<span class="src owner">업체</span></td></tr>
-			<tr><th>요금</th><td>${p.fee}<span class="src api">공식</span></td></tr>
-			<tr><th>주차면</th><td>${p.floor ? `도면 ${p.total}면 · API ${p.apiTotal}면` : `API ${p.apiTotal}면 · 도면 미등록`}</td></tr>
+			<tr><th>구분</th><td>${p.type}</td></tr>
+			<tr><th>운영시간</th><td>${p.hours}</td></tr>
+			<tr><th>요금</th><td>${p.fee}</td></tr>
+			<tr><th>주차면</th><td>${p.apiTotal ? p.apiTotal + '면' : '정보 없음'}</td></tr>
 			<tr><th>전화</th><td>${p.tel || '정보 없음'}</td></tr>
 		</table>`;
 	}
 	if (state.tab === 1) body = liveBlock(p);
 	if (state.tab === 2) {
 		body = `
-		<div class="box"><div class="head"><span>회원 제보 · 최근 20분${p.crowdMember ? ` · ${p.crowdMember.count}명` : ''}</span><span>${p.crowdMember ? p.crowdMember.time + '분 전' : ''}</span></div>
-			${p.crowdMember ? crowdBadge(p.crowdMember.level) : '<span class="sub">정보 없음</span>'}</div>
-		<div class="box"><div class="head"><span>업체 설정</span><span>${p.crowdOwner ? p.crowdOwner.time + '분 전 설정' : ''}</span></div>
-			${p.crowdOwner ? crowdBadge(p.crowdOwner.level) : '<span class="sub">정보 없음</span>'}</div>
-		<p class="notice">혼잡도는 입출차 · 통행 상황이에요. 빈자리 수와는 따로 봐 주세요.</p>`;
+		<div class="box"><div class="head"><span>혼잡도</span></div>
+			${p.crowd ? crowdBadge(p.crowd.level) : '<span class="sub">정보 없음</span>'}</div>
+		<p class="notice">혼잡도는 주차장 점유율로 계산해요.</p>`;
 	}
 	if (state.tab === 3) body = nearList(p, FOODS, '식당');
 
@@ -395,10 +395,10 @@ function floorHtml(colored) {
 function liveBlock(p) {
 	if (!p.floor) {
 		const now = hasLive(p)
-			? `<div class="box"><div class="head"><span>업체 현황 · ${p.mode === 'count' ? '빈자리 수' : '있음 · 없음'}</span><span>${p.updated}분 전 갱신</span></div>${availHtml(p)}</div>`
+			? `<div class="box"><div class="head"><span>업체 현황 · ${p.mode === 'count' ? '빈자리 수' : '있음 · 없음'}</span></div>${availHtml(p)}</div>`
 			: `<div class="box"><div class="head"><span>업체 현황</span></div><span class="sub">${p.mode === 'expired' ? `최신 주차 현황 없음 · 마지막 갱신 ${p.updated}분 전` : '주차 현황 정보 없음'}</span></div>`;
 		return `${now}
-			<div class="empty">도면 미등록<br>담당 업체가 도면을 아직 등록하지 않았어요.</div>`;
+			<div class="empty">도면은 업체 기능을 연결할 때 보여 드려요.</div>`;
 	}
 	if (p.mode === 'none') {
 		return `<div class="box"><div class="head"><span>업체 현황</span></div><span class="sub">주차 현황 정보 없음 · 업체가 아직 현황을 입력하지 않았어요</span></div>
@@ -426,7 +426,6 @@ function liveBlock(p) {
 
 /* ---------- 그룹톡 ---------- */
 function msgHtml(m) {
-	m = Object.assign({}, m, { mine: m.mine || isMine(m) });
 	const cls = m.mine ? 'mine' : m.owner ? 'owner' : '';
 	const tags = (m.owner ? '<span class="tag owner">업체</span>' : '') + (m.report ? '<span class="tag report">현장 제보</span>' : '') + (m.gps ? '<span class="tag gps">GPS 통과</span>' : '');
 	const st = !m.mine ? '' : m.state === 'fail'
@@ -435,30 +434,99 @@ function msgHtml(m) {
 	return `<div class="msg ${cls}"><div class="who">${esc(m.who)} · ${m.time} ${tags}</div><div class="bubble">${esc(m.text)}</div>${st}</div>`;
 }
 
+let chatRoom = null;		// 지금 열린 그룹톡 방
+let chatSocket = null;	// 새 메시지를 받는 연결
+const shownMessages = new Set();		// 이미 화면에 있는 메시지 번호
+const pendingMessages = new Map();		// 요청 키 → 전송 중인 말풍선
+
+function closeChatSocket() {
+	if (chatSocket) chatSocket.close();
+	chatSocket = null;
+	chatRoom = null;
+	shownMessages.clear();
+	pendingMessages.clear();
+}
+
+function toMsg(d) {
+	return {
+		who: d.nickname, time: (d.sentTime || '').slice(11, 16), text: d.content,
+		mine: AUTH.memberId != null && d.memberId === AUTH.memberId,
+		report: d.messageType === 'REPORT', gps: d.gpsStatus === 'VERIFIED', state: 'sent'
+	};
+}
+
+// 목록, 내 전송 응답, 실시간 연결 어디에서 받아도 한 번만 보여 준다
+function receiveMessage(d) {
+	if (shownMessages.has(d.messageId)) return;
+	shownMessages.add(d.messageId);
+	const el = pendingMessages.get(d.requestKey);
+	if (el) {
+		pendingMessages.delete(d.requestKey);
+		el.outerHTML = msgHtml(toMsg(d));
+		return;
+	}
+	appendMsg(toMsg(d));
+}
+
 function openChat(id) {
 	const p = byId(id);
 	const food = isFood(p);
 	state.chatFor = id;
 	state.report = {};
+	closeChatSocket();
 	$('#chatThumb').className = 'chat-thumb thumb ' + (food ? 'food' : 'park');
 	$('#chatThumb').textContent = food ? p.emoji : 'P';
 	$('#chatTitle').textContent = p.name + ' 그룹톡';
-	$('#chatTalk').innerHTML = TALKS[food ? 'food' : 'park'].map(msgHtml).join('');
+	$('#chatTalk').innerHTML = '<div class="empty">그룹톡을 불러오는 중이에요.</div>';
 	renderReport();
 	setChatTab('talk');
 	$('#chat').classList.add('open');
 	$('#layout').classList.add('chat-open');
-	$('#chatTalk').scrollTop = 99999;
+	relayoutMap();
+
+	const fail = (msg) => {
+		$('#chatTalk').innerHTML = `<div class="empty">${msg}</div>`;
+		$('#chatForm').classList.add('hide');
+	};
+	fetch(`${AUTH.path}/chat/api/rooms?facilityId=${p.facilityId}`)
+		.then(roomRes => {
+			if (state.chatFor !== id) return null;
+			if (roomRes.status === 404) { fail('이 시설의 그룹톡 방이 아직 없어요.'); return null; }
+			if (!roomRes.ok) throw new Error('HTTP ' + roomRes.status);
+			return roomRes.json();
+		})
+		.then(room => {
+			if (!room) return null;
+			return fetch(`${AUTH.path}/chat/api/rooms/${room.roomId}/messages`)
+				.then(listRes => {
+					if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+					return listRes.json();
+				})
+				.then(list => {
+					if (state.chatFor !== id) return;
+					chatRoom = room;
+					$('#chatTalk').innerHTML = list.length ? '' : '<div class="empty">첫 메시지를 남겨 보세요.</div>';
+					list.forEach(receiveMessage);
+					$('#chatTalk').scrollTop = 99999;
+
+					const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+					chatSocket = new WebSocket(`${scheme}://${location.host}${AUTH.path}/chat/ws?roomId=${room.roomId}`);
+					chatSocket.onmessage = (e) => receiveMessage(JSON.parse(e.data));
+				});
+		})
+		.catch(() => {
+			if (state.chatFor === id) fail('그룹톡을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+		});
 }
 
 function renderReport() {
 	const p = byId(state.chatFor);
 	const food = isFood(p);
 	const opt = (key, vals) => vals.map(v => `<button type="button" class="${state.report[key] === v ? 'on' : ''}" data-rp="${key}" data-val="${v}">${v}</button>`).join('');
-	const agg = food ? p.crowd : p.crowdMember;
+	const agg = p.crowd;
 	$('#chatReport').innerHTML = `
 		<div class="box" style="margin-bottom:14px;">
-			<div class="head"><span>최근 20분 집계 · 회원별 최신 제보</span><span>${agg ? agg.count + '명' : ''}</span></div>
+			<div class="head"><span>최근 20분 집계 · 회원별 최신 제보</span></div>
 			${agg ? crowdBadge(agg.level) : '<span class="sub">정보 없음</span>'}
 		</div>
 		<div class="rp-group"><label>혼잡도</label><div class="rp-opts">${opt('crowd', ['여유', '보통', '혼잡'])}</div></div>
@@ -468,7 +536,7 @@ function renderReport() {
 		${canWrite()
 			? '<button type="button" class="btn primary" style="width:100%;" id="rpSubmit">제보하기</button>'
 			: `<div class="write-lock">${lockHtml('제보를', '/map?place=' + p.id)}</div>`}
-		<p class="help" style="margin-top:10px;">GPS로 시설 150m 이내인지 확인해요. 같은 항목은 10분에 한 번 제보할 수 있어요.</p>`;
+		<p class="help" style="margin-top:10px;">GPS로 시설 150m 이내인지 확인해요. </p>`;
 }
 
 // 비회원 · 차단 회원은 그룹톡을 읽기만 함 (F-12-01, F-04-01)
@@ -491,15 +559,35 @@ function appendMsg(m) {
 	div.innerHTML = msgHtml(m);
 	const el = div.firstChild;
 	el.classList.add('new');
+	const empty = $('#chatTalk .empty');
+	if (empty) empty.remove();
 	$('#chatTalk').appendChild(el);
 	$('#chatTalk').scrollTop = 99999;
 	return el;
 }
 
+// 메시지 저장은 서버가 하고, 저장된 값이 돌아오면 말풍선을 바꾼다. report에는 제보 항목과 위치가 들어온다
 function sendMine(text, report) {
-	if (!canWrite()) return;
-	const el = appendMsg({ who: AUTH.nick, time: nowTime(), text, mine: true, gps: true, report, state: 'sending' });
-	setTimeout(() => { el.outerHTML = msgHtml({ who: AUTH.nick, time: nowTime(), text, mine: true, gps: true, report, state: 'sent' }); }, 600);
+	if (!canWrite() || !chatRoom) return;
+	const requestKey = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+	const el = appendMsg({ who: AUTH.nick, time: nowTime(), text, mine: true, gps: !!report, report: !!report, state: 'sending' });
+	pendingMessages.set(requestKey, el);
+	fetch(`${AUTH.path}/chat/api/rooms/${chatRoom.roomId}/messages`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(Object.assign({ messageType: report ? 'REPORT' : 'CHAT', content: text, requestKey }, report || {}))
+	})
+		.then(res => res.json().then(data => {
+			if (!res.ok) throw new Error(data.message || '');
+			receiveMessage(data);
+		}))
+		.catch((err) => {
+			if (pendingMessages.get(requestKey) === el) {
+				pendingMessages.delete(requestKey);
+				el.outerHTML = msgHtml({ who: AUTH.nick, time: nowTime(), text, mine: true, state: 'fail' });
+			}
+			if (err.message) alert(err.message);
+		});
 }
 
 /* ---------- 동작 ---------- */
@@ -510,6 +598,8 @@ function select(id) {
 	state.tab = 0;
 	state.floor = 0;
 	renderAll();
+	const picked = byId(id);
+	if (kmap && picked.lat != null) kmap.panTo(latLngOf(picked));
 	const el = document.querySelector(`.place[data-id="${id}"]`);
 	if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	$('#detail').scrollTop = 0;
@@ -546,7 +636,7 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-mode]'))) { e.preventDefault(); return setMode(el.dataset.mode); }
 	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); return renderAll(); }
 	if ((el = t.closest('[data-fnav]'))) { $('#filterRow').scrollBy({ left: +el.dataset.fnav * 160 }); return; }
-	if (t.closest('#filterReset')) { state.filters = {}; renderFilters(); return renderAll(); }
+	if (t.closest('#filterReset')) { state.filters = {}; state.area = null; renderFilters(); return renderAll(); }
 	if ((el = t.closest('.place, .mk'))) return select(el.dataset.id);
 	if ((el = t.closest('[data-go]'))) return select(el.dataset.go);
 	if ((el = t.closest('[data-tab]'))) { state.tab = +el.dataset.tab; return renderDetail(); }
@@ -561,16 +651,22 @@ document.addEventListener('click', (e) => {
 		if (state.report.crowd) parts.push('혼잡도 ' + state.report.crowd);
 		if (isFood(p) && $('#rpWait').value) parts.push('대기 ' + $('#rpWait').value + '분');
 		if (state.report.seat) parts.push('자리 ' + state.report.seat);
-		setChatTab('talk');
-		sendMine(parts.join(' · '), true);
-		state.report = {};
-		return renderReport();
+		const reportCode = state.report.crowd ? 'CROWD_LEVEL' : state.report.seat ? 'PARKING_STATUS' : 'WAIT_TIME';
+		if (!navigator.geolocation) return alert('이 브라우저에서는 위치를 확인할 수 없어요.');
+		// 현장 제보는 시설 150m 안에서만 된다. 위치는 서버 판정에만 쓰고 저장하지 않는다
+		navigator.geolocation.getCurrentPosition((pos) => {
+			setChatTab('talk');
+			sendMine(parts.join(' · '), { reportCode, latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+			state.report = {};
+			renderReport();
+		}, () => alert('위치를 확인해야 현장 제보를 할 수 있어요. 브라우저의 위치 권한을 허용해 주세요.'));
+		return;
 	}
 	if ((el = t.closest('[data-resend]'))) {
 		const msg = el.closest('.msg');
 		const text = msg.querySelector('.bubble').textContent;
 		msg.remove();
-		return sendMine(text, false);
+		return sendMine(text, null);
 	}
 	if ((el = t.closest('[data-show]'))) {
 		state.show = el.dataset.show;
@@ -583,12 +679,12 @@ document.addEventListener('click', (e) => {
 		return renderAll();
 	}
 	if ((el = t.closest('[data-zoom]'))) {
-		state.zoom = Math.min(1.6, Math.max(0.8, state.zoom + (+el.dataset.zoom) * 0.2));
-		return renderMap();
+		if (kmap) kmap.setLevel(kmap.getLevel() - (+el.dataset.zoom), { animate: true });
+		return;
 	}
-	if (t.closest('#areaSearch')) return renderAll();
+	if (t.closest('#areaSearch')) { if (kmap) state.area = kmap.getBounds(); return renderAll(); }
 	if (t.closest('#detailClose')) { state.selected = null; return renderAll(); }
-	if (t.closest('#chatClose')) { $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return; }
+	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
 	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); return $('#' + el.dataset.open).classList.add('open'); }
 	if ((el = t.closest('[data-star]'))) { state.star = +el.dataset.star; return renderStars(); }
 	if (t.closest('[data-close]') || t.classList.contains('modal')) document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
@@ -608,12 +704,12 @@ $('#chatForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#chatText').value.trim();
 	if (!text) return;
-	sendMine(text, false);
+	sendMine(text, null);
 	$('#chatText').value = '';
 });
 
 $('#filterRow').addEventListener('scroll', updateFilterNav);
-window.addEventListener('resize', updateFilterNav);
+window.addEventListener('resize', () => { updateFilterNav(); relayoutMap(); });
 $('#searchInput').addEventListener('input', renderAll);
 
 // 주소 값으로 첫 화면 정하기
@@ -621,10 +717,26 @@ $('#searchInput').addEventListener('input', renderAll);
 const startPlace = document.body.dataset.startPlace;
 const startMode = document.body.dataset.startMode === 'park' ? 'park' : 'food';
 renderFilters();
-if (startPlace && byId(startPlace)) {
-	select(startPlace);
-} else if (startMode === 'park') {
-	setMode('park');
-} else {
-	renderAll();
-}
+renderAll();
+
+fetch(AUTH.path + '/map/facilities')
+	.then(res => {
+		if (!res.ok) throw new Error('HTTP ' + res.status);
+		return res.json();
+	})
+	.then(list => {
+		const places = list.map(toPlace);
+		FOODS = places.filter(isFood);
+		PARKS = places.filter(p => !isFood(p));
+		fitMap();
+		if (startPlace && byId(startPlace)) {
+			select(startPlace);
+		} else if (startMode === 'park') {
+			setMode('park');
+		} else {
+			renderAll();
+		}
+	})
+	.catch(() => {
+		$('#placeList').innerHTML = '<li class="empty">시설 정보를 불러오지 못했어요.<br>잠시 후 다시 시도해 주세요.</li>';
+	});

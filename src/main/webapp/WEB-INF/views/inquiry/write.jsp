@@ -7,7 +7,7 @@
 <c:set var="pageTitle" value="${isEdit ? '건의 수정' : '건의하기'}" />
 <c:set var="menu" value="suggest" />
 <%-- 새 건의는 비공개로 시작. 수정할 때는 저장된 값 --%>
-<c:set var="isOpen" value="${isEdit and dto.open}" />
+<c:set var="isOpen" value="${isEdit ? dto.open : inquiryWriteRequest.open}" />
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -30,17 +30,17 @@
 
 	<form class="card" method="post" action="${path}/inquiry/${isEdit ? 'edit' : 'write'}">
 		<c:if test="${isEdit}">
-			<input type="hidden" name="inquiryId" value="${dto.seq}">
+			<input type="hidden" name="inquiryId" value="${dto.inquiryId}">
 		</c:if>
 
 		<div class="field">
 			<label for="title">제목</label>
-			<input type="text" id="title" name="title" value="${fn:escapeXml(dto.title)}" required>
+			<input type="text" id="title" name="title" value="${fn:escapeXml(isEdit ? dto.title : inquiryWriteRequest.title)}" required>
 		</div>
 
 		<div class="field">
 			<label for="content">내용</label>
-			<textarea id="content" name="content" maxlength="5000" required><c:out value="${dto.content}" /></textarea>
+			<textarea id="content" name="content" maxlength="5000" required><c:out value="${isEdit ? dto.content : inquiryWriteRequest.content}" /></textarea>
 			<span class="count" id="contentCount"></span>
 		</div>
 
@@ -53,9 +53,11 @@
 			<p class="help">비공개로 쓴 건의는 탈퇴해도 비공개로 남아요. 관리자 답변도 같은 범위로 보여요.</p>
 		</div>
 
+		<p class="form-error"><c:out value="${errorMessage}" /></p>
+
 		<div class="form-foot">
 			<c:choose>
-				<c:when test="${isEdit}"><a href="${path}/inquiry/view?inquiryId=${dto.seq}" class="btn line">취소</a></c:when>
+				<c:when test="${isEdit}"><a href="${path}/inquiry/view?inquiryId=${dto.inquiryId}" class="btn line">취소</a></c:when>
 				<c:otherwise><a href="${path}/inquiry/list" class="btn line">취소</a></c:otherwise>
 			</c:choose>
 			<button type="submit" class="btn primary">${isEdit ? '수정' : '등록'}</button>

@@ -6,6 +6,8 @@ import java.util.Map;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,11 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.auth.model.AuthDto;
 import com.hankki.app.member.model.MemberDto;
 import com.hankki.app.member.model.MemberJoinRequest;
+import com.hankki.app.member.model.MyPageDto;
 import com.hankki.app.member.service.MemberService;
 
 import lombok.RequiredArgsConstructor;
@@ -34,16 +38,21 @@ public class MemberController {
 		return "member/join";
 	}
 	@PostMapping("/join")									// POST /member/join 요청이 오면 아래 메서드를 실행한다
-	public String join(MemberJoinRequest request, Model model) {	// 폼에서 보낸 값을 상자에 담아 받는다
+	public String join(MemberJoinRequest request,			// 폼에서 보낸 값을 상자에 담아 받는다
+						@RequestParam(required = false) MultipartFile photo,	// 프로필 사진 (선택)
+						Model model) {
 		String error = memberService.validateJoin(request);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
 		if (error != null) {
 			model.addAttribute("joinError", error);
 			return "member/join";
 		}
 		try {
-			memberService.join(request);					// 비밀번호를 암호화해 저장한다
+			memberService.join(request, photo);				// 사진과 암호화한 비밀번호를 저장한다
 		} catch (DuplicateKeyException e) {					// 같은 아이디로 동시에 가입해 UNIQUE 제약에 걸린 경우
 			model.addAttribute("joinError", "이미 쓰는 아이디예요.");
+			return "member/join";
+		} catch (IllegalArgumentException e) {				// 사진 형식이나 크기가 맞지 않는 경우
+			model.addAttribute("joinError", e.getMessage());
 			return "member/join";
 		}
 		return "redirect:/auth/login?joined=1";				// 로그인 화면으로 보내고 가입 완료 안내를 띄운다
@@ -59,6 +68,13 @@ public class MemberController {
 		result.put("available", error == null);
 		result.put("message", error == null ? "쓸 수 있는 아이디예요." : error);
 		return result;
+	}
+	@GetMapping("/mypage/data")								// 마이페이지 화면이 부르는 주소
+	@ResponseBody
+	public ResponseEntity<MyPageDto> mypageData(HttpSession session) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 읽는다
+		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		return ResponseEntity.ok(memberService.findMyPage(memberId));
 	}
 	@GetMapping("/mypage")		// GET /member/mypage 요청이 오면 아래 메서드를 실행한다
 	public String mypage(@RequestParam(required = false) String tab, HttpSession session, Model model, RedirectAttributes redirect) {

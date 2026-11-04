@@ -44,20 +44,20 @@
 				<ul class="post-list">
 					<c:forEach items="${list}" var="dto" varStatus="st">
 						<%-- 비공개 건의는 목록에서도 제목과 작성자를 가림 --%>
-						<c:set var="see" value="${dto.open or (not empty sessionScope.auth and (sessionScope.auth.id eq dto.writerId or isAdmin))}" />
+						<c:set var="see" value="${dto.open or (not empty sessionScope.auth and (sessionScope.auth.id eq dto.loginId or isAdmin))}" />
 						<%-- li를 c:choose 안에 둠. a가 li 바로 안에 있어야 STS가 a 안의 div를 잘못된 위치로 표시하지 않음 --%>
 						<c:choose>
 							<c:when test="${see}">
 								<li style="--i:${st.index}">
-									<a href="${path}/inquiry/view?inquiryId=${dto.seq}">
-										<span class="num">${dto.seq}</span>
+									<a href="${path}/inquiry/view?inquiryId=${dto.inquiryId}">
+										<span class="num">${dto.inquiryId}</span>
 										<div class="main">
 											<div class="title"><c:out value="${dto.title}" /></div>
-											<div class="meta"><c:out value="${dto.writer}" /> · ${dto.regdate}</div>
+											<div class="meta"><c:out value="${dto.nickname}" /> · ${dto.createdAt}</div>
 										</div>
 										<div class="side">
 											<span class="badge ${dto.open ? '' : 'warning'}">${dto.open ? '공개' : '비공개'}</span>
-											<span class="badge ${empty dto.answer ? '' : 'success'}">${empty dto.answer ? '답변 대기' : '답변 완료'}</span>
+											<span class="badge ${dto.answered ? 'success' : ''}">${dto.answered ? '답변 완료' : '답변 대기'}</span>
 										</div>
 									</a>
 								</li>
@@ -65,13 +65,13 @@
 							<c:otherwise>
 								<li style="--i:${st.index}">
 									<div class="locked">
-										<span class="num">${dto.seq}</span>
+										<span class="num">${dto.inquiryId}</span>
 										<div class="main">
 											<div class="title">비공개 건의예요</div>
-											<div class="meta">${dto.regdate}</div>
+											<div class="meta">${dto.createdAt}</div>
 										</div>
 										<div class="side">
-											<span class="badge ${empty dto.answer ? '' : 'success'}">${empty dto.answer ? '답변 대기' : '답변 완료'}</span>
+											<span class="badge ${dto.answered ? 'success' : ''}">${dto.answered ? '답변 완료' : '답변 대기'}</span>
 										</div>
 									</div>
 								</li>
