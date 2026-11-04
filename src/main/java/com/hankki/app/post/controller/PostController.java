@@ -27,6 +27,8 @@ import lombok.RequiredArgsConstructor;
 public class PostController {
 
 	private static final String VIEWED_POSTS = "viewedPosts";	// 같은 세션에서 조회 수를 한 번만 올리기 위한 세션 키
+	private static final String FROM_MYPAGE = "mypage";			// 내 활동에서 보낸 요청이라는 표시
+	private static final String ACTIVITY_COMMENT = "redirect:/member/mypage?tab=activity&act=comment";	// 내 활동의 댓글 목록으로 돌아간다
 
 	private final UserPostService userPostService;
 
@@ -121,11 +123,17 @@ public class PostController {
 	}
 
 	@PostMapping("/delete")
-	public String delete(@RequestParam Long postId, @RequestParam(defaultValue = "question") String type, HttpSession session, RedirectAttributes redirect) {
+	public String delete(@RequestParam Long postId, @RequestParam(defaultValue = "question") String type, @RequestParam(defaultValue = "") String back,
+							HttpSession session, RedirectAttributes redirect) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
 		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
 
-		if (!userPostService.deletePost(memberId, postId)) return backToList("삭제할 수 없는 글이에요.", redirect);
+		boolean deleted = userPostService.deletePost(memberId, postId);
+		if (FROM_MYPAGE.equals(back)) {	// 내 활동에서 지웠으면 내 활동으로 돌아간다
+			redirect.addFlashAttribute("flash", deleted ? "글을 삭제했어요." : "삭제할 수 없는 글이에요.");
+			return "redirect:/member/mypage?tab=activity&act=post";
+		}
+		if (!deleted) return backToList("삭제할 수 없는 글이에요.", redirect);
 
 		redirect.addAttribute("type", "share".equals(type) ? "share" : "question");
 		redirect.addFlashAttribute("flash", "글을 삭제했어요.");
@@ -148,7 +156,7 @@ public class PostController {
 	}
 
 	@PostMapping("/comment/edit")
-	public String editComment(@RequestParam Long postId, @RequestParam Long commentId, @RequestParam(defaultValue = "") String content,
+	public String editComment(@RequestParam Long postId, @RequestParam Long commentId, @RequestParam(defaultValue = "") String content, @RequestParam(defaultValue = "") String back,
 								HttpSession session, RedirectAttributes redirect) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
 		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
@@ -159,17 +167,18 @@ public class PostController {
 		} catch (IllegalArgumentException e) {
 			redirect.addFlashAttribute("flash", e.getMessage());
 		}
-		return backToComments(postId, redirect);
+		return FROM_MYPAGE.equals(back) ? ACTIVITY_COMMENT : backToComments(postId, redirect);
 	}
 
 	@PostMapping("/comment/delete")
-	public String deleteComment(@RequestParam Long postId, @RequestParam Long commentId, HttpSession session, RedirectAttributes redirect) {
+	public String deleteComment(@RequestParam Long postId, @RequestParam Long commentId, @RequestParam(defaultValue = "") String back,
+								HttpSession session, RedirectAttributes redirect) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
 		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
 
 		boolean deleted = userPostService.deleteComment(memberId, postId, commentId);
 		redirect.addFlashAttribute("flash", deleted ? "댓글을 삭제했어요." : "삭제할 수 없는 댓글이에요.");
-		return backToComments(postId, redirect);
+		return FROM_MYPAGE.equals(back) ? ACTIVITY_COMMENT : backToComments(postId, redirect);
 	}
 
 	private String loginFirst(Long postId, String backPath, RedirectAttributes redirect) {	// 로그인한 뒤 돌아올 주소를 함께 넘긴다

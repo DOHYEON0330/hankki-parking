@@ -1,22 +1,19 @@
 /* ==========================================================
-   한끼주차 - 마이페이지 (내 정보 저장, 회원탈퇴, 활동 건수, 포인트, 업체 신청은 DB 값. 내 활동의 목록과 수정은 아직 시연)
+   한끼주차 - 마이페이지 (내 정보, 회원탈퇴, 내 활동, 포인트, 업체 신청은 DB 값)
    순서도 기준: 내 정보 · 내 활동 · 내 포인트 · 업체 신청 · 회원탈퇴 · 로그아웃
    ========================================================== */
 
 const NOW = new Date();
 const TODAY = `${NOW.getFullYear()}-${String(NOW.getMonth() + 1).padStart(2, '0')}-${String(NOW.getDate()).padStart(2, '0')}`;
 
-// 내 리뷰 (hidden: 관리자가 숨긴 리뷰는 수정 · 삭제 불가, F-29-02)
-const REVIEWS = [];
-
-// 게시글 · 댓글 · 건의의 seq는 BoardController, SuggestionController의 시연 데이터와 같은 번호
-const POSTS = [];
-
-const COMMENTS = [];
-
-const SUGGESTS = [];
+// 내 활동 목록 (서버에서 읽는다. hidden: 관리자가 숨긴 자료는 수정, 삭제 불가, F-29-02)
+let REVIEWS = [];
+let POSTS = [];
+let COMMENTS = [];
+let SUGGESTS = [];
 
 const PATH = document.body.dataset.path || '';
+const BLOCKED = document.body.dataset.blocked === 'true';	// 차단 회원은 건의만 고칠 수 있다
 
 // 포인트 거래 (최신순, 시연 데이터). 현재 잔액만 실제 값이고, 거래별 잔액은 거꾸로 계산
 const POINT_NOW = Number(document.body.dataset.point || 0);
@@ -96,22 +93,21 @@ function renderActivity() {
 	const list = lists[state.act];
 	const empty = { review: '쓴 리뷰가 없어요.', post: '쓴 게시글이 없어요.', comment: '쓴 댓글이 없어요.', suggest: '쓴 건의가 없어요.' };
 	if (!list.length) {
-		const count = state.counts ? state.counts[state.act] : 0;
-		$('#actList').innerHTML = `<li class="empty">${count ? `${count}건이 있어요. 목록은 해당 기능을 연결할 때 보여 드려요.` : empty[state.act]}</li>`;
+		$('#actList').innerHTML = `<li class="empty">${empty[state.act]}</li>`;
 	} else if (state.act === 'review') {
 		$('#actList').innerHTML = REVIEWS.map(r => {
 			const next = addDays(r.date, 30);
 			const tip = next > TODAY ? `<p class="tip">이 식당에는 ${dot(next)}부터 새 리뷰를 쓸 수 있어요.</p>` : '';
 			return `
 			<li class="${r.hidden ? 'is-hidden' : ''}">
-				<div class="thumb food">${r.emoji}</div>
+				<div class="thumb food">${esc(r.place.charAt(0))}</div>
 				<div class="body">
-					<div class="top">${esc(r.place)} <span class="badge food">${esc(r.cat)}</span>${r.hidden ? '<span class="badge danger">숨김 처리됨</span>' : ''}</div>
+					<div class="top">${esc(r.place)}${r.cat ? ` <span class="badge food">${esc(r.cat)}</span>` : ''}${r.hidden ? '<span class="badge danger">숨김 처리됨</span>' : ''}</div>
 					<div class="meta">${stars(r.star)} · ${dot(r.date)} 작성${r.edited ? ` · ${dot(r.edited)} 수정` : ''}</div>
 					<p class="text">${esc(r.text)}</p>
 					${r.hidden ? '<p class="hidden-note">운영 정책에 따라 숨겨진 리뷰예요. 다른 사람에게 보이지 않고 수정할 수 없어요.</p>' : tip}
 				</div>
-				${r.hidden ? '' : `<div class="acts">
+				${r.hidden || BLOCKED ? '' : `<div class="acts">
 					<button type="button" class="btn line sm" data-edit-review="${r.id}">수정</button>
 					<button type="button" class="btn line sm" data-del="review" data-id="${r.id}">삭제</button>
 				</div>`}
@@ -119,28 +115,30 @@ function renderActivity() {
 		}).join('');
 	} else if (state.act === 'post') {
 		$('#actList').innerHTML = POSTS.map(p => `
-			<li>
+			<li class="${p.hidden ? 'is-hidden' : ''}">
 				<div class="body">
-					<div class="top"><span class="badge info">${esc(p.board)}</span> <a href="${PATH}/post/view?postId=${p.id}">${esc(p.title)}</a></div>
-					<div class="meta">${dot(p.date)} 작성 · 댓글 ${p.comments}개</div>
+					<div class="top"><span class="badge info">${esc(p.board)}</span> ${p.hidden ? `${esc(p.title)} <span class="badge danger">숨김 처리됨</span>` : `<a href="${PATH}/post/view?postId=${p.id}">${esc(p.title)}</a>`}</div>
+					<div class="meta">${dot(p.date)} 작성${p.edited ? ` · ${dot(p.edited)} 수정` : ''} · 댓글 ${p.comments}개</div>
+					${p.hidden ? '<p class="hidden-note">운영 정책에 따라 숨겨진 글이에요. 다른 사람에게 보이지 않고 수정할 수 없어요.</p>' : ''}
 				</div>
-				<div class="acts">
+				${p.hidden || BLOCKED ? '' : `<div class="acts">
 					<a href="${PATH}/post/edit?postId=${p.id}" class="btn line sm">수정</a>
 					<button type="button" class="btn line sm" data-del="post" data-id="${p.id}">삭제</button>
-				</div>
+				</div>`}
 			</li>`).join('');
 	} else if (state.act === 'comment') {
 		$('#actList').innerHTML = COMMENTS.map(c => `
-			<li>
+			<li class="${c.hidden ? 'is-hidden' : ''}">
 				<div class="body">
-					<div class="meta">원글 · <a href="${PATH}/post/view?postId=${c.postSeq}#comments">${esc(c.post)}</a></div>
+					<div class="meta">원글 · <a href="${PATH}/post/view?postId=${c.postSeq}#comments">${esc(c.post)}</a>${c.hidden ? ' <span class="badge danger">숨김 처리됨</span>' : ''}</div>
 					<p class="text">${esc(c.text)}</p>
-					<div class="meta">${dot(c.date)} 작성</div>
+					<div class="meta">${dot(c.date)} 작성${c.edited ? ` · ${dot(c.edited)} 수정` : ''}</div>
+					${c.hidden ? '<p class="hidden-note">운영 정책에 따라 숨겨진 댓글이에요. 다른 사람에게 보이지 않고 수정할 수 없어요.</p>' : ''}
 				</div>
-				<div class="acts">
+				${c.hidden || BLOCKED ? '' : `<div class="acts">
 					<button type="button" class="btn line sm" data-edit-comment="${c.id}">수정</button>
 					<button type="button" class="btn line sm" data-del="comment" data-id="${c.id}">삭제</button>
-				</div>
+				</div>`}
 			</li>`).join('');
 	} else {
 		$('#actList').innerHTML = SUGGESTS.map(s => `
@@ -150,7 +148,7 @@ function renderActivity() {
 						<span class="badge ${s.open ? '' : 'warning'}">${s.open ? '공개' : '비공개'}</span>
 						<span class="badge ${s.answer ? 'success' : ''}">${s.answer ? '답변 완료' : '답변 대기'}</span>
 					</div>
-					<div class="meta">${dot(s.date)} 작성</div>
+					<div class="meta">${dot(s.date)} 작성${s.edited ? ` · ${dot(s.edited)} 수정` : ''}</div>
 					${s.answer ? `<div class="answer"><b>관리자 답변</b>${esc(s.answer)}</div>` : ''}
 				</div>
 				<div class="acts">
@@ -247,6 +245,22 @@ function confirmBox(title, msg, okText, onOk) {
 	openModal('confirmModal');
 }
 
+// 값을 숨은 폼에 담아 서버로 보낸다. 처리가 끝나면 서버가 내 활동으로 돌려보낸다
+function sendForm(action, fields) {
+	const form = document.createElement('form');
+	form.method = 'post';
+	form.action = PATH + action;
+	Object.keys(fields).forEach(name => {
+		const input = document.createElement('input');
+		input.type = 'hidden';
+		input.name = name;
+		input.value = fields[name];
+		form.appendChild(input);
+	});
+	document.body.appendChild(form);
+	form.submit();
+}
+
 let toastTimer;
 function toast(msg) {
 	$('#toast').textContent = msg;
@@ -270,7 +284,7 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-pick]'))) { state.pick = el.dataset.pick; return renderApply(); }
 
 	if ((el = t.closest('[data-edit-review]'))) {
-		const r = REVIEWS.find(x => x.id === el.dataset.editReview);
+		const r = REVIEWS.find(x => String(x.id) === el.dataset.editReview);
 		state.editId = r.id;
 		state.star = r.star;
 		renderStars();
@@ -282,6 +296,7 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-edit-comment]'))) {
 		const c = COMMENTS.find(x => String(x.id) === el.dataset.editComment);
 		state.editId = c.id;
+		state.editPost = c.postSeq;
 		$('#commentText').value = c.text;
 		return openModal('commentModal');
 	}
@@ -290,14 +305,12 @@ document.addEventListener('click', (e) => {
 		const id = el.dataset.id;
 		// [이름, 을/를, 은/는]
 		const NAME = { review: ['리뷰', '를', '는'], post: ['게시글', '을', '은'], comment: ['댓글', '을', '은'] };
-		const LIST = { review: REVIEWS, post: POSTS, comment: COMMENTS };
 		const [name, obj, topic] = NAME[kind];
 		return confirmBox(`${name}${obj} 삭제할까요?`, `삭제한 ${name}${topic} 다른 화면에서도 보이지 않아요.`, '삭제', () => {
-			const list = LIST[kind];
-			const at = list.findIndex(x => String(x.id) === id);
-			if (at > -1) list.splice(at, 1);
-			renderActivity();
-			toast(`${name}${obj} 삭제했어요. (시안)`);
+			if (kind === 'review') return sendForm('/member/mypage/review/delete', { reviewId: id });
+			if (kind === 'post') return sendForm('/post/delete', { postId: id, back: 'mypage' });
+			const c = COMMENTS.find(x => String(x.id) === id);
+			sendForm('/post/comment/delete', { postId: c.postSeq, commentId: id, back: 'mypage' });
 		});
 	}
 	if (t.closest('#confirmOk')) {
@@ -353,21 +366,14 @@ $('#reviewForm').addEventListener('submit', (e) => {
 	const text = $('#reviewText').value.trim();
 	if (!state.star) return alert('별점을 1~5점 중에서 골라 주세요.');
 	if (!text) return alert('내용을 입력해 주세요.');
-	const r = REVIEWS.find(x => x.id === state.editId);
-	Object.assign(r, { star: state.star, text, edited: TODAY });
-	closeModals();
-	renderActivity();
-	toast('리뷰를 수정했어요. (시안)');
+	sendForm('/member/mypage/review/edit', { reviewId: state.editId, score: state.star, content: text });
 });
 
 $('#commentForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#commentText').value.trim();
 	if (!text) return alert('내용을 입력해 주세요.');
-	COMMENTS.find(x => x.id === state.editId).text = text;
-	closeModals();
-	renderActivity();
-	toast('댓글을 수정했어요. (시안)');
+	sendForm('/post/comment/edit', { postId: state.editPost, commentId: state.editId, content: text, back: 'mypage' });
 });
 
 $('#applyForm').addEventListener('submit', (e) => {
@@ -386,6 +392,8 @@ $('#applySearch').addEventListener('input', renderApply);
 $('#applySearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });	// 검색칸의 Enter로 신청되지 않게 한다
 $('#wdAgree').addEventListener('change', (e) => { $('#wdBtn').disabled = !e.target.checked; });
 
+const firstAct = new URLSearchParams(location.search).get('act');
+if (['review', 'post', 'comment', 'suggest'].includes(firstAct)) state.act = firstAct;	// 내 활동에서 고친 뒤 보던 목록으로 돌아온다
 renderActivity();
 renderPoint();
 renderApply();
@@ -397,6 +405,23 @@ function applyMyPage(data) {
 		review: data.activity.reviewCount, post: data.activity.postCount,
 		comment: data.activity.commentCount, suggest: data.activity.inquiryCount
 	};
+	const ymdOf = (d) => (d ? d.replace(/\./g, '-') : '');
+	REVIEWS = data.reviews.map(r => ({
+		id: r.reviewId, place: r.facilityName, cat: r.foodType, star: r.score, text: r.content, hidden: r.hidden,
+		date: ymdOf(r.createdAt), edited: ymdOf(r.updatedAt)
+	}));
+	POSTS = data.posts.map(p => ({
+		id: p.postId, board: p.postType === 'SHARE' ? '공유' : '질문', title: p.title, comments: p.commentCount, hidden: p.hidden,
+		date: ymdOf(p.createdAt), edited: ymdOf(p.updatedAt)
+	}));
+	COMMENTS = data.comments.map(c => ({
+		id: c.commentId, postSeq: c.postId, post: c.postTitle, text: c.content, hidden: c.hidden,
+		date: ymdOf(c.createdAt), edited: ymdOf(c.updatedAt)
+	}));
+	SUGGESTS = data.inquiries.map(s => ({
+		id: s.inquiryId, title: s.title, open: s.open, answer: s.answer,
+		date: ymdOf(s.createdAt), edited: ymdOf(s.updatedAt)
+	}));
 	state.pointSummary = data.pointSummary;
 	POINTS = data.pointTransactions.map(t => ({
 		at: t.processedAt.replace(/\./g, '-'),

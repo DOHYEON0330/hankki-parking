@@ -5,6 +5,10 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.hankki.app.member.model.MemberActivityCommentDto;
+import com.hankki.app.member.model.MemberActivityInquiryDto;
+import com.hankki.app.member.model.MemberActivityPostDto;
+import com.hankki.app.member.model.MemberActivityReviewDto;
 import com.hankki.app.member.model.MemberActivitySummaryDto;
 import com.hankki.app.member.model.MemberApplyPlaceDto;
 import com.hankki.app.member.model.MemberBusinessApplicationDto;
@@ -22,5 +26,13 @@ public interface MyPageMapper {
 	Long nextApplicationId();													// 새 업체 신청 번호
 	int insertBusinessApplication(@Param("applicationId") Long applicationId, @Param("memberId") Long memberId,
 									@Param("facilityId") Long facilityId, @Param("proofNote") String proofNote);	// 신청할 수 없으면 0을 돌려준다
+
+	List<MemberActivityReviewDto> findMyReviews(Long memberId);					// 내가 쓴 리뷰 (관리자가 숨긴 리뷰 포함)
+	List<MemberActivityPostDto> findMyPosts(Long memberId);						// 내가 쓴 게시글 (관리자가 숨긴 글 포함)
+	List<MemberActivityCommentDto> findMyComments(Long memberId);				// 내가 쓴 댓글 (볼 수 있는 글의 댓글만)
+	List<MemberActivityInquiryDto> findMyInquiries(Long memberId);				// 내가 쓴 건의와 최신 답변
+	int updateMyReview(@Param("memberId") Long memberId, @Param("reviewId") Long reviewId,
+						@Param("score") int score, @Param("content") String content);	// 본인 리뷰가 아니거나 숨긴 리뷰, 차단, 탈퇴 회원이면 0을 돌려준다
+	int deleteMyReview(@Param("memberId") Long memberId, @Param("reviewId") Long reviewId);	// 본인 리뷰가 아니거나 숨긴 리뷰, 차단, 탈퇴 회원이면 0을 돌려준다
 
 }

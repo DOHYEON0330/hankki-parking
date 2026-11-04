@@ -135,7 +135,24 @@ public class MemberService {
 		page.setPointTransactions(myPageMapper.findPointTransactions(memberId));
 		page.setApplications(myPageMapper.findBusinessApplications(memberId));
 		page.setPlaces(myPageMapper.findApplyPlaces());
+		page.setReviews(myPageMapper.findMyReviews(memberId));
+		page.setPosts(myPageMapper.findMyPosts(memberId));
+		page.setComments(myPageMapper.findMyComments(memberId));
+		page.setInquiries(myPageMapper.findMyInquiries(memberId));
 		return page;
+	}
+
+	public boolean updateReview(Long memberId, Long reviewId, Integer score, String content) {	// 고치지 못했으면 false를 돌려준다 (F-25-03)
+		String text = trim(content);
+		if (score == null || score < 1 || score > 5) throw new IllegalArgumentException("별점을 1~5점 중에서 골라 주세요.");
+		if (text.isEmpty()) throw new IllegalArgumentException("리뷰 내용을 입력해 주세요.");
+		if (text.length() > 1000) throw new IllegalArgumentException("리뷰는 1,000자까지 쓸 수 있어요.");
+
+		return myPageMapper.updateMyReview(memberId, reviewId, score, text) == 1;
+	}
+
+	public boolean deleteReview(Long memberId, Long reviewId) {	// 지우지 못했으면 false를 돌려준다 (F-25-04)
+		return myPageMapper.deleteMyReview(memberId, reviewId) == 1;
 	}
 
 	public boolean applyBusiness(Long memberId, Long facilityId, String proofNote) {	// 업체 신청을 저장한다. 신청할 수 없으면 false를 돌려준다 (F-03-01)
