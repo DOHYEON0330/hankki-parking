@@ -31,14 +31,30 @@
 			TO_CHAR(p.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt
 	</sql>
 
-	<select id="findVisiblePosts" resultType="com.hankki.app.post.model.UserPostDto">
-		<include refid="postColumns" />
+	<select id="countVisiblePosts" resultType="long">
+		SELECT COUNT(*)
 		FROM tblPost p
-		LEFT JOIN tblMember m ON m.member_id = p.member_id
 		WHERE p.post_type = #{postType}
 			AND p.hidden_flag = 'N'
 			AND p.usable_flag = 'Y'
-		ORDER BY p.created_at DESC, p.post_id DESC
+	</select>
+
+	<select id="findVisiblePosts" resultType="com.hankki.app.post.model.UserPostDto">
+		SELECT *
+		FROM (
+			SELECT listed.*, ROWNUM AS row_no
+			FROM (
+				<include refid="postColumns" />
+				FROM tblPost p
+				LEFT JOIN tblMember m ON m.member_id = p.member_id
+				WHERE p.post_type = #{postType}
+					AND p.hidden_flag = 'N'
+					AND p.usable_flag = 'Y'
+				ORDER BY p.created_at DESC, p.post_id DESC
+			) listed
+			WHERE ROWNUM &lt;= #{endRow}
+		)
+		WHERE row_no &gt;= #{startRow}
 	</select>
 
 	<select id="findVisiblePost" resultType="com.hankki.app.post.model.UserPostDto">
