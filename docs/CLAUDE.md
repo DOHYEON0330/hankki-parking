@@ -1,6 +1,6 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-04 최신 기준: [합의된 인증·포인트 Oracle 검증](admin-auth-point-verification.md)을 먼저 읽는다. 테스트118개와 Oracle Mapper rollback 쓰기12건 PASS다. 실제 로그인/공통 로그아웃·Oracle 서비스 전체 흐름은 대기다. 아래 날짜별 이전 검증 수치는 이력으로 구분한다.
+2026-11-04 최신 기준은 [시퀀스 연결](admin-sequence-integration.md), 구현 b405949다. SEQUENCE 모드로 공지/답변/포인트 거래의 기존 시퀀스를 사용한다. Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·실제 번호 각1개 발급 PASS다. 실제 로그인/로그아웃·미확정 업무 정책은 대기이며 아래118개 등은 이전 단계 이력이다.
 
 2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
 
@@ -17,7 +17,7 @@
 - 로컬 수정은 보존한다. `git fetch origin` 후 원격 변경을 검토하고, 로컬 변경이 정리된 상태에서만 최신 원격을 반영한다.
 - 관리자 Controller/Service/Mapper/JSP와 기존 URL을 유지한다. 다른 담당자 기능·공통 설정은 필요한 근거와 영향 검증 없이 변경하지 않는다.
 - PC UI 최우선 원본은 `C:/요구사항_spring/hankki-all.html`이다. 원본을 수정/삭제하지 않고, iframe·가상 계정·고정 데모 데이터를 운영 코드에 넣지 않는다. 모바일 전용 기능은 우선순위에서 제외한다.
-- 합의된 인증 계약은 memberId(Java Long)와 서비스 관리자 role_id=4다. auth는 화면 표시용이며 권한 근거로 사용하지 않는다. 실제 로그인 구현·seed_staff의 BCrypt/역할4 반영·공통 로그아웃은 대기다. 건의/거래 코드·번호/답변 정책은 미확정 차단을 유지한다. 세션·권한의 하드코딩 기본값/가상 관리자를 추가하지 않는다.
+- 합의된 인증 계약은 memberId(Java Long)와 서비스 관리자 role_id=4다. auth는 화면 표시용이며 권한 근거로 사용하지 않는다. seed_staff 역할4는 반영됐고 실제 로그인 구현·BCrypt·공통 로그아웃은 대기다. 건의/거래 코드·번호/답변 정책은 미확정 차단을 유지한다. 세션·권한의 하드코딩 기본값/가상 관리자를 추가하지 않는다.
 - DB 비밀번호·토큰은 출력/커밋하지 않는다. 실행은 HANKKI_DB_* 환경변수를 사용한다. 사용자 승인으로 공유 DB의 test_admin_ 전용 임시 데이터를 사용한 쓰기 검증이 가능하다. 검증 범위·정리를 기록하고 기존 임시 계정은 보존한다. seq_member/seq_auth·login_id/tblAuth.member_id UNIQUE·임시 계정 암호/역할 변경은 회원/로그인 담당자가 실행하므로 중복 실행하지 않는다.
 - 빌드는 `mvnw -Padmin-validation package`를 사용한다. 팀 dev가 추적하는 target 산출물은 업로드하지 않는다. 테스트 fixture/H2/JUnit은 운영 WAR에 포함하지 않는다.
 - 변경에 맞는 테스트·JSP/SQL/실행 검증을 하고 PASS/FAIL/BLOCKED를 구분해 인수인계 문서를 갱신한 후 개인 브랜치 Commit/Push와 Draft PR 설명을 갱신한다.
@@ -48,3 +48,5 @@
 ## 현재 관리자 계정 메뉴
 
 최신664a712의 계정 팝업은 관리자 표시·로그아웃만 유지한다. 사용자 요청으로 내 정보/내 활동/내 포인트/업체 신청/회원탈퇴는 제거했으며 관리자 연동 대기 항목으로 재추가하지 않는다. 앞선92463da/37638f8 기록의 회원5항목은 이전 UI 이력이다. 로그아웃만 공통 계약 확정 전disabled/동작미연결이다. 113개/JSP38/HTTP89·Chrome6메뉴를 다시 검증했다. SQL미변경으로 Oracle은 이번미재실행이고 직전37638f8의88SELECT/24PARSE PASS와 구분한다. 상세는 docs/admin-logout-integration.md와 검증JSON을 읽는다. 미확정 계약 차단·Open/Draft·dev병합보류를 유지한다.
+
+시퀀스 이름은 seq_service_notice/seq_suggestion_reply/seq_point_transaction으로 합의 완료이며 코드와 DB에서 확인했다. ADMIN_NOTICE_ID_MODE/ADMIN_REPLY_ID_MODE/ADMIN_POINT_TRANSACTION_ID_MODE=SEQUENCE를 명시적으로 설정한다. 기본값/임의 번호 fallback은 추가하지 않는다. 실제 번호 검증으로각1개가 소비됐고 rollback으로 되돌리지 않는다. 시퀀스 생성·초기화/제약조건 변경은 담당자에게 맡긴다. 답변 정책·취소 코드가 미확정이면 번호가 준비돼도 해당 변경 기능은 차단한다.

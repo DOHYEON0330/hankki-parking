@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 검증 소스는 **6803041fee3221a19450e7666260dc207cf53639**, 실제 서비스 소스는 **664a712** 그대로다. 최신 [합의된 인증 계약·포인트 검증](../admin-auth-point-verification.md)을 먼저 읽는다. **memberId(Long)·관리자 role_id=4는 합의 완료**이며 실제 로그인·seed_staff 수정·공통 로그아웃 연동은 대기다. 신규 회귀5개를 포함한 Maven118개와 실제 Oracle Mapper/JDBC rollback 쓰기12건이 PASS다. 정책 저장·NUMBER(19)·취소 후-700P·중복 UNIQUE·rollback·검증행0을 확인했다. commit/DDL/시퀀스 소비/권한 수정은 없었다. H2/MockMvc·Mapper 검사와 실제 로그인/Spring 서비스의 Oracle 전체 흐름은 구분한다. JSP38/HTTP89/Chrome6메뉴는664a712, Oracle 조회88/구문24는37638f8의 이전 검증이다. 관리자 팝업은 관리자 표시·비활성 로그아웃만 유지한다. 미확정 업무 코드·번호 생성과 실제 로그인/로그아웃·Oracle commit/다중 세션 경합은 미완료다.
+현재 구현·검증 기준은 **b40594945390eeaef1880272f02ef8b9ff6d1d40**이며 최신 [시퀀스 연결/설정/검증](../admin-sequence-integration.md)을 먼저 읽는다. 공지 seq_service_notice·답변 seq_suggestion_reply·포인트 seq_point_transaction을 정적 Mapper NEXTVAL과 공통 생성기로 연결했다. SEQUENCE 모드를 명시할 때만 사용한다. memberId(Long)·관리자 역할4는 합의 완료이고 seed_staff 역할4도 반영됐다. BCrypt/실제 로그인·공통 로그아웃은 대기다. Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·기존 시퀀스에서 양수/미사용 번호 각1개 발급 PASS다. 검증 번호3개는 소비됐으며 DDL·제약/계정 변경은 없었다. 실제 Oracle 서비스 전체 흐름·commit/동시 경합은 미검증이다. 미확정 업무 정책 차단과 관리자 표시/비활성 로그아웃만 있는 계정 팝업을 유지한다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -37,7 +37,7 @@
 
 단일 Spring MVC DispatcherServlet, 기존 JSP resolver와 /resources, 패키지 계층을 유지한다. 관리자 URL은 /admin/dashboard, /admin/notices, /admin/community, /admin/suggestions, /admin/reviews, /admin/reviews/requests다. 조회/검색/필터/페이지/상세, 공지 CRUD/공개 상태, 게시글·댓글 숨김/복구, 건의 공식 답변 코드, 실제 대시보드 집계와 7일 가입 차트가 있다. 리뷰 처리 API/SQL과 동적 공개 평점 조회는 구현했으나 실제 코드·공개 소비자 계약 미확정으로 변경 실행은 차단한다. 미확정 집계는 연동 대기다.
 
-인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. 합의된 설정은 ADMIN_SESSION_MEMBER_ID_ATTRIBUTE=memberId(Java Long), ADMIN_SERVICE_ROLE_ID=4다. 실제 로그인/임시 관리자 수정 완료 후 환경변수로 연결하며 기본값·수동 세션을 추가하지 않는다. ADMIN_SUGGESTION_TYPE는 여전히 미확정이다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 운영 기본값이 아니다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
+인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. 합의된 설정은 ADMIN_SESSION_MEMBER_ID_ATTRIBUTE=memberId(Java Long), ADMIN_SERVICE_ROLE_ID=4다. 실제 로그인/임시 관리자 수정 완료 후 환경변수로 연결하며 기본값·수동 세션을 추가하지 않는다. ADMIN_SUGGESTION_TYPE는 여전히 미확정이다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. 번호 생성은 합의된 기존 시퀀스를 쓰는 SEQUENCE 모드를 지원하며 기본값은 없다. RANDOM_LONG은 이전 선택/테스트 호환용이고 SINGLE_ACTIVE 답변 정책은 여전히 팀 확정 전 차단한다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
 
 공통 설정 변경의 기존 범위, 변수별 계약 및 동시성 설명은 ../admin-integration.md를 읽는다. 다른 담당자의 로그인·보안 골격·CSS를 바꾸지 않는다. 서버 권한/CSRF 검사를 우회해서 화면을 열지 않는다.
 
@@ -424,3 +424,11 @@ git status --short --branch
 - 실제 Controller/Service/Mapper·격리 H2/MockMvc의 신규5개 회귀: Long+role4 정책조회/CSRF저장·서버actor, 잘못된타입/auth표시값 거부, 역할2/3/과거테스트역할 거부, 역할회수 후 열린폼403·무변경, 환경변수없음503. 전체 Maven118/실패·오류·skip0 PASS.
 - 사용자 승인된 공유 Oracle에서 기존 PointMapper로 실제 INSERT/UPDATE12검증 PASS. 정책수정/audit/종류·기간보존, 19자리금액·음수정책제약, 잔액/원장, 전액취소-700P/원거래·audit보존, 원거래/request_key UNIQUE, 기대잔액불일치UPDATE0, 실제DML후rollback, 타연결미노출·최종검증행0을 확인했다. --rollback-only 미지정은접속전종료2. 전용test_admin_ 행은비활성/차단회원이며권한행은생성하지않았다.
 - commit·DDL·시퀀스소비·기존임시계정수정 없음. 회원/로그인 담당자의 시퀀스·UNIQUE·임시계정변경과 중복 실행하지 않는다. 실제로그인/공통로그아웃·Oracle서비스전체흐름 BLOCKED, Oraclecommit/다중세션경합·CI/다른PC NOT TESTED. 기존JSP38/HTTP89/Oracle조회112는이력이다. [재현/계약/증거](../admin-auth-point-verification.md).
+
+## 2026-11-04 — 합의된 관리자 시퀀스3개 연결 완료
+
+- 구현 `b40594945390eeaef1880272f02ef8b9ff6d1d40`. seq_service_notice/seq_suggestion_reply/seq_point_transaction을 각 Mapper의 정적 NEXTVAL과 공통 SequenceNoticeIdGenerator로 연결했다. 환경변수 모드 SEQUENCE를 명시하며 실패 시 임의 번호로 대체하지 않는다. 기본 인증/번호 설정·DDL·제약/계정 변경은 없다.
+- 신규8개 H2 서비스 회귀를 추가해 전체126/실패·오류·skip0 PASS. 각기 다른 시퀀스 사용/서버actor, 재전송 추가소비없음, PK충돌재시도, 실패후행/잔액rollback과시퀀스비복구, 미확정답변/취소정책차단을 확인했다. 기존 공지 테스트Stub의 새 Mapper 메서드 누락으로 첫 compile 실패 후 보완했으며 최종 전체 package PASS다.
+- Oracle SELECT88/PARSE27 PASS. NEXTVAL은 읽기 전용 도구에서 PARSE_ONLY로 처리한다. 실제 Oracle에서 포인트1개·공지1개·답변1개의 양수/미사용 번호를 발급해 총3개 소비했다. 테이블 행 생성/commit·시퀀스 생성/초기화·제약 변경은 없다. 별도 포인트 rollback-only12건/최종검증행0도 확인했다.
+- JSP38/HTTP89·헤더68 PASS. 첫 cold-start 요청60초 지연은 준비후재요청200/전체PASS로 확인했다. 최신WAR배포동일/오류로그0·팀7파일/원본HTML/자산Check보존·테스트/이전생성기클래스WAR제외. 이전 생성기 .class만 확인해 제거 후 재포장한 단계는skipTests였고126PASS는 그 전 전체테스트실행결과다.
+- seed_staff 역할4는반영됐으나 BCrypt/실제로그인·공통로그아웃은대기다. 업무코드/답변·공개소비·취소정책의미확정차단·Open/Draft·dev병합보류유지. Oracle실서비스전체흐름/commit·다중세션경합/새PC/CI는미검증. [설정/재현/증거](../admin-sequence-integration.md).

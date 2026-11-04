@@ -1,5 +1,7 @@
 # 공지·건의 답변 번호 생성기 연결 보강
 
+2026-11-04 최신 번호 생성은 [기존 Oracle 시퀀스 연결](admin-sequence-integration.md)이다. 이 문서의 b5c746a 검증은 이전 단계 이력이며 양수 검사/충돌 재시도는 그대로 유지한다.
+
 후속 [세션 만료·비공개 건의 검증](admin-session-lifecycle.md)의 최신 기준은113개/HTTP88이다. 아래103개/HTTP86은 번호생성기 검증 시점 이력이다.
 
 2026-11-03 (Asia/Seoul). 시작 head `9f8a9b24fb0a25598ded9cb81484a0b864e1f56e`, 애플리케이션 `b5c746a505f7234312aadd69648c148192610f2c`. 문서 포함 최종 head는 PR #1/원격 개인 브랜치에서 확인한다. 기존 6개 메뉴 검토는 [전체 리뷰](admin-six-menu-review.md), 실행·다른 PC 설정은 [인수인계](handoff/admin-handoff.md)를 따른다.

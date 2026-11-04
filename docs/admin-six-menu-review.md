@@ -1,5 +1,7 @@
 # 서비스 관리자 6개 메뉴 자체 리뷰·회귀 검증
 
+최신 번호 생성 연결은 [시퀀스 검증](admin-sequence-integration.md)을 따른다. b405949에서 전체126개/JSP38/HTTP89·Oracle SELECT88/PARSE27을 통과했다. 아래 날짜별 이전 전체 메뉴 검증 수치는 이력이다.
+
 2026-11-04 갱신: 세션 memberId(Long)·관리자 역할4는 합의 완료다. 신규 회귀5개와 Oracle Mapper 쓰기12건은 [최신 계약·검증](admin-auth-point-verification.md)을 따른다. 이 문서의 전체 메뉴95개 시점 실행 수치는 이전 이력이다.
 
 후속 번호 생성기 보강과 최신103개 테스트는 [연결 검증](admin-generated-id-safety.md)을 따른다. 아래95개/6a1c6c5 결과는 전체메뉴 검토 시점의 이력이다.
@@ -37,7 +39,7 @@
 | ADMIN_SESSION_MEMBER_ID_ATTRIBUTE | memberId(Java Long)로 합의 완료. 실제 로그인 구현/세션 발급은 대기다. 환경변수 미설정503·다른 타입401을 유지한다. auth는 화면용이고 권한 근거가 아니다. |
 | ADMIN_SERVICE_ROLE_ID | 서비스 관리자4로 합의 완료. seed_staff 수정/실제 로그인은 대기다. 미설정503, 다른 역할/회수·사용중지·차단·탈퇴403을 유지한다. |
 | ADMIN_SUGGESTION_TYPE | 실제 건의 inquiry_type. 없으면 건의 조회/쓰기 모두 차단한다. 문의 전체를 임의로 노출하지 않는다. |
-| ADMIN_NOTICE_ID_MODE / ADMIN_REPLY_ID_MODE / ADMIN_POINT_TRANSACTION_ID_MODE | 공지/답변/포인트 거래 번호 생성 방식. RANDOM_LONG은 명시적 선택안이고 기본값이 아니다. 팀 생성기와 충돌/재시도 계약도 확인한다. |
+| ADMIN_NOTICE_ID_MODE / ADMIN_REPLY_ID_MODE / ADMIN_POINT_TRANSACTION_ID_MODE | SEQUENCE로 합의된 seq_service_notice/seq_suggestion_reply/seq_point_transaction을 사용한다. 생성기 연결/실제 번호 발급 검증 완료. 기본값/DDL 변경은 없고 각 업무 정책/권한은 별도 차단한다. |
 | ADMIN_SUGGESTION_REPLY_MODE | SINGLE_ACTIVE 선택 여부와 공식 답변 추가·수정·삭제 정책. 번호 준비와 함께 확인 후 등록을 허용한다. |
 | ADMIN_REVIEW_PUBLIC_READ_MODE | VISIBLE_ONLY_DYNAMIC 선택 전 일반 목록·직접 상세·COUNT/AVG가 usable=Y/hidden=N 조건을 공유하는지 실제 담당자와 확인한다. 미설정이면 리뷰 상태 변경 차단. |
 | ADMIN_REVIEW_REQUEST_TYPES / ADMIN_REVIEW_REQUEST_APPROVED_STATUS / ADMIN_REVIEW_REQUEST_REJECTED_STATUS | 업체 요청 종류와 승인/반려 저장 코드. 실제 DB에서 확인한 PENDING 외 값을 추정하지 않는다. 불완전/충돌 설정이면 처리 차단. |

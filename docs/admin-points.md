@@ -1,6 +1,6 @@
 # 서비스 관리자 포인트 기능
 
-2026-11-04 최신: [합의된 인증·Oracle 포인트 검증](admin-auth-point-verification.md). 현재 서비스 소스는 유지하며 검증 소스6803041에서 Maven118개·실제 Oracle Mapper rollback 쓰기12건을 통과했다. 실제 로그인/Oracle 서비스 전체 흐름·업무 코드/거래 번호는 대기다. 아래 초기 구현/조회 전용 검증 기록은 당시 이력이다.
+2026-11-04 최신: [시퀀스 연결](admin-sequence-integration.md)을 완료했다. seq_point_transaction을 쓰는 SEQUENCE 모드를 명시적으로 선택한다. Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건과 실제 포인트 번호1개 발급 PASS다. 실제 로그인/취소 코드·공통 거래 규칙은 여전히 대기다. 아래 초기 구현 수치는 이력이다.
 
 2026-11-03. 애플리케이션 기준 `bf9842d8e3354387a39a4bdc9797d00d04b3f96b` (취소 수정 fb14ecb + JSP 이동 bf9842d), 개인 브랜치 feature/admin-dohyun / dev 대상 Draft PR #1. 기존 b33be83의 기능을 이어서 수정했다. dev 변경·병합 없음.
 
@@ -46,7 +46,7 @@
 | ADMIN_POINT_REWARD_TRANSACTION_TYPE | 취소 가능한 원지급의 실제 transaction_type |
 | ADMIN_POINT_CANCEL_TRANSACTION_TYPE | 취소 거래의 실제 transaction_type. 원지급 종류와 달라야 함. DML 예시의 CANCEL을 기본값으로 사용하지 않음 |
 | ADMIN_POINT_CANCEL_SOURCE_TYPE | 취소 원인의 실제 source_type. 이 어댑터의 source_id는 원지급 거래 ID임을 팀과 합의 |
-| ADMIN_POINT_TRANSACTION_ID_MODE | RANDOM_LONG은 명시적 제안이며 기본값 아님. 팀 번호 생성기가 있으면 기존 NoticeIdGenerator 인터페이스 어댑터로 교체 |
+| ADMIN_POINT_TRANSACTION_ID_MODE | 합의된 SEQUENCE 모드는 기존 seq_point_transaction.NEXTVAL을 사용한다. 기본값 없음. RANDOM_LONG은 이전 명시적 선택/테스트 호환용이다. 번호만 준비돼도 거래/원인 코드 미확정이면 취소는 차단된다. |
 
 코드는 앞뒤 공백 없는 1~30 UTF-8 바이트의 설정값만 허용한다. 이 값들은 서버 설정이며 요청에서 바인딩하지 않는다. 명시적 모드·모든 코드·번호 생성기가 갖춰져도 실제 관리자 권한과 CSRF/revision 검사를 별도로 통과해야 한다.
 

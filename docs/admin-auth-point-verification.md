@@ -1,6 +1,6 @@
 # 합의된 인증 계약과 로그인 전 포인트 검증
 
-2026-11-04 (Asia/Seoul). 검증 도구·회귀 테스트 기준은 `6803041fee3221a19450e7666260dc207cf53639`, 실제 서비스 소스는 `664a712ffb49d0bb8104c66bfc4aca99b8bda7e0` 그대로다. 개인 브랜치 feature/admin-dohyun / dev 대상 PR #1 Open/Draft / 팀 승인 전 미병합이다.
+2026-11-04 최신 구현·검증은 `b40594945390eeaef1880272f02ef8b9ff6d1d40`와 [시퀀스 연결 문서](admin-sequence-integration.md)를 따른다. 아래6803041/664a712 단계는 초기 검증 이력이며 현재 번호 생성 연결과 Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27을 추가 완료했다. feature/admin-dohyun / PR #1 Open/Draft·dev 미병합이다.
 
 ## 확정된 계약과 준비 상태
 
@@ -10,10 +10,10 @@
 | 화면용 로그인 정보 | 세션 `auth` | 화면 표시용이다. 관리자 권한 판단에는 사용하지 않으며 구조를 추정하지 않는다 |
 | 역할 | 일반회원1은 tblAuth 행 없음, 음식점2, 주차장3, 서비스 관리자4 | AdminAuthorization은 서버 설정과 DB 현재 역할을 검사. 다른 역할/회수·차단·탈퇴는 거부 |
 | 관리자 설정 | `ADMIN_SESSION_MEMBER_ID_ATTRIBUTE=memberId`, `ADMIN_SERVICE_ROLE_ID=4` | 합의 완료. 환경변수 미설정의 기본 차단은 유지하며 코드 기본값/가상 관리자/수동 세션은 추가하지 않음 |
-| 임시 관리자 | seed_staff를 BCrypt/역할4로 변경 예정 | 담당자의 수정·로그인 완료 통보 전 관리자 실사용 시험에 사용하지 않음 |
+| 임시 관리자 | seed_staff 역할4 반영 완료(담당자 통보) | BCrypt/로그인 구현 완료 전 관리자 실사용 시험은 대기 |
 | 공통 로그아웃 | 로그인 담당자가 구현 후 URL·메서드·CSRF·인증 정리/이동 정보 공유 | 계약 상세/구현 대기. 관리자 팝업의 로그아웃은 계속 disabled |
 
-로그인과 seed_staff 변경 완료 후 기존 실행 환경에서 다음 비밀정보 없는 값만 설정하고 실제 로그인으로 확인한다. 이 설정 자체는 로그인이나 권한을 생성하지 않는다. 세션의 auth에 표시되는 역할 대신 DB의 현재 권한을 매 요청 검사한다.
+로그인과 seed_staff 암호화 완료 후 기존 실행 환경에서 다음 비밀정보 없는 값만 설정하고 실제 로그인으로 확인한다. 이 설정 자체는 로그인이나 권한을 생성하지 않는다. 세션의 auth에 표시되는 역할 대신 DB의 현재 권한을 매 요청 검사한다.
 
 ```powershell
 $env:ADMIN_SESSION_MEMBER_ID_ATTRIBUTE = 'memberId'
@@ -23,9 +23,9 @@ $env:ADMIN_SERVICE_ROLE_ID = '4'
 ## DB 변경 담당과 남은 업무 계약
 
 - 회원/로그인 담당자가 seq_member·seq_auth를 각각100001부터 생성하고 login_id·tblAuth.member_id UNIQUE를 추가한다. 실행 직전 최대값 확인과 실행 결과 전달도 해당 담당자 업무다. 이 브랜치에서는 DDL·시퀀스 변경을 중복 실행하지 않는다.
-- 2026-11-04 조회 시 테이블42/시퀀스0/회원4·최대81002/권한3·최대81003이었다. 역할은2가2행·3이1행이고4는 없었다. login_id UNIQUE는 없었고 tblAuth는(member_id,role_id) 복합 UNIQUE만 있었다. 이것은 변경 전 조회 이력이며 담당자의 적용 완료 확인이 아니다.
+- 2026-11-04 초기 조회 시 테이블42/시퀀스0/회원4·최대81002/권한3·최대81003이었다. 역할은2가2행·3이1행이고4는 없었다. login_id UNIQUE는 없었고 tblAuth는(member_id,role_id) 복합 UNIQUE만 있었다. 이것은 변경 전 조회 이력이며 담당자의 적용 완료 확인이 아니다.
 - login_id는 trim 후 소문자, 영문 소문자·숫자·밑줄20자 이내로 가입·저장·중복 확인·로그인에서 통일한다. 기존 임시 계정은 삭제하지 않고 담당자가 암호 해시/역할만 수정한다. 관리자 코드에는 음식점/주차장 역할2·3을 하드코딩하지 않았다.
-- 공지·답변·포인트 거래 시퀀스의 실제 이름/생성 완료는 아직 대기다. RANDOM_LONG은 이전 선택안이며 임의로 활성화하지 않는다. 현재 생성기는 SEQUENCE 문자열만 설정해 사용할 수 없고 실제 어댑터 연결이 필요하다.
+- 공지 seq_service_notice·답변 seq_suggestion_reply·포인트 거래 seq_point_transaction은 합의/DB 확인 완료이며 실제 SEQUENCE 생성기 연결도 완료했다. 각 ADMIN_*_ID_MODE=SEQUENCE를 명시한다. 시퀀스 생성/초기화/재생성은 실행하지 않았다.
 - 건의 inquiry_type·답변 정책, 리뷰 요청/처리 코드·공개 소비, 포인트 원지급/취소/source 코드와 다른 원장 생산자의 잠금·잔액 갱신 규칙은 여전히 미확정이다. 운영 기본값과 변경 차단을 유지한다.
 
 ## 로그인 전 완료한 검증
@@ -36,11 +36,11 @@ $env:ADMIN_SERVICE_ROLE_ID = '4'
 
 | 검증 | 결과 |
 | --- | --- |
-| Java11 Maven package | PASS:118개, 실패·오류·skip0. 기존113+신규5 |
+| Java11 Maven package | PASS:126개, 실패·오류·skip0. 기존118+시퀀스 회귀8 |
 | Oracle 실제 DML | PASS:12건. 정책 수정·audit/종류·기간 보존, NUMBER(19) 정확성, 음수 정책 CHECK 거부, 초기 잔액/원장 일치, 취소 후-700P·원지급 보존·audit, 원거래 UNIQUE·request_key UNIQUE 거부, 기대 잔액 불일치 UPDATE0, 실제 DML 후 rollback, 다른 연결의 미노출, 최종 검증행0 |
 | 종료 정리 | PASS:finally의 명시적 JDBC rollback 후 새 연결로 검증행이 남지 않음을 확인. commit·DDL·시퀀스 소비·권한 행 수정 없음. 기존 임시 계정/자료 변경 없음 |
-| 실행 모드 보호 | PASS:--rollback-only 없이는 접속 전에 종료코드2로 거부 |
-| 이전 JSP/HTTP/UI·Oracle 조회 전체 | 이번 NOT TESTED. 서비스/JSP/JS/Mapper 소스가 바뀌지 않아 반복하지 않음. UI664a712의JSP38/HTTP89/Chrome6메뉴, 이전37638f8의SELECT88/PARSE24 PASS는 이력 |
+| 실행 모드 보호 | PASS:인수 미지정은 접속 전 종료코드2. rollback-only와 명시적 번호 발급 모드를 구분 |
+| JSP/HTTP·Oracle 조회 전체 | PASS:JSP38/HTTP89·Oracle SELECT88/PARSE27 재실행. Chrome/JS는 미변경으로 이번 미재실행 |
 | 실제 로그인/로그아웃·Spring 서비스의 Oracle 전체 흐름 | BLOCKED:로그인/계정 수정·공통 로그아웃, 업무 코드와 실제 번호 생성기 연결 대기 |
 | Oracle commit·다중 세션 동시 취소·실제 자동 지급/사용 생산자 | NOT TESTED. Oracle 검사기는 Mapper/JDBC rollback 범위이며 H2의 서비스 경합·실패 rollback PASS와 구분 |
 
@@ -61,3 +61,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Oracle point rollback verification failed.' }
 ```
 
 로컬 증거는 Git 제외 target-admin/point-contract-build-20261104.log, point-oracle-writes-20261104.log, point-oracle-write-guard-20261104.log, auth-contract-inspection-20261104.log 및 surefire-reports다. Clone에 로그가 포함되지는 않으며 도구/테스트로 재실행한다.
+
+현재 추가 조회에서는 시퀀스5개·역할2/3/4·tblAuth.member_id UNIQUE를 확인했다. login_id UNIQUE는 조회 당시 아직 없었으며 담당자가 적용한다. 기존 지급 종류/정책/거래 각1행과 REVIEW/DAILY/EARN·건의 SUGGESTION을 관측했으나, 취소 코드나 업무 정책을 NOT NULL/예시 행만으로 임의 확정하지 않는다. 실제 번호 검증은 포인트 --sequence-probe의1개 및 --notice-reply-sequence-probe의공지/답변각1개로 구분하며 총3개를 소비했다. rollback-only 검증은 번호 소비 없이 모든 검증행을 되돌린다. 최신 상세/명령/로그는 admin-sequence-integration.md를 따른다.

@@ -1,6 +1,6 @@
 # hankki-parking
 
-2026-11-04: [합의된 인증·포인트 Oracle 검증](docs/admin-auth-point-verification.md). 세션 memberId(Long)·관리자 역할4 합의 완료, 실제 로그인/로그아웃은 대기입니다. Maven118개·실제 Oracle Mapper rollback 쓰기12건을 통과했고 검증 행은 모두 rollback했습니다. DDL·시퀀스·권한 행은 변경하지 않았습니다.
+2026-11-04 최신: [공지·답변·포인트 시퀀스 연결](docs/admin-sequence-integration.md)을 완료했습니다. memberId(Long)·관리자 역할4 및 시퀀스3개 이름은 합의 완료입니다. Maven126개/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·실제 번호3개 발급 PASS이며 로그인/로그아웃과 미확정 업무 정책은 대기입니다.
 한끼주차 - Spring 프로젝트
 
 ## 서비스 관리자 개발

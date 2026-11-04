@@ -1,8 +1,8 @@
 # Claude Code 시작 프롬프트
 
-2026-11-04 최신 시작점은 [인증 계약·포인트 검증](../admin-auth-point-verification.md)이다. memberId(Long)·role4를 다시 미정으로 취급하지 않는다. 실제 로그인·계정 수정·로그아웃·업무 코드/번호는 대기다. Maven118/Oracle Mapper rollback 쓰기12건 PASS이며 H2/MockMvc와 실사용 전체 검증을 구분한다.
+2026-11-04 최신 시작점은 [시퀀스 연결](../admin-sequence-integration.md)과 [인증 계약](../admin-auth-point-verification.md)이다. b405949에서3개 SEQUENCE 생성기를 연결했고 Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·실제 번호각1개를 확인했다. memberId(Long)/role4와 seq_service_notice/seq_suggestion_reply/seq_point_transaction을 다시 미정으로 취급하지 않는다. BCrypt/로그인·로그아웃·미확정 업무 정책은 대기다.
 
-현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 664a712ffb49d0bb8104c66bfc4aca99b8bda7e0이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 b40594945390eeaef1880272f02ef8b9ff6d1d40이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
 
 ```text
 Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
@@ -28,9 +28,9 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
 세션 memberId(Java Long)와 관리자 role_id4는 합의 완료입니다. 환경변수 기본값/수동 세션을 추가하지 말고 실제 로그인 완료 후 연결하세요. auth는 화면용입니다. 건의/거래 코드·번호/답변 정책은 미확정 차단을 유지하세요. seq_member/seq_auth·UNIQUE·임시 계정 수정은 회원/로그인 담당자에게 맡기고 중복 실행하지 마세요.
-최신 UI 검증은 테스트113개·JSP38개·HTTP89건 PASS입니다. 최신 dev의 MyBatis 설정 통합 후 37638f8에서 Maven113개·Oracle SELECT88/구문24·Tomcat/HTTP89건을 다시 통과했습니다. 공유 DML/DDL은 실행하지 않았으며 실제 인증/Oracle 쓰기 E2E는 BLOCKED입니다. JSP38/Node/Chrome 검증은 변경 없는 계정 UI 코드92463da에서 실행한 결과입니다. docs/admin-six-menu-review.md에서 메뉴별 남은 기능·팀 확정 계약·실제 Oracle 쓰기 BLOCKED를 확인하세요.
+현재 검증은 Maven126개/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·공지/답변/포인트 번호각1개 발급 PASS입니다. 실제 로그인/로그아웃·Oracle 서비스 전체 흐름과 commit/다중 세션 경합은 대기입니다. 이전113/118개 및 조회 전용 단계는 이력으로 구분하세요. 최신 admin-sequence-integration.md를 읽으세요.
 최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
-공지/답변의 번호 생성 계약이 미확정이면 UI와 서버에서 신규 저장을 차단합니다.
+번호 생성기는 SEQUENCE 모드로 합의된 기존 Oracle 시퀀스3개를 사용하도록 연결됐습니다. 설정 미지정·답변/취소 등 업무 계약 미확정이면 기존 서버/UI 차단을 유지하세요. 시퀀스/제약조건을 중복 생성·초기화하지 마세요.
 신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
 다른 PC에서 다시 확인하기 전에는 새 PC 검증 완료로 표시하지 마세요. 실제 Oracle 변경 E2E는 미검증입니다.
 
