@@ -22,38 +22,38 @@
 </form>
 </div>
 <div class="stats">
-<div class="stat">
+<a class="stat" href="<c:url value='/admin/member/list'/>">
 <div class="label">전체 회원</div>
 <div class="value"><fmt:formatNumber value="${stats.members}"/><small>명</small>
 </div>
 <div class="delta up">▲ 오늘 신규 <c:out value="${signups[6].total}"/>명</div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/business/manager/list'/>">
 <div class="label">업체 계정</div>
 <div class="value"><fmt:formatNumber value="${stats.businessAccounts}"/><small>개</small>
 </div>
 <div class="delta">활성 담당 관계 기준</div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/facility/list'/>">
 <div class="label">등록 시설 (공개 중)</div>
 <div class="value"><fmt:formatNumber value="${stats.facilities}"/><small>곳</small>
 </div>
 <div class="delta">사용 중인 식당 · 주차장</div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/reviews'/>">
 <div class="label">오늘 게시글 · 리뷰</div>
 <div class="value"><fmt:formatNumber value="${stats.todayContents}"/><small>건</small>
 </div>
 <div class="delta">DB 서버 오늘 · 노출 자료</div>
-</div>
+</a>
 </div>
 <div class="stats">
-<div class="stat alert">
+<a class="stat alert" href="<c:url value='/admin/business/application/list'/>">
 <div class="label">업체 권한 신청 대기</div>
 <div class="value"><c:out value="${stats.pendingApplications}"/><small>건</small>
 </div>
 <div class="delta">사용 중인 대기 신청 기록</div>
-</div><a class="stat alert" href="<c:url value='/admin/reviews/requests'/>">
+</a><a class="stat alert" href="<c:url value='/admin/reviews/requests'/>">
 <div class="label">업체 리뷰 요청</div>
 <div class="value"><c:out value="${stats.pendingRequests}"/><small>건</small>
 </div>
@@ -62,12 +62,12 @@
 <div class="value"><c:out value="${stats.waitingSuggestions}" default="—"/><small>건</small>
 </div>
 <div class="delta">건의 종류 설정 시 조회</div></a>
-<div class="stat alert">
+<a class="stat alert" href="<c:url value='/admin/data/list'/>">
 <div class="label">데이터 확인 대상</div>
 <div class="value">—<small>건</small>
 </div>
 <div class="delta">정제 상태 계약 연동 대기</div>
-</div>
+</a>
 </div>
 <div class="viz">
 <div class="grid side">
