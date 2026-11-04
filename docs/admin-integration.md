@@ -1,5 +1,7 @@
 # 서비스 관리자 통합 안내
 
+2026-11-04 현재 계약/검증은 [인증·포인트 검증](admin-auth-point-verification.md)을 따른다. memberId(Long)·관리자 역할4 합의 완료, 실제 로그인/로그아웃 대기. Maven118/Oracle Mapper rollback 쓰기12건 PASS이며 이전 UI/SQL 전체 검증과 구분한다.
+
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
 사용자의 개발 재개 요청 후 최신 dev `1597ff176278e50097b5888f994bdcea6cca823a`를 개인 브랜치에서 통합했다(65a7c20). 팀원이 추가한 메인 `/`·공통 헤더/CSS/로고 등 6개 파일은 그대로 유지한다. 이후 사용자 요청으로 포인트 기능을 추가했으며 현재 애플리케이션 기준은 664a712ffb49d0bb8104c66bfc4aca99b8bda7e0이며 원본 형태 계정 드롭다운 UI 코드는 92463da1dc685b607d13962c47ff31ab80a7c107다. 이후 origin/dev fa103ca4f9fc993b9cce0d17a971e868cc014bb0의 단일 MyBatis 설정 변경을 개인 브랜치37638f8에 추가 통합했다. XML 서식 충돌은 팀 dev 파일 그대로 채택했으며 기존 mapUnderscoreToCamelCase=true 값도 유지했다. 최신 범위/쓰기 계약은 [admin-points.md](admin-points.md)를 따른다.
@@ -32,8 +34,8 @@
 | --- | --- | --- |
 | `HANKKI_DB_URL` | Oracle JDBC URL | 로컬 XEPDB1 주소 |
 | `HANKKI_DB_USERNAME`, `HANKKI_DB_PASSWORD` | 로컬 실행 계정 설정 | 빈 값. 저장소에 실제 값 없음 |
-| `ADMIN_SESSION_MEMBER_ID_ATTRIBUTE` | 로그인 담당자가 정한 Long 회원번호 세션 키 | 미설정 시 503 |
-| `ADMIN_SERVICE_ROLE_ID` | 팀에서 확인한 양수 숫자 역할 번호 | 미설정/잘못된 값이면 503 |
+| `ADMIN_SESSION_MEMBER_ID_ATTRIBUTE` | 합의된 memberId(Java Long) 세션 속성 | 코드 기본값 없음. 실제 로그인 연결 전/미설정 시503 |
+| `ADMIN_SERVICE_ROLE_ID` | 합의된 서비스 관리자 역할4 | 코드 기본값 없음. 실제 계정의 현재 DB 역할도 별도 검사 |
 | `ADMIN_SUGGESTION_TYPE` | 실제 건의 `inquiry_type` | 미설정 시 건의 기능 503 |
 | `ADMIN_NOTICE_ID_MODE` | 공지 번호 생성 계약 | 미설정 시 등록 503 |
 | `ADMIN_REPLY_ID_MODE` | 답변 번호 생성 계약 | 미설정 시 답변 등록 503 |

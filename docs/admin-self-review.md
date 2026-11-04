@@ -156,3 +156,11 @@
 - 코드 `664a712ffb49d0bb8104c66bfc4aca99b8bda7e0`. 관리자header/CSS·head의 CSS 캐시 버전만 수정하고 중복 구분선을 제거했다. HTTP 도구는 관리자HTML68응답에서 계정 동작이 비활성 로그아웃1개뿐인지 검사한다. JS/Java/SQL·인증/공통 설정은 변경하지 않았다.
 - 새 Maven113/실패·오류·skip0, Jasper38/오류0, HTTP89/FAIL0, Chrome6메뉴·클릭/Enter/Escape초점복귀/외부클릭/Tab/새로고침·가로넘침없음·콘솔warn/error0 PASS. 새WAR배포동일·Tomcat오류0·자산Check0·팀7파일/원본HTML 동일. 증거는 Git제외 target-admin/admin-account-cleanup-*와 admin-account-minimal.png다.
 - Oracle은 이번 SQL미변경으로 미재실행(NOT TESTED)이며 직전37638f8의88SELECT/24PARSE PASS는 이력이다. 실제 로그인/로그아웃·격리 Oracle 쓰기는BLOCKED, 새PC/CI/다른 담당자 전체E2E는NOT TESTED다. 미확정 계약 차단·Open/Draft·팀 승인 전 dev 병합 보류를 유지한다.
+
+## 2026-11-04 — 합의된 인증 계약과 로그인 전 포인트 검증
+
+- 시작 c8f89bc, origin/dev fa103ca 유지. 기존 tracked target/classes/config/mybatis-config.xml 로컬 변경은 보존·Commit 제외한다. 검증 코드 `6803041fee3221a19450e7666260dc207cf53639`이며 서비스/JSP/JS/Mapper 변경은 없다.
+- memberId(Long), 화면용auth, 역할1(일반회원 권한행 없음)/2(음식점)/3(주차장)/4(서비스관리자) 합의 완료를 기록했다. 세션/역할 하드코딩 기본값과 가상 관리자 없이 실제 로그인·seed_staff 수정·공통 로그아웃 완료를 기다린다. 역할2/3을 사용한 관리자 하드코딩은 없다.
+- 실제 Controller/Service/Mapper·격리 H2/MockMvc의 신규5개 회귀: Long+role4 정책조회/CSRF저장·서버actor, 잘못된타입/auth표시값 거부, 역할2/3/과거테스트역할 거부, 역할회수 후 열린폼403·무변경, 환경변수없음503. 전체 Maven118/실패·오류·skip0 PASS.
+- 사용자 승인된 공유 Oracle에서 기존 PointMapper로 실제 INSERT/UPDATE12검증 PASS. 정책수정/audit/종류·기간보존, 19자리금액·음수정책제약, 잔액/원장, 전액취소-700P/원거래·audit보존, 원거래/request_key UNIQUE, 기대잔액불일치UPDATE0, 실제DML후rollback, 타연결미노출·최종검증행0을 확인했다. --rollback-only 미지정은접속전종료2. 전용test_admin_ 행은비활성/차단회원이며권한행은생성하지않았다.
+- commit·DDL·시퀀스소비·기존임시계정수정 없음. 회원/로그인 담당자의 시퀀스·UNIQUE·임시계정변경과 중복 실행하지 않는다. 실제로그인/공통로그아웃·Oracle서비스전체흐름 BLOCKED, Oraclecommit/다중세션경합·CI/다른PC NOT TESTED. 기존JSP38/HTTP89/Oracle조회112는이력이다. [재현/계약/증거](admin-auth-point-verification.md).

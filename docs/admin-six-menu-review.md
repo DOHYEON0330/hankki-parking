@@ -1,5 +1,7 @@
 # 서비스 관리자 6개 메뉴 자체 리뷰·회귀 검증
 
+2026-11-04 갱신: 세션 memberId(Long)·관리자 역할4는 합의 완료다. 신규 회귀5개와 Oracle Mapper 쓰기12건은 [최신 계약·검증](admin-auth-point-verification.md)을 따른다. 이 문서의 전체 메뉴95개 시점 실행 수치는 이전 이력이다.
+
 후속 번호 생성기 보강과 최신103개 테스트는 [연결 검증](admin-generated-id-safety.md)을 따른다. 아래95개/6a1c6c5 결과는 전체메뉴 검토 시점의 이력이다.
 
 2026-11-03 (Asia/Seoul). 검토 시작 head `9b7b035d4cfb41a50de50afd1a541ad9dfb96646`, 수정·검증 애플리케이션 `6a1c6c5fa40a47df22daa36d8633c8d4cacff8e8`. 문서 포함 최종 커밋은 PR head에서 확인한다. 통합한 dev는 `1597ff176278e50097b5888f994bdcea6cca823a`다.
@@ -32,15 +34,15 @@
 
 | 계약/설정 | 확인할 내용과 현재 경계 |
 | --- | --- |
-| ADMIN_SESSION_MEMBER_ID_ATTRIBUTE | 로그인 담당자가 세션 키와 실제 데이터 타입을 통보한다. 현 어댑터는 서버 세션의 양수 Long만 허용한다. 실제 모듈이 다르면 어댑터를 합의해 연결한다. 요청 파라미터/가짜 로그인으로 대체하지 않는다. 미설정 503. |
-| ADMIN_SERVICE_ROLE_ID | 실제 tblAuth.role_id의 서비스 관리자 번호. 사용·차단·탈퇴와 정확히 하나인 역할 행을 매번 확인한다. 미설정/잘못된 설정 503, 비인가/회수 역할 403. |
+| ADMIN_SESSION_MEMBER_ID_ATTRIBUTE | memberId(Java Long)로 합의 완료. 실제 로그인 구현/세션 발급은 대기다. 환경변수 미설정503·다른 타입401을 유지한다. auth는 화면용이고 권한 근거가 아니다. |
+| ADMIN_SERVICE_ROLE_ID | 서비스 관리자4로 합의 완료. seed_staff 수정/실제 로그인은 대기다. 미설정503, 다른 역할/회수·사용중지·차단·탈퇴403을 유지한다. |
 | ADMIN_SUGGESTION_TYPE | 실제 건의 inquiry_type. 없으면 건의 조회/쓰기 모두 차단한다. 문의 전체를 임의로 노출하지 않는다. |
 | ADMIN_NOTICE_ID_MODE / ADMIN_REPLY_ID_MODE / ADMIN_POINT_TRANSACTION_ID_MODE | 공지/답변/포인트 거래 번호 생성 방식. RANDOM_LONG은 명시적 선택안이고 기본값이 아니다. 팀 생성기와 충돌/재시도 계약도 확인한다. |
 | ADMIN_SUGGESTION_REPLY_MODE | SINGLE_ACTIVE 선택 여부와 공식 답변 추가·수정·삭제 정책. 번호 준비와 함께 확인 후 등록을 허용한다. |
 | ADMIN_REVIEW_PUBLIC_READ_MODE | VISIBLE_ONLY_DYNAMIC 선택 전 일반 목록·직접 상세·COUNT/AVG가 usable=Y/hidden=N 조건을 공유하는지 실제 담당자와 확인한다. 미설정이면 리뷰 상태 변경 차단. |
 | ADMIN_REVIEW_REQUEST_TYPES / ADMIN_REVIEW_REQUEST_APPROVED_STATUS / ADMIN_REVIEW_REQUEST_REJECTED_STATUS | 업체 요청 종류와 승인/반려 저장 코드. 실제 DB에서 확인한 PENDING 외 값을 추정하지 않는다. 불완전/충돌 설정이면 처리 차단. |
 | ADMIN_POINT_CANCELLATION_MODE / ADMIN_POINT_REWARD_TRANSACTION_TYPE / ADMIN_POINT_CANCEL_TRANSACTION_TYPE / ADMIN_POINT_CANCEL_SOURCE_TYPE | 전액 취소 GRANT_REVERSAL과 원지급/취소/원인 코드. 모든 거래 생산자의 회원 행 잠금·잔액/전체 원장 합계·원거래/request_key 중복 제약을 함께 확인한다. 미설정이면 취소 차단. |
-| DB 쓰기·추가 업무 정책 | 공유 Oracle에는 SELECT/구문 검사만 허용한 상태다. 격리 Oracle/테스트 계정/데이터·복구 범위와 담당자 승인을 마련한다. 임의 수동 지급/차감, 새로운 정책/이력 스키마를 자동 활성화하지 않는다. |
+| DB 쓰기·추가 업무 정책 | 사용자 승인된 공유 DB의 test_admin_ 전용 데이터로 Mapper 쓰기/rollback12건 완료. DDL·시퀀스·제약·기존 계정 변경은 담당자가 실행한다. 실제 로그인/서비스 전체 흐름·Oracle commit/다중 세션 경합은 별도 대기다. |
 
 TEST_* 및 테스트 역할 9001/9002는 격리 메모리 DB 전용이다. 표의 연동 키를 추가로 기본 설정하거나 운영 값을 추측하지 않았다. 홈의 미정 통계는 대기 표시를 유지한다.
 

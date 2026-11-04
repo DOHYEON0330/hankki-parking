@@ -1,8 +1,8 @@
 # 서비스 관리자 인수인계
 
-최종 갱신: 2026-11-03 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
+최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 애플리케이션 검증 기준은 **664a712ffb49d0bb8104c66bfc4aca99b8bda7e0** (계정 메뉴는 관리자 표시·로그아웃만 유지; 최신 dev fa103ca 포함)다. 계정 드롭다운의 최신 구조/연동조건은 [계정 메뉴](../admin-logout-integration.md)를 읽는다. 최신 [로그아웃 UI 준비](../admin-logout-integration.md)를 먼저 읽는다. 최신 [세션 만료·비공개 건의 검증](../admin-session-lifecycle.md)을 먼저 읽는다. 최신 번호 생성기 보강은 [연결 검증](../admin-generated-id-safety.md)을 읽는다. 6개 메뉴 전체 자체 리뷰·회귀 결과와 남은 계약은 [전체 리뷰](../admin-six-menu-review.md)를 먼저 읽는다. 이전 최종 인수인계·병합 전 검증(0206a7e) 후 사용자 요청으로 포인트 기능을 추가했다. 최신 범위와 계약·원본/요구사항 대조는 [admin-points.md](../admin-points.md)를 먼저 읽는다. 현재 UI 변경 결과는 JUnit113/JSP38/HTTP89 PASS다. 이번664a712에서 Maven113개/JSP38개/HTTP89건·Chrome6메뉴를 다시 검증했다. Oracle SQL은 미변경으로 이번 미재실행이며 직전37638f8의 SELECT88+PARSE24 PASS는 이력이다. 공유 DML/DDL과 실제 로그인/Oracle 쓰기 E2E는 실행하지 않았다. 제거한 일반 회원5항목은 관리자 연동 대기 대상이 아니다. 관리자 홈의 확인된 기록 집계를 추가했으며 [홈 집계 문서](../admin-dashboard-metrics.md)를 읽는다. 리뷰 숨김·복구와 업체 요청 처리의 조건부 API/SQL을 추가했으며 상세는 [리뷰 관리](../admin-review-moderation.md)를 읽는다. 원지급 취소 음수 허용(fb14ecb)과 관리자 JSP 공통 파일 이동(bf9842d)을 반영했다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다. 새 PC 및 실제 관리자 로그인/Oracle 변경 E2E는 완료하지 않았다.
+현재 검증 소스는 **6803041fee3221a19450e7666260dc207cf53639**, 실제 서비스 소스는 **664a712** 그대로다. 최신 [합의된 인증 계약·포인트 검증](../admin-auth-point-verification.md)을 먼저 읽는다. **memberId(Long)·관리자 role_id=4는 합의 완료**이며 실제 로그인·seed_staff 수정·공통 로그아웃 연동은 대기다. 신규 회귀5개를 포함한 Maven118개와 실제 Oracle Mapper/JDBC rollback 쓰기12건이 PASS다. 정책 저장·NUMBER(19)·취소 후-700P·중복 UNIQUE·rollback·검증행0을 확인했다. commit/DDL/시퀀스 소비/권한 수정은 없었다. H2/MockMvc·Mapper 검사와 실제 로그인/Spring 서비스의 Oracle 전체 흐름은 구분한다. JSP38/HTTP89/Chrome6메뉴는664a712, Oracle 조회88/구문24는37638f8의 이전 검증이다. 관리자 팝업은 관리자 표시·비활성 로그아웃만 유지한다. 미확정 업무 코드·번호 생성과 실제 로그인/로그아웃·Oracle commit/다중 세션 경합은 미완료다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -37,7 +37,7 @@
 
 단일 Spring MVC DispatcherServlet, 기존 JSP resolver와 /resources, 패키지 계층을 유지한다. 관리자 URL은 /admin/dashboard, /admin/notices, /admin/community, /admin/suggestions, /admin/reviews, /admin/reviews/requests다. 조회/검색/필터/페이지/상세, 공지 CRUD/공개 상태, 게시글·댓글 숨김/복구, 건의 공식 답변 코드, 실제 대시보드 집계와 7일 가입 차트가 있다. 리뷰 처리 API/SQL과 동적 공개 평점 조회는 구현했으나 실제 코드·공개 소비자 계약 미확정으로 변경 실행은 차단한다. 미확정 집계는 연동 대기다.
 
-인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. ADMIN_SESSION_MEMBER_ID_ATTRIBUTE, ADMIN_SERVICE_ROLE_ID, ADMIN_SUGGESTION_TYPE는 합의된 값만 설정한다. 기본값이 없다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 운영 기본값이 아니다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
+인증은 ConfiguredSessionIdentity와 AdminAuthorization을 통한다. 합의된 설정은 ADMIN_SESSION_MEMBER_ID_ATTRIBUTE=memberId(Java Long), ADMIN_SERVICE_ROLE_ID=4다. 실제 로그인/임시 관리자 수정 완료 후 환경변수로 연결하며 기본값·수동 세션을 추가하지 않는다. ADMIN_SUGGESTION_TYPE는 여전히 미확정이다. 공지/답변 ID 및 답변 정책도 ADMIN_NOTICE_ID_MODE, ADMIN_REPLY_ID_MODE, ADMIN_SUGGESTION_REPLY_MODE가 미확정이면 쓰기를 차단한다. RANDOM_LONG/SINGLE_ACTIVE는 명시적 선택안이며 운영 기본값이 아니다. 실제 tblAuth는 auth_id/member_id/role_id이며 문서 DDL의 role_code와 다르다.
 
 공통 설정 변경의 기존 범위, 변수별 계약 및 동시성 설명은 ../admin-integration.md를 읽는다. 다른 담당자의 로그인·보안 골격·CSS를 바꾸지 않는다. 서버 권한/CSRF 검사를 우회해서 화면을 열지 않는다.
 
@@ -416,3 +416,11 @@ git status --short --branch
 - 코드 `664a712ffb49d0bb8104c66bfc4aca99b8bda7e0`. 관리자header/CSS·head의 CSS 캐시 버전만 수정하고 중복 구분선을 제거했다. HTTP 도구는 관리자HTML68응답에서 계정 동작이 비활성 로그아웃1개뿐인지 검사한다. JS/Java/SQL·인증/공통 설정은 변경하지 않았다.
 - 새 Maven113/실패·오류·skip0, Jasper38/오류0, HTTP89/FAIL0, Chrome6메뉴·클릭/Enter/Escape초점복귀/외부클릭/Tab/새로고침·가로넘침없음·콘솔warn/error0 PASS. 새WAR배포동일·Tomcat오류0·자산Check0·팀7파일/원본HTML 동일. 증거는 Git제외 target-admin/admin-account-cleanup-*와 admin-account-minimal.png다.
 - Oracle은 이번 SQL미변경으로 미재실행(NOT TESTED)이며 직전37638f8의88SELECT/24PARSE PASS는 이력이다. 실제 로그인/로그아웃·격리 Oracle 쓰기는BLOCKED, 새PC/CI/다른 담당자 전체E2E는NOT TESTED다. 미확정 계약 차단·Open/Draft·팀 승인 전 dev 병합 보류를 유지한다.
+
+## 2026-11-04 — 합의된 인증 계약과 로그인 전 포인트 검증
+
+- 시작 c8f89bc, origin/dev fa103ca 유지. 기존 tracked target/classes/config/mybatis-config.xml 로컬 변경은 보존·Commit 제외한다. 검증 코드 `6803041fee3221a19450e7666260dc207cf53639`이며 서비스/JSP/JS/Mapper 변경은 없다.
+- memberId(Long), 화면용auth, 역할1(일반회원 권한행 없음)/2(음식점)/3(주차장)/4(서비스관리자) 합의 완료를 기록했다. 세션/역할 하드코딩 기본값과 가상 관리자 없이 실제 로그인·seed_staff 수정·공통 로그아웃 완료를 기다린다. 역할2/3을 사용한 관리자 하드코딩은 없다.
+- 실제 Controller/Service/Mapper·격리 H2/MockMvc의 신규5개 회귀: Long+role4 정책조회/CSRF저장·서버actor, 잘못된타입/auth표시값 거부, 역할2/3/과거테스트역할 거부, 역할회수 후 열린폼403·무변경, 환경변수없음503. 전체 Maven118/실패·오류·skip0 PASS.
+- 사용자 승인된 공유 Oracle에서 기존 PointMapper로 실제 INSERT/UPDATE12검증 PASS. 정책수정/audit/종류·기간보존, 19자리금액·음수정책제약, 잔액/원장, 전액취소-700P/원거래·audit보존, 원거래/request_key UNIQUE, 기대잔액불일치UPDATE0, 실제DML후rollback, 타연결미노출·최종검증행0을 확인했다. --rollback-only 미지정은접속전종료2. 전용test_admin_ 행은비활성/차단회원이며권한행은생성하지않았다.
+- commit·DDL·시퀀스소비·기존임시계정수정 없음. 회원/로그인 담당자의 시퀀스·UNIQUE·임시계정변경과 중복 실행하지 않는다. 실제로그인/공통로그아웃·Oracle서비스전체흐름 BLOCKED, Oraclecommit/다중세션경합·CI/다른PC NOT TESTED. 기존JSP38/HTTP89/Oracle조회112는이력이다. [재현/계약/증거](../admin-auth-point-verification.md).
