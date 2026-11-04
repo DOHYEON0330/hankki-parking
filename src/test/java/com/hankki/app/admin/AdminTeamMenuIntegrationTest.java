@@ -10,7 +10,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /** Member, business, facility and data menus behind the shared admin guard, on isolated H2. */
 class AdminTeamMenuIntegrationTest {
     private static final List<String> PAGES = List.of("/admin/member/list", "/admin/member/view?memberId=2",
-        "/admin/business/application/list", "/admin/business/manager/list", "/admin/facility/list",
+        "/admin/member/list?role=admin&from=2020-01-01&to=2030-01-01&field=loginId&keyword=test&sort=point&size=50&page=1",
+        "/admin/business/application/list", "/admin/business/application/list?tab=done", "/admin/business/manager/list",
+        "/admin/facility/list", "/admin/facility/list?facilityType=PARKING&fresh=none", "/admin/facility/list?dataStatus=check",
         "/admin/facility/view?facilityId=1", "/admin/data/list");
     private static final List<String> WRITES = List.of("/admin/member/block", "/admin/member/unblock",
         "/admin/business/application/approve", "/admin/business/application/reject",

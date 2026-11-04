@@ -34,6 +34,10 @@ public class AdminFacilityController {
 		List<AdminFacilityDto> list = facilityService.findList(search);
 
 		model.addAttribute("list", list);
+
+		long total = facilityService.countList(search);
+		model.addAttribute("total", total);
+		model.addAttribute("totalPages", search.totalPages(total));
 		model.addAttribute("stats", facilityService.findStats());
 		model.addAttribute("districts", facilityService.findDistricts(search.getFacilityType()));
 

@@ -21,6 +21,13 @@ public class AdminMemberDto {
 	private String withdrawnFlag;
 	private String withdrawnAt;
 	private Long pointBalance;
+	private Integer roleId;
+	private Integer postCount;
+	private Integer commentCount;
+	private Integer reviewCount;
+	private Integer reportCount;
+	private String lastGrant;
+	private String lastUse;
 	private String createdAt;
 	private String updatedAt;
 	

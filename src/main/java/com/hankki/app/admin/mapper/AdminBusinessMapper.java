@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.admin.model.AdminBusinessApplicationDto;
+import com.hankki.app.admin.model.AdminBusinessStatsDto;
 import com.hankki.app.admin.model.AdminBusinessManagerDto;
 import com.hankki.app.admin.model.AdminBusinessManagerSearchRequest;
 import com.hankki.app.admin.model.AdminBusinessReviewRequest;
@@ -13,6 +14,10 @@ import com.hankki.app.admin.model.AdminBusinessSearchRequest;
 
 @Mapper
 public interface AdminBusinessMapper {
+
+	AdminBusinessStatsDto findStats();
+
+	AdminBusinessManagerDto findManagerById(Long businessManagerId);
 
 	List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search);
 

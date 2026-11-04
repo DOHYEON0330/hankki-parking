@@ -20,6 +20,7 @@ import com.hankki.app.admin.model.AdminBusinessReviewRequest;
 import com.hankki.app.admin.model.AdminBusinessRevokeRequest;
 import com.hankki.app.admin.model.AdminBusinessSearchRequest;
 import com.hankki.app.admin.service.AdminBusinessService;
+import com.hankki.app.admin.service.AdminFacilityService;
 import com.hankki.app.admin.support.AdminSessions;
 
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class AdminBusinessController {
 
 	private final AdminBusinessService businessService;
+	private final AdminFacilityService facilityService;
 	
 	@GetMapping(value = "/admin/business/application/list")
 	public String applicationList(@ModelAttribute("search") AdminBusinessSearchRequest search, Model model) {
@@ -36,6 +38,7 @@ public class AdminBusinessController {
 		List<AdminBusinessApplicationDto> list = businessService.findList(search);
 		
 		model.addAttribute("list", list);
+		model.addAttribute("stats", businessService.findStats());
 
 		return "admin/business/application-list";
 	}
@@ -123,12 +126,29 @@ public class AdminBusinessController {
 		return msg.split("\\R")[0];
 	}
 
+	//업체 상세: 계정, 담당 시설, 업체가 관리하는 정보
+	@GetMapping(value = "/admin/business/manager/view")
+	public String managerView(@RequestParam("businessManagerId") Long businessManagerId, Model model) {
+
+		AdminBusinessManagerDto dto = businessService.findManagerById(businessManagerId);
+
+		if (dto == null) {
+			return "redirect:/admin/business/manager/list";
+		}
+
+		model.addAttribute("dto", dto);
+		model.addAttribute("facility", facilityService.findById(dto.getFacilityId()));
+
+		return "admin/business/manager-view";
+	}
+
 	@GetMapping(value = "/admin/business/manager/list")
 	public String managerList(@ModelAttribute("search") AdminBusinessManagerSearchRequest search, Model model) {
 
 		List<AdminBusinessManagerDto> list = businessService.findManagerList(search);
 
 		model.addAttribute("list", list);
+		model.addAttribute("stats", businessService.findStats());
 
 		return "admin/business/manager-list";
 	}

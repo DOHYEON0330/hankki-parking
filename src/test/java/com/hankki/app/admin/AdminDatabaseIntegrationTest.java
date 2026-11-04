@@ -98,7 +98,7 @@ class AdminDatabaseIntegrationTest {
             new AdminInquiryController(inquiries), new AdminWorkspaceController(context.getBean(AdminDashboardService.class)),
             new AdminContentController(reviews), new AdminReviewActionRequestController(reviews),
             new AdminPointController(context.getBean(com.hankki.app.point.service.PointService.class)),
-            new AdminMemberController(context.getBean(AdminMemberService.class)), new AdminBusinessController(context.getBean(AdminBusinessService.class)),
+            new AdminMemberController(context.getBean(AdminMemberService.class)), new AdminBusinessController(context.getBean(AdminBusinessService.class), context.getBean(AdminFacilityService.class)),
             new AdminFacilityController(context.getBean(AdminFacilityService.class)), new AdminDataController(context.getBean(AdminDataService.class)))
             .addInterceptors(context.getBean(AdminNoticeInterceptor.class)).setControllerAdvice(new AdminServiceNoticeErrors()).build();
     }

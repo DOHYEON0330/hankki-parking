@@ -9,6 +9,7 @@ import com.hankki.app.admin.mapper.AdminMemberMapper;
 import com.hankki.app.admin.model.AdminMemberBlockRequest;
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
+import com.hankki.app.admin.model.AdminMemberStatsDto;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,8 +20,20 @@ public class AdminMemberService {
 	private final AdminMemberMapper aMapper;
 	
 	public List<AdminMemberDto> findList(AdminMemberSearchRequest search) {
-		
+
+		search.normalize();
+
 		return aMapper.findList(search);
+	}
+
+	public long countList(AdminMemberSearchRequest search) {
+
+		return aMapper.countList(search);
+	}
+
+	public AdminMemberStatsDto findStats() {
+
+		return aMapper.findStats();
 	}
 	
 	public AdminMemberDto findById(Long memberId) {

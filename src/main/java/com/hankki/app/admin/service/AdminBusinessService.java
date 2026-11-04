@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.hankki.app.admin.mapper.AdminBusinessMapper;
 import com.hankki.app.admin.model.AdminBusinessApplicationDto;
+import com.hankki.app.admin.model.AdminBusinessStatsDto;
 import com.hankki.app.admin.model.AdminBusinessManagerDto;
 import com.hankki.app.admin.model.AdminBusinessManagerSearchRequest;
 import com.hankki.app.admin.model.AdminBusinessReviewRequest;
@@ -24,6 +25,16 @@ public class AdminBusinessService {
 
 	private final AdminBusinessMapper businessMapper;
 	
+	public AdminBusinessStatsDto findStats() {
+
+		return businessMapper.findStats();
+	}
+
+	public AdminBusinessManagerDto findManagerById(Long businessManagerId) {
+
+		return businessMapper.findManagerById(businessManagerId);
+	}
+
 	public List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search) {
 		
 		return businessMapper.findList(search);

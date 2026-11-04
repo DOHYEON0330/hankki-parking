@@ -1,374 +1,255 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="isPark" value="${dto.facilityType eq 'PARKING'}" />
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="isPark" value="${dto.facilityType eq 'PARKING'}"/>
+<c:url var="listUrl" value="/admin/facility/list"><c:if test="${isPark}"><c:param name="facilityType" value="PARKING"/></c:if></c:url>
+<%-- 시설 단위 정보만 저장하므로 출처 · 최종 수정은 항목별이 아니라 시설 전체 기준 --%>
+<c:choose>
+	<c:when test="${not empty dto.apiSourceType}"><c:set var="srcTag"><span class="src-tag src-api" style="margin:0;">공식 (최초 수집)</span></c:set></c:when>
+	<c:otherwise><c:set var="srcTag"><span class="src-tag src-admin" style="margin:0;">직접 등록</span></c:set></c:otherwise>
+</c:choose>
+<c:set var="lastChange"><c:out value="${empty dto.updatedAt ? dto.createdAt : dto.updatedAt}"/><c:if test="${not empty dto.updaterLoginId}"> · <c:out value="${dto.updaterLoginId}"/></c:if></c:set>
 <!DOCTYPE html>
 <html lang="ko">
 <head><c:set var="activeMenu" value="facility"/><c:set var="pageTitle" value="시설 상세"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=99770a9133c4'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
 <main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %>
 
-	<c:url var="listUrl" value="/admin/facility/list">
-		<c:if test="${isPark}"><c:param name="facilityType" value="PARKING" /></c:if>
-	</c:url>
-	<section class="sa-page-head page-head">
-		<div>
-			<p class="sa-eyebrow">FACILITY</p>
-			<h1>시설 상세</h1>
-			<p>시설의 현재 기본정보와 출처를 확인하고, 사용 상태를 정리합니다.</p>
-		</div>
-		<a class="sa-button btn" href="${listUrl}">← 목록으로</a>
-	</section>
+<div class="page-head">
+	<div>
+		<h1>시설 상세</h1>
+		<p>시설의 현재 기본정보와 출처를 확인하고, 운영 상태 · 사용 상태 · 중복을 정리합니다.</p>
+	</div>
+	<div class="actions"><a href="${listUrl}" class="btn">목록으로</a></div>
+</div>
 
-	<%-- 시설 요약 배지 (TestMain admin/place/view.jsp) --%>
-	<div class="sa-inline-actions btn-group">
-		<span class="sa-badge badge">${isPark ? '주차장' : '맛집'}</span>
-		<c:choose>
-			<c:when test="${dto.usableFlag eq 'Y'}"><span class="sa-badge sa-badge-success badge">사용</span></c:when>
-			<c:otherwise><span class="sa-badge sa-badge-neutral badge">미사용</span></c:otherwise>
-		</c:choose>
-		<c:if test="${isPark}">
+<c:if test="${not empty message}"><div class="sa-alert sa-alert-info" role="status"><c:out value="${message}"/></div></c:if>
+
+<div class="card">
+	<div class="card-body" style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+		<div>
+			<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+				<span class="badge ${isPark ? 'park' : 'food'}">${isPark ? '주차장' : '맛집'}</span>
+				<span class="badge ${dto.usableFlag eq 'Y' ? 'success' : ''}">${dto.usableFlag eq 'Y' ? '사용' : '미사용'}</span>
+				<c:if test="${dto.operationStatus ne 'OPEN'}"><span class="badge warning">운영 확인 필요</span></c:if>
+			</div>
+			<div style="font-size:20px; font-weight:700;"><c:out value="${dto.facilityName}"/></div>
+			<div class="text-sub">${dto.facilityId} · <c:out value="${dto.address}" default="-"/> · 담당 업체 <c:out value="${dto.managerLoginId}" default="없음"/></div>
+		</div>
+		<div style="display:flex; gap:28px; text-align:center;">
 			<c:choose>
-				<c:when test="${dto.statusValid eq 'Y'}"><span class="sa-badge sa-badge-success badge">현황 유효</span></c:when>
-				<c:when test="${dto.statusValid eq 'N'}"><span class="sa-badge sa-badge-warning badge">현황 만료</span></c:when>
-				<c:otherwise><span class="sa-badge sa-badge-neutral badge">현황 없음</span></c:otherwise>
+				<c:when test="${isPark}">
+					<div><div class="text-sub" style="font-size:12px;">API 면수</div><div class="bold" style="font-size:20px;"><c:out value="${dto.totalSpaces}" default="-"/></div></div>
+					<div><div class="text-sub" style="font-size:12px;">도면</div><div class="bold" style="font-size:20px;">${dto.drawingCount gt 0 ? '등록' : '미등록'}</div></div>
+					<div><div class="text-sub" style="font-size:12px;">빈자리</div><div class="bold text-success" style="font-size:20px;"><c:out value="${dto.statusFreeSpaces}" default="-"/></div></div>
+					<div><div class="text-sub" style="font-size:12px;">마지막 갱신</div><div class="bold" style="font-size:20px;"><c:out value="${dto.statusCheckedAt}" default="-"/></div></div>
+				</c:when>
+				<c:otherwise>
+					<div><div class="text-sub" style="font-size:12px;">평점</div><div class="bold" style="font-size:20px;"><c:out value="${dto.reviewAvg}" default="-"/></div></div>
+					<div><div class="text-sub" style="font-size:12px;">리뷰</div><div class="bold" style="font-size:20px;"><fmt:formatNumber value="${dto.reviewCount}"/></div></div>
+					<div><div class="text-sub" style="font-size:12px;">메뉴</div><div class="bold" style="font-size:20px;"><fmt:formatNumber value="${dto.menuCount}"/></div></div>
+				</c:otherwise>
 			</c:choose>
+		</div>
+	</div>
+</div>
+
+<div class="grid side">
+	<div>
+		<div class="card">
+			<div class="card-head">
+				<div>
+					<h2>기본정보</h2>
+					<span class="sub">공식 기본정보 · 업체 입력 · 관리자 수정을 출처로 구분합니다</span>
+				</div>
+				<button type="button" class="btn sm primary" disabled title="재수집 규칙 확정 후 연동">기본정보 수정</button>
+			</div>
+			<div class="table-wrap">
+				<table class="tbl compare">
+					<thead><tr><th>항목</th><th>현재 값</th><th>출처</th><th>최종 수정</th></tr></thead>
+					<tbody>
+						<tr><td class="bold">이름</td><td><c:out value="${dto.facilityName}"/></td><td>${srcTag}</td><td>${lastChange}</td></tr>
+						<tr><td class="bold">주소</td><td><c:out value="${dto.address}" default="-"/> <c:out value="${dto.addressDetail}"/></td><td>${srcTag}</td><td>${lastChange}</td></tr>
+						<tr><td class="bold">좌표</td><td>
+							<c:choose>
+								<c:when test="${not empty dto.latitude and not empty dto.longitude}">${dto.latitude}, ${dto.longitude}</c:when>
+								<c:otherwise>-</c:otherwise>
+							</c:choose>
+						</td><td>${srcTag}</td><td>${lastChange}</td></tr>
+						<tr><td class="bold">연락처</td><td><c:out value="${dto.phone}" default="-"/></td><td>${srcTag}</td><td>${lastChange}</td></tr>
+						<c:if test="${isPark}"><tr><td class="bold">API 면수</td><td><c:out value="${dto.totalSpaces}" default="-"/>면</td><td>${srcTag}</td><td>${lastChange}</td></tr></c:if>
+						<tr><td class="bold">${isPark ? '운영시간' : '영업시간'}</td><td>
+							<c:if test="${empty hours}"><span class="text-sub">정보 없음</span></c:if>
+							<c:forEach items="${hours}" var="h" varStatus="row">
+								<c:choose>
+									<c:when test="${h.dayType eq 'MON'}">월</c:when>
+									<c:when test="${h.dayType eq 'TUE'}">화</c:when>
+									<c:when test="${h.dayType eq 'WED'}">수</c:when>
+									<c:when test="${h.dayType eq 'THU'}">목</c:when>
+									<c:when test="${h.dayType eq 'FRI'}">금</c:when>
+									<c:when test="${h.dayType eq 'SAT'}">토</c:when>
+									<c:when test="${h.dayType eq 'SUN'}">일</c:when>
+									<c:when test="${h.dayType eq 'HOLIDAY'}">공휴일</c:when>
+									<c:otherwise><c:out value="${h.dayType}"/></c:otherwise>
+								</c:choose>
+								<c:choose>
+									<c:when test="${h.closedFlag eq 'Y'}">휴무</c:when>
+									<c:when test="${h.allDayFlag eq 'Y'}">24시간</c:when>
+									<c:otherwise><c:out value="${h.startTime}"/> ~ ${h.endDayOffset eq 1 ? '다음 날 ' : ''}<c:out value="${h.endTime}"/></c:otherwise>
+								</c:choose>
+								<c:if test="${not row.last}"><br></c:if>
+							</c:forEach>
+						</td><td>${empty hours ? '-' : srcTag}</td><td>${empty hours ? '-' : lastChange}</td></tr>
+						<tr><td class="bold">${isPark ? '운영 상태' : '영업 상태'}</td><td>
+							<c:choose>
+								<c:when test="${dto.operationStatus eq 'OPEN'}">${isPark ? '운영 중' : '영업 중'}</c:when>
+								<c:otherwise><c:out value="${dto.operationStatus}"/></c:otherwise>
+							</c:choose>
+						</td><td>${srcTag}</td><td>${lastChange}</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<c:if test="${isPark}">
+			<div class="card">
+				<div class="card-head">
+					<div>
+						<h2>업체 현황</h2>
+						<span class="sub">마지막 현황 갱신 후 20분 동안만 유효 · 도면 저장일과 현황 갱신 시각은 따로 관리합니다</span>
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="grid cols-2">
+						<table class="info">
+							<tr><th>도면</th><td>${dto.drawingCount gt 0 ? '등록됨' : '미등록'}</td></tr>
+							<tr><th>도면 저장일</th><td><c:out value="${dto.drawingSavedAt}" default="-"/></td></tr>
+							<tr><th>현황 입력 방식</th><td><c:out value="${dto.statusInputMode}" default="-"/></td></tr>
+							<tr><th>마지막 현황 갱신</th><td><c:out value="${dto.statusCheckedAt}" default="-"/>
+								<c:choose>
+									<c:when test="${dto.statusValid eq 'Y'}"><span class="badge success">유효</span></c:when>
+									<c:when test="${dto.statusValid eq 'N'}"><span class="badge warning">만료</span></c:when>
+								</c:choose>
+							</td></tr>
+						</table>
+						<div>
+							<div class="kpi-row" style="grid-template-columns:repeat(2, 1fr);">
+								<div><span>빈자리</span><b class="text-success"><c:out value="${dto.statusFreeSpaces}" default="-"/></b></div>
+								<div><span>기준 면수</span><b><c:out value="${dto.statusBaseSpaces}" default="-"/></b></div>
+							</div>
+						</div>
+					</div>
+					<table class="info" style="margin-top:6px;">
+						<tr><th>체감 혼잡도 · 회원 제보</th><td><span class="text-sub">정보 없음</span></td></tr>
+						<tr><th>혼잡도 · 점유율 산정</th><td><c:out value="${dto.statusCrowdLevel}" default="-"/><c:if test="${not empty dto.statusOccupiedRate}"> <span class="text-sub">점유율 ${dto.statusOccupiedRate}% · 업체 현황으로 서버 산정</span></c:if></td></tr>
+					</table>
+					<p class="help">이용 불가 · 미확인은 빈자리로 계산하지 않습니다. 도면 면수와 API 면수는 구분해 표시합니다.</p>
+				</div>
+			</div>
 		</c:if>
+
+		<div class="card">
+			<div class="card-head">
+				<div>
+					<h2>필터 속성</h2>
+					<span class="sub">검증 데이터가 없는 조건은 충족으로 추정하지 않습니다</span>
+				</div>
+			</div>
+			<div class="table-wrap">
+				<table class="tbl compare">
+					<thead><tr><th>속성</th><th>값</th><th>출처</th></tr></thead>
+					<tbody>
+						<c:choose>
+							<c:when test="${isPark}">
+								<tr><td class="bold">무료 주차</td><td class="${empty dto.freeFlag ? 'text-sub' : ''}">${dto.freeFlag eq 'Y' ? '무료' : dto.freeFlag eq 'N' ? '유료' : '정보 없음'}</td><td>${empty dto.freeFlag ? '-' : srcTag}</td></tr>
+								<tr><td class="bold">대형차</td><td class="${empty dto.largeCarFlag ? 'text-sub' : ''}">${dto.largeCarFlag eq 'Y' ? '가능' : dto.largeCarFlag eq 'N' ? '불가' : '정보 없음'}</td><td>${empty dto.largeCarFlag ? '-' : srcTag}</td></tr>
+								<tr><td class="bold">주차 가능 시간</td><td class="${empty hours ? 'text-sub' : ''}">${empty hours ? '정보 없음' : '운영시간 참고'}</td><td>${empty hours ? '-' : srcTag}</td></tr>
+								<tr><td class="bold">예상 요금</td><td class="${empty dto.feeText ? 'text-sub' : ''}"><c:out value="${dto.feeText}" default="정보 없음 (요금 규칙 필요)"/></td><td>${empty dto.feeText ? '-' : srcTag}</td></tr>
+								<tr><td class="bold">도보시간</td><td class="text-sub">정보 없음 (경로 근거 필요)</td><td>-</td></tr>
+							</c:when>
+							<c:otherwise>
+								<tr><td class="bold">영업 중</td><td class="${empty hours ? 'text-sub' : ''}">${empty hours ? '정보 없음' : '판단 가능 (영업시간 있음)'}</td><td>${empty hours ? '-' : srcTag}</td></tr>
+								<c:forEach items="${services}" var="s">
+									<tr><td class="bold"><c:out value="${s.serviceName}"/></td><td class="${s.selectedFlag eq 'Y' ? '' : 'text-sub'}">${s.selectedFlag eq 'Y' ? '있음' : '정보 없음'}</td><td>${s.selectedFlag eq 'Y' ? '<span class="src-tag src-owner" style="margin:0;">업체</span>' : '-'}</td></tr>
+								</c:forEach>
+							</c:otherwise>
+						</c:choose>
+					</tbody>
+				</table>
+			</div>
+		</div>
 	</div>
 
-	<c:if test="${not empty message}">
-		<div class="sa-alert sa-alert-info" role="status"><c:out value="${message}" /></div>
-	</c:if>
-
-	<section class="sa-card card">
-		<div class="sa-card-head card-head"><h2>기본정보</h2></div>
-		<table class="sa-table tbl">
-			<tr>
-				<th>시설 번호</th>
-				<td>${dto.facilityId}</td>
-			</tr>
-			<tr>
-				<th>구분</th>
-				<td>
-					<c:choose>
-						<c:when test="${dto.facilityType eq 'RESTAURANT'}">맛집</c:when>
-						<c:when test="${isPark}">주차장</c:when>
-						<c:otherwise><c:out value="${dto.facilityType}" /></c:otherwise>
-					</c:choose>
-				</td>
-			</tr>
-			<tr>
-				<th>이름</th>
-				<td><c:out value="${dto.facilityName}" /></td>
-			</tr>
-			<tr>
-				<th>주소</th>
-				<td><c:out value="${dto.address}" default="-" /> <c:out value="${dto.addressDetail}" /></td>
-			</tr>
-			<tr>
-				<th>구</th>
-				<td><c:out value="${dto.districtName}" default="-" /></td>
-			</tr>
-			<tr>
-				<th>좌표 (위도, 경도)</th>
-				<td>
-					<c:choose>
-						<c:when test="${not empty dto.latitude and not empty dto.longitude}">${dto.latitude}, ${dto.longitude}</c:when>
-						<c:otherwise>-</c:otherwise>
-					</c:choose>
-				</td>
-			</tr>
-			<tr>
-				<th>연락처</th>
-				<td><c:out value="${dto.phone}" default="-" /></td>
-			</tr>
-			<tr>
-				<th>운영시간</th>
-				<td>
-					<c:if test="${empty hours}">정보 없음</c:if>
-					<c:forEach items="${hours}" var="h">
-						<c:choose>
-							<c:when test="${h.dayType eq 'MON'}">월</c:when>
-							<c:when test="${h.dayType eq 'TUE'}">화</c:when>
-							<c:when test="${h.dayType eq 'WED'}">수</c:when>
-							<c:when test="${h.dayType eq 'THU'}">목</c:when>
-							<c:when test="${h.dayType eq 'FRI'}">금</c:when>
-							<c:when test="${h.dayType eq 'SAT'}">토</c:when>
-							<c:when test="${h.dayType eq 'SUN'}">일</c:when>
-							<c:when test="${h.dayType eq 'HOLIDAY'}">공휴일</c:when>
-							<c:otherwise><c:out value="${h.dayType}" /></c:otherwise>
-						</c:choose>
-						<c:choose>
-							<c:when test="${h.closedFlag eq 'Y'}">휴무</c:when>
-							<c:when test="${h.allDayFlag eq 'Y'}">24시간</c:when>
-							<c:otherwise>${h.startTime} ~ ${h.endDayOffset eq 1 ? '다음 날 ' : ''}${h.endTime}</c:otherwise>
-						</c:choose>
-						<br>
-					</c:forEach>
-				</td>
-			</tr>
-			<c:if test="${not isPark}">
-				<tr>
-					<th>평점 · 리뷰</th>
-					<td>
-						<c:choose>
-							<c:when test="${dto.reviewCount > 0}">${dto.reviewAvg}점 · 리뷰 ${dto.reviewCount}개</c:when>
-							<c:otherwise>리뷰 없음</c:otherwise>
-						</c:choose>
-					</td>
-				</tr>
-			</c:if>
-			<tr>
-				<th>담당 업체</th>
-				<td><c:out value="${dto.managerLoginId}" default="없음" /></td>
-			</tr>
-		</table>
-		<p class="sa-help">담당 업체 연결은 업체 신청 관리에서만 처리합니다. 기본정보 수정은 재수집 규칙이 정해지면 추가됩니다.</p>
-	</section>
-
-	<c:choose>
-		<c:when test="${isPark}">
-			<section class="sa-card card">
-				<div class="sa-card-head card-head"><h2>주차장 정보</h2></div>
-				<table class="sa-table tbl">
-					<tr>
-						<th>주차장 종류</th>
-						<td><c:out value="${dto.parkingType}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>API 면수</th>
-						<td><c:out value="${dto.totalSpaces}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>요금 안내</th>
-						<td><c:out value="${dto.feeText}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>기본 요금</th>
-						<td>
-							<c:choose>
-								<c:when test="${not empty dto.baseMinutes}">${dto.baseMinutes}분 ${dto.baseFee}원</c:when>
-								<c:otherwise>-</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>추가 요금</th>
-						<td>
-							<c:choose>
-								<c:when test="${not empty dto.extraMinutes}">${dto.extraMinutes}분마다 ${dto.extraFee}원</c:when>
-								<c:otherwise>-</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>1일 요금</th>
-						<td>
-							<c:choose>
-								<c:when test="${not empty dto.dailyFee}">${dto.dailyFee}원</c:when>
-								<c:otherwise>-</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>이용 안내</th>
-						<td><c:out value="${dto.guideText}" default="-" /></td>
-					</tr>
-				</table>
-			</section>
-
-			<%-- 업체가 입력한 도면 · 현황 (주차장 담당 기능의 테이블을 조회만 함) --%>
-			<section class="sa-card card">
-				<div class="sa-card-head card-head"><h2>업체 현황</h2></div>
-				<table class="sa-table tbl">
-					<tr>
-						<th>도면</th>
-						<td>
-							<c:choose>
-								<c:when test="${dto.drawingCount > 0}">${dto.drawingCount}개</c:when>
-								<c:otherwise>없음</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>도면 저장일</th>
-						<td><c:out value="${dto.drawingSavedAt}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>현황 입력 방식</th>
-						<td><c:out value="${dto.statusInputMode}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>마지막 현황 갱신</th>
-						<td>
-							<c:out value="${dto.statusCheckedAt}" default="-" />
-							<c:choose>
-								<c:when test="${dto.statusValid eq 'Y'}"><span class="sa-badge sa-badge-success badge">유효</span> ${dto.statusValidUntil}까지</c:when>
-								<c:when test="${dto.statusValid eq 'N'}"><span class="sa-badge sa-badge-warning badge">만료</span> ${dto.statusValidUntil}</c:when>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>빈자리 / 기준 면수</th>
-						<td>
-							<c:choose>
-								<c:when test="${not empty dto.statusFreeSpaces}">${dto.statusFreeSpaces} / ${dto.statusBaseSpaces}</c:when>
-								<c:otherwise>-</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-					<tr>
-						<th>점유율</th>
-						<td>
-							<c:choose>
-								<c:when test="${not empty dto.statusOccupiedRate}">${dto.statusOccupiedRate}%</c:when>
-								<c:otherwise>-</c:otherwise>
-							</c:choose>
-						</td>
-					</tr>
-				</table>
-				<p class="sa-help">도면 면수와 API 면수는 구분해 표시합니다. 혼잡도(회원 제보 · 점유율 산정)는 주차장 담당 기능과 연결되면 추가됩니다.</p>
-			</section>
-
-			<section class="sa-card card">
-				<div class="sa-card-head card-head"><h2>필터 속성</h2></div>
-				<table class="sa-table tbl">
-					<thead>
-						<tr>
-							<th scope="col">속성</th>
-							<th scope="col">값</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>무료 주차</td>
-							<td>${dto.freeFlag eq 'Y' ? '무료' : dto.freeFlag eq 'N' ? '유료' : '정보 없음'}</td>
-						</tr>
-						<tr>
-							<td>대형차</td>
-							<td>${dto.largeCarFlag eq 'Y' ? '가능' : dto.largeCarFlag eq 'N' ? '불가' : '정보 없음'}</td>
-						</tr>
-						<tr>
-							<td>주차 가능 시간</td>
-							<td>${empty hours ? '정보 없음' : '운영시간 참고'}</td>
-						</tr>
-					</tbody>
-				</table>
-			</section>
-		</c:when>
-		<c:otherwise>
-			<section class="sa-card card">
-				<div class="sa-card-head card-head"><h2>맛집 정보</h2></div>
-				<table class="sa-table tbl">
-					<tr>
-						<th>음식 종류</th>
-						<td><c:out value="${dto.foodType}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>소개</th>
-						<td><c:out value="${dto.introText}" default="-" /></td>
-					</tr>
-					<tr>
-						<th>주차 안내</th>
-						<td><c:out value="${dto.parkingText}" default="-" /></td>
-					</tr>
-				</table>
-			</section>
-
-			<section class="sa-card card">
-				<div class="sa-card-head card-head"><h2>필터 속성</h2></div>
-				<table class="sa-table tbl">
-					<thead>
-						<tr>
-							<th scope="col">속성</th>
-							<th scope="col">값</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>영업 중</td>
-							<td>${empty hours ? '정보 없음' : '판단 가능 (영업시간 있음)'}</td>
-						</tr>
-						<c:forEach items="${services}" var="s">
-							<tr>
-								<td><c:out value="${s.serviceName}" /></td>
-								<td>${s.selectedFlag eq 'Y' ? '있음' : '정보 없음'}</td>
-							</tr>
-						</c:forEach>
-					</tbody>
-				</table>
-			</section>
-		</c:otherwise>
-	</c:choose>
-
-	<section class="sa-card card">
-		<div class="sa-card-head card-head"><h2>운영 상태</h2></div>
-		<p>
-			<c:choose>
-				<c:when test="${dto.operationStatus eq 'OPEN'}"><span class="sa-badge sa-badge-success badge">${isPark ? '운영 중' : '영업 중'}</span></c:when>
-				<c:otherwise><c:out value="${dto.operationStatus}" /></c:otherwise>
-			</c:choose>
-		</p>
-		<p class="sa-help">휴업 · 폐업 확인은 운영 상태 코드가 정해지면 추가됩니다.</p>
-	</section>
-
-	<section class="sa-card card">
-		<div class="sa-card-head card-head"><h2>서비스 노출 (사용 상태)</h2></div>
-		<p>지금: <b>${dto.usableFlag eq 'Y' ? '사용 (서비스에 노출)' : '미사용 (서비스에서 숨김)'}</b></p>
-		<form method="post" action="<c:url value='/admin/facility/usable'/>"
-		      onsubmit="return confirm('서비스 노출 상태를 바꿀까요?');">
-<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
-			<input type="hidden" name="facilityId" value="${dto.facilityId}">
-			<div class="sa-field field">
-				<label><input type="radio" name="usableFlag" value="Y" ${dto.usableFlag eq 'Y' ? 'checked' : ''}> 사용</label>
-				<label><input type="radio" name="usableFlag" value="N" ${dto.usableFlag eq 'N' ? 'checked' : ''}> 미사용</label>
+	<div>
+		<div class="card">
+			<div class="card-head"><h2>운영 상태 확인</h2></div>
+			<div class="card-body">
+				<div class="form-row">
+					<label for="facility-operation">확인 결과</label>
+					<select class="select" id="facility-operation" disabled title="운영 상태 코드 확정 후 연동">
+						<option>${dto.operationStatus eq 'OPEN' ? (isPark ? '운영 중' : '영업 중') : '운영 확인 필요'}</option>
+					</select>
+				</div>
+				<p class="help">폐업으로 확인되면 일반 검색에서 제외됩니다.</p>
+				<p class="help">폐업 근거가 부족하면 그대로 두고 확인 대상으로 표시합니다. (F-32-02)</p>
+				<div class="form-actions"><button type="button" class="btn primary" disabled title="운영 상태 코드 확정 후 연동">저장</button></div>
 			</div>
-			<div class="sa-card-actions">
-				<button class="sa-button sa-button-primary btn primary" type="submit">저장</button>
+		</div>
+
+		<div class="card">
+			<div class="card-head"><h2>서비스 노출 (사용 상태)</h2></div>
+			<form class="card-body" method="post" action="<c:url value='/admin/facility/usable'/>" onsubmit="return confirm('서비스 노출 상태를 바꿀까요?');">
+				<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+				<input type="hidden" name="facilityId" value="${dto.facilityId}">
+				<div class="form-row">
+					<div class="radio-group">
+						<label><input type="radio" name="usableFlag" value="Y" ${dto.usableFlag eq 'Y' ? 'checked' : ''}> 사용</label>
+						<label><input type="radio" name="usableFlag" value="N" ${dto.usableFlag eq 'N' ? 'checked' : ''}> 미사용</label>
+					</div>
+				</div>
+				<div class="form-actions"><button type="submit" class="btn primary">저장</button></div>
+			</form>
+		</div>
+
+		<div class="card">
+			<div class="card-head"><h2>원천 · 등록 정보</h2></div>
+			<div class="card-body">
+				<table class="info">
+					<tr><th>원천</th><td>
+						<c:choose>
+							<c:when test="${dto.apiSourceType eq 'PARKING_API'}">주차장 API <span class="text-sub">(추후 선정)</span></c:when>
+							<c:when test="${dto.apiSourceType eq 'RESTAURANT_API'}">식당 API <span class="text-sub">(추후 선정)</span></c:when>
+							<c:otherwise>직접 등록</c:otherwise>
+						</c:choose>
+					</td></tr>
+					<tr><th>원천 ID</th><td><c:out value="${dto.apiSourceId}" default="-"/></td></tr>
+					<tr><th>생성일</th><td>${dto.createdAt}</td></tr>
+					<tr><th>최종 수정일</th><td><c:out value="${dto.updatedAt}" default="-"/></td></tr>
+					<tr><th>변경자</th><td><c:out value="${dto.updaterLoginId}" default="-"/></td></tr>
+				</table>
+				<p class="help">일반 데이터의 변경 전후 이력은 저장하지 않습니다.</p>
 			</div>
-		</form>
-	</section>
+		</div>
+	</div>
+</div>
 
-	<section class="sa-card card">
-		<div class="sa-card-head card-head"><h2>원천 · 등록 정보</h2></div>
-		<table class="sa-table tbl">
-			<tr>
-				<th>원천</th>
-				<td>
-					<c:choose>
-						<c:when test="${dto.apiSourceType eq 'PARKING_API'}">주차장 API</c:when>
-						<c:when test="${dto.apiSourceType eq 'RESTAURANT_API'}">식당 API</c:when>
-						<c:when test="${empty dto.apiSourceType}">직접 등록</c:when>
-						<c:otherwise><c:out value="${dto.apiSourceType}" /></c:otherwise>
-					</c:choose>
-				</td>
-			</tr>
-			<tr>
-				<th>원천 ID</th>
-				<td><c:out value="${dto.apiSourceId}" default="-" /></td>
-			</tr>
-			<tr>
-				<th>생성일</th>
-				<td>${dto.createdAt}</td>
-			</tr>
-			<tr>
-				<th>최종 수정일</th>
-				<td><c:out value="${dto.updatedAt}" default="-" /></td>
-			</tr>
-			<tr>
-				<th>변경자</th>
-				<td><c:out value="${dto.updaterLoginId}" default="-" /></td>
-			</tr>
-		</table>
-		<p class="sa-help">일반 데이터의 변경 전후 이력은 저장하지 않습니다.</p>
-	</section>
+<div class="card" style="margin-top:20px;">
+	<div class="card-head">
+		<div>
+			<h2>중복 의심 시설</h2>
+			<span class="sub">원천 ID · 주소 · 좌표 기준 · 이름만으로 중복을 판단하지 않습니다</span>
+		</div>
+	</div>
+	<div class="empty">중복 판단 기준(F-31-02)이 정해지면 표시됩니다.</div>
+</div>
 
-	</main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
+</main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
 </div>
 </body>
 </html>

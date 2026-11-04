@@ -22,12 +22,19 @@ public class AdminFacilityService {
 
 	public List<AdminFacilityDto> findList(AdminFacilitySearchRequest search) {
 
+		search.normalizePage();
+
 		//탭 값이 없거나 이상하면 맛집 탭
 		if (!"PARKING".equals(search.getFacilityType())) {
 			search.setFacilityType("RESTAURANT");
 		}
 
 		return facilityMapper.findList(search);
+	}
+
+	public long countList(AdminFacilitySearchRequest search) {
+
+		return facilityMapper.countList(search);
 	}
 
 	public AdminFacilityStatsDto findStats() {

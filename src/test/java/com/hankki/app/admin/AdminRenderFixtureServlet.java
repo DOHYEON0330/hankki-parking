@@ -18,6 +18,9 @@ public class AdminRenderFixtureServlet extends HttpServlet {
         fixture=new AdminDatabaseIntegrationTest(); fixture.setup();
         PointFixtureData.seed(fixture.jdbc);
         fixture.jdbc.update("INSERT INTO tblBusinessApplication(application_id,facility_id,member_id,place_type) VALUES (1,1,2,'RESTAURANT')");
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name,address,operation_status) VALUES (902,'PARKING','화면 확인 주차장','서울 예시구 예시로 1','OPEN')");
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name,address,operation_status) VALUES (903,'RESTAURANT','화면 확인 식당','서울 예시구 예시로 2','OPEN')");
+        for(int id=903;id<=924;id++) fixture.jdbc.update("INSERT INTO tblMember(member_id,login_id,password_hash,nickname,member_name,email) VALUES (?,?,'unused',?,'테스트',?)",id,"view"+id,"화면"+id,"view"+id+"@example.invalid");
         DashboardFixtureData.seed(fixture.jdbc);
         session=new MockHttpSession();session.setAttribute("TEST_MEMBER_ID",1L);
         ServiceNoticeWriteRequest notice=new ServiceNoticeWriteRequest();notice.setTitle("화면 검증용 공지");notice.setContent("격리된 메모리 DB의 예시입니다. 실제 운영 자료가 아닙니다.");

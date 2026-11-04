@@ -32,6 +32,11 @@ public class AdminMemberController {
 		List<AdminMemberDto> list = memberService.findList(search);
 		
 		model.addAttribute("list", list);
+
+		long total = memberService.countList(search);
+		model.addAttribute("total", total);
+		model.addAttribute("totalPages", search.totalPages(total));
+		model.addAttribute("stats", memberService.findStats());
 		
 		return "admin/member/list";
 	}

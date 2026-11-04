@@ -61,5 +61,7 @@ public class AdminFacilityDto {
 	private Integer statusOccupiedRate;
 	private String statusCheckedAt;
 	private String statusValidUntil;
-	private String statusValid;		//Y(유효) · N(만료) · null(현황 없음)
+	private String statusValid;
+	private String statusCrowdLevel;
+	private Integer menuCount;		//Y(유효) · N(만료) · null(현황 없음)
 }

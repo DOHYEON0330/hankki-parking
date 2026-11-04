@@ -430,3 +430,16 @@ CREATE TABLE tblRestaurantApi (
     lot_postal_code VARCHAR2(10 CHAR),
     source_modified_at DATE
 );
+CREATE TABLE tblRestaurantMenu (
+    menu_id NUMBER(19) NOT NULL PRIMARY KEY,
+    restaurant_id NUMBER(19),
+    menu_name VARCHAR2(100 CHAR) NOT NULL,
+    price NUMBER(12),
+    description VARCHAR2(500 CHAR),
+    sort_order NUMBER(6) DEFAULT 0 NOT NULL,
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);

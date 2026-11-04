@@ -1,35 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminMemberMapper">
-    <select id="findList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="com.hankki.app.admin.model.AdminMemberDto">
-    	SELECT member_id,
-       		login_id,
-       		member_name,
-       		email,
-       		blocked_flag,
-       		withdrawn_flag,
-       		point_balance,
-       		TO_CHAR(created_at, 'YYYY-MM-DD') AS created_at
-  		FROM tblMember
+    <sql id="listFrom">
+    	FROM tblMember m
+    		LEFT JOIN tblAuth a ON a.member_id = m.member_id
   		<where>
-  			<if test="keyword != null and keyword !=''">
-  				AND (login_id LIKE '%' || #{keyword} || '%'
-  					OR email LIKE '%' || #{keyword} || '%'
-  					OR member_name LIKE '%' || #{keyword} || '%')
+  			<if test="keyword != null and keyword != ''">
+  				<choose>
+  					<when test="field == 'loginId'">AND m.login_id LIKE '%' || #{keyword} || '%'</when>
+  					<when test="field == 'name'">AND m.member_name LIKE '%' || #{keyword} || '%'</when>
+  					<when test="field == 'email'">AND m.email LIKE '%' || #{keyword} || '%'</when>
+  					<otherwise>
+  						AND (m.login_id LIKE '%' || #{keyword} || '%'
+  							OR m.email LIKE '%' || #{keyword} || '%'
+  							OR m.member_name LIKE '%' || #{keyword} || '%')
+  					</otherwise>
+  				</choose>
   			</if>
   			<choose>
-  				<when test="status == 'normal'">
-  					AND blocked_flag = 'N' AND withdrawn_flag = 'N'
-  				</when>
-  				<when test="status == 'blocked'">
-  					AND blocked_flag = 'Y'
-  				</when>
-  				<when test="status == 'withdrawn'">
-  					AND withdrawn_flag = 'Y'
-  				</when>
+  				<when test="status == 'normal'">AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'</when>
+  				<when test="status == 'blocked'">AND m.blocked_flag = 'Y'</when>
+  				<when test="status == 'withdrawn'">AND m.withdrawn_flag = 'Y'</when>
   			</choose>
+  			<choose>
+  				<when test="role == 'member'">AND a.role_id IS NULL</when>
+  				<when test="role == 'food'">AND a.role_id = 2</when>
+  				<when test="role == 'park'">AND a.role_id = 3</when>
+  				<when test="role == 'admin'">AND a.role_id = 4</when>
+  			</choose>
+  			<if test="from != null">AND m.created_at &gt;= TO_DATE(#{from}, 'YYYY-MM-DD')</if>
+  			<if test="to != null">AND m.created_at &lt; TO_DATE(#{to}, 'YYYY-MM-DD') + 1</if>
   		</where>
- 		ORDER BY created_at DESC
+    </sql>
+
+    <select id="findList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="com.hankki.app.admin.model.AdminMemberDto">
+    	SELECT m.member_id,
+       		m.login_id,
+       		m.member_name,
+       		m.email,
+       		m.blocked_flag,
+       		m.withdrawn_flag,
+       		m.point_balance,
+       		a.role_id,
+       		(SELECT COUNT(*) FROM tblPost p WHERE p.member_id = m.member_id AND p.usable_flag = 'Y') AS post_count,
+       		(SELECT COUNT(*) FROM tblReview r WHERE r.member_id = m.member_id AND r.usable_flag = 'Y') AS review_count,
+       		TO_CHAR(m.created_at, 'YYYY-MM-DD') AS created_at
+  		<include refid="listFrom"/>
+ 		<choose>
+ 			<when test="sort == 'point'">ORDER BY m.point_balance DESC, m.member_id DESC</when>
+ 			<otherwise>ORDER BY m.created_at DESC, m.member_id DESC</otherwise>
+ 		</choose>
+ 		OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <select id="countList" parameterType="com.hankki.app.admin.model.AdminMemberSearchRequest" resultType="long">
+    	SELECT COUNT(*) <include refid="listFrom"/>
+    </select>
+
+    <!-- 위쪽 숫자 카드. 차단은 탈퇴하지 않은 회원만 -->
+    <select id="findStats" resultType="com.hankki.app.admin.model.AdminMemberStatsDto">
+    	SELECT COUNT(*) AS total_count,
+    		NVL(SUM(CASE WHEN a.role_id IS NULL THEN 1 ELSE 0 END), 0) AS general_count,
+    		NVL(SUM(CASE WHEN a.role_id IN (2, 3) THEN 1 ELSE 0 END), 0) AS business_count,
+    		NVL(SUM(CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 1 ELSE 0 END), 0) AS blocked_count
+    	FROM tblMember m
+    		LEFT JOIN tblAuth a ON a.member_id = m.member_id
     </select>
 
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminMemberDto">
@@ -46,7 +81,18 @@
            	TO_CHAR(withdrawn_at, 'YYYY-MM-DD HH24:MI') AS withdrawn_at,
            	point_balance,
            	TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
-           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at
+           	TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at,
+           	(SELECT MAX(a.role_id) FROM tblAuth a WHERE a.member_id = #{memberId}) AS role_id,
+           	(SELECT COUNT(*) FROM tblPost p WHERE p.member_id = #{memberId} AND p.usable_flag = 'Y') AS post_count,
+           	(SELECT COUNT(*) FROM tblComment c WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y') AS comment_count,
+           	(SELECT COUNT(*) FROM tblReview r WHERE r.member_id = #{memberId} AND r.usable_flag = 'Y') AS review_count,
+           	(SELECT COUNT(*) FROM tblMemberReport mr WHERE mr.created_by = #{memberId} AND mr.usable_flag = 'Y') AS report_count,
+           	(SELECT TO_CHAR(t.created_at, 'MM-DD HH24:MI') || ' · +' || t.point_amount FROM tblPointTransaction t
+           		WHERE t.member_id = #{memberId} AND t.point_amount &gt; 0
+           		ORDER BY t.created_at DESC, t.transaction_id DESC FETCH FIRST 1 ROW ONLY) AS last_grant,
+           	(SELECT TO_CHAR(t.created_at, 'MM-DD HH24:MI') || ' · ' || t.point_amount FROM tblPointTransaction t
+           		WHERE t.member_id = #{memberId} AND t.point_amount &lt; 0
+           		ORDER BY t.created_at DESC, t.transaction_id DESC FETCH FIRST 1 ROW ONLY) AS last_use
   		FROM tblMember
   		WHERE member_id = #{memberId}
     </select>

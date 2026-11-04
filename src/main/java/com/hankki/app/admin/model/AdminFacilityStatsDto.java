@@ -14,6 +14,7 @@ public class AdminFacilityStatsDto {
 	private Integer restaurantUsable;
 	private Integer parkingTotal;
 	private Integer parkingUsable;
-	private Integer linkedCount;	//담당 업체가 연결된 시설 수
+	private Integer linkedCount;
+	private Integer checkCount;	//담당 업체가 연결된 시설 수
 
 }

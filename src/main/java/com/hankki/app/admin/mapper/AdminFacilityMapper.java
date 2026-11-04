@@ -16,6 +16,8 @@ public interface AdminFacilityMapper {
 
 	List<AdminFacilityDto> findList(AdminFacilitySearchRequest search);
 
+	long countList(AdminFacilitySearchRequest search);
+
 	AdminFacilityStatsDto findStats();
 
 	List<String> findDistricts(String facilityType);

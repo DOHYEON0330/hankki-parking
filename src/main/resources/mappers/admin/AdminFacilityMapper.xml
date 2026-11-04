@@ -2,6 +2,59 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminFacilityMapper">
 
+	<sql id="listWhere">
+		<where>
+			AND f.facility_type = #{facilityType}
+			<if test="districtName != null and districtName != ''">
+				AND f.district_name = #{districtName}
+			</if>
+			<if test="usableFlag != null and usableFlag != ''">
+				AND f.usable_flag = #{usableFlag}
+			</if>
+			<choose>
+				<when test="manager == 'linked'">
+					AND EXISTS (SELECT 1 FROM tblBusinessManager bm
+								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
+				</when>
+				<when test="manager == 'unlinked'">
+					AND NOT EXISTS (SELECT 1 FROM tblBusinessManager bm
+									WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
+				</when>
+			</choose>
+			<choose>
+				<when test="dataStatus == 'normal'">AND f.operation_status = 'OPEN'</when>
+				<when test="dataStatus == 'check'">AND f.operation_status &lt;&gt; 'OPEN'</when>
+			</choose>
+			<choose>
+				<when test="fresh == 'valid'">
+					AND EXISTS (SELECT 1 FROM tblParkingStatus s INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y' AND s.valid_until &gt; SYSDATE)
+				</when>
+				<when test="fresh == 'expired'">
+					AND EXISTS (SELECT 1 FROM tblParkingStatus s INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y')
+					AND NOT EXISTS (SELECT 1 FROM tblParkingStatus s INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y' AND s.valid_until &gt; SYSDATE)
+				</when>
+				<when test="fresh == 'empty'">
+					AND EXISTS (SELECT 1 FROM tblParkingDrawing d INNER JOIN tblParkingDetail p ON d.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND d.usable_flag = 'Y')
+					AND NOT EXISTS (SELECT 1 FROM tblParkingStatus s INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y')
+				</when>
+				<when test="fresh == 'none'">
+					AND NOT EXISTS (SELECT 1 FROM tblParkingDrawing d INNER JOIN tblParkingDetail p ON d.parking_id = p.parking_id
+								WHERE p.facility_id = f.facility_id AND d.usable_flag = 'Y')
+				</when>
+			</choose>
+			<if test="keyword != null and keyword != ''">
+				AND (f.facility_name LIKE '%' || #{keyword} || '%'
+					OR f.address LIKE '%' || #{keyword} || '%'
+					OR TO_CHAR(f.facility_id) = #{keyword})
+			</if>
+		</where>
+	</sql>
+
 	<!-- 시설 목록: 탭(맛집 · 주차장)별, 최근 수정 순. 시설 수가 많아서 페이지 처리 전까지 100건만 보여 줌 -->
 	<select id="findList" parameterType="com.hankki.app.admin.model.AdminFacilitySearchRequest" resultType="com.hankki.app.admin.model.AdminFacilityDto">
 		SELECT f.facility_id,
@@ -34,7 +87,22 @@
 					FROM tblParkingStatus s
 						INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
 					WHERE p.facility_id = f.facility_id
-						AND s.usable_flag = 'Y') AS status_valid
+						AND s.usable_flag = 'Y') AS status_valid,
+					(SELECT s.free_spaces FROM tblParkingStatus s
+						INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+					WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y'
+					ORDER BY s.checked_at DESC FETCH FIRST 1 ROW ONLY) AS status_free_spaces,
+					(SELECT s.occupied_rate FROM tblParkingStatus s
+						INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+					WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y'
+					ORDER BY s.checked_at DESC FETCH FIRST 1 ROW ONLY) AS status_occupied_rate,
+					(SELECT s.crowd_level FROM tblParkingStatus s
+						INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+					WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y'
+					ORDER BY s.checked_at DESC FETCH FIRST 1 ROW ONLY) AS status_crowd_level,
+					(SELECT TO_CHAR(MAX(s.checked_at), 'MM-DD HH24:MI') FROM tblParkingStatus s
+						INNER JOIN tblParkingDetail p ON s.parking_id = p.parking_id
+					WHERE p.facility_id = f.facility_id AND s.usable_flag = 'Y') AS status_checked_at
 				</when>
 				<!-- 맛집 탭: 리뷰 수, 평균 평점 (숨김 · 미사용 리뷰 제외) -->
 				<otherwise>
@@ -49,32 +117,14 @@
 				</otherwise>
 			</choose>
 		FROM tblFacility f
-		<where>
-			AND f.facility_type = #{facilityType}
-			<if test="districtName != null and districtName != ''">
-				AND f.district_name = #{districtName}
-			</if>
-			<if test="usableFlag != null and usableFlag != ''">
-				AND f.usable_flag = #{usableFlag}
-			</if>
-			<choose>
-				<when test="manager == 'linked'">
-					AND EXISTS (SELECT 1 FROM tblBusinessManager bm
-								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
-				</when>
-				<when test="manager == 'unlinked'">
-					AND NOT EXISTS (SELECT 1 FROM tblBusinessManager bm
-									WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
-				</when>
-			</choose>
-			<if test="keyword != null and keyword != ''">
-				AND (f.facility_name LIKE '%' || #{keyword} || '%'
-					OR f.address LIKE '%' || #{keyword} || '%'
-					OR TO_CHAR(f.facility_id) = #{keyword})
-			</if>
-		</where>
-		ORDER BY NVL(f.updated_at, f.created_at) DESC
-		FETCH FIRST 100 ROWS ONLY
+		<include refid="listWhere"/>
+		ORDER BY NVL(f.updated_at, f.created_at) DESC, f.facility_id DESC
+		OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+
+	<select id="countList" parameterType="com.hankki.app.admin.model.AdminFacilitySearchRequest" resultType="long">
+		SELECT COUNT(*) FROM tblFacility f
+		<include refid="listWhere"/>
 	</select>
 
 	<!-- 위쪽 숫자 카드: 종류별 전체 · 사용, 담당 업체 연결 시설 수 -->
@@ -85,7 +135,8 @@
 			SUM(CASE WHEN f.facility_type = 'PARKING' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS parking_usable,
 			SUM(CASE WHEN EXISTS (SELECT 1 FROM tblBusinessManager bm
 								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
-					THEN 1 ELSE 0 END) AS linked_count
+					THEN 1 ELSE 0 END) AS linked_count,
+			SUM(CASE WHEN f.operation_status &lt;&gt; 'OPEN' THEN 1 ELSE 0 END) AS check_count
 		FROM tblFacility f
 	</select>
 
@@ -172,7 +223,12 @@
 						WHEN MAX(s.valid_until) &gt; SYSDATE THEN 'Y'
 						ELSE 'N' END
 			FROM tblParkingStatus s
-			WHERE s.parking_id = p.parking_id AND s.usable_flag = 'Y') AS status_valid
+			WHERE s.parking_id = p.parking_id AND s.usable_flag = 'Y') AS status_valid,
+			(SELECT s.crowd_level FROM tblParkingStatus s
+			WHERE s.parking_id = p.parking_id AND s.usable_flag = 'Y'
+			ORDER BY s.checked_at DESC FETCH FIRST 1 ROW ONLY) AS status_crowd_level,
+			(SELECT COUNT(*) FROM tblRestaurantMenu mn
+			WHERE mn.restaurant_id = r.restaurant_id AND mn.usable_flag = 'Y') AS menu_count
 		FROM tblFacility f
 			LEFT JOIN tblParkingDetail p ON p.facility_id = f.facility_id
 			LEFT JOIN tblRestaurantDetail r ON r.facility_id = f.facility_id
