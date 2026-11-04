@@ -128,9 +128,19 @@ class CheckAdminIntegrationWrites {
                     check("report_message_saved", chat.insertMessage(message) == 1);
                     Long item = chat.findReportItemId("CROWD_LEVEL");
                     check("crowd_report_item_exists", item != null);
-                    check("report_saved", chat.insertMemberReport(chat.nextMemberReportId(), facility, message.getMessageId(), item, "HIGH", applicant) == 1);
+                    check("report_saved", chat.insertMemberReport(chat.nextMemberReportId(), facility, message.getMessageId(), item, "HIGH", "문자", "VERIFIED", applicant) == 1);
                     ChatReportSummaryDto summary = chat.findRecentReportSummary(room);
                     check("summary_counts_report", summary.getMemberCount() == 1 && "HIGH".equals(summary.getCrowdLevel()));
+                    ChatMessageDto far = new ChatMessageDto();
+                    far.setRoomId(room);
+                    far.setMemberId(other);
+                    far.setMessageType("REPORT");
+                    far.setContent(marker);
+                    far.setRequestKey(marker + "f");
+                    far.setGpsStatus("NOT_VERIFIED");
+                    check("far_report_message_saved", chat.insertMessage(far) == 1);
+                    check("far_report_saved_without_gps", chat.insertMemberReport(chat.nextMemberReportId(), facility, far.getMessageId(), item, "LOW", "문자", "NOT_VERIFIED", other) == 1);
+                    check("far_report_gps_stays_unverified", "NOT_VERIFIED".equals(text(c, "SELECT gps_status FROM tblMemberReport WHERE message_id=?", far.getMessageId())));
                 } finally {
                     phase = "rollback";
                     session.rollback(true);
@@ -162,7 +172,7 @@ class CheckAdminIntegrationWrites {
             + number(c, "SELECT COUNT(*) FROM tblBusinessApplication WHERE member_id IN (?,?)", base, base + 1).intValueExact()
             + number(c, "SELECT COUNT(*) FROM tblBusinessManager WHERE member_id IN (?,?)", base, base + 1).intValueExact()
             + number(c, "SELECT COUNT(*) FROM tblChatRoom WHERE room_id=?", base + 20).intValueExact()
-            + number(c, "SELECT COUNT(*) FROM tblChatMessage WHERE request_key=?", marker).intValueExact();
+            + number(c, "SELECT COUNT(*) FROM tblChatMessage WHERE INSTR(request_key,?)>0", marker).intValueExact();
     }
     private static PreparedStatement statement(Connection c, String sql, Object... args) throws SQLException {
         PreparedStatement s = c.prepareStatement(sql);

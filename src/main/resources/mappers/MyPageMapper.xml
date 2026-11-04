@@ -36,7 +36,9 @@
         SELECT
             (SELECT COUNT(*) FROM tblReview WHERE member_id = #{memberId} AND usable_flag = 'Y') AS review_count,
             (SELECT COUNT(*) FROM tblPost WHERE member_id = #{memberId} AND usable_flag = 'Y') AS post_count,
-            (SELECT COUNT(*) FROM tblComment WHERE created_by = #{memberId} AND usable_flag = 'Y') AS comment_count,
+            (SELECT COUNT(*) FROM tblComment c
+                JOIN tblPost p ON p.post_id = c.post_id AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+                WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y') AS comment_count,
             (SELECT COUNT(*) FROM tblInquiry WHERE member_id = #{memberId} AND usable_flag = 'Y') AS inquiry_count
         FROM dual
     </select>
@@ -122,4 +124,96 @@
                 AND ap.usable_flag = 'Y'
           )
     </insert>
+
+    <!-- 내 활동 목록. 관리자가 숨긴 리뷰, 글, 댓글도 '숨김 처리됨'으로 본인에게 보여 준다 (F-29-02) -->
+    <select id="findMyReviews" resultType="com.hankki.app.member.model.MemberActivityReviewDto">
+        SELECT r.review_id AS reviewId, f.facility_name AS facilityName, d.food_type AS foodType,
+               r.score AS score, r.content AS content,
+               CASE WHEN r.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(r.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(r.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblReview r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        LEFT JOIN tblRestaurantDetail d ON d.facility_id = r.facility_id AND d.usable_flag = 'Y'
+        WHERE r.member_id = #{memberId} AND r.usable_flag = 'Y'
+        ORDER BY r.created_at DESC, r.review_id DESC
+    </select>
+
+    <select id="findMyPosts" resultType="com.hankki.app.member.model.MemberActivityPostDto">
+        SELECT p.post_id AS postId, p.post_type AS postType, p.title AS title,
+               (SELECT COUNT(*) FROM tblComment c
+                WHERE c.post_id = p.post_id AND c.hidden_flag = 'N' AND c.usable_flag = 'Y') AS commentCount,
+               CASE WHEN p.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(p.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(p.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblPost p
+        WHERE p.member_id = #{memberId} AND p.usable_flag = 'Y'
+        ORDER BY p.created_at DESC, p.post_id DESC
+    </select>
+
+    <!-- 지웠거나 숨긴 글의 댓글은 작성자에게도 보여 주지 않는다 (F-27-04) -->
+    <select id="findMyComments" resultType="com.hankki.app.member.model.MemberActivityCommentDto">
+        SELECT c.comment_id AS commentId, c.post_id AS postId, p.title AS postTitle, c.content AS content,
+               CASE WHEN c.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(c.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(c.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblComment c
+        JOIN tblPost p ON p.post_id = c.post_id AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+        WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y'
+        ORDER BY c.created_at DESC, c.comment_id DESC
+    </select>
+
+    <select id="findMyInquiries" resultType="com.hankki.app.member.model.MemberActivityInquiryDto">
+        SELECT i.inquiry_id AS inquiryId, i.title AS title,
+               CASE WHEN i.public_flag = 'Y' THEN 1 ELSE 0 END AS open,
+               r.content AS answer,
+               TO_CHAR(i.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(i.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblInquiry i
+        LEFT JOIN (
+            SELECT inquiry_id, content,
+                   ROW_NUMBER() OVER (PARTITION BY inquiry_id ORDER BY reply_id DESC) AS rn
+            FROM tblSuggestionReply
+            WHERE usable_flag = 'Y'
+        ) r ON r.inquiry_id = i.inquiry_id AND r.rn = 1
+        WHERE i.member_id = #{memberId} AND i.usable_flag = 'Y'
+        ORDER BY i.created_at DESC, i.inquiry_id DESC
+    </select>
+
+    <!-- 쓰는 순간의 회원 상태를 확인한다. 세션 값만 믿지 않는다 -->
+    <sql id="writableMember">
+        EXISTS (
+            SELECT 1 FROM tblMember wm
+            WHERE wm.member_id = #{memberId}
+              AND wm.usable_flag = 'Y'
+              AND wm.blocked_flag = 'N'
+              AND wm.withdrawn_flag = 'N'
+        )
+    </sql>
+
+    <update id="updateMyReview">
+        UPDATE tblReview
+        SET score = #{score},
+            content = #{content},
+            updated_at = SYSDATE,
+            updated_by = #{memberId}
+        WHERE review_id = #{reviewId}
+          AND member_id = #{memberId}
+          AND hidden_flag = 'N'
+          AND usable_flag = 'Y'
+          AND <include refid="writableMember" />
+    </update>
+
+    <!-- hidden_flag는 관리자가 숨기고 푸는 값이라, 작성자 삭제는 usable_flag로 구분한다 (F-25-04) -->
+    <update id="deleteMyReview">
+        UPDATE tblReview
+        SET usable_flag = 'N',
+            updated_at = SYSDATE,
+            updated_by = #{memberId}
+        WHERE review_id = #{reviewId}
+          AND member_id = #{memberId}
+          AND hidden_flag = 'N'
+          AND usable_flag = 'Y'
+          AND <include refid="writableMember" />
+    </update>
 </mapper>

@@ -70,7 +70,7 @@ FAIL 17건 중 16건은 코드 17004이며 도구가 단순값 파라미터에 M
 | 옮긴 기능 | 현장 제보 혼잡도 코드 저장, `GET /chat/api/rooms/{roomId}/report-summary`, 지도 그룹톡 제보 탭의 최근 20분 집계 |
 | 옮긴 파일 | `sql/`의 DDL·seed·검증·설정 SQL 9개 (실행하지 않음) |
 | 반영하지 않은 코드 | 같은 기능의 Controller·Service·Mapper·JSP, `/community`·`/signup`·`/suggestion` 주소, `CustomUserDetailsService` 로그인, `chat.js` |
-| 요한 기준 유지 | 현장 제보는 시설 150m 안에서만 저장. 형준 브랜치의 범위 밖 제보(GPS 미인증 저장)는 옮기지 않음 |
+| 이후 변경 | 요한 브랜치 `d342ef3`이 혼잡도 집계를 다시 옮겼고 그 코드를 기준으로 삼는다. 명세 F-16-01에 따라 150m 밖이거나 위치가 없어도 제보를 저장하고 GPS 통과 표시만 뺀다 |
 
 ## 로컬 실행 포트
 

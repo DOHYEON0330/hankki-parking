@@ -268,11 +268,7 @@
 			</div>
 			<div class="form-row">
 				<label for="reviewText">내용</label>
-				<textarea rows="4" id="reviewText"></textarea>
-			</div>
-			<div class="form-row">
-				<label>사진 (선택)</label>
-				<input type="file" accept="image/*">
+				<textarea rows="4" id="reviewText" maxlength="1000"></textarea>
 			</div>
 		</div>
 		<div class="dialog-foot">
@@ -292,7 +288,7 @@
 		<div class="dialog-body">
 			<div class="form-row">
 				<label for="commentText">내용</label>
-				<textarea rows="3" id="commentText"></textarea>
+				<textarea rows="3" id="commentText" maxlength="1000"></textarea>
 			</div>
 		</div>
 		<div class="dialog-foot">

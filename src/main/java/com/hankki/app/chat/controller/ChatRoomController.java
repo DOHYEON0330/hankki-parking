@@ -50,7 +50,7 @@ public class ChatRoomController {
 		}
 	}
 
-	@GetMapping("/rooms/{roomId}/report-summary")	// 최근 20분 현장 제보 집계. 메시지 목록처럼 비회원도 본다
+	@GetMapping("/rooms/{roomId}/report-summary")	// 최근 20분 현장 제보 집계. 비회원도 읽을 수 있다
 	public ChatReportSummaryDto reportSummary(@PathVariable Long roomId) {
 		try {
 			return chatRoomService.findRecentReportSummary(roomId);

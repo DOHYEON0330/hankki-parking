@@ -429,7 +429,7 @@ function msgHtml(m) {
 	const cls = m.mine ? 'mine' : m.owner ? 'owner' : '';
 	const tags = (m.owner ? '<span class="tag owner">업체</span>' : '') + (m.report ? '<span class="tag report">현장 제보</span>' : '') + (m.gps ? '<span class="tag gps">GPS 통과</span>' : '');
 	const st = !m.mine ? '' : m.state === 'fail'
-		? `<div class="state fail">전송 실패 · <button type="button" data-resend>다시 보내기</button></div>`
+		? `<div class="state fail">전송 실패 · ${m.report ? '현장 제보 탭에서 다시 보내 주세요' : '<button type="button" data-resend>다시 보내기</button>'}</div>`
 		: `<div class="state">${m.state === 'sending' ? '전송 중…' : '전송됨'}</div>`;
 	return `<div class="msg ${cls}"><div class="who">${esc(m.who)} · ${m.time} ${tags}</div><div class="bubble">${esc(m.text)}</div>${st}</div>`;
 }
@@ -438,13 +438,75 @@ let chatRoom = null;		// 지금 열린 그룹톡 방
 let chatSocket = null;	// 새 메시지를 받는 연결
 const shownMessages = new Set();		// 이미 화면에 있는 메시지 번호
 const pendingMessages = new Map();		// 요청 키 → 전송 중인 말풍선
+let chatPollTimer = null;		// 연결이 끊겼을 때 메시지를 다시 읽는 타이머
+let reportSummary = null;		// 최근 20분 제보 집계
+let reportSummaryFailed = false;	// 집계를 다시 읽지 못했는지
+let reportSummaryTimer = null;	// 현장 제보 탭을 보는 동안 집계를 다시 읽는 타이머
 
 function closeChatSocket() {
-	if (chatSocket) chatSocket.close();
+	if (chatSocket) {
+		chatSocket.onclose = null;	// 일부러 닫을 때는 다시 읽지 않는다
+		chatSocket.close();
+	}
 	chatSocket = null;
 	chatRoom = null;
+	clearInterval(chatPollTimer);
+	chatPollTimer = null;
+	clearInterval(reportSummaryTimer);
+	reportSummaryTimer = null;
+	reportSummary = null;
+	reportSummaryFailed = false;
 	shownMessages.clear();
 	pendingMessages.clear();
+}
+
+function fetchChatMessages() {
+	if (!chatRoom) return;
+	const roomId = chatRoom.roomId;
+	fetch(`${AUTH.path}/chat/api/rooms/${roomId}/messages`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(list => {
+			if (chatRoom && chatRoom.roomId === roomId) list.forEach(receiveMessage);
+		})
+		.catch(() => { /* 다음 차례에 다시 읽는다 */ });
+}
+
+function fetchReportSummary() {
+	if (!chatRoom) return;
+	const roomId = chatRoom.roomId;
+	fetch(`${AUTH.path}/chat/api/rooms/${roomId}/report-summary`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(summary => {
+			if (!chatRoom || chatRoom.roomId !== roomId) return;
+			reportSummary = summary;
+			reportSummaryFailed = false;
+			renderReportSummary();
+		})
+		.catch(() => {
+			if (!chatRoom || chatRoom.roomId !== roomId) return;
+			reportSummaryFailed = true;
+			renderReportSummary();
+		});
+}
+
+// 집계 칸만 다시 그린다. 입력 중인 제보 값은 그대로 둔다 (F-20-01, F-21-01)
+function renderReportSummary() {
+	const box = $('#rpSummary');
+	if (!box) return;
+	const s = reportSummary;
+	const level = s && CROWD[s.crowdLevel];
+	const time = s && s.lastReportTime ? `<div class="sub" style="margin-top:4px;">마지막 제보 ${esc(s.lastReportTime.slice(5, 16))}</div>` : '';
+	box.innerHTML = `
+		<div class="head"><span>최근 20분 집계 · 회원별 최신 제보</span>${level ? `<span>${s.memberCount}명</span>` : ''}</div>
+		${level ? crowdBadge(level) : '<span class="sub">정보 없음</span>'}
+		${time}
+		${reportSummaryFailed ? '<div class="sub" style="margin-top:4px;">최신 집계를 불러오지 못했어요. 위 내용은 이전 값일 수 있어요.</div>' : ''}`;
 }
 
 function toMsg(d) {
@@ -473,7 +535,6 @@ function openChat(id) {
 	const food = isFood(p);
 	state.chatFor = id;
 	state.report = {};
-	state.reportSummary = null;
 	closeChatSocket();
 	$('#chatThumb').className = 'chat-thumb thumb ' + (food ? 'food' : 'park');
 	$('#chatThumb').textContent = food ? p.emoji : 'P';
@@ -512,7 +573,17 @@ function openChat(id) {
 
 					const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
 					chatSocket = new WebSocket(`${scheme}://${location.host}${AUTH.path}/chat/ws?roomId=${room.roomId}`);
-					chatSocket.onmessage = (e) => receiveMessage(JSON.parse(e.data));
+					chatSocket.onmessage = (e) => {
+						const d = JSON.parse(e.data);
+						receiveMessage(d);
+						if (d.messageType === 'REPORT') fetchReportSummary();
+					};
+					chatSocket.onclose = () => {	// 연결이 끊기면 메시지를 주기적으로 다시 읽는다 (F-17-02)
+						if (!chatRoom || chatPollTimer) return;
+						fetchChatMessages();
+						chatPollTimer = setInterval(fetchChatMessages, 4000);
+					};
+					fetchReportSummary();
 				});
 		})
 		.catch(() => {
@@ -520,45 +591,21 @@ function openChat(id) {
 		});
 }
 
-// 최근 20분 현장 제보 집계. 그룹톡 방 기준이라 시설 목록의 혼잡도와 따로 불러온다
-function reportSummaryHtml() {
-	const s = state.reportSummary;
-	if (!s || !s.memberCount) return '<span class="sub">최근 제보 없음</span>';
-	const time = s.lastReportTime ? ' · 마지막 ' + s.lastReportTime.slice(11, 16) : '';
-	return `${crowdBadge(CROWD[s.crowdLevel])} <span class="sub">${s.memberCount}명${time}</span>`;
-}
-
-function loadReportSummary() {
-	if (!chatRoom) return;
-	const roomId = chatRoom.roomId;
-	fetch(`${AUTH.path}/chat/api/rooms/${roomId}/report-summary`)
-		.then(res => res.ok ? res.json() : null)
-		.then((summary) => {
-			if (!chatRoom || chatRoom.roomId !== roomId) return;
-			state.reportSummary = summary;
-			const box = $('#rpSummary');
-			if (box) box.innerHTML = reportSummaryHtml();
-		})
-		.catch(() => {});
-}
-
 function renderReport() {
 	const p = byId(state.chatFor);
 	const food = isFood(p);
 	const opt = (key, vals) => vals.map(v => `<button type="button" class="${state.report[key] === v ? 'on' : ''}" data-rp="${key}" data-val="${v}">${v}</button>`).join('');
 	$('#chatReport').innerHTML = `
-		<div class="box" style="margin-bottom:14px;">
-			<div class="head"><span>최근 20분 집계 · 회원별 최신 제보</span></div>
-			<div id="rpSummary">${reportSummaryHtml()}</div>
-		</div>
+		<div class="box" id="rpSummary" style="margin-bottom:14px;"></div>
 		<div class="rp-group"><label>혼잡도</label><div class="rp-opts">${opt('crowd', ['여유', '보통', '혼잡'])}</div></div>
 		${food
-			? `<div class="rp-group"><label>대기시간 (선택)</label><div class="rp-opts"><input type="number" min="0" id="rpWait" placeholder="분"> <span class="help">모르면 비워 두세요</span></div></div>`
+			? `<div class="rp-group"><label>대기시간 (선택)</label><div class="rp-opts"><input type="number" min="0" max="240" id="rpWait" placeholder="분"> <span class="help">모르면 비워 두세요</span></div></div>`
 			: `<div class="rp-group"><label>자리 여부</label><div class="rp-opts">${opt('seat', ['있음', '없음', '모름'])}</div></div>`}
 		${canWrite()
 			? '<button type="button" class="btn primary" style="width:100%;" id="rpSubmit">제보하기</button>'
 			: `<div class="write-lock">${lockHtml('제보를', '/map?place=' + p.id)}</div>`}
-		<p class="help" style="margin-top:10px;">GPS로 시설 150m 이내인지 확인해요. </p>`;
+		<p class="help" style="margin-top:10px;">시설 150m 안에서 제보하면 GPS 통과 표시가 붙어요. 위치를 확인하지 못해도 제보는 저장돼요.</p>`;
+	renderReportSummary();
 }
 
 // 비회원 · 차단 회원은 그룹톡을 읽기만 함 (F-12-01, F-04-01)
@@ -568,8 +615,14 @@ function setChatTab(t) {
 	$('#chatReport').classList.toggle('hide', t !== 'report');
 	$('#chatForm').classList.toggle('hide', t !== 'talk' || !canWrite());
 	$('#chatLock').classList.toggle('hide', t !== 'talk' || canWrite());
-	if (t === 'report') loadReportSummary();
 	if (!canWrite()) $('#chatLock').innerHTML = lockHtml('채팅을', '/map?place=' + state.chatFor);
+
+	clearInterval(reportSummaryTimer);	// 현장 제보 탭을 보는 동안만 집계를 다시 읽는다 (F-21-01)
+	reportSummaryTimer = null;
+	if (t === 'report') {
+		fetchReportSummary();
+		reportSummaryTimer = setInterval(fetchReportSummary, 30000);
+	}
 }
 
 function nowTime() {
@@ -593,7 +646,7 @@ function appendMsg(m) {
 function sendMine(text, report) {
 	if (!canWrite() || !chatRoom) return;
 	const requestKey = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-	const el = appendMsg({ who: AUTH.nick, time: nowTime(), text, mine: true, gps: !!report, report: !!report, state: 'sending' });
+	const el = appendMsg({ who: AUTH.nick, time: nowTime(), text, mine: true, report: !!report, state: 'sending' });	// GPS 통과 표시는 서버 판정을 받은 뒤에 붙인다
 	pendingMessages.set(requestKey, el);
 	fetch(`${AUTH.path}/chat/api/rooms/${chatRoom.roomId}/messages`, {
 		method: 'POST',
@@ -603,11 +656,12 @@ function sendMine(text, report) {
 		.then(res => res.json().then(data => {
 			if (!res.ok) throw new Error(data.message || '');
 			receiveMessage(data);
+			if (report) fetchReportSummary();
 		}))
 		.catch((err) => {
 			if (pendingMessages.get(requestKey) === el) {
 				pendingMessages.delete(requestKey);
-				el.outerHTML = msgHtml({ who: AUTH.nick, time: nowTime(), text, mine: true, state: 'fail' });
+				el.outerHTML = msgHtml({ who: AUTH.nick, time: nowTime(), text, mine: true, report: !!report, state: 'fail' });
 			}
 			if (err.message) alert(err.message);
 		});
@@ -668,22 +722,29 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-ctab]'))) return setChatTab(el.dataset.ctab);
 	if ((el = t.closest('[data-rp]'))) { state.report[el.dataset.rp] = el.dataset.val; return renderReport(); }
 	if (t.closest('#rpSubmit')) {
-		const p = byId(state.chatFor);
-		if (!state.report.crowd && !state.report.seat && !($('#rpWait') && $('#rpWait').value)) return alert('아는 항목을 하나 이상 골라 주세요.');
+		const crowd = state.report.crowd;
+		const wait = $('#rpWait') ? $('#rpWait').value.trim() : '';
+		const seat = state.report.seat === '모름' ? null : state.report.seat;	// 모르는 항목은 값을 만들지 않는다 (F-13-01)
+		if (!crowd && !wait && !seat) return alert('아는 항목을 하나 이상 골라 주세요.');
 		const parts = [];
-		if (state.report.crowd) parts.push('혼잡도 ' + state.report.crowd);
-		if (isFood(p) && $('#rpWait').value) parts.push('대기 ' + $('#rpWait').value + '분');
-		if (state.report.seat) parts.push('자리 ' + state.report.seat);
-		const crowdLevel = Object.keys(CROWD).find(code => CROWD[code] === state.report.crowd);
-		const reportCode = state.report.crowd ? 'CROWD_LEVEL' : state.report.seat ? 'PARKING_STATUS' : 'WAIT_TIME';
-		if (!navigator.geolocation) return alert('이 브라우저에서는 위치를 확인할 수 없어요.');
-		// 현장 제보는 시설 150m 안에서만 된다. 위치는 서버 판정에만 쓰고 저장하지 않는다
-		navigator.geolocation.getCurrentPosition((pos) => {
+		if (crowd) parts.push('혼잡도 ' + crowd);
+		if (wait) parts.push('대기 ' + wait + '분');
+		if (seat) parts.push('자리 ' + seat);
+		const report = {
+			crowdLevel: { '여유': 'LOW', '보통': 'MEDIUM', '혼잡': 'HIGH' }[crowd] || null,
+			waitMinutes: wait ? Number(wait) : null,
+			seat: seat ? (seat === '있음' ? 'YES' : 'NO') : null
+		};
+		// 위치는 서버 판정에만 쓰고 저장하지 않는다. 위치를 못 받아도 제보는 보낸다 (F-16-01)
+		const send = (pos) => {
+			if (pos) Object.assign(report, { latitude: pos.coords.latitude, longitude: pos.coords.longitude });
 			setChatTab('talk');
-			sendMine(parts.join(' · '), { reportCode, crowdLevel, latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+			sendMine(parts.join(' · '), report);
 			state.report = {};
 			renderReport();
-		}, () => alert('위치를 확인해야 현장 제보를 할 수 있어요. 브라우저의 위치 권한을 허용해 주세요.'));
+		};
+		if (!navigator.geolocation) return send(null);
+		navigator.geolocation.getCurrentPosition(send, () => send(null), { timeout: 8000 });
 		return;
 	}
 	if ((el = t.closest('[data-resend]'))) {

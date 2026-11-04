@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class MemberController {
 
 	private static final long ROLE_ADMIN = 4L;	// 서비스 관리자 역할 번호
+	private static final String ACTIVITY_REVIEW = "/member/mypage?tab=activity&act=review";	// 내 활동의 리뷰 목록 주소
 
 	private final MemberService memberService;	// 회원가입을 처리한다
 
@@ -141,6 +142,37 @@ public class MemberController {
 			redirect.addFlashAttribute("flash", e.getMessage());
 		}
 		return "redirect:/member/mypage?tab=apply";
+	}
+	@PostMapping("/mypage/review/edit")						// 내 리뷰 수정 (F-25-03)
+	public String editReview(@RequestParam Long reviewId, @RequestParam(required = false) Integer score, @RequestParam(defaultValue = "") String content,
+							HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) {
+			redirect.addAttribute("back", ACTIVITY_REVIEW);
+			return "redirect:/auth/login";
+		}
+		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
+
+		try {
+			boolean saved = memberService.updateReview(memberId, reviewId, score, content);
+			redirect.addFlashAttribute("flash", saved ? "리뷰를 수정했어요." : "수정할 수 없는 리뷰예요.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("flash", e.getMessage());
+		}
+		return "redirect:" + ACTIVITY_REVIEW;
+	}
+	@PostMapping("/mypage/review/delete")					// 내 리뷰 삭제 (F-25-04)
+	public String deleteReview(@RequestParam Long reviewId, HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) {
+			redirect.addAttribute("back", ACTIVITY_REVIEW);
+			return "redirect:/auth/login";
+		}
+		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
+
+		boolean deleted = memberService.deleteReview(memberId, reviewId);
+		redirect.addFlashAttribute("flash", deleted ? "리뷰를 삭제했어요." : "삭제할 수 없는 리뷰예요.");
+		return "redirect:" + ACTIVITY_REVIEW;
 	}
 	@PostMapping("/withdraw")								// 회원탈퇴 (F-02-05)
 	public String withdraw(HttpSession session, RedirectAttributes redirect) {

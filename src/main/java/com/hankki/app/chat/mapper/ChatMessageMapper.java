@@ -7,22 +7,22 @@ import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatReportSummaryDto;
-import com.hankki.app.chat.model.ChatRoomDto;
 
 @Mapper
 public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
+    ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
     Long findExistingMessageId(@Param("memberId") Long memberId, @Param("requestKey") String requestKey);
     Long findReportItemId(@Param("itemCode") String itemCode);
     Long nextMemberReportId();
     ChatMessageDto findMessageById(@Param("messageId") Long messageId);
     int insertMessage(ChatMessageDto message);
-    ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
-
     int insertMemberReport(@Param("reportId") Long reportId,
                            @Param("facilityId") Long facilityId,
                            @Param("messageId") Long messageId,
                            @Param("reportItemId") Long reportItemId,
-                           @Param("content") String content,
+                           @Param("textValue") String textValue,
+                           @Param("unitName") String unitName,
+                           @Param("gpsStatus") String gpsStatus,
                            @Param("memberId") Long memberId);
 }
