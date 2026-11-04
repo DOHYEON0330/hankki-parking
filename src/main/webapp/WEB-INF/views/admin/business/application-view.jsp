@@ -183,6 +183,10 @@
 				<th>회수 시각</th>
 				<td><c:out value="${dto.revokedAt}" default="-" /></td>
 			</tr>
+			<tr>
+				<th>처리자</th>
+				<td><c:out value="${dto.processorLoginId}" default="-" /></td>
+			</tr>
 		</table>
 	</section>
 
@@ -190,18 +194,58 @@
 		<div class="sa-card-head card-head"><h2>승인 시점 확인 · 처리</h2></div>
 		<c:choose>
 			<c:when test="${dto.approvalStatus eq 'PENDING'}">
-				<form method="post" action="<c:url value='/admin/business/application/reject'/>"
-				      onsubmit="return confirm('이 신청을 반려할까요?');">
+				<%-- 승인 가능 여부 (F-03-02: 1계정 1역할, 탈퇴 · 차단 신청자, 이미 연결된 시설) --%>
+				<c:choose>
+					<c:when test="${empty approveProblems}">
+						<div class="sa-alert sa-alert-success">
+							✓ 승인할 수 있습니다. 승인하면 신청자에게
+							<b>${dto.placeType eq 'PARKING' ? '주차장 업체(역할 3)' : '음식점 업체(역할 2)'}</b> 역할을 주고
+							<c:out value="${dto.facilityName}" />과(와) 1:1로 연결합니다.
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="sa-alert sa-alert-danger">
+							<strong>승인할 수 없습니다.</strong>
+							<ul>
+								<c:forEach items="${approveProblems}" var="problem">
+									<li><c:out value="${problem}" /></li>
+								</c:forEach>
+							</ul>
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<%-- 판단 메모 하나로 반려 · 승인. 반려는 메모 필수, 승인은 선택(formnovalidate) --%>
+				<form method="post" action="<c:url value='/admin/business/application/reject'/>">
 					<input type="hidden" name="applicationId" value="${dto.applicationId}">
 					<div class="sa-field field">
 						<label for="review-note">판단 메모</label>
 						<textarea class="textarea" id="review-note" name="reviewNote" maxlength="330" required placeholder="승인 · 반려 판단 내용을 기록합니다."></textarea>
 					</div>
 					<div class="sa-card-actions">
-						<button class="sa-button sa-button-danger btn" type="submit">반려</button>
+						<button class="sa-button sa-button-danger btn" type="submit"
+						        onclick="return confirm('이 신청을 반려할까요?');">반려</button>
+						<button class="sa-button sa-button-primary btn primary" type="submit"
+						        formaction="<c:url value='/admin/business/application/approve'/>" formnovalidate
+						        onclick="return confirm('승인하면 신청자에게 업체 역할을 주고 대상 시설과 1:1로 연결합니다. 승인할까요?');"
+						        ${empty approveProblems ? '' : 'disabled'}>승인</button>
 					</div>
 				</form>
-				<p class="sa-help">승인은 업체 역할 번호가 정해지면 추가됩니다.</p>
+			</c:when>
+			<%-- 승인된 신청: 권한 회수 (F-03-03) --%>
+			<c:when test="${dto.approvalStatus eq 'APPROVED'}">
+				<p class="sa-help">승인된 업체입니다. 권한을 회수하면 업체 역할이 삭제되어 일반 회원으로 돌아가고, 담당 시설 연결은 "회수됨"으로 남습니다.</p>
+				<form method="post" action="<c:url value='/admin/business/application/revoke'/>"
+				      onsubmit="return confirm('이 계정의 업체 권한을 회수할까요? 다음 요청부터 업체 기능을 쓸 수 없습니다.');">
+					<input type="hidden" name="applicationId" value="${dto.applicationId}">
+					<div class="sa-field field">
+						<label for="revoked-reason">회수 사유</label>
+						<textarea class="textarea" id="revoked-reason" name="revokedReason" maxlength="160" required placeholder="회수 사유 (한글 160자 이내)"></textarea>
+					</div>
+					<div class="sa-card-actions">
+						<button class="sa-button sa-button-danger btn" type="submit">권한 회수</button>
+					</div>
+				</form>
 			</c:when>
 			<c:otherwise>
 				<p class="sa-help">이미 처리된 신청입니다.</p>

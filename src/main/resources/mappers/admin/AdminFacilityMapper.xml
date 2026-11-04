@@ -213,7 +213,8 @@
 	<update id="updateUsable" parameterType="com.hankki.app.admin.model.AdminFacilityUsableRequest">
 		UPDATE tblFacility
 			SET usable_flag = #{usableFlag},
-				updated_at = SYSDATE
+				updated_at = SYSDATE,
+				updated_by = #{adminMemberId, jdbcType=NUMERIC}
 			WHERE facility_id = #{facilityId}
 				AND usable_flag &lt;&gt; #{usableFlag}
 	</update>

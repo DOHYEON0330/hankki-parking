@@ -57,9 +57,9 @@ public class AdminMemberService {
 		
 	}
 	
-	public boolean unblock(Long memberId) {
-		
-		return aMapper.unblock(memberId) == 1;
+	public boolean unblock(AdminMemberBlockRequest request) {
+
+		return aMapper.unblock(request) == 1;
 	}
 	
 }

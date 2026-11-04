@@ -56,18 +56,20 @@
     		SET blocked_flag = 'Y',
     			block_reason = #{blockReason},
     			blocked_at = SYSDATE,
-    			updated_at = SYSDATE
+    			updated_at = SYSDATE,
+    			updated_by = #{adminMemberId, jdbcType=NUMERIC}
     		WHERE member_id = #{memberId}
     			AND blocked_flag = 'N'
     			AND withdrawn_flag= 'N'
     </update>
 
-    <update id="unblock" parameterType="long">
+    <update id="unblock" parameterType="com.hankki.app.admin.model.AdminMemberBlockRequest">
     	UPDATE tblMember
     		SET blocked_flag = 'N',
     			block_reason = NULL,
     			blocked_at = NULL,
-    			updated_at = SYSDATE
+    			updated_at = SYSDATE,
+    			updated_by = #{adminMemberId, jdbcType=NUMERIC}
     	WHERE member_id = #{memberId}
     		AND blocked_flag = 'Y'
     </update>

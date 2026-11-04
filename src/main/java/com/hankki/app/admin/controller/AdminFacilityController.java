@@ -2,6 +2,8 @@ package com.hankki.app.admin.controller;
 
 import java.util.List;
 
+import javax.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,7 @@ import com.hankki.app.admin.model.AdminFacilityDto;
 import com.hankki.app.admin.model.AdminFacilitySearchRequest;
 import com.hankki.app.admin.model.AdminFacilityUsableRequest;
 import com.hankki.app.admin.service.AdminFacilityService;
+import com.hankki.app.admin.support.AdminSessions;
 
 import lombok.RequiredArgsConstructor;
 
@@ -60,7 +63,10 @@ public class AdminFacilityController {
 
 	//서비스 노출(사용 · 미사용) 바꾸기
 	@PostMapping(value = "/admin/facility/usable")
-	public String usable(AdminFacilityUsableRequest request, RedirectAttributes rttr) {
+	public String usable(AdminFacilityUsableRequest request, HttpSession session, RedirectAttributes rttr) {
+
+		//처리자는 폼 값이 아니라 항상 세션에서 (폼에 adminMemberId를 넣어 보내도 덮어씀)
+		request.setAdminMemberId(AdminSessions.memberId(session));
 
 		try {
 			if (facilityService.updateUsable(request)) {

@@ -2,6 +2,8 @@ package com.hankki.app.admin.controller;
 
 import java.util.List;
 
+import javax.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,7 @@ import com.hankki.app.admin.model.AdminMemberBlockRequest;
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
 import com.hankki.app.admin.service.AdminMemberService;
+import com.hankki.app.admin.support.AdminSessions;
 
 import lombok.RequiredArgsConstructor;
 
@@ -48,8 +51,11 @@ public class AdminMemberController {
 	}
 	
 	@PostMapping(value = "/admin/member/block")
-	public String block(AdminMemberBlockRequest request, RedirectAttributes rttr) {
-		
+	public String block(AdminMemberBlockRequest request, HttpSession session, RedirectAttributes rttr) {
+
+		//처리자는 폼 값이 아니라 항상 세션에서 (폼에 adminMemberId를 넣어 보내도 덮어씀)
+		request.setAdminMemberId(AdminSessions.memberId(session));
+
 		try {
 			if (memberService.block(request)) {
 				rttr.addFlashAttribute("message", "회원을 차단했습니다.");
@@ -67,9 +73,13 @@ public class AdminMemberController {
 	}
 	
 	@PostMapping(value = "/admin/member/unblock")
-	public String unblock(@RequestParam("memberId") Long memberId, RedirectAttributes rttr) {
-		
-		if (memberService.unblock(memberId)) {
+	public String unblock(@RequestParam("memberId") Long memberId, HttpSession session, RedirectAttributes rttr) {
+
+		AdminMemberBlockRequest request = new AdminMemberBlockRequest();
+		request.setMemberId(memberId);
+		request.setAdminMemberId(AdminSessions.memberId(session));
+
+		if (memberService.unblock(request)) {
 			rttr.addFlashAttribute("message", "차단을 해제했습니다.");
 		} else {
 			rttr.addFlashAttribute("message", "해제할 수 없는 상태입니다. (차단된 회원이 아님)");				

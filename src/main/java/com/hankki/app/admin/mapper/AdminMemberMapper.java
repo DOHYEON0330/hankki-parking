@@ -17,6 +17,6 @@ public interface AdminMemberMapper {
 	
 	int block(AdminMemberBlockRequest request);
 	
-	int unblock(Long memberId);
+	int unblock(AdminMemberBlockRequest request);
 	
 }

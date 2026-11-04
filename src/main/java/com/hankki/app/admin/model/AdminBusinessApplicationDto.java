@@ -38,4 +38,6 @@ public class AdminBusinessApplicationDto {
 
 	private String processedAt;
 	private String processorLoginId;
+
+	private Integer memberRoleId;	//신청자의 지금 역할(tblAuth). 없으면 null = 일반 회원
 }

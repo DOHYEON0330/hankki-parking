@@ -17,7 +17,7 @@
 		<div>
 			<p class="sa-eyebrow">BUSINESS</p>
 			<h1>업체 신청 관리</h1>
-			<p>승인되어 시설을 맡고 있는 업체 계정을 확인합니다. 권한 회수는 업체 역할 번호가 정해지면 추가됩니다.</p>
+			<p>승인되어 시설을 맡고 있는 업체 계정을 확인하고, 권한을 회수합니다. (F-03-03)</p>
 		</div>
 	</section>
 
@@ -106,8 +106,15 @@
 								</c:choose>
 							</td>
 							<td>
-								<%-- 업체 상세 화면은 규칙 문서에 없어서 담당 시설 상세로 연결. 권한 회수 버튼은 17단계 --%>
+								<%-- 업체 상세 화면은 규칙 문서에 없어서 담당 시설 상세로 연결 --%>
 								<a class="sa-button btn" href="${facilityUrl}">상세</a>
+								<%-- 권한 회수는 사유 입력이 필요해서 그 연결을 만든 신청 상세에서 함 (F-03-03) --%>
+								<c:if test="${dto.usableFlag eq 'Y' and not empty dto.applicationId}">
+									<c:url var="revokeUrl" value="/admin/business/application/view">
+										<c:param name="applicationId" value="${dto.applicationId}" />
+									</c:url>
+									<a class="sa-button sa-button-danger btn" href="${revokeUrl}#revoked-reason">권한 회수</a>
+								</c:if>
 							</td>
 						</tr>
 					</c:forEach>

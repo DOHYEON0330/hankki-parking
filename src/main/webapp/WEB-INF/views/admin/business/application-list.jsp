@@ -194,6 +194,10 @@
 											<c:when test="${dto.blockedFlag eq 'Y'}">✗ 신청자 차단</c:when>
 											<c:otherwise>✓ 신청자 정상 회원</c:otherwise>
 										</c:choose>
+										<%-- 회원당 역할은 1개: 이미 업체이거나 관리자면 승인 불가 --%>
+										<c:if test="${not empty dto.memberRoleId}">
+											<br>✗ 신청자에게 이미 역할 있음
+										</c:if>
 									</td>
 									<td>
 										<c:url var="viewUrl" value="/admin/business/application/view">

@@ -12,6 +12,7 @@
       	 	m.member_name,
            	m.blocked_flag,
            	m.withdrawn_flag,
+           	(SELECT MAX(au.role_id) FROM tblAuth au WHERE au.member_id = a.member_id) AS member_role_id,
        		f.facility_name,
           	(SELECT COUNT(*)
             FROM tblBusinessManager bm
@@ -75,6 +76,8 @@
            	f.address,
            	m.member_name,
            	m.blocked_flag,
+           	(SELECT MAX(au.role_id) FROM tblAuth au WHERE au.member_id = a.member_id) AS member_role_id,
+           	(SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id,
            	f.usable_flag AS facility_usable_flag,
            	(SELECT COUNT(*)
           	FROM tblBusinessManager bm
@@ -106,7 +109,8 @@
 	       SET approval_status = 'REJECTED',
 	           review_note     = #{reviewNote},
 	           reviewed_at     = SYSDATE,
-	           updated_at      = SYSDATE
+	           updated_at      = SYSDATE,
+	           updated_by      = #{adminMemberId, jdbcType=NUMERIC}
 	     WHERE application_id  = #{applicationId}
 	       AND approval_status = 'PENDING'
 	</update>
@@ -124,7 +128,12 @@
 	           m.blocked_flag,
 	           m.withdrawn_flag,
 	           f.facility_name,
-	           f.facility_type
+	           f.facility_type,
+	           (SELECT MAX(ap.application_id)
+	              FROM tblBusinessApplication ap
+	             WHERE ap.member_id = bm.member_id
+	               AND ap.facility_id = bm.facility_id
+	               AND ap.approval_status IN ('APPROVED', 'REVOKED')) AS application_id
 	      FROM tblBusinessManager bm
 	           INNER JOIN tblMember   m ON bm.member_id   = m.member_id
 	           INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
@@ -153,5 +162,64 @@
 	    </where>
 	     ORDER BY bm.created_at DESC
 	</select>
+
+	<!-- ===== 승인 (F-03-02) : Service에서 한 트랜잭션 ===== -->
+
+	<!-- 1. 신청 상태: 대기 중일 때만 승인 -->
+	<update id="approve">
+		UPDATE tblBusinessApplication
+		   SET approval_status = 'APPROVED',
+		       review_note     = #{reviewNote, jdbcType=VARCHAR},
+		       reviewed_at     = SYSDATE,
+		       approved_at     = SYSDATE,
+		       updated_at      = SYSDATE,
+		       updated_by      = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE application_id  = #{applicationId}
+		   AND approval_status = 'PENDING'
+	</update>
+
+	<!-- 2. 업체 역할 부여: 음식점 2 · 주차장 3 (회원당 1개, member_id UNIQUE) -->
+	<insert id="insertAuth">
+		INSERT INTO tblAuth (auth_id, member_id, role_id)
+		VALUES (seq_auth.NEXTVAL, #{memberId}, #{roleId})
+	</insert>
+
+	<!-- 3. 담당 시설 연결 (DML M03). 시퀀스 seq_business_manager는 팀에 요청함 -->
+	<insert id="insertManager">
+		INSERT INTO tblBusinessManager (business_manager_id, facility_id, member_id, created_at, usable_flag, created_by)
+		VALUES (seq_business_manager.NEXTVAL, #{facilityId}, #{memberId}, SYSDATE, 'Y', #{adminMemberId, jdbcType=NUMERIC})
+	</insert>
+
+	<!-- ===== 권한 회수 (F-03-03) : Service에서 한 트랜잭션 ===== -->
+
+	<!-- 1. 담당 시설 연결: 지우지 않고 사용 안 함 (업체 계정 목록에 "회수됨"으로 남음) -->
+	<update id="revokeManager">
+		UPDATE tblBusinessManager
+		   SET usable_flag = 'N',
+		       updated_at  = SYSDATE,
+		       updated_by  = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE facility_id = #{facilityId}
+		   AND member_id   = #{memberId}
+		   AND usable_flag = 'Y'
+	</update>
+
+	<!-- 2. 업체 역할 삭제 (팀 제안). 관리자 역할(4)은 지우지 않도록 업체 역할만 -->
+	<delete id="deleteBusinessAuth">
+		DELETE FROM tblAuth
+		 WHERE member_id = #{memberId}
+		   AND role_id IN (2, 3)
+	</delete>
+
+	<!-- 3. 신청에 회수 기록 (revoked_reason · revoked_at) -->
+	<update id="revoke">
+		UPDATE tblBusinessApplication
+		   SET approval_status = 'REVOKED',
+		       revoked_reason  = #{revokedReason},
+		       revoked_at      = SYSDATE,
+		       updated_at      = SYSDATE,
+		       updated_by      = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE application_id  = #{applicationId}
+		   AND approval_status = 'APPROVED'
+	</update>
 
 </mapper>
