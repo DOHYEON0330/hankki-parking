@@ -26,6 +26,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChatMessageService {
     private static final double REPORT_RADIUS_METERS = 150.0;
+    private static final long GPS_MAX_AGE_MILLIS = 2 * 60 * 1000L;
+    private static final long GPS_FUTURE_TOLERANCE_MILLIS = 30 * 1000L;
 
     private final ChatMessageMapper chatMessageMapper;
     private final ChatRoomMapper chatRoomMapper;
@@ -65,30 +67,22 @@ public class ChatMessageService {
         }
 
         String gpsStatus = "NOT_CHECKED";
-        Long reportItemId = null;
-        String textValue = null;
-        String unitName = null;
+        String checkStatus = "PENDING";
+        String checkReason = null;
+        List<ReportValue> reportValues = report ? reportValues(request) : new ArrayList<>();
         if (report) {
-            gpsStatus = isNearFacility(request, room) ? "VERIFIED" : "NOT_VERIFIED";    // 거리를 넘거나 위치를 못 받아도 제보는 저장하고 통과 표시만 뺀다 (F-16-01)
+            gpsStatus = isNearFacility(request, room) ? "VERIFIED" : "NOT_VERIFIED";
+            checkStatus = "VERIFIED".equals(gpsStatus) ? "APPROVED" : "PENDING";
+            checkReason = "APPROVED".equals(checkStatus)
+                    ? "GPS 150m 이내·2분 이내 위치로 자동 인정"
+                    : "GPS 위치 또는 시각 미인증";
 
-            // 한 제보에 대표 항목 하나만 저장한다. 혼잡도가 있으면 집계에 쓰인다
-            String reportCode;
-            if (request.getCrowdLevel() != null) {
-                reportCode = "CROWD_LEVEL";
-                textValue = request.getCrowdLevel();
-                unitName = "문자";
-            } else if (request.getSeat() != null) {
-                reportCode = "PARKING_STATUS";
-                textValue = request.getSeat();
-                unitName = "문자";
-            } else {
-                reportCode = "WAIT_TIME";
-                textValue = String.valueOf(request.getWaitMinutes());
-                unitName = "분";
-            }
-            reportItemId = chatMessageMapper.findReportItemId(reportCode);
-            if (reportItemId == null) {
-                throw new IllegalStateException("채팅 제보 항목 초기 SQL을 로컬 DB에 먼저 적용해 주세요.");
+            // 한 메시지의 각 선택 항목을 각각 구조화해 저장한다.
+            for (ReportValue value : reportValues) {
+                value.reportItemId = chatMessageMapper.findReportItemId(value.itemCode);
+                if (value.reportItemId == null) {
+                    throw new IllegalStateException("제보 항목 코드가 DB에 없습니다: " + value.itemCode);
+                }
             }
         }
 
@@ -105,6 +99,18 @@ public class ChatMessageService {
             return chatMessageMapper.findMessageById(existingMessageId);
         }
 
+        if (report) {
+            // 회원 행 잠금 뒤 제한을 확인해 같은 계정의 동시 요청도 10분 제한을 우회하지 못하게 한다.
+            chatMessageMapper.lockMemberForReport(memberId);
+            existingMessageId = chatMessageMapper.findExistingMessageId(memberId, requestKey);
+            if (existingMessageId != null) {
+                return chatMessageMapper.findMessageById(existingMessageId);
+            }
+            if (chatMessageMapper.hasRecentFacilityReport(memberId, room.getFacilityId()) > 0) {
+                throw new ReportCooldownException("같은 시설에는 10분에 한 번만 현장 제보할 수 있어요.");
+            }
+        }
+
         ChatMessageDto message = new ChatMessageDto();
         message.setRoomId(roomId);
         message.setMemberId(memberId);
@@ -115,9 +121,12 @@ public class ChatMessageService {
         chatMessageMapper.insertMessage(message);
 
         if (report) {
-            chatMessageMapper.insertMemberReport(
-                    chatMessageMapper.nextMemberReportId(), room.getFacilityId(),
-                    message.getMessageId(), reportItemId, textValue, unitName, gpsStatus, memberId);
+            for (ReportValue value : reportValues) {
+                chatMessageMapper.insertMemberReport(
+                        chatMessageMapper.nextMemberReportId(), room.getFacilityId(),
+                        message.getMessageId(), value.reportItemId, value.textValue, value.unitName,
+                        checkStatus, checkReason, gpsStatus, memberId);
+            }
         }
 
         ChatMessageDto saved = chatMessageMapper.findMessageById(message.getMessageId());
@@ -169,13 +178,37 @@ public class ChatMessageService {
         return String.join(" · ", parts);
     }
 
+    private List<ReportValue> reportValues(ChatMessageRequest request) {
+        List<ReportValue> values = new ArrayList<>();
+        if (request.getCrowdLevel() != null) {
+            values.add(new ReportValue("CROWD_LEVEL", request.getCrowdLevel(), "문자"));
+        }
+        if (request.getWaitMinutes() != null) {
+            values.add(new ReportValue("WAIT_TIME", String.valueOf(request.getWaitMinutes()), "분"));
+        }
+        if (request.getSeat() != null) {
+            values.add(new ReportValue("PARKING_STATUS", request.getSeat(), "문자"));
+        }
+        return values;
+    }
+
     private boolean isNearFacility(ChatMessageRequest request, ChatRoomDto room) {    // 브라우저가 보낸 판정은 쓰지 않고 서버에서 거리를 잰다
-        if (request.getLatitude() == null || request.getLongitude() == null
+        if (request.getLatitude() == null || request.getLongitude() == null || request.getGpsTimestamp() == null
                 || room.getLatitude() == null || room.getLongitude() == null) {
             return false;
         }
+        double latitude = request.getLatitude();
+        double longitude = request.getLongitude();
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+            return false;
+        }
+        long gpsAge = System.currentTimeMillis() - request.getGpsTimestamp();
+        if (gpsAge > GPS_MAX_AGE_MILLIS || gpsAge < -GPS_FUTURE_TOLERANCE_MILLIS) {
+            return false;
+        }
         return distanceMeters(room.getLatitude(), room.getLongitude(),
-                request.getLatitude(), request.getLongitude()) <= REPORT_RADIUS_METERS;
+                latitude, longitude) <= REPORT_RADIUS_METERS;
     }
 
     private double distanceMeters(double lat1, double lng1, double lat2, double lng2) {
@@ -188,5 +221,18 @@ public class ChatMessageService {
                 + Math.cos(phi1) * Math.cos(phi2)
                 * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
         return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    private static class ReportValue {
+        private final String itemCode;
+        private final String textValue;
+        private final String unitName;
+        private Long reportItemId;
+
+        private ReportValue(String itemCode, String textValue, String unitName) {
+            this.itemCode = itemCode;
+            this.textValue = textValue;
+            this.unitName = unitName;
+        }
     }
 }

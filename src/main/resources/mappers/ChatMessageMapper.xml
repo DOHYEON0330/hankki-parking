@@ -24,6 +24,26 @@
         <result property="lastReportTime" column="LAST_REPORT_TIME"/>
     </resultMap>
 
+    <!-- 같은 회원의 제보 요청을 직렬화해 동시 요청으로 10분 제한이 우회되지 않게 한다 -->
+    <select id="lockMemberForReport" resultType="long">
+        SELECT member_id
+        FROM tblMember
+        WHERE member_id = #{memberId}
+        FOR UPDATE
+    </select>
+
+    <select id="hasRecentFacilityReport" resultType="int">
+        SELECT COUNT(*)
+        FROM tblChatMessage m
+        JOIN tblChatRoom room ON room.room_id = m.room_id
+        WHERE m.member_id = #{memberId}
+          AND room.facility_id = #{facilityId}
+          AND m.message_type = 'REPORT'
+          AND m.hidden_flag = 'N'
+          AND m.usable_flag = 'Y'
+          AND m.sent_at &gt; SYSDATE - (10 / 1440)
+    </select>
+
     <select id="findRecentMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
                content, request_key, sent_time, gps_status
@@ -45,7 +65,7 @@
         ORDER BY sent_time, message_id
     </select>
 
-    <!-- 최근 20분의 혼잡도 제보를 회원별 최신 1건만 세고 평균으로 대표값을 정한다 (F-20-01, 형준 님 코드) -->
+    <!-- 최근 20분 내 GPS 인증·자동 인정된 혼잡도 제보 중 회원별 최신 1건을 집계한다 -->
     <select id="findRecentReportSummary" resultMap="chatReportSummaryMap">
         WITH report_rows AS (
             SELECT m.member_id,
@@ -56,14 +76,18 @@
                    ) AS member_row_number
             FROM tblChatMessage m
             JOIN tblMemberReport r ON r.message_id = m.message_id
+            JOIN tblReportCategory category ON category.report_item_id = r.report_item_id
             WHERE m.room_id = #{roomId}
               AND m.message_type = 'REPORT'
               AND m.hidden_flag = 'N'
               AND m.usable_flag = 'Y'
               AND r.report_source = 'CHAT'
               AND r.usable_flag = 'Y'
+              AND r.check_status = 'APPROVED'
+              AND r.gps_status = 'VERIFIED'
+              AND category.item_code = 'CROWD_LEVEL'
               AND r.text_value IN ('LOW', 'MEDIUM', 'HIGH')
-              AND m.sent_at &gt;= SYSDATE - (20 / 1440)
+              AND r.reported_at &gt;= SYSDATE - (20 / 1440)
         ), summary_counts AS (
             SELECT COUNT(*) AS member_count,
                    NVL(SUM(CASE WHEN crowd_level = 'LOW' THEN 1 ELSE 0 END), 0) AS low_count,
@@ -73,12 +97,18 @@
             FROM report_rows
             WHERE member_row_number = 1
         ), latest_update AS (
-            SELECT MAX(m.sent_at) AS last_report_at
+            SELECT MAX(r.reported_at) AS last_report_at
             FROM tblChatMessage m
+            JOIN tblMemberReport r ON r.message_id = m.message_id
             WHERE m.room_id = #{roomId}
               AND m.message_type = 'REPORT'
               AND m.hidden_flag = 'N'
               AND m.usable_flag = 'Y'
+              AND r.report_source = 'CHAT'
+              AND r.usable_flag = 'Y'
+              AND r.check_status = 'APPROVED'
+              AND r.gps_status = 'VERIFIED'
+              AND r.reported_at &gt;= SYSDATE - (20 / 1440)
         )
         SELECT summary_counts.member_count,
                summary_counts.low_count,
@@ -142,12 +172,13 @@
     <insert id="insertMemberReport">
         INSERT INTO tblMemberReport (
             report_id, facility_id, message_id, report_item_id, report_source,
-            text_value, unit_name, reported_at, check_status, gps_status,
+            text_value, unit_name, reported_at, check_status, check_reason, checked_at, gps_status,
             gps_checked_at, created_at, usable_flag, created_by
         )
         VALUES (
             #{reportId}, #{facilityId}, #{messageId}, #{reportItemId}, 'CHAT',
-            #{textValue}, #{unitName}, SYSDATE, 'PENDING', #{gpsStatus},
+            #{textValue}, #{unitName}, SYSDATE, #{checkStatus}, #{checkReason},
+            CASE WHEN #{checkStatus} = 'APPROVED' THEN SYSDATE ELSE NULL END, #{gpsStatus},
             CASE WHEN #{gpsStatus} = 'VERIFIED' THEN SYSDATE ELSE NULL END,
             SYSDATE, 'Y', #{memberId}
         )

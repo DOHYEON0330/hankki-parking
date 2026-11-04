@@ -13,6 +13,27 @@
         <result property="longitude" column="LONGITUDE"/>
     </resultMap>
 
+    <!-- 시설 행 잠금으로 최초 그룹톡 방 생성 요청이 동시에 들어와도 한 개만 만든다 -->
+    <select id="lockFacilityForRoomCreation" resultType="long">
+        SELECT facility_id
+        FROM tblFacility
+        WHERE facility_id = #{facilityId}
+          AND usable_flag = 'Y'
+        FOR UPDATE
+    </select>
+
+    <select id="nextRoomId" resultType="long">
+        SELECT seq_chat_room.NEXTVAL FROM dual
+    </select>
+
+    <insert id="insertRoom">
+        INSERT INTO tblChatRoom (room_id, facility_id, room_name, place_type)
+        SELECT #{roomId}, facility_id, facility_name, facility_type
+        FROM tblFacility
+        WHERE facility_id = #{facilityId}
+          AND usable_flag = 'Y'
+    </insert>
+
 
 
     <select id="findRoomByFacilityId" resultMap="chatRoomMap">

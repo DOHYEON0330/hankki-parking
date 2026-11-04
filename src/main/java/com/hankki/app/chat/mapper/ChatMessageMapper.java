@@ -12,6 +12,8 @@ import com.hankki.app.chat.model.ChatReportSummaryDto;
 public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
     ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
+    Long lockMemberForReport(@Param("memberId") Long memberId);
+    int hasRecentFacilityReport(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId);
     Long findExistingMessageId(@Param("memberId") Long memberId, @Param("requestKey") String requestKey);
     Long findReportItemId(@Param("itemCode") String itemCode);
     Long nextMemberReportId();
@@ -23,6 +25,8 @@ public interface ChatMessageMapper {
                            @Param("reportItemId") Long reportItemId,
                            @Param("textValue") String textValue,
                            @Param("unitName") String unitName,
+                           @Param("checkStatus") String checkStatus,
+                           @Param("checkReason") String checkReason,
                            @Param("gpsStatus") String gpsStatus,
                            @Param("memberId") Long memberId);
 }
