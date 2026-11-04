@@ -55,7 +55,8 @@ Java 11, 작업 트리를 임시 폴더에 복사한 깨끗한 빌드 기준이�
 | 로그아웃 후 재접근 | PASS: 관리자 GET·POST 401, 마이페이지 이동 처리 |
 | 서버 로그 | PASS: SEVERE·ORA 0 |
 | `CheckAdminQueries` | SELECT 105, PARSE_ONLY 49 PASS, FAIL 17 |
-| 일반 회원·업체 계정의 실제 로그인 403 | NOT TESTED |
+| 일반 회원 실제 로그인 403 | PASS: 관리자 화면 13개, POST 7개 모두 403, 업무 데이터 미표시 |
+| 업체 계정 실제 로그인 403 | NOT TESTED |
 | 관리자 쓰기 작업의 Oracle 실행 | NOT TESTED: 공유 데이터를 바꾸지 않았다 |
 
 FAIL 17건 중 16건은 코드 17004이며 도구가 단순값 파라미터에 Map을 넘긴 결과로 보인다. 이 중 로그인, 시설, 건의, 게시글 조회는 위 실제 화면에서 정상 동작했다. 채팅 조회는 화면으로 시험하지 않았다. 나머지 1건 `insertManager`는 `seq_business_manager` 미존재 가능성이 높으며 DB 확인이 필요하다.
@@ -78,3 +79,23 @@ FAIL 17건 중 16건은 코드 17004이며 도구가 단순값 파라미터에 M
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps1
 ```
+
+## Oracle 롤백 쓰기 시험
+
+`tools/Check-AdminIntegrationWrites.ps1`로 2026-11-04 `9bcc08f` 코드의 Mapper를 실제 Oracle에서 실행했다. `test_admin_` 임시 행을 한 트랜잭션에서 쓰고 끝에 롤백한다.
+
+| 시험 | 결과 |
+| --- | --- |
+| 업체 신청, 중복 신청 차단 | PASS |
+| 승인 시 역할 부여·시설 연결, 권한 회수 | PASS |
+| 회원 차단·해제, 시설 노출 변경 | PASS |
+| 현장 제보 저장과 혼잡도 집계 | PASS |
+| 새 연결에서 잔존 행 확인 | PASS: 0건 |
+| Controller·Service를 거친 브라우저 쓰기 | NOT TESTED |
+| 일반 회원·업체 계정의 실제 로그인 403 | NOT TESTED |
+
+시퀀스 번호는 롤백되지 않아 실행마다 몇 개씩 건너뛴다.
+
+## 회원가입 500 수정
+
+`web.xml`의 multipart 임시 경로 `C:/code/spring/temp`가 없는 PC에서는 파일 폼 요청이 500이 됐다. 고정 경로를 빼서 Tomcat 임시 폴더를 쓰게 했다.
