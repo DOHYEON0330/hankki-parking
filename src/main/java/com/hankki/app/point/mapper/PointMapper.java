@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 public interface PointMapper {
+    long nextTransactionId();
     List<PointPolicy> policies();
     PointPolicy lockPolicy(@Param("id") long id);
     int updatePolicy(@Param("id") long id, @Param("form") PointPolicyForm form, @Param("actor") long actor);

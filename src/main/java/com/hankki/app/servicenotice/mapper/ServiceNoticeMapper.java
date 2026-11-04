@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 @org.apache.ibatis.annotations.Mapper
 public interface ServiceNoticeMapper {
+    long nextNoticeId();
     int countAuthorizedAdmin(@Param("memberId") long memberId, @Param("roleId") long roleId);
     long count(@Param("query") ServiceNoticeQuery query);
     List<ServiceNoticeDto> search(@Param("query") ServiceNoticeQuery query, @Param("offset") long offset, @Param("end") long end);

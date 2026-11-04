@@ -107,6 +107,7 @@ class ServiceNoticeServiceTest {
         return new ServiceNoticeService(mapper, new AdminAuthorization(mapper, "9001"), ids::incrementAndGet);
     }
     static class Stub implements ServiceNoticeMapper {
+        @Override public long nextNoticeId() { throw new UnsupportedOperationException("This unit test supplies its own ID generator"); }
         int allowed = 1, authCalls, dataCalls, inserts, updates, visibilityUpdates, collisions, insertResult = 1;
         long total, offset, end; ServiceNoticeDto row; ServiceNoticeQuery countQuery, searchQuery;
         public int countAuthorizedAdmin(long id, long role) { authCalls++; return allowed; }

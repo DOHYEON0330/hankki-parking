@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.point.mapper.PointMapper">
+  <select id="nextTransactionId" resultType="long">SELECT SEQ_POINT_TRANSACTION.NEXTVAL FROM DUAL</select>
   <sql id="policyColumns">policy_id,reward_type_id,point_amount,limit_amount,limit_period,start_at,created_at,updated_at,usable_flag,created_by,updated_by</sql>
   <select id="policies" resultType="com.hankki.app.point.model.PointPolicy">
     SELECT p.*,r.reward_type FROM tblPointPolicy p LEFT JOIN tblPointRewardType r ON r.reward_type_id=p.reward_type_id ORDER BY p.policy_id

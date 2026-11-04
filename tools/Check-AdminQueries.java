@@ -54,7 +54,9 @@ class CheckAdminQueries {
                     if(name.contains("ReviewMapper"))params.put("row",review);
                     Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
                     org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
-                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock.*");
+                    // NEXTVAL changes a sequence even inside SELECT; inspect its syntax without consuming IDs.
+                    boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock.*")
+                        && !java.util.regex.Pattern.compile("(?i)\\bNEXTVAL\\b").matcher(mapped.getBoundSql(argument).getSql()).find();
                     List<Map<String,Object>> variants=new ArrayList<>(); variants.add(new HashMap<>(params));
                     List<String> statuses=Collections.emptyList();
                     if(name.endsWith(".count") || name.endsWith(".search")) {

@@ -23,7 +23,11 @@ public class InquiryService {
     private final String replyMode;
     @org.springframework.beans.factory.annotation.Autowired
     public InquiryService(InquiryMapper mapper, AdminAuthorization auth, Environment env) {
-        this(mapper, auth, env.getProperty("ADMIN_SUGGESTION_TYPE"), new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_REPLY_ID_MODE")), env.getProperty("ADMIN_SUGGESTION_REPLY_MODE"));
+        this(mapper, auth, env.getProperty("ADMIN_SUGGESTION_TYPE"),
+            "SEQUENCE".equals(env.getProperty("ADMIN_REPLY_ID_MODE"))
+                ? new SequenceNoticeIdGenerator(mapper::nextReplyId)
+                : new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_REPLY_ID_MODE")),
+            env.getProperty("ADMIN_SUGGESTION_REPLY_MODE"));
     }
     public InquiryService(InquiryMapper mapper, AdminAuthorization auth, String type, NoticeIdGenerator ids, String replyMode) {
         this.mapper = mapper; this.auth = auth; this.type = type; this.ids = ids; this.replyMode = replyMode;

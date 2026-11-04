@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 public interface InquiryMapper {
+    long nextReplyId();
     InquirySummary summary(@Param("type") String type);
     long count(@Param("query") AdminPageQuery query, @Param("type") String type);
     List<InquiryDto> search(@Param("query") AdminPageQuery query, @Param("type") String type);

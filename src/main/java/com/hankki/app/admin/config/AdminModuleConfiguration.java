@@ -27,6 +27,9 @@ public class AdminModuleConfiguration {
         return new AdminNoticeInterceptor(identity);
     }
     @Bean public ServiceNoticeService serviceNoticeService(ServiceNoticeMapper mapper, AdminAuthorization auth, Environment env) {
-        return new ServiceNoticeService(mapper, auth, new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_NOTICE_ID_MODE")));
+        NoticeIdGenerator ids="SEQUENCE".equals(env.getProperty("ADMIN_NOTICE_ID_MODE"))
+            ? new SequenceNoticeIdGenerator(mapper::nextNoticeId)
+            : new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_NOTICE_ID_MODE"));
+        return new ServiceNoticeService(mapper, auth, ids);
     }
 }

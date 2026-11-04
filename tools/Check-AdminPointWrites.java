@@ -9,23 +9,56 @@ import org.apache.ibatis.session.*;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.springframework.core.io.ClassPathResource;
 
-/** Opt-in Oracle Mapper/DML checks. All fixtures are uncommitted and always rolled back.
- * No DDL, sequence consumption, authentication/role writes, or production contract defaults.
+/** Opt-in Oracle Mapper/DML checks. Rollback-only fixtures are never committed.
+ * --sequence-probe consumes one point ID; --notice-reply-sequence-probe consumes one ID each.
+ * No DDL, authentication/role writes, or production contract defaults.
  * This does not test the real login, Spring service transactions, commit, or concurrent sessions. */
 class CheckAdminPointWrites {
     private static int passed;
     private static String phase="configuration";
 
     public static void main(String[] args) {
-        if(args.length!=1 || !"--rollback-only".equals(args[0])) {
-            System.out.println("BLOCKED: specify --rollback-only to run Oracle writes on approved test data.");
+        if(args.length!=1 || !("--rollback-only".equals(args[0]) || "--sequence-probe".equals(args[0]) || "--notice-reply-sequence-probe".equals(args[0]))) {
+            System.out.println("BLOCKED: specify --rollback-only, --sequence-probe, or --notice-reply-sequence-probe for approved Oracle verification.");
             System.exit(2);
         }
-        try { run(); }
+        try {
+            if("--sequence-probe".equals(args[0])) sequenceProbe(false);
+            else if("--notice-reply-sequence-probe".equals(args[0])) sequenceProbe(true);
+            else run();
+        }
         catch(Exception | AssertionError failure) {
             SQLException sql=sqlCause(failure);
             System.out.println("FAIL phase="+phase+(sql==null ? "" : " oracleCode="+sql.getErrorCode()+" sqlState="+sql.getSQLState()));
             System.exit(1);
+        }
+    }
+
+    private static void sequenceProbe(boolean noticeReply) throws Exception {
+        phase=noticeReply ? "notice_reply_sequence_probe" : "point_sequence_probe";
+        DriverManager.setLoginTimeout(8);
+        UnpooledDataSource ds=new UnpooledDataSource("oracle.jdbc.OracleDriver",required("HANKKI_DB_URL"),required("HANKKI_DB_USERNAME"),required("HANKKI_DB_PASSWORD"));
+        SqlSessionFactoryBean builder=new SqlSessionFactoryBean();builder.setDataSource(ds);
+        builder.setTransactionFactory(new org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory());
+        builder.setConfigLocation(new ClassPathResource("config/mybatis-config.xml"));
+        builder.setMapperLocations(new ClassPathResource("mappers/point/PointMapper.xml"),
+            new ClassPathResource("mappers/servicenotice/ServiceNoticeMapper.xml"),new ClassPathResource("mappers/inquiry/InquiryMapper.xml"));
+        try(SqlSession session=builder.getObject().openSession(false)) {
+            Connection c=session.getConnection();
+            try {
+                if(!c.getMetaData().getDatabaseProductName().contains("Oracle"))throw new AssertionError("Oracle is required");
+                if(noticeReply) {
+                    long notice=session.getMapper(com.hankki.app.servicenotice.mapper.ServiceNoticeMapper.class).nextNoticeId();
+                    check("existing_notice_sequence_generates_positive_unused_id",notice>0 && number(c,"SELECT COUNT(*) FROM tblServiceNotice WHERE notice_id=?",notice).signum()==0);
+                    long reply=session.getMapper(com.hankki.app.inquiry.mapper.InquiryMapper.class).nextReplyId();
+                    check("existing_reply_sequence_generates_positive_unused_id",reply>0 && number(c,"SELECT COUNT(*) FROM tblSuggestionReply WHERE reply_id=?",reply).signum()==0);
+                    System.out.println("NOTICE_SEQUENCE_IDS_CONSUMED=1 REPLY_SEQUENCE_IDS_CONSUMED=1 ROWS_WRITTEN=0 DDL_EXECUTED=false");
+                } else {
+                    long id=session.getMapper(PointMapper.class).nextTransactionId();
+                    check("existing_point_sequence_generates_positive_unused_id",id>0 && number(c,"SELECT COUNT(*) FROM tblPointTransaction WHERE transaction_id=?",id).signum()==0);
+                    System.out.println("POINT_SEQUENCE_IDS_CONSUMED=1 LEDGER_ROWS_WRITTEN=0 DDL_EXECUTED=false");
+                }
+            }finally{c.rollback();session.clearCache();}
         }
     }
 

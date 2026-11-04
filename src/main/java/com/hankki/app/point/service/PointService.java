@@ -24,7 +24,10 @@ public class PointService {
     private final PointCancellationContract contract;
     private final NoticeIdGenerator ids;
     @Autowired public PointService(PointMapper mapper, AdminAuthorization auth, Environment env) {
-        this(mapper,auth,new PointCancellationContract(env),new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_POINT_TRANSACTION_ID_MODE")));
+        this(mapper,auth,new PointCancellationContract(env),
+            "SEQUENCE".equals(env.getProperty("ADMIN_POINT_TRANSACTION_ID_MODE"))
+                ? new SequenceNoticeIdGenerator(mapper::nextTransactionId)
+                : new ConfiguredNoticeIdGenerator(env.getProperty("ADMIN_POINT_TRANSACTION_ID_MODE")));
     }
     public PointService(PointMapper mapper, AdminAuthorization auth, PointCancellationContract contract, NoticeIdGenerator ids) {
         this.mapper=mapper;this.auth=auth;this.contract=contract;this.ids=ids;
