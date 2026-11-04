@@ -61,6 +61,7 @@ public class ChatMessageService {
 
         String gpsStatus = "NOT_CHECKED";
         Long reportItemId = null;
+        String reportValue = content;	// tblMemberReport.text_value. 혼잡도는 집계할 수 있게 코드로 저장
         if ("REPORT".equals(messageType)) {
             if (request.getLatitude() == null || request.getLongitude() == null
                     || room.getLatitude() == null || room.getLongitude() == null) {
@@ -78,6 +79,13 @@ public class ChatMessageService {
                     && !"WAIT_TIME".equals(reportCode)
                     && !"OTHER_INFO".equals(reportCode)) {
                 throw new IllegalArgumentException("제보 항목을 선택해 주세요.");
+            }
+            if ("CROWD_LEVEL".equals(reportCode)) {
+                String crowdLevel = request.getCrowdLevel();
+                if (!"LOW".equals(crowdLevel) && !"MEDIUM".equals(crowdLevel) && !"HIGH".equals(crowdLevel)) {
+                    throw new IllegalArgumentException("혼잡도를 선택해 주세요.");
+                }
+                reportValue = crowdLevel;
             }
             reportItemId = chatMessageMapper.findReportItemId(reportCode);
             if (reportItemId == null) {
@@ -111,7 +119,7 @@ public class ChatMessageService {
         if ("REPORT".equals(messageType)) {
             chatMessageMapper.insertMemberReport(
                     chatMessageMapper.nextMemberReportId(), room.getFacilityId(),
-                    message.getMessageId(), reportItemId, content, memberId);
+                    message.getMessageId(), reportItemId, reportValue, memberId);
         }
 
         ChatMessageDto saved = chatMessageMapper.findMessageById(message.getMessageId());

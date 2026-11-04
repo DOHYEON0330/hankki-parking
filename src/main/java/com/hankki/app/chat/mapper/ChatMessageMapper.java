@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.chat.model.ChatMessageDto;
+import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
 
 @Mapper
@@ -16,6 +17,8 @@ public interface ChatMessageMapper {
     Long nextMemberReportId();
     ChatMessageDto findMessageById(@Param("messageId") Long messageId);
     int insertMessage(ChatMessageDto message);
+    ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
+
     int insertMemberReport(@Param("reportId") Long reportId,
                            @Param("facilityId") Long facilityId,
                            @Param("messageId") Long messageId,

@@ -473,6 +473,7 @@ function openChat(id) {
 	const food = isFood(p);
 	state.chatFor = id;
 	state.report = {};
+	state.reportSummary = null;
 	closeChatSocket();
 	$('#chatThumb').className = 'chat-thumb thumb ' + (food ? 'food' : 'park');
 	$('#chatThumb').textContent = food ? p.emoji : 'P';
@@ -519,15 +520,36 @@ function openChat(id) {
 		});
 }
 
+// 최근 20분 현장 제보 집계. 그룹톡 방 기준이라 시설 목록의 혼잡도와 따로 불러온다
+function reportSummaryHtml() {
+	const s = state.reportSummary;
+	if (!s || !s.memberCount) return '<span class="sub">최근 제보 없음</span>';
+	const time = s.lastReportTime ? ' · 마지막 ' + s.lastReportTime.slice(11, 16) : '';
+	return `${crowdBadge(CROWD[s.crowdLevel])} <span class="sub">${s.memberCount}명${time}</span>`;
+}
+
+function loadReportSummary() {
+	if (!chatRoom) return;
+	const roomId = chatRoom.roomId;
+	fetch(`${AUTH.path}/chat/api/rooms/${roomId}/report-summary`)
+		.then(res => res.ok ? res.json() : null)
+		.then((summary) => {
+			if (!chatRoom || chatRoom.roomId !== roomId) return;
+			state.reportSummary = summary;
+			const box = $('#rpSummary');
+			if (box) box.innerHTML = reportSummaryHtml();
+		})
+		.catch(() => {});
+}
+
 function renderReport() {
 	const p = byId(state.chatFor);
 	const food = isFood(p);
 	const opt = (key, vals) => vals.map(v => `<button type="button" class="${state.report[key] === v ? 'on' : ''}" data-rp="${key}" data-val="${v}">${v}</button>`).join('');
-	const agg = p.crowd;
 	$('#chatReport').innerHTML = `
 		<div class="box" style="margin-bottom:14px;">
 			<div class="head"><span>최근 20분 집계 · 회원별 최신 제보</span></div>
-			${agg ? crowdBadge(agg.level) : '<span class="sub">정보 없음</span>'}
+			<div id="rpSummary">${reportSummaryHtml()}</div>
 		</div>
 		<div class="rp-group"><label>혼잡도</label><div class="rp-opts">${opt('crowd', ['여유', '보통', '혼잡'])}</div></div>
 		${food
@@ -546,6 +568,7 @@ function setChatTab(t) {
 	$('#chatReport').classList.toggle('hide', t !== 'report');
 	$('#chatForm').classList.toggle('hide', t !== 'talk' || !canWrite());
 	$('#chatLock').classList.toggle('hide', t !== 'talk' || canWrite());
+	if (t === 'report') loadReportSummary();
 	if (!canWrite()) $('#chatLock').innerHTML = lockHtml('채팅을', '/map?place=' + state.chatFor);
 }
 
@@ -651,12 +674,13 @@ document.addEventListener('click', (e) => {
 		if (state.report.crowd) parts.push('혼잡도 ' + state.report.crowd);
 		if (isFood(p) && $('#rpWait').value) parts.push('대기 ' + $('#rpWait').value + '분');
 		if (state.report.seat) parts.push('자리 ' + state.report.seat);
+		const crowdLevel = Object.keys(CROWD).find(code => CROWD[code] === state.report.crowd);
 		const reportCode = state.report.crowd ? 'CROWD_LEVEL' : state.report.seat ? 'PARKING_STATUS' : 'WAIT_TIME';
 		if (!navigator.geolocation) return alert('이 브라우저에서는 위치를 확인할 수 없어요.');
 		// 현장 제보는 시설 150m 안에서만 된다. 위치는 서버 판정에만 쓰고 저장하지 않는다
 		navigator.geolocation.getCurrentPosition((pos) => {
 			setChatTab('talk');
-			sendMine(parts.join(' · '), { reportCode, latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+			sendMine(parts.join(' · '), { reportCode, crowdLevel, latitude: pos.coords.latitude, longitude: pos.coords.longitude });
 			state.report = {};
 			renderReport();
 		}, () => alert('위치를 확인해야 현장 제보를 할 수 있어요. 브라우저의 위치 권한을 허용해 주세요.'));

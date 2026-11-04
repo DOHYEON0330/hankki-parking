@@ -59,3 +59,14 @@ Java 11, 작업 트리를 임시 폴더에 복사한 깨끗한 빌드 기준이�
 | 관리자 쓰기 작업의 Oracle 실행 | NOT TESTED: 공유 데이터를 바꾸지 않았다 |
 
 FAIL 17건 중 16건은 코드 17004이며 도구가 단순값 파라미터에 Map을 넘긴 결과로 보인다. 이 중 로그인, 시설, 건의, 게시글 조회는 위 실제 화면에서 정상 동작했다. 채팅 조회는 화면으로 시험하지 않았다. 나머지 1건 `insertManager`는 `seq_business_manager` 미존재 가능성이 높으며 DB 확인이 필요하다.
+
+## 형준 브랜치 통합
+
+`5360023`을 사용자 지시로 병합했다. 형준 브랜치와 요한 브랜치는 같은 서비스를 따로 구현해 56개 파일이 충돌하고, 같은 namespace의 Mapper XML이 다른 경로에 있어 함께 두면 서버가 시작되지 않는다. 그래서 병합 기록은 남기고(`-s ours`) 실행 코드는 요한 기준을 유지했다.
+
+| 구분 | 처리 |
+| --- | --- |
+| 옮긴 기능 | 현장 제보 혼잡도 코드 저장, `GET /chat/api/rooms/{roomId}/report-summary`, 지도 그룹톡 제보 탭의 최근 20분 집계 |
+| 옮긴 파일 | `sql/`의 DDL·seed·검증·설정 SQL 9개 (실행하지 않음) |
+| 반영하지 않은 코드 | 같은 기능의 Controller·Service·Mapper·JSP, `/community`·`/signup`·`/suggestion` 주소, `CustomUserDetailsService` 로그인, `chat.js` |
+| 요한 기준 유지 | 현장 제보는 시설 150m 안에서만 저장. 형준 브랜치의 범위 밖 제보(GPS 미인증 저장)는 옮기지 않음 |
