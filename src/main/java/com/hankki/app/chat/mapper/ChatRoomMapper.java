@@ -9,4 +9,7 @@ import com.hankki.app.chat.model.ChatRoomDto;
 public interface ChatRoomMapper {
     ChatRoomDto findRoomByFacilityId(@Param("facilityId") Long facilityId);
     ChatRoomDto findRoomById(@Param("roomId") Long roomId);
+    Long lockFacilityForRoomCreation(@Param("facilityId") Long facilityId);
+    Long nextRoomId();
+    int insertRoom(@Param("roomId") Long roomId, @Param("facilityId") Long facilityId);
 }
