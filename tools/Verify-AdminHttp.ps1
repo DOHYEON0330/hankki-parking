@@ -1,4 +1,4 @@
-param([string]$FixtureUrl='http://127.0.0.1:8096/admin-fixture',[string]$ApplicationUrl='http://127.0.0.1:8095/hankki')
+﻿param([string]$FixtureUrl='http://127.0.0.1:8096/admin-fixture',[string]$ApplicationUrl='http://127.0.0.1:8095/hankki')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Net.Http
 $client=New-Object System.Net.Http.HttpClient
@@ -20,16 +20,24 @@ function Check-Page([string]$base,[string]$path,[int]$expected,[string]$contains
         if($body.Contains('<header class="sa-header topbar">')) {
             $logout=[regex]::Match($body,'(?s)<button\b(?=[^>]*\bid="admin-logout")(?<attributes>[^>]*)>(?<label>.*?)</button>')
             $attributes=$logout.Groups['attributes'].Value
-            $safeLogout=$logout.Success -and $attributes.Contains('type="button"') -and
-                [regex]::IsMatch($attributes,'(?:^|\s)disabled(?:\s|=|$)') -and
-                $attributes.Contains('aria-describedby="admin-logout-status"') -and
-                -not [regex]::IsMatch($attributes,'(?i)\b(?:href|form|formaction|onclick)\s*=') -and
-                $logout.Groups['label'].Value.Contains('로그아웃') -and
-                $logout.Groups['label'].Value.Contains('연동 대기')
+            # The fixture has no real session, so only the application may submit the shared logout.
+            if($base -eq $FixtureUrl) {
+                $safeLogout=$logout.Success -and $attributes.Contains('type="button"') -and
+                    [regex]::IsMatch($attributes,'(?:^|\s)disabled(?:\s|=|$)') -and
+                    $attributes.Contains('aria-describedby="admin-logout-status"') -and
+                    -not [regex]::IsMatch($attributes,'(?i)\b(?:href|form|formaction|onclick)\s*=') -and
+                    $logout.Groups['label'].Value.Contains('로그아웃') -and
+                    $logout.Groups['label'].Value.Contains('미리보기')
+            } else {
+                $safeLogout=$logout.Success -and $attributes.Contains('type="submit"') -and
+                    -not [regex]::IsMatch($attributes,'(?:^|\s)disabled(?:\s|=|$)') -and
+                    [regex]::IsMatch($body,'<form method="post" action="[^"]*/auth/logout">') -and
+                    $logout.Groups['label'].Value.Contains('로그아웃')
+            }
             $pass=$pass -and $safeLogout
             $pass=$pass -and [regex]::IsMatch($body,'(?s)<button\b(?=[^>]*id="admin-account-toggle")(?=[^>]*aria-expanded="false")(?=[^>]*aria-controls="admin-account-panel")[^>]*>') -and
                 [regex]::IsMatch($body,'(?s)<div\b(?=[^>]*id="admin-account-panel")(?=[^>]*\shidden(?:\s|>|=))[^>]*>')
-            # The administrator account panel has one action: the disabled shared logout.
+            # The administrator account panel has one action: the shared logout.
             # Member actions must not be reintroduced by another JSP or stale deployment.
             $pass=$pass -and ([regex]::Matches($body,'<button\b[^>]*class="sa-account-item(?:\s[^"]*)?"').Count -eq 1)
             $script:logoutHeaderChecks++
@@ -62,7 +70,7 @@ try {
     foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
     $null=Check-Page $ApplicationUrl '/WEB-INF/classes/com/hankki/app/map/MapController.class' 404
     $null=Check-Page $ApplicationUrl '/index' 200
-    $null=Check-Page $ApplicationUrl '/' 200 'class="header"'
+    $null=Check-Page $ApplicationUrl '/' 200 'class="gnb"'
     foreach($path in @('/resources/css/common/layout.css','/resources/images/logo.png','/resources/favicon.svg')) {$null=Check-Page $ApplicationUrl $path 200}
     foreach($path in @('/admin/points/settings','/admin/points/settings?policyId=1','/admin/points','/admin/points?tab=members','/admin/points/members/2','/admin/points?status=CREDIT&from=2026-11-02&to=2026-11-02')) {$null=Check-Page $FixtureUrl $path 200 '화면 미리보기'}
     $null=Check-Page $FixtureUrl '/admin/points?tab=members&q=__missing__' 200 '검색 조건에 맞는 회원이 없습니다.'
@@ -108,7 +116,7 @@ try {
     $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
     $null=Check-Page $FixtureUrl '/resources/css/admin/admin-account.css' 200
     $results | Format-Table -AutoSize
-    Write-Output "Disabled shared-logout header checks: $script:logoutHeaderChecks"
+    Write-Output "Shared-logout header checks: $script:logoutHeaderChecks"
 } finally {
     $output=Join-Path (Split-Path -Parent $PSScriptRoot) 'target-admin\http-results.json'
     $results | ConvertTo-Json | Set-Content -LiteralPath $output -Encoding utf8

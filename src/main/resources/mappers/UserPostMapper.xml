@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.post.mapper.UserPostMapper">
+
+	<select id="nextPostId" resultType="long">
+		SELECT seq_post.NEXTVAL FROM dual
+	</select>
+
+	<!-- 세션 값만 믿지 않고 저장하는 순간의 회원 상태를 다시 확인한다 -->
+	<insert id="insertPost">
+		INSERT INTO tblPost (
+			post_id, member_id, post_type, title, content, view_count,
+			hidden_flag, created_at, usable_flag, created_by
+		)
+		SELECT #{post.postId}, m.member_id, #{post.postType}, #{post.title}, #{post.content},
+			0, 'N', SYSDATE, 'Y', m.member_id
+		FROM tblMember m
+		WHERE m.member_id = #{memberId}
+			AND m.usable_flag = 'Y'
+			AND m.blocked_flag = 'N'
+			AND m.withdrawn_flag = 'N'
+	</insert>
+
+	<sql id="postColumns">
+		SELECT p.post_id AS postId, m.login_id AS loginId,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			p.post_type AS postType, p.title AS title, p.view_count AS viewCount,
+			(SELECT COUNT(*) FROM tblComment c
+				WHERE c.post_id = p.post_id AND c.hidden_flag = 'N' AND c.usable_flag = 'Y') AS commentCount,
+			TO_CHAR(p.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			TO_CHAR(p.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt
+	</sql>
+
+	<select id="findVisiblePosts" resultType="com.hankki.app.post.model.UserPostDto">
+		<include refid="postColumns" />
+		FROM tblPost p
+		LEFT JOIN tblMember m ON m.member_id = p.member_id
+		WHERE p.post_type = #{postType}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+		ORDER BY p.created_at DESC, p.post_id DESC
+	</select>
+
+	<select id="findVisiblePost" resultType="com.hankki.app.post.model.UserPostDto">
+		<include refid="postColumns" />
+			, p.content AS content
+		FROM tblPost p
+		LEFT JOIN tblMember m ON m.member_id = p.member_id
+		WHERE p.post_id = #{postId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+	</select>
+
+	<update id="increaseViewCount">
+		UPDATE tblPost
+		SET view_count = view_count + 1
+		WHERE post_id = #{postId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+	</update>
+
+</mapper>

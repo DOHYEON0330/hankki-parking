@@ -1,0 +1,83 @@
+package com.hankki.app.inquiry.controller;
+
+import javax.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.hankki.app.auth.model.AuthDto;
+import com.hankki.app.inquiry.model.InquiryWriteRequest;
+import com.hankki.app.inquiry.model.UserInquiryDto;
+import com.hankki.app.inquiry.service.UserInquiryService;
+import com.hankki.app.member.model.MemberDto;
+import com.hankki.app.member.service.MemberService;
+
+import lombok.RequiredArgsConstructor;
+
+@Controller
+@RequestMapping("/inquiry")
+@RequiredArgsConstructor
+public class InquiryController {
+
+	private static final long ROLE_ADMIN = 4L;	// 서비스 관리자 역할 번호
+
+	private final UserInquiryService userInquiryService;
+	private final MemberService memberService;
+
+	@GetMapping("/list")
+	public String list(Model model) {
+		model.addAttribute("list", userInquiryService.findInquiries());	// 비공개 건의의 제목은 화면에서 가린다
+		return "inquiry/list";
+	}
+
+	@GetMapping("/view")
+	public String view(@RequestParam Long inquiryId, HttpSession session, Model model) {
+		UserInquiryDto inquiry = userInquiryService.findInquiry(inquiryId);
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		model.addAttribute("dto", inquiry);
+		model.addAttribute("canSee", inquiry != null && canSee(inquiry, memberId));
+		return "inquiry/view";
+	}
+
+	private boolean canSee(UserInquiryDto inquiry, Long memberId) {	// 비공개 건의는 작성자와 서비스 관리자만 (F-27-06)
+		if (inquiry.isOpen()) return true;
+		if (memberId == null) return false;
+		if (memberId.equals(inquiry.getMemberId())) return true;
+		MemberDto member = memberService.findById(memberId);		// 세션 값이 아니라 현재 역할로 확인한다
+		return member != null && !"Y".equals(member.getWithdrawnFlag())
+				&& member.getRoleId() != null && member.getRoleId() == ROLE_ADMIN;
+	}
+
+	@GetMapping("/write")
+	public String writeForm(HttpSession session, RedirectAttributes redirect) {
+		if (session.getAttribute(AuthDto.SESSION_MEMBER_ID) == null) {
+			redirect.addAttribute("back", "/inquiry/write");
+			return "redirect:/auth/login";
+		}
+		return "inquiry/write";
+	}
+
+	@PostMapping("/write")
+	public String write(InquiryWriteRequest request, HttpSession session, Model model, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) {
+			redirect.addAttribute("back", "/inquiry/write");
+			return "redirect:/auth/login";
+		}
+		try {
+			Long inquiryId = userInquiryService.createInquiry(memberId, request);
+			redirect.addAttribute("inquiryId", inquiryId);
+			redirect.addFlashAttribute("flash", "건의를 등록했어요.");
+			return "redirect:/inquiry/view";
+		} catch (IllegalArgumentException e) {
+			model.addAttribute("errorMessage", e.getMessage());
+			return "inquiry/write";
+		}
+	}
+
+}

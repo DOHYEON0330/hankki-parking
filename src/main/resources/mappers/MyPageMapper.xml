@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.member.mapper.MyPageMapper">
+    <resultMap id="activitySummaryMap" type="com.hankki.app.member.model.MemberActivitySummaryDto">
+        <result property="reviewCount" column="REVIEW_COUNT"/>
+        <result property="postCount" column="POST_COUNT"/>
+        <result property="commentCount" column="COMMENT_COUNT"/>
+        <result property="inquiryCount" column="INQUIRY_COUNT"/>
+    </resultMap>
+    <resultMap id="pointSummaryMap" type="com.hankki.app.member.model.MemberPointSummaryDto">
+        <result property="monthEarned" column="MONTH_EARNED"/>
+        <result property="monthUsed" column="MONTH_USED"/>
+        <result property="monthCanceled" column="MONTH_CANCELED"/>
+    </resultMap>
+    <resultMap id="pointTransactionMap" type="com.hankki.app.member.model.MemberPointTransactionDto">
+        <id property="transactionId" column="TRANSACTION_ID"/>
+        <result property="originalTransactionId" column="ORIGINAL_TRANSACTION_ID"/>
+        <result property="processedAt" column="PROCESSED_AT"/>
+        <result property="transactionType" column="TRANSACTION_TYPE"/>
+        <result property="pointAmount" column="POINT_AMOUNT"/>
+        <result property="balanceAfter" column="BALANCE_AFTER"/>
+        <result property="sourceType" column="SOURCE_TYPE"/>
+        <result property="rewardType" column="REWARD_TYPE"/>
+        <result property="cancelReason" column="CANCEL_REASON"/>
+    </resultMap>
+    <resultMap id="businessApplicationMap" type="com.hankki.app.member.model.MemberBusinessApplicationDto">
+        <id property="applicationId" column="APPLICATION_ID"/>
+        <result property="facilityName" column="FACILITY_NAME"/>
+        <result property="placeType" column="PLACE_TYPE"/>
+        <result property="approvalStatus" column="APPROVAL_STATUS"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="reviewNote" column="REVIEW_NOTE"/>
+    </resultMap>
+
+    <select id="findActivitySummary" resultMap="activitySummaryMap">
+        SELECT
+            (SELECT COUNT(*) FROM tblReview WHERE member_id = #{memberId} AND usable_flag = 'Y') AS review_count,
+            (SELECT COUNT(*) FROM tblPost WHERE member_id = #{memberId} AND usable_flag = 'Y') AS post_count,
+            (SELECT COUNT(*) FROM tblComment WHERE created_by = #{memberId} AND usable_flag = 'Y') AS comment_count,
+            (SELECT COUNT(*) FROM tblInquiry WHERE member_id = #{memberId} AND usable_flag = 'Y') AS inquiry_count
+        FROM dual
+    </select>
+
+    <select id="findPointSummary" resultMap="pointSummaryMap">
+        SELECT
+            NVL(SUM(CASE WHEN point_amount &gt; 0 AND original_transaction_id IS NULL THEN point_amount ELSE 0 END), 0) AS month_earned,
+            NVL(SUM(CASE WHEN point_amount &lt; 0 AND original_transaction_id IS NULL THEN ABS(point_amount) ELSE 0 END), 0) AS month_used,
+            NVL(SUM(CASE WHEN original_transaction_id IS NOT NULL THEN ABS(point_amount) ELSE 0 END), 0) AS month_canceled
+        FROM tblPointTransaction
+        WHERE member_id = #{memberId}
+          AND usable_flag = 'Y'
+          AND processed_at &gt;= TRUNC(SYSDATE, 'MM')
+          AND processed_at &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+    </select>
+
+    <select id="findPointTransactions" resultMap="pointTransactionMap">
+        SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
+               point_amount, balance_after, source_type, reward_type, cancel_reason
+        FROM (
+            SELECT transaction_id, original_transaction_id,
+                   TO_CHAR(processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
+                   transaction_type, point_amount, balance_after, source_type, reward_type, cancel_reason
+            FROM tblPointTransaction
+            WHERE member_id = #{memberId} AND usable_flag = 'Y'
+            ORDER BY processed_at DESC, transaction_id DESC
+        )
+        WHERE ROWNUM &lt;= 30
+    </select>
+
+    <select id="findBusinessApplications" resultMap="businessApplicationMap">
+        SELECT a.application_id, f.facility_name, a.place_type, a.approval_status,
+               TO_CHAR(a.created_at, 'YYYY.MM.DD') AS created_at, a.review_note
+        FROM tblBusinessApplication a
+        JOIN tblFacility f ON f.facility_id = a.facility_id
+        WHERE a.member_id = #{memberId} AND a.usable_flag = 'Y'
+        ORDER BY a.created_at DESC, a.application_id DESC
+    </select>
+</mapper>

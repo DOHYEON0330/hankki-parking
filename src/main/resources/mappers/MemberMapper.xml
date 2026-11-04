@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.member.mapper.MemberMapper">
+
+	<insert id="insertMember" parameterType="com.hankki.app.member.model.MemberJoinRequest">
+		INSERT INTO tblMember (
+			member_id, login_id, password_hash, nickname,
+			member_name, email, phone, profile_path, created_at, usable_flag
+		) VALUES (
+			seq_member.NEXTVAL, #{loginId}, #{password}, #{nickname},
+			#{memberName}, #{email}, #{phone}, #{profilePath,jdbcType=VARCHAR}, SYSDATE, 'Y'
+		)
+	</insert>
+
+	<!-- 탈퇴한 아이디도 다시 쓰지 않으므로 상태와 상관없이 센다 -->
+	<select id="countByLoginId" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM tblMember WHERE login_id = #{loginId}
+	</select>
+
+	<sql id="memberColumns">
+		SELECT m.member_id AS memberId, m.login_id AS loginId, m.password_hash AS passwordHash,
+			m.nickname AS nickname, m.member_name AS memberName, m.email AS email, m.phone AS phone,
+			m.profile_path AS profilePath, m.blocked_flag AS blockedFlag, m.withdrawn_flag AS withdrawnFlag,
+			m.point_balance AS pointBalance, a.role_id AS roleId
+		FROM tblMember m
+		LEFT JOIN tblAuth a ON a.member_id = m.member_id
+	</sql>
+
+	<select id="selectByLoginId" parameterType="string" resultType="com.hankki.app.member.model.MemberDto">
+		<include refid="memberColumns" />
+		WHERE m.login_id = #{loginId} AND m.usable_flag = 'Y'
+	</select>
+
+	<select id="selectById" parameterType="long" resultType="com.hankki.app.member.model.MemberDto">
+		<include refid="memberColumns" />
+		WHERE m.member_id = #{memberId} AND m.usable_flag = 'Y'
+	</select>
+	
+	
+	
+</mapper>

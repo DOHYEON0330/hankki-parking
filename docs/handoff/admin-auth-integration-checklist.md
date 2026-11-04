@@ -1,5 +1,7 @@
 # 관리자 로그인·로그아웃 통합 검증 준비
 
+2026-11-04 후속: `b1ccf81` 병합과 헤더 로그아웃 연결은 [요한 브랜치 통합 기록](../admin-yohan-integration-20261104.md)을 따른다. 아래 표의 실제 계정 로그인·Oracle 항목은 아직 남아 있고, 헤더 연결 항목은 코드 연결과 DB 없는 HTTP 확인까지 끝났다.
+
 2026-11-04 (Asia/Seoul). 전달받은 계약과 원격 소스를 확인한 준비 문서다. **최종 통합 커밋 수신 대기이며 실제 로그인·로그아웃 시험을 완료한 결과가 아니다.** PR #1은 Open/Draft·미병합, dev 병합은 팀 승인 전 보류한다.
 
 ## 확인 근거와 현재 상태
@@ -75,7 +77,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Integrated build/tests failed.' }
 
 이미 실행 중인8095는 새 환경변수/소스를 자동 반영하지 않는다. 코드/환경이 다르면 기존 인스턴스의 소유 PID·catalina.base를 확인하고 해당 서버만 필요한 시점에 재기동한다. Start-AdminServer.ps1은 중복 실행을 거부하고 `-Stop`은 해당 로컬 서버를 식별해 종료하는 별도 선택이다. 이번 준비 작업에서는 서버를 재기동/종료하지 않았다. 8096 미리보기나 다른 Java/IDE 프로세스는 건드리지 않는다.
 
-SEQUENCE 설정은 합의된 기존 시퀀스를 선택할 뿐 생성하지 않는다. ADMIN_SUGGESTION_TYPE/ADMIN_SUGGESTION_REPLY_MODE·ADMIN_REVIEW_*·포인트 원지급/취소/source 계약은 임의로 채우지 않는다. 인증 설정만으로 미확정 업무 쓰기가 활성화되면 실패다.
+SEQUENCE 설정은 합의된 기존 시퀀스를 선택할 뿐 생성하지 않는다. ADMIN_SUGGESTION_REPLY_MODE·ADMIN_REVIEW_*·포인트 원지급/취소/source 계약은 임의로 채우지 않는다. 인증 설정만으로 미확정 업무 쓰기가 활성화되면 실패다.
 
 ### 3. 실제 브라우저·HTTP 검증표
 

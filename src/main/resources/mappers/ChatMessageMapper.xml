@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.chat.mapper.ChatMessageMapper">
+
+    <resultMap id="chatMessageMap" type="com.hankki.app.chat.model.ChatMessageDto">
+        <id property="messageId" column="MESSAGE_ID"/>
+        <result property="roomId" column="ROOM_ID"/>
+        <result property="memberId" column="MEMBER_ID"/>
+        <result property="nickname" column="NICKNAME"/>
+        <result property="messageType" column="MESSAGE_TYPE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="requestKey" column="REQUEST_KEY"/>
+        <result property="sentTime" column="SENT_TIME"/>
+        <result property="gpsStatus" column="GPS_STATUS"/>
+    </resultMap>
+
+    <select id="findRecentMessages" resultMap="chatMessageMap">
+        SELECT message_id, room_id, member_id, nickname, message_type,
+               content, request_key, sent_time, gps_status
+        FROM (
+            SELECT m.message_id, m.room_id, m.member_id,
+                   CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
+                   m.message_type, m.content, m.request_key,
+                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
+                   m.gps_status
+            FROM tblChatMessage m
+            JOIN tblMember mb ON mb.member_id = m.member_id
+            WHERE m.room_id = #{roomId}
+              AND m.sent_at &gt;= SYSDATE - 30
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+            ORDER BY m.sent_at DESC, m.message_id DESC
+        )
+        WHERE ROWNUM &lt;= 100
+        ORDER BY sent_time, message_id
+    </select>
+
+    <select id="findExistingMessageId" resultType="long">
+        SELECT message_id
+        FROM tblChatMessage
+        WHERE member_id = #{memberId}
+          AND request_key = #{requestKey}
+    </select>
+
+    <select id="findMessageById" resultMap="chatMessageMap">
+        SELECT m.message_id, m.room_id, m.member_id, mb.nickname,
+               m.message_type, m.content, m.request_key,
+               TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
+               m.gps_status
+        FROM tblChatMessage m
+        JOIN tblMember mb ON mb.member_id = m.member_id
+        WHERE m.message_id = #{messageId}
+    </select>
+
+    <select id="findReportItemId" resultType="long">
+        SELECT report_item_id
+        FROM tblReportCategory
+        WHERE item_code = #{itemCode}
+    </select>
+
+    <select id="nextMemberReportId" resultType="long">
+        SELECT seq_member_report.NEXTVAL FROM dual
+    </select>
+
+    <insert id="insertMessage" parameterType="com.hankki.app.chat.model.ChatMessageDto">
+        <selectKey keyProperty="messageId" resultType="long" order="BEFORE">
+            SELECT seq_chat_message.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO tblChatMessage (
+            message_id, room_id, member_id, message_type, content,
+            request_key, sent_at, gps_status, gps_checked_at,
+            created_at, usable_flag, hidden_flag, created_by
+        )
+        VALUES (
+            #{messageId}, #{roomId}, #{memberId}, #{messageType}, #{content},
+            #{requestKey}, SYSDATE, #{gpsStatus},
+            CASE WHEN #{gpsStatus} = 'VERIFIED' THEN SYSDATE ELSE NULL END,
+            SYSDATE, 'Y', 'N', #{memberId}
+        )
+    </insert>
+
+    <insert id="insertMemberReport">
+        INSERT INTO tblMemberReport (
+            report_id, facility_id, message_id, report_item_id, report_source,
+            text_value, unit_name, reported_at, check_status, gps_status,
+            gps_checked_at, created_at, usable_flag, created_by
+        )
+        VALUES (
+            #{reportId}, #{facilityId}, #{messageId}, #{reportItemId}, 'CHAT',
+            SUBSTRB(#{content}, 1, 30), '문자', SYSDATE, 'PENDING', 'VERIFIED',
+            SYSDATE, SYSDATE, 'Y', #{memberId}
+        )
+    </insert>
+</mapper>

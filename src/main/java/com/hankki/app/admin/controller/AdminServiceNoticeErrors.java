@@ -53,6 +53,8 @@ public class AdminServiceNoticeErrors {
         model.addAttribute("activeMenu",destination[1]);
         model.addAttribute("errorReturnPath",destination[0]);
         model.addAttribute("errorReturnLabel",destination[2]);
+        // destination[0] is a fixed path above, so the login form's back value never echoes request input.
+        if(status==401) model.addAttribute("errorLoginPath","/auth/login?back="+destination[0]);
         model.addAttribute("dbConnected", false);
         return "admin/error";
     }

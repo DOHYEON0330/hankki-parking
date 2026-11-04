@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.chat.mapper.ChatRoomMapper">
+
+    <resultMap id="chatRoomMap" type="com.hankki.app.chat.model.ChatRoomDto">
+        <id property="roomId" column="ROOM_ID"/>
+        <result property="facilityId" column="FACILITY_ID"/>
+        <result property="roomName" column="ROOM_NAME"/>
+        <result property="placeType" column="PLACE_TYPE"/>
+        <result property="facilityName" column="FACILITY_NAME"/>
+        <result property="latitude" column="LATITUDE"/>
+        <result property="longitude" column="LONGITUDE"/>
+    </resultMap>
+
+
+
+    <select id="findRoomByFacilityId" resultMap="chatRoomMap">
+        SELECT r.room_id, r.facility_id, r.room_name, r.place_type,
+               f.facility_name, f.latitude, f.longitude
+        FROM tblChatRoom r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        WHERE r.facility_id = #{facilityId}
+          AND r.usable_flag = 'Y'
+          AND f.usable_flag = 'Y'
+    </select>
+
+
+
+    <select id="findRoomById" resultMap="chatRoomMap">
+        SELECT r.room_id, r.facility_id, r.room_name, r.place_type,
+               f.facility_name, f.latitude, f.longitude
+        FROM tblChatRoom r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        WHERE r.room_id = #{roomId}
+          AND r.usable_flag = 'Y'
+          AND f.usable_flag = 'Y'
+    </select>
+</mapper>

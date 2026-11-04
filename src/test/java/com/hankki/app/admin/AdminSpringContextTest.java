@@ -60,7 +60,7 @@ class AdminSpringContextTest {
             assertEquals(0,mvcContext.getBeanNamesForType(FacilityService.class).length);
             MockMvc mvc = MockMvcBuilders.webAppContextSetup(mvcContext)
                 .addFilters(root.getBean(FilterChainProxy.class)).build();
-            for (String path : new String[] {"/", "/index"}) {
+            for (String path : new String[] {"/", "/map", "/index"}) {
                 MvcResult map = mvc.perform(get(path)).andReturn();
                 assertEquals(200,map.getResponse().getStatus(),path);
                 assertEquals("map/index",map.getModelAndView().getViewName());

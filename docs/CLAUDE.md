@@ -1,5 +1,7 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
+2026-11-04 최신: [요한 브랜치 통합](admin-yohan-integration-20261104.md) 기준으로 b1ccf81을 사용자 지시로 병합했고, 공통 처리 검증 후 헤더 로그아웃을 POST /auth/logout에 연결했다(8096 미리보기는 비활성). 아래의 로그아웃 비활성·미병합 기록은 이전 이력이다. 세션·권한 기본값 금지, 관리자 CSRF, 미확정 업무 계약 차단, Draft·dev 병합 보류, 최종 통합 커밋 재확인은 유지한다. Maven131·JSP49·DB 제외 HTTP87 PASS, 실제 계정 로그인·Oracle은 NOT TESTED다.
+
 2026-11-04 후속: 시험 아이디는 seed_staff로 사용자 확인 완료다. [로그인 전 6메뉴 회귀](admin-prelogin-regression-20261104.md)에서 Maven126개·JSP38·HTTP89/헤더68·JS 구문/자산 검사를 재실행해 PASS했다. 추가 오류가 재현되지 않아 운영 소스는 변경하지 않았다. 최종 통합 커밋과 실제 인증/헤더 연결은 대기다. 비밀번호를 기록하지 않고 미확정 업무 계약·로그아웃 비활성·Open/Draft·dev 병합 보류를 유지한다. 아래 이전 단계의 수치/대기 사유는 해당 시점 기록이다.
 
 2026-11-04 로그인·로그아웃 계약 수신: feature/main-member-yohan의96d8ed6에서 memberId(Long)/auth 발급·세션 무효화·/map 이동을 읽어 확인했다. 로그인 담당자는 seed_staff 역할4/암호화 완료를 통보했지만 시험 아이디 seed_staff는 확정됐고 최종 통합 커밋은 대기다. [최종 통합 검증 절차](handoff/admin-auth-integration-checklist.md)를 먼저 읽는다. 현재 관리자/dev에 로그인 커밋을 병합하지 않았고 로그아웃은 계속 비활성이다. 이번에는 문서만 변경했으며 아래126개/Oracle26건은 직전 검증 이력이다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.

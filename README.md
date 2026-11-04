@@ -1,5 +1,7 @@
 # hankki-parking
 
+2026-11-04 [요한 브랜치 통합](docs/admin-yohan-integration-20261104.md): `b1ccf81`을 병합하고 헤더 로그아웃을 공통 처리에 연결했습니다. Maven131개·JSP49·DB 제외 HTTP87건 PASS이며 실제 계정 로그인과 Oracle 조회는 미검증입니다. 최종 통합 커밋 확인·Draft·dev 병합 보류를 유지합니다.
+
 2026-11-04 [로그인 전 6메뉴 회귀](docs/admin-prelogin-regression-20261104.md): Maven126개·JSP38·HTTP89/헤더68·JS/자산 검사 PASS. 추가 오류가 재현되지 않아 운영 코드는 변경하지 않았습니다. 시험 아이디는 seed_staff로 확인됐고 최종 통합 커밋·실제 인증/로그아웃은 대기입니다. 비밀번호는 기록하지 않습니다. 미확정 업무 계약 차단·Draft·dev 병합 보류를 유지합니다.
 
 로그인·로그아웃 계약을 원격96d8ed6에서 확인하고 [최종 통합 검증 절차](docs/handoff/admin-auth-integration-checklist.md)를 준비했습니다. 시험 아이디는 seed_staff로 확정됐고 최종 통합 커밋/실제 관리자 로그인·로그아웃 시험은 대기입니다. 이번 변경은 문서만이며 아래126개/Oracle26건은 직전 이력입니다. 헤더 로그아웃 비활성·미확정 업무 계약·Draft·dev 병합 보류를 유지합니다.

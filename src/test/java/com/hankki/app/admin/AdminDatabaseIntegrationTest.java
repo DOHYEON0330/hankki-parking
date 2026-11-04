@@ -26,7 +26,6 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.stereotype.Service;
 import org.springframework.test.web.servlet.*;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -40,7 +39,10 @@ class AdminDatabaseIntegrationTest {
     @Import(AdminModuleConfiguration.class)
     @MapperScan(basePackages="com.hankki.app", annotationClass=Mapper.class)
     @ComponentScan(basePackages="com.hankki.app", useDefaultFilters=false,
-        includeFilters=@ComponentScan.Filter(type=FilterType.ANNOTATION, classes=Service.class))
+        // Only the admin services: login and chat services need web beans outside this fixture.
+        includeFilters=@ComponentScan.Filter(type=FilterType.ASSIGNABLE_TYPE, classes={
+            AdminDashboardService.class, PostService.class, ReviewService.class, InquiryService.class,
+            com.hankki.app.point.service.PointService.class}))
     static class FixtureConfig {
         @Bean DataSource dataSource() {
             JdbcDataSource ds = new JdbcDataSource();
