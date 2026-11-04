@@ -4,137 +4,181 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="isPark" value="${search.facilityType eq 'PARKING'}" />
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
 	<meta charset="UTF-8">
 	<title>시설 관리</title>
-	<style>
-
-	</style>
+	<%-- PR #1 병합 후: admin/inc/head.jsp, admin.css, admin-reference.css, admin.js 추가 --%>
 </head>
-<body>
-	<h1>시설 관리</h1>
-	<p>맛집 · 주차장 목록을 조회합니다. 서비스 노출(사용 상태)은 시설 상세에서 바꿉니다.</p>
+<body class="sa-app admin">
+	<%-- PR #1 병합 후: sidebar.jsp, header.jsp include. 표의 border="1"과 탭의 <b>는 CSS가 들어오면 지움 --%>
+	<main class="sa-main content">
+
+	<section class="sa-page-head page-head">
+		<div>
+			<p class="sa-eyebrow">FACILITY</p>
+			<h1>시설 관리</h1>
+			<p>맛집 · 주차장 목록을 조회합니다. 서비스 노출(사용 상태)은 시설 상세에서 바꿉니다.</p>
+		</div>
+	</section>
 
 	<%-- 위쪽 숫자 카드 (TestMain admin/place/list.jsp) --%>
-	<p>
-		맛집 (사용 / 전체): <b>${stats.restaurantUsable}</b> / ${stats.restaurantTotal} ·
-		주차장 (사용 / 전체): <b>${stats.parkingUsable}</b> / ${stats.parkingTotal} ·
-		담당 업체 연결 시설: <b>${stats.linkedCount}</b>곳
-	</p>
+	<div class="sa-metrics stats">
+		<div class="sa-metric sa-card stat">
+			<span>맛집 (사용 / 전체)</span>
+			<strong>${stats.restaurantUsable} <small>/ ${stats.restaurantTotal}</small></strong>
+		</div>
+		<div class="sa-metric sa-card stat">
+			<span>주차장 (사용 / 전체)</span>
+			<strong>${stats.parkingUsable} <small>/ ${stats.parkingTotal}</small></strong>
+		</div>
+		<div class="sa-metric sa-card stat">
+			<span>담당 업체 연결 시설</span>
+			<strong>${stats.linkedCount} <small>곳</small></strong>
+		</div>
+	</div>
 
-	<%-- 탭: 맛집 / 주차장 --%>
-	<p>
-		<c:choose>
-			<c:when test="${isPark}">
-				<a href="<c:url value='/admin/facility/list'/>">맛집 (${stats.restaurantTotal})</a> |
-				<b>주차장 (${stats.parkingTotal})</b>
-			</c:when>
-			<c:otherwise>
-				<b>맛집 (${stats.restaurantTotal})</b> |
-				<a href="<c:url value='/admin/facility/list?facilityType=PARKING'/>">주차장 (${stats.parkingTotal})</a>
-			</c:otherwise>
-		</c:choose>
-	</p>
+	<section class="sa-card card">
+		<%-- 탭: 맛집 / 주차장 --%>
+		<nav class="sa-tabs tabs" aria-label="시설 종류">
+			<a class="${isPark ? '' : 'is-active'}" href="<c:url value='/admin/facility/list'/>">
+				<c:choose><c:when test="${isPark}">맛집 (${stats.restaurantTotal})</c:when><c:otherwise><b>맛집 (${stats.restaurantTotal})</b></c:otherwise></c:choose>
+			</a> |
+			<a class="${isPark ? 'is-active' : ''}" href="<c:url value='/admin/facility/list?facilityType=PARKING'/>">
+				<c:choose><c:when test="${isPark}"><b>주차장 (${stats.parkingTotal})</b></c:when><c:otherwise>주차장 (${stats.parkingTotal})</c:otherwise></c:choose>
+			</a>
+		</nav>
 
-	<form method="get" action="<c:url value='/admin/facility/list'/>">
-		<input type="hidden" name="facilityType" value="<c:out value='${search.facilityType}'/>">
-		<select name="districtName">
-			<option value="">전체 구</option>
-			<c:forEach items="${districts}" var="district">
-				<option value="<c:out value='${district}'/>" ${search.districtName eq district ? 'selected' : ''}><c:out value="${district}" /></option>
-			</c:forEach>
-		</select>
-		<select name="usableFlag">
-			<option value="">전체 사용 상태</option>
-			<option value="Y" ${search.usableFlag eq 'Y' ? 'selected' : ''}>사용</option>
-			<option value="N" ${search.usableFlag eq 'N' ? 'selected' : ''}>미사용</option>
-		</select>
-		<select name="manager">
-			<option value="">전체 담당 업체</option>
-			<option value="linked" ${search.manager eq 'linked' ? 'selected' : ''}>연결됨</option>
-			<option value="unlinked" ${search.manager eq 'unlinked' ? 'selected' : ''}>미연결</option>
-		</select>
-		<input type="text" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="${isPark ? '주차장명' : '상호명'} · 주소 · 시설 번호">
-		<button type="submit">검색</button>
-		<c:url var="resetUrl" value="/admin/facility/list">
-			<c:if test="${isPark}"><c:param name="facilityType" value="PARKING" /></c:if>
-		</c:url>
-		<a href="${resetUrl}">초기화</a>
-		<span>${fn:length(list)}건 (최근 수정 순 최대 100건)</span>
-	</form>
+		<form class="sa-filters toolbar" method="get" action="<c:url value='/admin/facility/list'/>">
+			<input type="hidden" name="facilityType" value="<c:out value='${search.facilityType}'/>">
+			<div class="sa-field field">
+				<label for="facility-district">구</label>
+				<select class="select" id="facility-district" name="districtName">
+					<option value="">전체</option>
+					<c:forEach items="${districts}" var="district">
+						<option value="<c:out value='${district}'/>" ${search.districtName eq district ? 'selected' : ''}><c:out value="${district}" /></option>
+					</c:forEach>
+				</select>
+			</div>
+			<div class="sa-field field">
+				<label for="facility-usable">사용 상태</label>
+				<select class="select" id="facility-usable" name="usableFlag">
+					<option value="">전체</option>
+					<option value="Y" ${search.usableFlag eq 'Y' ? 'selected' : ''}>사용</option>
+					<option value="N" ${search.usableFlag eq 'N' ? 'selected' : ''}>미사용</option>
+				</select>
+			</div>
+			<div class="sa-field field">
+				<label for="facility-manager">담당 업체</label>
+				<select class="select" id="facility-manager" name="manager">
+					<option value="">전체</option>
+					<option value="linked" ${search.manager eq 'linked' ? 'selected' : ''}>연결됨</option>
+					<option value="unlinked" ${search.manager eq 'unlinked' ? 'selected' : ''}>미연결</option>
+				</select>
+			</div>
+			<div class="sa-field sa-field-grow field grow">
+				<label for="facility-keyword">검색어</label>
+				<input class="input" type="text" id="facility-keyword" name="keyword" value="<c:out value='${search.keyword}'/>" placeholder="${isPark ? '주차장명' : '상호명'} · 주소 · 시설 번호">
+			</div>
+			<div class="sa-filter-actions">
+				<button class="sa-button sa-button-dark btn primary" type="submit">검색</button>
+				<c:url var="resetUrl" value="/admin/facility/list">
+					<c:if test="${isPark}"><c:param name="facilityType" value="PARKING" /></c:if>
+				</c:url>
+				<a class="sa-button btn" href="${resetUrl}">초기화</a>
+			</div>
+		</form>
+		<p class="sa-muted text-sub"><span class="sa-count">${fn:length(list)}</span>건 (최근 수정 순 최대 100건)</p>
 
-	<table border="1">
-		<tr>
-			<th>번호</th>
-			<th>${isPark ? '주차장명' : '상호명'}</th>
-			<th>주소</th>
-			<c:choose>
-				<c:when test="${isPark}">
-					<th>API 면수</th>
-					<th>도면</th>
-					<th>업체 현황</th>
-				</c:when>
-				<c:otherwise>
-					<th>평점</th>
-					<th>리뷰</th>
-				</c:otherwise>
-			</c:choose>
-			<th>담당 업체</th>
-			<th>운영 상태</th>
-			<th>최종 수정</th>
-			<th>서비스 노출</th>
-		</tr>
-		<c:forEach items="${list}" var="dto">
-			<tr>
-				<td>${dto.facilityId}</td>
-				<td>
-					<c:url var="viewUrl" value="/admin/facility/view">
-						<c:param name="facilityId" value="${dto.facilityId}" />
-					</c:url>
-					<a href="${viewUrl}"><c:out value="${dto.facilityName}" /></a>
-				</td>
-				<td><c:out value="${dto.address}" default="-" /></td>
-				<c:choose>
-					<c:when test="${isPark}">
-						<td><c:out value="${dto.totalSpaces}" default="-" /></td>
-						<td>${dto.drawingCount > 0 ? '있음' : '없음'}</td>
-						<td>
+		<div class="sa-table-scroll table-wrap">
+			<table class="sa-table tbl" border="1">
+				<thead>
+					<tr>
+						<th scope="col" class="sa-col-id">번호</th>
+						<th scope="col">${isPark ? '주차장명' : '상호명'}</th>
+						<th scope="col">주소</th>
+						<c:choose>
+							<c:when test="${isPark}">
+								<th scope="col">API 면수</th>
+								<th scope="col">도면</th>
+								<th scope="col">업체 현황</th>
+							</c:when>
+							<c:otherwise>
+								<th scope="col">평점</th>
+								<th scope="col">리뷰</th>
+							</c:otherwise>
+						</c:choose>
+						<th scope="col">담당 업체</th>
+						<th scope="col">운영 상태</th>
+						<th scope="col">최종 수정</th>
+						<th scope="col">서비스 노출</th>
+					</tr>
+				</thead>
+				<tbody>
+					<c:forEach items="${list}" var="dto">
+						<tr>
+							<td class="sa-monospace">${dto.facilityId}</td>
+							<td class="sa-table-title">
+								<c:url var="viewUrl" value="/admin/facility/view">
+									<c:param name="facilityId" value="${dto.facilityId}" />
+								</c:url>
+								<a href="${viewUrl}"><c:out value="${dto.facilityName}" /></a>
+							</td>
+							<td><c:out value="${dto.address}" default="-" /></td>
 							<c:choose>
-								<c:when test="${dto.statusValid eq 'Y'}">유효</c:when>
-								<c:when test="${dto.statusValid eq 'N'}">만료</c:when>
-								<c:otherwise>없음</c:otherwise>
+								<c:when test="${isPark}">
+									<td><c:out value="${dto.totalSpaces}" default="-" /></td>
+									<td>${dto.drawingCount > 0 ? '있음' : '없음'}</td>
+									<td>
+										<c:choose>
+											<c:when test="${dto.statusValid eq 'Y'}"><span class="sa-badge sa-badge-success badge">유효</span></c:when>
+											<c:when test="${dto.statusValid eq 'N'}"><span class="sa-badge sa-badge-warning badge">만료</span></c:when>
+											<c:otherwise><span class="sa-muted text-sub">없음</span></c:otherwise>
+										</c:choose>
+									</td>
+								</c:when>
+								<c:otherwise>
+									<td><c:out value="${dto.reviewAvg}" default="-" /></td>
+									<td>${dto.reviewCount}</td>
+								</c:otherwise>
 							</c:choose>
-						</td>
-					</c:when>
-					<c:otherwise>
-						<td><c:out value="${dto.reviewAvg}" default="-" /></td>
-						<td>${dto.reviewCount}</td>
-					</c:otherwise>
-				</c:choose>
-				<td><c:out value="${dto.managerLoginId}" default="미연결" /></td>
-				<td>
-					<c:choose>
-						<c:when test="${dto.operationStatus eq 'OPEN'}">${isPark ? '운영 중' : '영업 중'}</c:when>
-						<c:otherwise><c:out value="${dto.operationStatus}" /></c:otherwise>
-					</c:choose>
-				</td>
-				<td>${dto.updatedAt}</td>
-				<td>${dto.usableFlag eq 'Y' ? '노출' : '숨김'}</td>
-			</tr>
-		</c:forEach>
-	</table>
+							<td><c:out value="${dto.managerLoginId}" default="미연결" /></td>
+							<td>
+								<c:choose>
+									<c:when test="${dto.operationStatus eq 'OPEN'}"><span class="sa-badge sa-badge-success badge">${isPark ? '운영 중' : '영업 중'}</span></c:when>
+									<c:otherwise><c:out value="${dto.operationStatus}" /></c:otherwise>
+								</c:choose>
+							</td>
+							<td class="sa-nowrap">${dto.updatedAt}</td>
+							<td>
+								<c:choose>
+									<c:when test="${dto.usableFlag eq 'Y'}"><span class="sa-badge sa-badge-success badge">노출</span></c:when>
+									<c:otherwise><span class="sa-badge sa-badge-neutral badge">숨김</span></c:otherwise>
+								</c:choose>
+							</td>
+						</tr>
+					</c:forEach>
+					<c:if test="${empty list}">
+						<tr>
+							<td colspan="${isPark ? 10 : 9}" class="sa-empty-cell">
+								<div class="sa-empty empty">
+									<c:choose>
+										<c:when test="${not empty search.districtName or not empty search.usableFlag or not empty search.manager or not empty search.keyword}">
+											<strong>검색 조건에 맞는 시설이 없습니다.</strong>
+										</c:when>
+										<c:otherwise>
+											<strong>등록된 ${isPark ? '주차장' : '맛집'}이 없습니다.</strong>
+										</c:otherwise>
+									</c:choose>
+								</div>
+							</td>
+						</tr>
+					</c:if>
+				</tbody>
+			</table>
+		</div>
+	</section>
 
-	<c:if test="${empty list}">
-		<c:choose>
-			<c:when test="${not empty search.districtName or not empty search.usableFlag or not empty search.manager or not empty search.keyword}">
-				<p>검색 조건에 맞는 시설이 없습니다.</p>
-			</c:when>
-			<c:otherwise>
-				<p>등록된 ${isPark ? '주차장' : '맛집'}이 없습니다.</p>
-			</c:otherwise>
-		</c:choose>
-	</c:if>
-
+	</main>
 </body>
 </html>
