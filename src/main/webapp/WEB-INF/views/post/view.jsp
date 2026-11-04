@@ -7,6 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${post.title}"/> | 커뮤니티 | 한끼주차</title>
     <link rel="icon" href="<c:url value='/resources/favicon.svg'/>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<c:url value='/resources/css/common/layout.css'/>">
     <link rel="stylesheet" href="<c:url value='/resources/css/common/components.css'/>">
 </head>

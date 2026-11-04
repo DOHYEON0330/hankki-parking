@@ -4,6 +4,7 @@
 .inquiry-reply { margin: 0 0 16px; padding: 16px; border-radius: 11px; background: #eaf1ff; }
 .inquiry-reply strong { color: #3478e5; font-size: 13px; }
 .inquiry-reply p { margin: 5px 0 0; color: #344054; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inquiry-pending-note { margin: 0 0 16px; padding: 15px 16px; border-radius: 11px; background: #f3f5f8; color: #687386; font-size: 13px; line-height: 1.65; }
 .write-wrap { max-width: 860px; }
 .write-card { padding: 27px 30px 30px; }
 .write-heading { margin-bottom: 20px; }

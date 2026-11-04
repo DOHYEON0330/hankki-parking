@@ -23,9 +23,14 @@
                 <div class="post-detail-meta"><span><c:out value="${inquiry.nickname}"/></span><span><c:out value="${inquiry.createdAt}"/> 작성</span></div>
             </header>
             <div class="post-detail-content"><c:out value="${inquiry.content}"/></div>
-            <c:if test="${not empty inquiry.officialReply}">
-                <jsp:include page="/WEB-INF/views/inquiry/fragment/official-reply.jsp" />
-            </c:if>
+            <c:choose>
+                <c:when test="${not empty inquiry.officialReply}">
+                    <jsp:include page="/WEB-INF/views/inquiry/fragment/official-reply.jsp" />
+                </c:when>
+                <c:otherwise>
+                    <p class="inquiry-pending-note" role="status">아직 답변이 없어요. 관리자가 확인하면 답변이 달려요.</p>
+                </c:otherwise>
+            </c:choose>
             <div class="post-detail-actions inquiry-detail-actions">
                 <a class="button button-secondary" href="<c:url value='/suggestion'/>">목록</a>
             </div>
