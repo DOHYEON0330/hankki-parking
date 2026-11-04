@@ -19,14 +19,21 @@ public class UserInquiryService {	// 이용자 건의게시판 (관리자 답변
 
 	private final UserInquiryMapper userInquiryMapper;
 
-	public Long createInquiry(Long memberId, InquiryWriteRequest request) {	// 저장한 건의 번호를 돌려준다
-		String title = request.getTitle() == null ? "" : request.getTitle().trim();
-		String content = request.getContent() == null ? "" : request.getContent().trim();
+	private String trim(String value) {
+		return value == null ? "" : value.trim();
+	}
 
+	private void checkInquiry(String title, String content) {	// 작성과 수정이 같은 기준으로 검사한다
 		if (title.isEmpty()) throw new IllegalArgumentException("제목을 입력해 주세요.");
 		if (title.getBytes(StandardCharsets.UTF_8).length > 200) throw new IllegalArgumentException("제목이 너무 길어요. 한글은 66자까지 쓸 수 있어요.");	// DB 칸이 200바이트
 		if (content.isEmpty()) throw new IllegalArgumentException("내용을 입력해 주세요.");
 		if (content.length() > 5000) throw new IllegalArgumentException("내용은 5,000자까지 쓸 수 있어요.");
+	}
+
+	public Long createInquiry(Long memberId, InquiryWriteRequest request) {	// 저장한 건의 번호를 돌려준다
+		String title = trim(request.getTitle());
+		String content = trim(request.getContent());
+		checkInquiry(title, content);
 
 		UserInquiryDto inquiry = new UserInquiryDto();
 		inquiry.setInquiryId(userInquiryMapper.nextInquiryId());
@@ -48,6 +55,27 @@ public class UserInquiryService {	// 이용자 건의게시판 (관리자 답변
 		UserInquiryDto inquiry = userInquiryMapper.findInquiry(inquiryId);
 		if (inquiry != null) inquiry.setOfficialReply(userInquiryMapper.findLatestReply(inquiryId));
 		return inquiry;
+	}
+
+	public UserInquiryDto findEditableInquiry(Long inquiryId, Long memberId) {	// 지금 고칠 수 있는 본인 건의를 돌려준다. 아니면 null
+		return userInquiryMapper.findEditableInquiry(inquiryId, memberId);
+	}
+
+	public boolean updateInquiry(Long memberId, Long inquiryId, InquiryWriteRequest request) {	// 고치지 못했으면 false를 돌려준다
+		String title = trim(request.getTitle());
+		String content = trim(request.getContent());
+		checkInquiry(title, content);
+
+		UserInquiryDto inquiry = new UserInquiryDto();
+		inquiry.setInquiryId(inquiryId);
+		inquiry.setTitle(title);
+		inquiry.setContent(content);
+		inquiry.setPublicFlag(request.isOpen() ? "Y" : "N");
+		return userInquiryMapper.updateInquiry(inquiry, memberId) == 1;
+	}
+
+	public boolean deleteInquiry(Long memberId, Long inquiryId) {	// 지우지 못했으면 false를 돌려준다
+		return userInquiryMapper.deleteInquiry(inquiryId, memberId) == 1;
 	}
 
 }

@@ -10,13 +10,13 @@
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
 	<link rel="stylesheet" href="${path}/resources/css/member/mypage.css?v=${ver}">
 </head>
-<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}">
+<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}" data-role="${sessionScope.auth.role}" data-blocked="${sessionScope.auth.blocked}">
 
 <%@ include file="/WEB-INF/views/inc/header.jsp" %>
 
 <main class="mp-wrap">
 
-	<!-- 왼쪽 메뉴 (프로필, 내 정보, 포인트 잔액은 실제 회원 정보. 나머지 내용은 시연 데이터) -->
+	<!-- 왼쪽 메뉴 -->
 	<aside class="mp-side">
 		<div class="mp-profile">
 			<c:choose>
@@ -60,16 +60,18 @@
 				<h2>내 정보</h2>
 				<p>아이디를 뺀 정보를 바꿀 수 있어요.</p>
 			</div>
-			<form class="card" id="infoForm" novalidate>
+			<form class="card" id="infoForm" method="post" action="${path}/member/mypage/info" enctype="multipart/form-data" novalidate>
+				<input type="hidden" id="infoPhotoDelFlag" name="deletePhoto" value="false">
 				<div class="card-title">프로필 사진 <span class="sub">선택</span></div>
 				<div class="photo-row">
+					<%-- data-photo, data-initial: 되돌리기와 사진 삭제가 화면을 다시 그릴 때 쓰는 값 --%>
 					<c:choose>
-						<c:when test="${not empty member.profilePath}"><span class="avatar xl" id="infoAvatar" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
-						<c:otherwise><span class="avatar xl" id="infoAvatar"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span></c:otherwise>
+						<c:when test="${not empty member.profilePath}"><span class="avatar xl" id="infoAvatar" data-photo="${path}${fn:escapeXml(member.profilePath)}" data-initial="${fn:escapeXml(fn:substring(member.nickname, 0, 1))}" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
+						<c:otherwise><span class="avatar xl" id="infoAvatar" data-photo="" data-initial="${fn:escapeXml(fn:substring(member.nickname, 0, 1))}"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span></c:otherwise>
 					</c:choose>
 					<div>
 						<div class="photo-btns">
-							<label class="btn line sm">사진 변경<input type="file" accept="image/*" id="infoPhoto" hidden></label>
+							<label class="btn line sm">사진 변경<input type="file" accept="image/jpeg,image/png" id="infoPhoto" name="photo" hidden></label>
 							<button type="button" class="btn line sm" id="infoPhotoDel">사진 삭제</button>
 						</div>
 						<p class="help">사진이 없으면 이름 첫 글자로 보여요.</p>
@@ -85,19 +87,19 @@
 					</div>
 					<div class="field">
 						<label for="infoNick">닉네임</label>
-						<input type="text" id="infoNick" value="${fn:escapeXml(member.nickname)}" maxlength="20">
+						<input type="text" id="infoNick" name="nickname" value="${fn:escapeXml(member.nickname)}" maxlength="20">
 					</div>
 					<div class="field">
 						<label for="infoEmail">이메일</label>
-						<input type="email" id="infoEmail" value="${fn:escapeXml(member.email)}">
+						<input type="email" id="infoEmail" name="email" value="${fn:escapeXml(member.email)}">
 					</div>
 					<div class="field">
 						<label for="infoName">이름</label>
-						<input type="text" id="infoName" value="${fn:escapeXml(member.memberName)}" maxlength="20">
+						<input type="text" id="infoName" name="memberName" value="${fn:escapeXml(member.memberName)}" maxlength="20">
 					</div>
 					<div class="field">
 						<label for="infoTel">전화번호</label>
-						<input type="tel" id="infoTel" value="${fn:escapeXml(member.phone)}">
+						<input type="tel" id="infoTel" name="phone" value="${fn:escapeXml(member.phone)}">
 					</div>
 				</div>
 
@@ -105,17 +107,17 @@
 				<div class="field-grid">
 					<div class="field">
 						<label for="infoPw">새 비밀번호</label>
-						<input type="password" id="infoPw" placeholder="바꾸지 않으려면 비워 두세요" autocomplete="new-password">
+						<input type="password" id="infoPw" name="password" placeholder="바꾸지 않으려면 비워 두세요" autocomplete="new-password">
 					</div>
 					<div class="field">
 						<label for="infoPw2">새 비밀번호 확인</label>
 						<input type="password" id="infoPw2" autocomplete="new-password">
 					</div>
 				</div>
-				<p class="form-error" id="infoError"></p>
+				<p class="form-error" id="infoError"><c:out value="${infoError}" /></p>
 
 				<div class="card-foot">
-					<span class="help">가입일 2026.09.14 · 최근 수정 2026.10.20</span>
+					<span class="help">가입일 <c:out value="${member.createdAt}" /><c:if test="${not empty member.updatedAt}"> · 최근 수정 <c:out value="${member.updatedAt}" /></c:if></span>
 					<div class="btns">
 						<button type="reset" class="btn line">되돌리기</button>
 						<button type="submit" class="btn primary">변경사항 저장</button>
@@ -189,7 +191,8 @@
 				</ol>
 				<p class="apply-msg" id="applyMsg"></p>
 			</div>
-			<form class="card" id="applyForm" novalidate>
+			<form class="card" id="applyForm" method="post" action="${path}/member/mypage/apply" novalidate>
+				<input type="hidden" id="applyFacilityId" name="facilityId">
 				<div class="card-title">새 신청</div>
 				<div class="field">
 					<label>업체 종류</label>
@@ -202,6 +205,10 @@
 					<label for="applySearch">대상 시설</label>
 					<input type="text" id="applySearch" placeholder="시설 이름이나 주소로 찾기">
 					<ul class="pick-list" id="applyPick"></ul>
+				</div>
+				<div class="field">
+					<label for="applyProof">증빙 내용</label>
+					<textarea id="applyProof" name="proofNote" rows="3" placeholder="사업자등록번호처럼 관리자가 확인할 내용을 적어 주세요."></textarea>
 				</div>
 				<ul class="rule-list">
 					<li>한 계정은 한 업체에만 연결돼요.</li>
@@ -216,15 +223,6 @@
 			<div class="card">
 				<div class="card-title">신청 내역</div>
 				<ul class="act-list" id="applyHistory"></ul>
-			</div>
-			<div class="demo-bar">
-				<span>시안 상태 전환 · 실제 동작 아님</span>
-				<select id="applyDemo">
-					<option value="none">신청 없음</option>
-					<option value="wait">검토 대기</option>
-					<option value="ok">승인</option>
-					<option value="no">반려</option>
-				</select>
 			</div>
 		</div>
 
@@ -247,6 +245,7 @@
 					<span></span>
 					<button type="button" class="btn danger" id="wdBtn" disabled>회원탈퇴</button>
 				</div>
+				<form id="wdForm" method="post" action="${path}/member/withdraw"></form>
 			</div>
 		</div>
 

@@ -13,6 +13,7 @@ public class UserInquiryDto {	// 이용자 화면에서 쓰는 건의 (관리자
 	private String content;		// 내용
 	private String publicFlag;	// 공개 여부 (Y, N)
 	private String createdAt;	// 작성일
+	private String updatedAt;	// 수정일
 	private String answerStatus;	// ANSWERED, WAITING
 	private UserSuggestionReplyDto officialReply;	// 관리자 답변
 

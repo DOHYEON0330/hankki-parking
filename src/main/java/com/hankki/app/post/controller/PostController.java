@@ -49,6 +49,7 @@ public class PostController {
 				session.setAttribute(VIEWED_POSTS, viewed);
 			}
 			if (viewed.add(postId)) userPostService.increaseViewCount(postId);
+			model.addAttribute("comments", userPostService.findComments(postId));	// 볼 수 있는 글의 댓글만 읽는다 (F-27-05)
 		}
 		model.addAttribute("dto", post);	// 없거나 숨긴 글이면 화면이 안내를 보여 준다
 		return "post/view";
@@ -83,6 +84,107 @@ public class PostController {
 			model.addAttribute("errorMessage", e.getMessage());
 			return "post/write";
 		}
+	}
+
+	@GetMapping("/edit")
+	public String editForm(@RequestParam Long postId, HttpSession session, Model model, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/edit?postId=", redirect);
+
+		UserPostDto post = userPostService.findEditablePost(postId, memberId);	// 작성자 본인인지 서버에서 확인한다 (F-27-03)
+		if (post == null) return backToList("수정할 수 없는 글이에요.", redirect);
+
+		model.addAttribute("dto", post);
+		return "post/write";
+	}
+
+	@PostMapping("/edit")
+	public String edit(@RequestParam Long postId, PostWriteRequest request, HttpSession session, Model model, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/edit?postId=", redirect);
+
+		UserPostDto post = userPostService.findEditablePost(postId, memberId);
+		if (post == null) return backToList("수정할 수 없는 글이에요.", redirect);
+
+		try {
+			if (!userPostService.updatePost(memberId, postId, request)) return backToList("수정할 수 없는 글이에요.", redirect);
+		} catch (IllegalArgumentException e) {
+			post.setTitle(request.getTitle());		// 입력한 값을 그대로 보여 주고 안내한다
+			post.setContent(request.getContent());
+			model.addAttribute("dto", post);
+			model.addAttribute("errorMessage", e.getMessage());
+			return "post/write";
+		}
+		redirect.addAttribute("postId", postId);
+		redirect.addFlashAttribute("flash", "글을 수정했어요.");
+		return "redirect:/post/view";
+	}
+
+	@PostMapping("/delete")
+	public String delete(@RequestParam Long postId, @RequestParam(defaultValue = "question") String type, HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
+
+		if (!userPostService.deletePost(memberId, postId)) return backToList("삭제할 수 없는 글이에요.", redirect);
+
+		redirect.addAttribute("type", "share".equals(type) ? "share" : "question");
+		redirect.addFlashAttribute("flash", "글을 삭제했어요.");
+		return "redirect:/post/list";
+	}
+
+	@PostMapping("/comment/write")
+	public String writeComment(@RequestParam Long postId, @RequestParam(required = false) Long parentCommentId, @RequestParam(defaultValue = "") String content,
+								HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
+
+		try {
+			boolean saved = userPostService.createComment(memberId, postId, parentCommentId, content);
+			redirect.addFlashAttribute("flash", saved ? "댓글을 등록했어요." : "댓글을 쓸 수 없어요. 글이 지워졌거나 쓸 수 없는 계정이에요.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("flash", e.getMessage());
+		}
+		return backToComments(postId, redirect);
+	}
+
+	@PostMapping("/comment/edit")
+	public String editComment(@RequestParam Long postId, @RequestParam Long commentId, @RequestParam(defaultValue = "") String content,
+								HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
+
+		try {
+			boolean saved = userPostService.updateComment(memberId, postId, commentId, content);
+			redirect.addFlashAttribute("flash", saved ? "댓글을 수정했어요." : "수정할 수 없는 댓글이에요.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("flash", e.getMessage());
+		}
+		return backToComments(postId, redirect);
+	}
+
+	@PostMapping("/comment/delete")
+	public String deleteComment(@RequestParam Long postId, @RequestParam Long commentId, HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst(postId, "/post/view?postId=", redirect);
+
+		boolean deleted = userPostService.deleteComment(memberId, postId, commentId);
+		redirect.addFlashAttribute("flash", deleted ? "댓글을 삭제했어요." : "삭제할 수 없는 댓글이에요.");
+		return backToComments(postId, redirect);
+	}
+
+	private String loginFirst(Long postId, String backPath, RedirectAttributes redirect) {	// 로그인한 뒤 돌아올 주소를 함께 넘긴다
+		redirect.addAttribute("back", backPath + postId);
+		return "redirect:/auth/login";
+	}
+
+	private String backToList(String message, RedirectAttributes redirect) {
+		redirect.addFlashAttribute("flash", message);
+		return "redirect:/post/list";
+	}
+
+	private String backToComments(Long postId, RedirectAttributes redirect) {
+		redirect.addAttribute("postId", postId);
+		return "redirect:/post/view#comments";
 	}
 
 }

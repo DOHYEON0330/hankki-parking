@@ -59,4 +59,135 @@
 			AND usable_flag = 'Y'
 	</update>
 
+	<!-- 쓰는 순간의 회원 상태를 확인한다. 세션 값만 믿지 않는다 -->
+	<sql id="writableMember">
+		EXISTS (
+			SELECT 1 FROM tblMember wm
+			WHERE wm.member_id = #{memberId}
+				AND wm.usable_flag = 'Y'
+				AND wm.blocked_flag = 'N'
+				AND wm.withdrawn_flag = 'N'
+		)
+	</sql>
+
+	<select id="findEditablePost" resultType="com.hankki.app.post.model.UserPostDto">
+		<include refid="postColumns" />
+			, p.content AS content
+		FROM tblPost p
+		LEFT JOIN tblMember m ON m.member_id = p.member_id
+		WHERE p.post_id = #{postId}
+			AND p.member_id = #{memberId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</select>
+
+	<!-- 게시판 종류는 바꾸지 않는다 (F-27-03) -->
+	<update id="updatePost">
+		UPDATE tblPost
+		SET title = #{post.title},
+			content = #{post.content},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE post_id = #{post.postId}
+			AND member_id = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
+	<!-- hidden_flag는 관리자가 숨기고 푸는 값이라, 작성자 삭제는 usable_flag로 구분한다 (F-27-04) -->
+	<update id="deletePost">
+		UPDATE tblPost
+		SET usable_flag = 'N',
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE post_id = #{postId}
+			AND member_id = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
+	<select id="nextCommentId" resultType="long">
+		SELECT seq_comment.NEXTVAL FROM dual
+	</select>
+
+	<!-- 볼 수 있는 글에만 쓴다. 답글은 같은 글의 댓글에 한 단계만 단다 (F-27-05) -->
+	<insert id="insertComment">
+		INSERT INTO tblComment (
+			comment_id, post_id, parent_comment_id, content,
+			hidden_flag, created_at, usable_flag, created_by
+		)
+		SELECT #{comment.commentId}, p.post_id, #{comment.parentCommentId,jdbcType=NUMERIC}, #{comment.content},
+			'N', SYSDATE, 'Y', #{memberId}
+		FROM tblPost p
+		WHERE p.post_id = #{comment.postId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+			AND <include refid="writableMember" />
+			<if test="comment.parentCommentId != null">
+			AND EXISTS (
+				SELECT 1 FROM tblComment pc
+				WHERE pc.comment_id = #{comment.parentCommentId}
+					AND pc.post_id = p.post_id
+					AND pc.parent_comment_id IS NULL
+					AND pc.hidden_flag = 'N'
+					AND pc.usable_flag = 'Y'
+			)
+			</if>
+	</insert>
+
+	<!-- 지워진 댓글은 보이는 답글이 있을 때만 자리를 남기고, 내용은 읽지 않는다 -->
+	<select id="findComments" resultType="com.hankki.app.post.model.UserCommentDto">
+		SELECT c.comment_id AS commentId, c.post_id AS postId, c.parent_comment_id AS parentCommentId,
+			m.login_id AS loginId,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN c.usable_flag = 'Y' AND c.hidden_flag = 'N' THEN c.content END AS content,
+			TO_CHAR(c.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			TO_CHAR(c.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt,
+			CASE WHEN c.usable_flag = 'Y' AND c.hidden_flag = 'N' THEN 'N' ELSE 'Y' END AS deletedFlag
+		FROM tblComment c
+		LEFT JOIN tblMember m ON m.member_id = c.created_by
+		WHERE c.post_id = #{postId}
+			AND (
+				(c.usable_flag = 'Y' AND c.hidden_flag = 'N')
+				OR EXISTS (
+					SELECT 1 FROM tblComment r
+					WHERE r.parent_comment_id = c.comment_id
+						AND r.usable_flag = 'Y'
+						AND r.hidden_flag = 'N'
+				)
+			)
+		ORDER BY NVL(c.parent_comment_id, c.comment_id),
+			CASE WHEN c.parent_comment_id IS NULL THEN 0 ELSE 1 END,
+			c.comment_id
+	</select>
+
+	<update id="updateComment">
+		UPDATE tblComment
+		SET content = #{comment.content},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE comment_id = #{comment.commentId}
+			AND post_id = #{comment.postId}
+			AND created_by = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
+	<update id="deleteComment">
+		UPDATE tblComment
+		SET usable_flag = 'N',
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE comment_id = #{comment.commentId}
+			AND post_id = #{comment.postId}
+			AND created_by = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
 </mapper>

@@ -19,5 +19,7 @@ public class MemberDto {	// DB에서 읽어 온 회원 정보
 	private String withdrawnFlag;	// 탈퇴 여부 (Y, N)
 	private Long pointBalance;		// 포인트 잔액
 	private Long roleId;			// 역할 번호 (행이 없으면 null이고 일반 회원이다)
+	private String createdAt;		// 가입일
+	private String updatedAt;		// 최근 수정일 (수정한 적이 없으면 null)
 
 }

@@ -41,15 +41,15 @@
 		</c:when>
 
 		<c:otherwise>
-			<%-- 건의 수정과 삭제는 아직 서버 기능이 없어 숨긴다 --%>
-			<c:set var="mine" value="${false}" />
+			<%-- 수정과 삭제는 내 건의에만 보인다. 차단 회원도 건의는 고칠 수 있다. 실제 확인은 서버에서 다시 한다 --%>
+			<c:set var="mine" value="${not empty sessionScope.auth and sessionScope.auth.id eq dto.loginId}" />
 
 			<!-- 건의 상세 (F-27-06, F-28-01) -->
 			<article class="card">
 				<div class="post-head">
 					<span class="badge ${dto.open ? '' : 'warning'}">${dto.open ? '공개' : '비공개'}</span>
 					<h1><c:out value="${dto.title}" /></h1>
-					<div class="meta"><c:out value="${dto.nickname}" /> · ${dto.createdAt} 작성</div>
+					<div class="meta"><c:out value="${dto.nickname}" /> · ${dto.createdAt} 작성<c:if test="${not empty dto.updatedAt}"> · ${dto.updatedAt} 수정</c:if></div>
 				</div>
 				<div class="post-body"><c:out value="${dto.content}" /></div>
 
