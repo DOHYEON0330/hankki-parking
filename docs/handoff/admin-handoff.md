@@ -1,5 +1,46 @@
 # 서비스 관리자 인수인계
 
+2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+
+[이번 변경과 테스트 범위](../admin-business-concurrency-20261104.md). 실제 Oracle 쓰기/동시성·브라우저 업무 쓰기와 현재 조회/구문·H2 PASS를 구분한다. 확정된 세션 memberId(Long)·역할4·건의종류 SERVICE·공통 로그아웃은 연결됐고 업무별 미확정 정책은 계속 차단한다.
+
+## 현재 PC와 다른 PC 실행
+
+Spring Legacy MVC / Java 11 / Maven Wrapper(현재 3.9.11) / JSP / MyBatis / Oracle / Tomcat 9 구조를 유지한다. 이 PC는 Temurin 11.0.32.1, Tomcat 9.0.122이며 아래 경로는 다른 PC의 설치 경로로 바꾼다.
+
+```powershell
+# 깨끗한 체크아웃에서 실행한다. 미커밋 작업이 있으면 먼저 보존한다.
+git fetch origin
+git switch feature/admin-dohyun
+git pull --ff-only origin feature/admin-dohyun
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+.\mvnw.cmd -B -Padmin-validation package
+.\tools\Verify-AdminJsp.ps1 -TomcatHome 'C:\dev\apache-tomcat-9.0.122'
+
+# 이 PC는 기존 DPAPI 캐시 사용. 다른 PC 첫 실행은 URL/계정/암호를 비공개 입력한다.
+. .\tools\AdminDbConfig.ps1
+Set-AdminDbEnvironment
+$env:ADMIN_SESSION_MEMBER_ID_ATTRIBUTE = 'memberId'
+$env:ADMIN_SERVICE_ROLE_ID = '4'
+$env:ADMIN_SUGGESTION_TYPE = 'SERVICE'
+$env:ADMIN_NOTICE_ID_MODE = 'SEQUENCE'
+$env:ADMIN_REPLY_ID_MODE = 'SEQUENCE'
+$env:ADMIN_POINT_TRANSACTION_ID_MODE = 'SEQUENCE'
+.\tools\Start-AdminServer.ps1 -Port 8080 -NoBuild -TomcatHome 'C:\dev\apache-tomcat-9.0.122'
+Remove-Item Env:HANKKI_DB_PASSWORD -ErrorAction SilentlyContinue
+```
+
+실행 중인 동일 서버나 다른 8080 서버가 있으면 중복 실행하지 않는다. 교체할 때만 소유 PID/catalina.base 확인 후 `Start-AdminServer.ps1 -Stop`을 사용한다. 위 Start 명령은 이미 실행 중이면 의도적으로 거절한다. 접속 비밀번호·세션·토큰을 출력/커밋하지 않는다. `%LOCALAPPDATA%\Hankki\admin-db.clixml`은 이 PC 사용자 전용 DPAPI 저장이며 다른 PC에서 재사용할 수 없다. `Restart-AdminServer.ps1`은 기존 빌드/확장 WAR 정리와 접속 캐시 갱신을 포함하므로 진행 중 파일과 실행 인스턴스를 확인한 뒤 사용한다.
+
+실제 로그인: `http://localhost:8080/hankki/auth/login`, 관리자 홈: `http://localhost:8080/hankki/admin/dashboard`. 8095는 이전 포트, 8096 `/admin-fixture/admin/dashboard`는 H2 읽기 전용이다. 카카오 지도 등록 origin은 localhost:8080 기준이다. 다른 PC의 DB 네트워크·서비스 이름·계정은 DB 담당자에게 안전한 경로로 받고, 시퀀스/UNIQUE를 중복 생성하지 않는다.
+
+디자인 원본 `C:\요구사항_spring\hankki-all.html`은 Git 미포함이다. 현재 JSP 실행에는 필요 없지만 원본과 추가 시각 비교할 때는 팀 비공개 파일 전달이 필요하다. SHA256 `bf795aeae890a8f5b1da25fc1c3cc5497d3b71c4a3e141b056ac75c060083711`로 동일 파일을 확인하고 원본은 수정/삭제하지 않는다.
+
+## 이전 단계 기록
+
+아래 수치·포트·미통합/로그아웃 비활성 설명은 당시 이력이며 현재 상태는 위 최신 검증을 따른다.
+
 2026-11-04 최신 [로그인 전 6메뉴 회귀](../admin-prelogin-regression-20261104.md)는 소스a981100에서 Maven126개/실패·오류·skip0·JSP38·HTTP89/헤더68·JS/자산 검사를 다시 통과했다. 추가 오류는 재현되지 않았고 운영 소스/서버/DB 정책은 변경하지 않았다. 시험 아이디는 seed_staff로 확인 완료이며 비밀번호는 기록하지 않는다. 실제 인증은 최종 통합 커밋·배포 대기다. 이전 Oracle26/17/12건은 이번 미재실행 이력이다. 미확정 업무 계약 차단·비활성 로그아웃·Open/Draft·dev 병합 보류를 유지한다.
 
 최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
