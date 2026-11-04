@@ -126,13 +126,13 @@ INSERT INTO tblRestaurantDetail (restaurant_id, facility_id, food_type, intro_te
 INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text, base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text) VALUES
     (9940001, 9920001, 'PUBLIC', 12, '5분당 250원', 5, 250, 5, 250, 20000, 'N', 'N', '지하 1층과 지하 2층을 운영하는 시연용 주차장입니다.');
 INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text, base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text) VALUES
-    (9940002, 9920002, 'PUBLIC', 80, '10분당 300원', 10, 300, 10, 300, 25000, 'N', '서울숲 방문객이 이용할 수 있는 시연용 주차장입니다.');
+    (9940002, 9920002, 'PUBLIC', 80, '10분당 300원', 10, 300, 10, 300, 25000, 'N', 'N', '서울숲 방문객이 이용할 수 있는 시연용 주차장입니다.');
 INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text, base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text) VALUES
-    (9940003, 9920003, 'PUBLIC', 120, '5분당 200원', 5, 200, 5, 200, 18000, 'N', '뚝섬 인근 시연용 공영주차장입니다.');
+    (9940003, 9920003, 'PUBLIC', 120, '5분당 200원', 5, 200, 5, 200, 18000, 'N', 'N', '뚝섬 인근 시연용 공영주차장입니다.');
 INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text, base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text) VALUES
-    (9940004, 9920004, 'PRIVATE', 200, '10분당 500원', 10, 500, 10, 500, 30000, 'N', '연무장길 인근 시연용 주차장입니다.');
+    (9940004, 9920004, 'PRIVATE', 200, '10분당 500원', 10, 500, 10, 500, 30000, 'N', 'N', '연무장길 인근 시연용 주차장입니다.');
 INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text, base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text) VALUES
-    (9940005, 9920005, 'PRIVATE', 100, '10분당 400원', 10, 400, 10, 400, 25000, 'N', '성수2가 인근 시연용 주차장입니다.');
+    (9940005, 9920005, 'PRIVATE', 100, '10분당 400원', 10, 400, 10, 400, 25000, 'N', 'N', '성수2가 인근 시연용 주차장입니다.');
 
 /* 맛집 혼잡도: 대기 팀 수는 시연하지 않고 혼잡도만 표시 */
 INSERT INTO tblRestaurantStatus (restaurant_status_id, restaurant_id, crowd_level, wait_minutes, wait_member_count, crowd_last_at, crowd_member_count, calculated_at)
@@ -280,52 +280,6 @@ WHERE f.facility_id BETWEEN 9920001 AND 9920005
 ORDER BY f.facility_id;
 */
 
-
-
--- seed.sql 부분 실패 복구용: 실패했던 주차장 2~5번 상세·현황만 삽입합니다.
--- 반드시 개인 로컬 HR@localhost DB에서만 실행하세요.
--- 팀 공용 HANKKI@192.168.10.51 DB에서는 실행하지 마세요.
--- seed.sql의 다른 행은 이미 COMMIT된 상태이므로 전체 seed.sql을 재실행하지 마세요.
-
-SET DEFINE OFF;
-
-INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text,
-    base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text)
-VALUES (9940002, 9920002, 'PUBLIC', 80, '10분당 300원', 10, 300, 10, 300, 25000,
-    'N', 'N', '서울숲 방문객이 이용할 수 있는 시연용 주차장입니다.');
-
-INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text,
-    base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text)
-VALUES (9940003, 9920003, 'PUBLIC', 120, '5분당 200원', 5, 200, 5, 200, 18000,
-    'N', 'N', '뚝섬 인근 시연용 공영주차장입니다.');
-
-INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text,
-    base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text)
-VALUES (9940004, 9920004, 'PRIVATE', 200, '10분당 500원', 10, 500, 10, 500, 30000,
-    'N', 'N', '연무장길 인근 시연용 주차장입니다.');
-
-INSERT INTO tblParkingDetail (parking_id, facility_id, parking_type, total_spaces, fee_text,
-    base_minutes, base_fee, extra_minutes, extra_fee, daily_fee, free_flag, large_car_flag, guide_text)
-VALUES (9940005, 9920005, 'PRIVATE', 100, '10분당 400원', 10, 400, 10, 400, 25000,
-    'N', 'N', '성수2가 인근 시연용 주차장입니다.');
-
-INSERT INTO tblParkingStatus (parking_status_id, parking_id, input_mode, free_spaces, space_available,
-    base_spaces, occupied_rate, crowd_level, checked_at, calculated_at, valid_until)
-VALUES (9960002, 9940002, 'SAMPLE', 18, 'Y', 80, 77.50, 'HIGH', SYSDATE, SYSDATE, SYSDATE + 20/1440);
-
-INSERT INTO tblParkingStatus (parking_status_id, parking_id, input_mode, free_spaces, space_available,
-    base_spaces, occupied_rate, crowd_level, checked_at, calculated_at, valid_until)
-VALUES (9960003, 9940003, 'SAMPLE', 84, 'Y', 120, 30.00, 'LOW', SYSDATE, SYSDATE, SYSDATE + 20/1440);
-
-INSERT INTO tblParkingStatus (parking_status_id, parking_id, input_mode, free_spaces, space_available,
-    base_spaces, occupied_rate, crowd_level, checked_at, calculated_at, valid_until)
-VALUES (9960004, 9940004, 'SAMPLE', 32, 'Y', 200, 84.00, 'HIGH', SYSDATE, SYSDATE, SYSDATE + 20/1440);
-
-INSERT INTO tblParkingStatus (parking_status_id, parking_id, input_mode, free_spaces, space_available,
-    base_spaces, occupied_rate, crowd_level, checked_at, calculated_at, valid_until)
-VALUES (9960005, 9940005, 'SAMPLE', 45, 'Y', 100, 55.00, 'MEDIUM', SYSDATE, SYSDATE, SYSDATE + 20/1440);
-
-COMMIT;
 
 
 SELECT
