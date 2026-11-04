@@ -29,18 +29,31 @@ public class ChatMessageService {
     private final ChatSocketHandler socketHandler;
     @Transactional(rollbackFor = Exception.class)
     public ChatMessageDto sendMessage(Long roomId, ChatMessageRequest request, String loginId) {
-        if (request == null || request.getContent() == null || request.getContent().trim().isEmpty()) {
-            throw new IllegalArgumentException("메시지 내용을 입력해 주세요.");
+        if (request == null) {
+            throw new IllegalArgumentException("메시지 정보를 확인할 수 없습니다.");
         }
 
-        String content = request.getContent().trim();
-        if (content.length() > 300) {
-            throw new IllegalArgumentException("메시지는 300자 이하로 입력해 주세요.");
-        }
-
+        String content = request.getContent() == null ? "" : request.getContent().trim();
         String messageType = request.getMessageType();
         if (!"CHAT".equals(messageType) && !"REPORT".equals(messageType)) {
             throw new IllegalArgumentException("지원하지 않는 메시지 종류입니다.");
+        }
+        if ("REPORT".equals(messageType)) {
+            String crowdLevel = request.getCrowdLevel();
+            if (!"LOW".equals(crowdLevel) && !"MEDIUM".equals(crowdLevel) && !"HIGH".equals(crowdLevel)) {
+                throw new IllegalArgumentException("혼잡도를 선택해 주세요.");
+            }
+            Integer waitMinutes = request.getWaitMinutes();
+            if (waitMinutes != null && (waitMinutes < 1 || waitMinutes > 240)) {
+                throw new IllegalArgumentException("대기 시간은 1~240분으로 입력해 주세요.");
+            }
+            String crowdLabel = "LOW".equals(crowdLevel) ? "여유" : "MEDIUM".equals(crowdLevel) ? "보통" : "혼잡";
+            content = "혼잡도 " + crowdLabel + (waitMinutes == null ? "" : " · 대기 " + waitMinutes + "분");
+        } else if (content.isEmpty()) {
+            throw new IllegalArgumentException("메시지 내용을 입력해 주세요.");
+        }
+        if (content.length() > 300) {
+            throw new IllegalArgumentException("메시지는 300자 이하로 입력해 주세요.");
         }
 
         ChatRoomDto room = chatRoomMapper.findRoomById(roomId);
@@ -56,28 +69,20 @@ public class ChatMessageService {
         String gpsStatus = "NOT_CHECKED";
         Long reportItemId = null;
         if ("REPORT".equals(messageType)) {
-            if (request.getLatitude() == null || request.getLongitude() == null
-                    || room.getLatitude() == null || room.getLongitude() == null) {
-                throw new IllegalArgumentException("현장 제보를 위해 위치 확인이 필요합니다.");
+            gpsStatus = "NOT_VERIFIED";
+            if (request.getLatitude() != null && request.getLongitude() != null
+                    && room.getLatitude() != null && room.getLongitude() != null) {
+                double distance = distanceMeters(
+                        room.getLatitude(), room.getLongitude(),
+                        request.getLatitude(), request.getLongitude());
+                if (distance <= REPORT_RADIUS_METERS) {
+                    gpsStatus = "VERIFIED";
+                }
             }
-            double distance = distanceMeters(
-                    room.getLatitude(), room.getLongitude(),
-                    request.getLatitude(), request.getLongitude());
-            if (distance > REPORT_RADIUS_METERS) {
-                throw new IllegalStateException("시설 반경 150m 안에서만 현장 제보를 할 수 있습니다.");
-            }
-            String reportCode = request.getReportCode();
-            if (!"PARKING_STATUS".equals(reportCode)
-                    && !"CROWD_LEVEL".equals(reportCode)
-                    && !"WAIT_TIME".equals(reportCode)
-                    && !"OTHER_INFO".equals(reportCode)) {
-                throw new IllegalArgumentException("제보 항목을 선택해 주세요.");
-            }
-            reportItemId = chatMessageMapper.findReportItemId(reportCode);
+            reportItemId = chatMessageMapper.findReportItemId("CROWD_LEVEL");
             if (reportItemId == null) {
                 throw new IllegalStateException("채팅 제보 항목 초기 SQL을 로컬 DB에 먼저 적용해 주세요.");
             }
-            gpsStatus = "VERIFIED";
         }
 
         String requestKey = request.getRequestKey();
@@ -105,7 +110,7 @@ public class ChatMessageService {
         if ("REPORT".equals(messageType)) {
             chatMessageMapper.insertMemberReport(
                     chatMessageMapper.nextMemberReportId(), room.getFacilityId(),
-                    message.getMessageId(), reportItemId, content);
+                    message.getMessageId(), reportItemId, request.getCrowdLevel(), gpsStatus);
         }
 
         ChatMessageDto saved = chatMessageMapper.findMessageById(message.getMessageId());

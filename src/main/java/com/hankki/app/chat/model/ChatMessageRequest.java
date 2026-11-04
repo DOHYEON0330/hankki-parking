@@ -8,6 +8,8 @@ import lombok.Setter;
 public class ChatMessageRequest {
     private String messageType;
     private String reportCode;
+    private String crowdLevel;
+    private Integer waitMinutes;
     private String content;
     private String requestKey;
     private Double latitude;

@@ -15,13 +15,22 @@
     var composeForm = document.getElementById("chat-compose");
     var guestPrompt = document.getElementById("chat-guest-prompt");
     var messageInput = document.getElementById("chat-message-input");
-    var reportOptions = document.getElementById("chat-report-options");
-    var reportCategory = document.getElementById("chat-report-category");
+    var chatFeedView = document.getElementById("chat-feed-view");
+    var reportView = document.getElementById("chat-report-view");
+    var reportComposeForm = document.getElementById("chat-report-compose");
+    var reportSubmit = document.getElementById("chat-report-submit");
+    var reportFeedback = document.getElementById("chat-report-feedback");
+    var waitMinutesInput = document.getElementById("chat-wait-minutes");
+    var reportMemberCount = document.getElementById("chat-report-member-count");
+    var reportCrowdLevel = document.getElementById("chat-report-crowd-level");
+    var reportSummaryTime = document.getElementById("chat-report-summary-time");
     var activeMode = "CHAT";
     var activeFilter = "ALL";
     var activeRoom = null;
     var socket = null;
     var pollTimer = null;
+    var reportSummaryTimer = null;
+    var reportFeedbackTimer = null;
 
     function showStatus(message, isError) {
         var notice = document.createElement("p");
@@ -35,6 +44,36 @@
         connectionState.textContent = text;
         connectionState.classList.toggle("is-connected", !!connected);
         connectionState.classList.toggle("is-disconnected", !connected);
+    }
+
+    function showReportFeedback(message, state) {
+        if (reportFeedbackTimer) window.clearTimeout(reportFeedbackTimer);
+        reportFeedback.textContent = message;
+        reportFeedback.className = "chat-report-feedback" + (state ? " is-" + state : "");
+        reportFeedback.hidden = false;
+        reportFeedbackTimer = window.setTimeout(function () {
+            reportFeedback.hidden = true;
+            reportFeedback.textContent = "";
+        }, 3000);
+    }
+
+    function readApiResponse(response) {
+        return response.text().then(function (text) {
+            var data = null;
+            if (text) {
+                try {
+                    data = JSON.parse(text);
+                } catch (error) {
+                    data = null;
+                }
+            }
+            if (!response.ok) {
+                var message = data && (data.message || data.error);
+                throw new Error(message || "서버 요청 실패 (HTTP " + response.status + ")");
+            }
+            if (data === null) throw new Error("서버 응답을 JSON으로 읽을 수 없습니다.");
+            return data;
+        });
     }
 
     function visibleMessages() {
@@ -74,7 +113,12 @@
             reportBadge.textContent = "현장 제보";
             meta.appendChild(reportBadge);
         }
-        if (message.gpsStatus === "VERIFIED") {
+        if (message.messageType === "REPORT") {
+            var gpsBadge = document.createElement("span");
+            gpsBadge.className = "chat-gps-badge" + (message.gpsStatus === "VERIFIED" ? "" : " is-unverified");
+            gpsBadge.textContent = message.gpsStatus === "VERIFIED" ? "GPS 인증" : "GPS 인증x";
+            meta.appendChild(gpsBadge);
+        } else if (message.gpsStatus === "VERIFIED") {
             var gpsBadge = document.createElement("span");
             gpsBadge.className = "chat-gps-badge";
             gpsBadge.textContent = "GPS 인증";
@@ -117,15 +161,41 @@
 
     function fetchMessages() {
         if (!activeRoom) return Promise.resolve();
+        if (activeMode === "REPORT") fetchReportSummary();
         return fetch(apiBase + "/rooms/" + activeRoom.roomId + "/messages", {
             method: "GET",
             credentials: "same-origin",
             headers: { "Accept": "application/json" }
-        }).then(function (response) {
-            if (!response.ok) throw new Error("메시지를 불러오지 못했습니다.");
-            return response.json();
-        }).then(renderMessages).catch(function () {
-            setConnection("서버 연결 오류", false);
+        }).then(readApiResponse).then(renderMessages).catch(function (error) {
+            setConnection("메시지 조회 실패", false);
+            showStatus(error.message || "메시지를 불러오지 못했습니다.", true);
+        });
+    }
+
+    function fetchReportSummary() {
+        if (!activeRoom) return Promise.resolve();
+        return fetch(apiBase + "/rooms/" + activeRoom.roomId + "/report-summary", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        }).then(readApiResponse).then(function (summary) {
+            var count = Number(summary.memberCount || 0);
+            var labels = { LOW: "여유", MEDIUM: "보통", HIGH: "혼잡" };
+            reportMemberCount.textContent = count + "명";
+            reportCrowdLevel.textContent = labels[summary.crowdLevel] || "최근 제보 없음";
+            reportCrowdLevel.classList.toggle("is-empty", !labels[summary.crowdLevel]);
+            reportCrowdLevel.classList.toggle("is-low", summary.crowdLevel === "LOW");
+            reportCrowdLevel.classList.toggle("is-medium", summary.crowdLevel === "MEDIUM");
+            reportCrowdLevel.classList.toggle("is-high", summary.crowdLevel === "HIGH");
+            reportSummaryTime.textContent = summary.lastReportTime
+                ? "마지막 업데이트 " + summary.lastReportTime.substring(5, 16)
+                : "";
+        }).catch(function (error) {
+            reportMemberCount.textContent = "-";
+            reportCrowdLevel.textContent = "집계 불러오기 실패";
+            reportCrowdLevel.classList.add("is-empty");
+            reportSummaryTime.textContent = "";
+            showStatus(error.message || "현장 제보 집계를 불러오지 못했습니다.", true);
         });
     }
 
@@ -138,6 +208,10 @@
         if (pollTimer) {
             window.clearInterval(pollTimer);
             pollTimer = null;
+        }
+        if (reportSummaryTimer) {
+            window.clearInterval(reportSummaryTimer);
+            reportSummaryTimer = null;
         }
     }
 
@@ -153,7 +227,9 @@
         };
         socket.onmessage = function (event) {
             try {
-                appendMessage(JSON.parse(event.data));
+                var message = JSON.parse(event.data);
+                appendMessage(message);
+                if (message.messageType === "REPORT") fetchReportSummary();
             } catch (error) {
                 setConnection("메시지 처리 오류", false);
             }
@@ -184,18 +260,16 @@
             method: "GET",
             credentials: "same-origin",
             headers: { "Accept": "application/json" }
-        }).then(function (response) {
-            if (!response.ok) throw new Error("이 시설의 그룹톡 방이 없습니다.");
-            return response.json();
-        }).then(function (room) {
+        }).then(readApiResponse).then(function (room) {
             activeRoom = room;
             roomName.textContent = room.roomName || facility.name + " 그룹톡";
             roomSubtitle.textContent = "장소 정보를 나누는 공간이에요";
+            fetchReportSummary();
             connectLive();
-        }).catch(function () {
+        }).catch(function (error) {
             setConnection("채팅방 없음", false);
             renderMessages([]);
-            showStatus("이 시설에 연결된 그룹톡 방을 찾지 못했습니다.", true);
+            showStatus(error.message || "이 시설에 연결된 그룹톡 방을 찾지 못했습니다.", true);
         });
     }
 
@@ -206,9 +280,20 @@
             button.classList.toggle("is-active", selected);
             button.setAttribute("aria-selected", selected ? "true" : "false");
         });
-        reportOptions.hidden = mode !== "REPORT";
-        messageInput.placeholder = mode === "REPORT" ? "현장에서 확인한 내용을 입력하세요" : "메시지를 입력하세요";
-        if (messageInput) messageInput.focus();
+        chatFeedView.hidden = mode !== "CHAT";
+        reportView.hidden = mode !== "REPORT";
+        composeForm.hidden = !authenticated || mode !== "CHAT";
+        reportComposeForm.hidden = !authenticated || mode !== "REPORT";
+        if (reportSummaryTimer) {
+            window.clearInterval(reportSummaryTimer);
+            reportSummaryTimer = null;
+        }
+        if (mode === "REPORT") {
+            fetchReportSummary();
+            reportSummaryTimer = window.setInterval(function () {
+                if (!panel.hidden && activeRoom && activeMode === "REPORT") fetchReportSummary();
+            }, 30000);
+        }
     }
 
     Array.prototype.slice.call(panel.querySelectorAll("[data-chat-mode]")).forEach(function (button) {
@@ -230,76 +315,106 @@
         closeLiveConnection();
     });
 
-    if (authenticated) {
-        composeForm.hidden = false;
-    } else {
-        guestPrompt.hidden = false;
-    }
+    guestPrompt.hidden = authenticated;
+    composeForm.hidden = true;
+    reportComposeForm.hidden = true;
 
     composeForm.addEventListener("submit", function (event) {
         event.preventDefault();
+        if (activeMode === "REPORT") return;
+        sendActiveMessage(null, null);
+    });
+
+    function sendActiveMessage(latitude, longitude) {
         if (!authenticated || !activeRoom) return;
         var text = messageInput.value.trim();
         if (!text) return;
 
-        function submitMessage(latitude, longitude) {
-            var content = activeMode === "REPORT"
-                ? reportCategory.value + ": " + text
-                : text;
-            var visibleContent = activeMode === "REPORT"
-                ? reportCategory.options[reportCategory.selectedIndex].textContent + ": " + text
-                : content;
-            if (visibleContent.length > 300) {
-                showStatus("제보 항목을 포함해 메시지를 300자 이하로 입력해 주세요.", true);
-                return;
-            }
-            var body = {
-                messageType: activeMode,
-                content: visibleContent,
-                requestKey: window.crypto && window.crypto.randomUUID
-                    ? window.crypto.randomUUID()
-                    : String(Date.now()) + "-" + Math.random().toString(36).slice(2)
-            };
-            if (activeMode === "REPORT") {
-                body.reportCode = reportCategory.value;
-                body.latitude = latitude;
-                body.longitude = longitude;
-            }
-            fetch(apiBase + "/rooms/" + activeRoom.roomId + "/messages", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify(body)
-            }).then(function (response) {
-                if (!response.ok) return response.json().then(function (error) {
-                    throw new Error(error.message || "메시지를 전송하지 못했습니다.");
-                });
-                return response.json();
-            }).then(function (message) {
-                appendMessage(message);
-                messageInput.value = "";
-            }).catch(function (error) {
-                showStatus(error.message || "메시지 전송에 실패했습니다.", true);
+        postMessage({ messageType: "CHAT", content: text }, latitude, longitude)
+            .then(function () { messageInput.value = ""; });
+    }
+
+    function postMessage(fields, latitude, longitude) {
+        var body = Object.assign({}, fields, {
+            requestKey: window.crypto && window.crypto.randomUUID
+                ? window.crypto.randomUUID()
+                : String(Date.now()) + "-" + Math.random().toString(36).slice(2)
+        });
+        if (fields.messageType === "REPORT") {
+            body.latitude = latitude;
+            body.longitude = longitude;
+        }
+        return fetch(apiBase + "/rooms/" + activeRoom.roomId + "/messages", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(body)
+        }).then(readApiResponse).then(function (message) {
+            appendMessage(message);
+            return message;
+        }).catch(function (error) {
+            showStatus(error.message || "메시지 전송에 실패했습니다.", true);
+            return null;
+        });
+    }
+
+    function submitFieldReport() {
+        if (!authenticated) {
+            showReportFeedback("로그인 후 현장 제보를 할 수 있어요.", "error");
+            return;
+        }
+        if (!activeRoom) {
+            showReportFeedback("채팅방 연결이 끝난 뒤 다시 제보해 주세요.", "error");
+            return;
+        }
+        var selectedCrowd = panel.querySelector('input[name="chat-crowd-level"]:checked');
+        var crowdLevel = selectedCrowd ? selectedCrowd.value : "";
+        var waitMinutes = waitMinutesInput.value.trim();
+        if (!crowdLevel) {
+            showReportFeedback("혼잡도를 선택해 주세요.", "error");
+            return;
+        }
+        if (waitMinutes && (!/^\d+$/.test(waitMinutes) || Number(waitMinutes) < 1 || Number(waitMinutes) > 240)) {
+            showReportFeedback("대기 시간은 1~240분으로 입력해 주세요.", "error");
+            return;
+        }
+        reportSubmit.disabled = true;
+        reportSubmit.textContent = "제보 중...";
+        showReportFeedback("제보 내용을 전송하고 있어요.", "pending");
+        function sendReport(latitude, longitude) {
+            postMessage({
+                messageType: "REPORT",
+                crowdLevel: crowdLevel,
+                waitMinutes: waitMinutes ? Number(waitMinutes) : null
+            }, latitude, longitude).then(function (message) {
+                if (!message) {
+                    showReportFeedback("제보하지 못했어요. 오류 내용을 확인해 주세요.", "error");
+                    return;
+                }
+                waitMinutesInput.value = "";
+                fetchReportSummary();
+                showReportFeedback("제보가 완료되었습니다.", "success");
+            }).finally(function () {
+                reportSubmit.disabled = false;
+                reportSubmit.textContent = "제보하기";
             });
         }
-
-        if (activeMode === "REPORT") {
-            if (!navigator.geolocation) {
-                showStatus("이 브라우저에서는 GPS 위치 확인을 지원하지 않습니다.", true);
-                return;
-            }
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    submitMessage(position.coords.latitude, position.coords.longitude);
-                },
-                function () {
-                    showStatus("현장 제보를 위해 위치 권한을 허용해 주세요.", true);
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
-        } else {
-            submitMessage(null, null);
+        function sendWithoutGps() {
+            showReportFeedback("위치를 확인하지 못해 GPS 인증 없이 제보합니다.", "pending");
+            sendReport(null, null);
         }
+        if (!navigator.geolocation) {
+            sendWithoutGps();
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(function (position) {
+            sendReport(position.coords.latitude, position.coords.longitude);
+        }, sendWithoutGps, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    }
+
+    reportComposeForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        submitFieldReport();
     });
 
     window.HankkiChat = {

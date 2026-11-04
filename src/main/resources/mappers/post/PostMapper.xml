@@ -14,6 +14,15 @@
         <result property="createdAt" column="CREATED_AT"/>
     </resultMap>
 
+    <resultMap id="commentMap" type="com.hankki.app.post.model.CommentDto">
+        <id property="commentId" column="COMMENT_ID"/>
+        <result property="postId" column="POST_ID"/>
+        <result property="memberId" column="MEMBER_ID"/>
+        <result property="nickname" column="NICKNAME"/>
+        <result property="content" column="CONTENT"/>
+        <result property="createdAt" column="CREATED_AT"/>
+    </resultMap>
+
     <select id="nextPostId" resultType="long">
         SELECT seqPost.NEXTVAL FROM dual
     </select>
@@ -75,4 +84,40 @@
           AND hidden_flag = 'N'
           AND usable_flag = 'Y'
     </update>
+
+    <select id="nextCommentId" resultType="long">
+        SELECT seqComment.NEXTVAL FROM dual
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO tblComment (
+            comment_id, post_id, parent_comment_id, content, hidden_flag,
+            created_at, usable_flag, created_by
+        )
+        SELECT #{comment.commentId}, p.post_id, NULL, #{comment.content,jdbcType=CLOB}, 'N',
+               SYSDATE, 'Y', m.member_id
+        FROM tblPost p
+        JOIN tblMember m ON LOWER(m.login_id) = LOWER(#{loginId})
+        WHERE p.post_id = #{comment.postId}
+          AND p.hidden_flag = 'N'
+          AND p.usable_flag = 'Y'
+          AND m.usable_flag = 'Y'
+          AND m.blocked_flag = 'N'
+          AND m.withdrawn_flag = 'N'
+    </insert>
+
+    <select id="findVisibleComments" resultMap="commentMap">
+        SELECT c.comment_id,
+               c.post_id,
+               c.created_by AS member_id,
+               NVL(m.nickname, '탈퇴 회원') AS nickname,
+               DBMS_LOB.SUBSTR(c.content, 1000, 1) AS content,
+               TO_CHAR(c.created_at, 'YYYY.MM.DD HH24:MI') AS created_at
+        FROM tblComment c
+        LEFT JOIN tblMember m ON m.member_id = c.created_by
+        WHERE c.post_id = #{postId}
+          AND c.hidden_flag = 'N'
+          AND c.usable_flag = 'Y'
+        ORDER BY c.created_at, c.comment_id
+    </select>
 </mapper>

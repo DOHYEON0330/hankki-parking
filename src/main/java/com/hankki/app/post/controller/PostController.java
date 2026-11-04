@@ -11,11 +11,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.post.model.PostDto;
+import com.hankki.app.post.model.CommentDto;
 import com.hankki.app.post.model.PostWriteRequest;
 import com.hankki.app.post.service.PostService;
 
@@ -64,7 +66,7 @@ public class PostController {
     }
 
     @GetMapping({"/community/post/{postId}", "/post/view/{postId}"})
-    public String detail(@PathVariable Long postId, Model model, HttpSession session) {
+    public String detail(@PathVariable Long postId, Principal principal, Model model, HttpSession session) {
         PostDto post = postService.findVisiblePost(postId);
         if (post == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다.");
@@ -82,6 +84,24 @@ public class PostController {
 
         model.addAttribute("activeMenu", "community");
         model.addAttribute("post", post);
+        model.addAttribute("comments", postService.findVisibleComments(postId));
         return "post/view";
+    }
+
+    @PostMapping("/community/post/{postId}/comment")
+    public String comment(@PathVariable Long postId,
+            @RequestParam(value = "content", required = false) String content,
+            Principal principal, RedirectAttributes redirectAttributes) {
+        if (principal == null) return "redirect:/login";
+
+        try {
+            postService.createComment(principal.getName(), postId, content);
+            redirectAttributes.addFlashAttribute("commentSuccess", "댓글을 등록했습니다.");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("commentError", ex.getMessage());
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("commentError", "댓글을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        }
+        return "redirect:/community/post/" + postId;
     }
 }

@@ -16,6 +16,7 @@
 	<security:intercept-url pattern="/index" method="GET" access="permitAll" />
 	<security:intercept-url pattern="/community/write" method="GET" access="isAuthenticated()" />
 	<security:intercept-url pattern="/community/write" method="POST" access="isAuthenticated()" />
+	<security:intercept-url pattern="/community/post/*/comment" method="POST" access="isAuthenticated()" />
 	<security:intercept-url pattern="/community" method="GET" access="permitAll" />
 	<security:intercept-url pattern="/community/**" method="GET" access="permitAll" />
     <security:intercept-url pattern="/post/**" method="GET" access="permitAll" />
@@ -27,7 +28,10 @@
 	<security:intercept-url pattern="/guide" method="GET" access="permitAll" />	<!-- CSS/JS/이미지 정적 리소스는 로그인 전에도 제공 -->
 	<security:intercept-url pattern="/mypage" method="GET" access="isAuthenticated()" />
 	<security:intercept-url pattern="/mypage/**" access="isAuthenticated()" />
-	<security:intercept-url pattern="/chat/api/**" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/chat/api/rooms/*/messages" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/chat/api/rooms" method="GET" access="permitAll" />
+	<!-- 채팅 API 읽기는 공개. 메시지 작성은 ChatRoomController에서 로그인 여부를 확인 -->
+	<security:intercept-url pattern="/chat/api/**" access="permitAll" />
 	<security:intercept-url pattern="/chat/ws" method="GET" access="permitAll" />
 	<security:intercept-url pattern="/resources/**" access="permitAll" />
 	<security:intercept-url pattern="/uploads/profiles/**" access="permitAll" />

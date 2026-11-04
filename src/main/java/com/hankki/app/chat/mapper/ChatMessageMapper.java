@@ -5,10 +5,12 @@ import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.chat.model.ChatMessageDto;
+import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
 
 public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
+    ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
     Long findExistingMessageId(@Param("memberId") Long memberId, @Param("requestKey") String requestKey);
     Long findReportItemId(@Param("itemCode") String itemCode);
     Long nextMemberReportId();
@@ -18,5 +20,6 @@ public interface ChatMessageMapper {
                            @Param("facilityId") Long facilityId,
                            @Param("messageId") Long messageId,
                            @Param("reportItemId") Long reportItemId,
-                           @Param("content") String content);
+                           @Param("crowdLevel") String crowdLevel,
+                           @Param("gpsStatus") String gpsStatus);
 }

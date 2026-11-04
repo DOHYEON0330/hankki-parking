@@ -688,6 +688,12 @@ CREATE TABLE tblComment (
     CONSTRAINT fk_comment_parent_comment_id FOREIGN KEY ( parent_comment_id ) REFERENCES tblComment ( comment_id )
 );
 
+CREATE SEQUENCE seqComment
+    START WITH 10000000
+    INCREMENT BY 1
+    NOCACHE
+    NOCYCLE;
+
 /* 건의 공식 답변 */
 CREATE TABLE tblSuggestionReply (
     reply_id NUMBER(19) NOT NULL PRIMARY KEY, /* 답변 번호 */

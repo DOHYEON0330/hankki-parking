@@ -1,6 +1,5 @@
 -- 이미 tblPost와 tblInquiry가 생성된 로컬 DB에 한 번 실행합니다.
 -- 기존 데이터가 있으면 MAX(id)+1부터 시작해 번호 충돌을 막습니다.
--- HANKKI@192.168.10.51 팀 DB에는 실행하지 마세요.
 
 DECLARE
     v_start NUMBER;

@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatMessageRequest;
+import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
 import com.hankki.app.chat.service.ChatMessageService;
 import com.hankki.app.chat.service.ChatRoomService;
@@ -42,6 +43,15 @@ public class ChatRoomController {
     public List<ChatMessageDto> messages(@PathVariable Long roomId) {
         try {
             return chatRoomService.findRecentMessages(roomId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage());
+        }
+    }
+
+    @GetMapping("/rooms/{roomId}/report-summary")
+    public ChatReportSummaryDto reportSummary(@PathVariable Long roomId) {
+        try {
+            return chatRoomService.findRecentReportSummary(roomId);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage());
         }

@@ -13,7 +13,7 @@ xsi:schemaLocation="http://mybatis.org/schema/mybatis-spring http://mybatis.org/
     <context:property-placeholder location="classpath:db.properties" />
 
     <!-- Root Context: defines shared resources visible to all other web components -->
-    <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">
+    <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">	
         <property name="driverClassName" value="${db.driverClassName}" />
         <property name="jdbcUrl" value="${db.jdbcUrl}" />
         <property name="username" value="${db.username}" />

@@ -68,10 +68,11 @@ SQL Developer에서 `HANKKI_LOCAL` 접속을 선택하고, 아래 파일을 **�
 1. `sql/DDL.sql` — 테이블, 제약조건, 시퀀스를 생성합니다.
 2. `sql/member-setup.sql` — 회원가입에 필요한 시퀀스·제약조건·약관 동의 컬럼을 보완합니다.
 3. `sql/chat-setup.sql` — 그룹톡 시퀀스와 기본 제보 항목을 준비합니다.
-4. `sql/seed.sql` — 맛집·주차장·상태·리뷰·도면 등 화면 시연 데이터를 넣습니다. 한 번만 실행하세요.
-5. `sql/post-demo-setup.sql` — 커뮤니티 게시글 예시를 추가합니다.
-6. `sql/inquiry-demo-seed.sql` — 건의와 관리자 답변 예시를 추가합니다.
-7. `sql/verify-db.sql` — 테이블과 시연 데이터가 생성됐는지 조회합니다.
+4. `sql/comment-setup.sql` — 기존 schema에 댓글 번호 시퀀스가 없을 때 보완합니다. 현재 DDL에 포함되어 있어도 실행해도 됩니다.
+5. `sql/seed.sql` — 맛집·주차장·상태·리뷰·도면 등 화면 시연 데이터를 넣습니다. 한 번만 실행하세요.
+6. `sql/post-demo-setup.sql` — 커뮤니티 게시글 예시를 추가합니다.
+7. `sql/inquiry-demo-seed.sql` — 건의와 관리자 답변 예시를 추가합니다.
+8. `sql/verify-db.sql` — 테이블과 시연 데이터가 생성됐는지 조회합니다.
 
 `seed.sql`과 `inquiry-demo-seed.sql`에는 `SET DEFINE OFF`가 포함되어 있습니다. SQL Developer에서 별도로 입력하지 않아도 됩니다. 모든 setup/seed 스크립트는 개인 로컬 DB에서만 실행하세요.
 

@@ -116,14 +116,44 @@
                     <button class="is-active" type="button" role="tab" aria-selected="true" data-chat-mode="CHAT">자유 채팅</button>
                     <button type="button" role="tab" aria-selected="false" data-chat-mode="REPORT">현장 제보</button>
                 </div>
-                <div class="group-chat-filters" role="group" aria-label="메시지 필터">
-                    <button class="is-active" type="button" data-chat-filter="ALL">전체</button>
-                    <button type="button" data-chat-filter="CHAT">자유채팅</button>
-                    <button type="button" data-chat-filter="REPORT">현장제보</button>
-                    <span id="chat-connection-state" class="chat-connection-state">연결 중</span>
+                <div id="chat-feed-view" class="chat-feed-view">
+                    <div class="group-chat-filters" role="group" aria-label="메시지 필터">
+                        <button class="is-active" type="button" data-chat-filter="ALL">전체</button>
+                        <button type="button" data-chat-filter="CHAT">자유채팅</button>
+                        <button type="button" data-chat-filter="REPORT">현장제보</button>
+                        <span id="chat-connection-state" class="chat-connection-state">연결 중</span>
+                    </div>
+                    <div id="chat-message-list" class="chat-message-list" role="log" aria-live="polite" aria-relevant="additions">
+                        <p class="chat-empty">메시지를 불러오는 중입니다.</p>
+                    </div>
                 </div>
-                <div id="chat-message-list" class="chat-message-list" role="log" aria-live="polite" aria-relevant="additions">
-                    <p class="chat-empty">메시지를 불러오는 중입니다.</p>
+                <div id="chat-report-view" class="chat-report-view" hidden>
+                    <section class="chat-report-summary" aria-live="polite">
+                        <div class="chat-report-summary-heading">
+                            <span>최근 20분 집계 · 회원별 최신 제보</span>
+                            <strong id="chat-report-member-count">0명</strong>
+                        </div>
+                        <span id="chat-report-crowd-level" class="chat-report-crowd is-empty">최근 제보 없음</span>
+                        <small id="chat-report-summary-time"></small>
+                    </section>
+                    <form id="chat-report-compose" class="chat-report-compose" hidden>
+                        <fieldset class="chat-crowd-fieldset">
+                            <legend>혼잡도</legend>
+                            <div class="chat-crowd-options">
+                                <label><input type="radio" name="chat-crowd-level" value="LOW"><span>여유</span></label>
+                                <label><input type="radio" name="chat-crowd-level" value="MEDIUM" checked><span>보통</span></label>
+                                <label><input type="radio" name="chat-crowd-level" value="HIGH"><span>혼잡</span></label>
+                            </div>
+                        </fieldset>
+                        <label class="chat-wait-label" for="chat-wait-minutes">대기시간 <small>(선택)</small></label>
+                        <div class="chat-wait-row">
+                            <input id="chat-wait-minutes" type="number" min="1" max="240" step="1" placeholder="분">
+                            <span>모르면 비워 두세요</span>
+                        </div>
+                        <button class="chat-report-submit" type="submit" id="chat-report-submit">제보하기</button>
+                        <p id="chat-report-feedback" class="chat-report-feedback" role="status" aria-live="polite" hidden></p>
+                        <span class="chat-report-hint">GPS로 시설 150m 이내인지 확인해요. 같은 계정의 새로운 제보가 들어오면 집계에서는 이전 제보를 제외하고 최신 제보 하나만 반영해요.</span>
+                    </form>
                 </div>
                 <footer class="group-chat-footer">
                     <div id="chat-guest-prompt" class="chat-guest-prompt" hidden>
@@ -132,17 +162,7 @@
                         <small>비회원은 최근 메시지 읽기만 가능</small>
                     </div>
                     <form id="chat-compose" class="chat-compose" hidden>
-                        <div id="chat-report-options" class="chat-report-options" hidden>
-                            <label for="chat-report-category">제보 항목</label>
-                            <select id="chat-report-category">
-                                <option value="PARKING_STATUS">주차 가능 여부</option>
-                                <option value="CROWD_LEVEL">혼잡도</option>
-                                <option value="WAIT_TIME">대기 상황</option>
-                                <option value="OTHER_INFO">기타 현장 정보</option>
-                            </select>
-                            <span>시설 반경 150m 이내에서 GPS 인증 후 등록돼요.</span>
-                        </div>
-                        <div class="chat-compose-row">
+                        <div class="chat-compose-row" id="chat-free-compose-row">
                             <input id="chat-message-input" type="text" maxlength="300" placeholder="메시지를 입력하세요" autocomplete="off">
                             <button type="submit" aria-label="메시지 전송">➤</button>
                         </div>

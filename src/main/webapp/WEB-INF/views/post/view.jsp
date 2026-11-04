@@ -30,11 +30,35 @@
             <div class="post-detail-content"><c:out value="${post.content}"/></div>
             <div class="post-detail-actions">
                 <a class="button button-secondary" href="<c:url value='/community'/>">목록으로</a>
-                <a class="button button-primary" href="<c:url value='/login'/>">로그인하고 댓글 쓰기</a>
+                <c:if test="${empty pageContext.request.userPrincipal}">
+                    <a class="button button-primary" href="<c:url value='/login'/>">로그인하고 댓글 쓰기</a>
+                </c:if>
             </div>
-            <section class="post-detail-comments" aria-label="댓글 안내">
+            <section class="post-detail-comments" aria-label="댓글">
                 <h2>댓글 <span><c:out value="${post.commentCount}"/></span></h2>
-                <p>비회원은 게시글을 읽을 수 있어요. 댓글 작성은 로그인 후 이용할 수 있습니다.</p>
+                <c:if test="${not empty commentSuccess}"><p class="comment-message comment-success"><c:out value="${commentSuccess}"/></p></c:if>
+                <c:if test="${not empty commentError}"><p class="comment-message comment-error"><c:out value="${commentError}"/></p></c:if>
+                <c:choose>
+                    <c:when test="${not empty pageContext.request.userPrincipal}">
+                        <form class="comment-form" action="<c:url value='/community/post/${post.postId}/comment'/>" method="post">
+                            <label class="visually-hidden" for="comment-content">댓글 내용</label>
+                            <textarea id="comment-content" name="content" maxlength="1000" placeholder="댓글을 입력해 주세요." required></textarea>
+                            <div class="comment-form-actions"><small>최대 1,000자</small><button class="button button-primary" type="submit">댓글 등록</button></div>
+                        </form>
+                    </c:when>
+                    <c:otherwise>
+                        <p>비회원은 게시글을 읽을 수 있어요. 댓글 작성은 <a href="<c:url value='/login'/>">로그인</a> 후 이용할 수 있습니다.</p>
+                    </c:otherwise>
+                </c:choose>
+                <ul class="comment-list">
+                    <c:forEach var="comment" items="${comments}">
+                        <li class="comment-item">
+                            <div class="comment-meta"><strong><c:out value="${comment.nickname}"/></strong><time><c:out value="${comment.createdAt}"/></time></div>
+                            <p><c:out value="${comment.content}"/></p>
+                        </li>
+                    </c:forEach>
+                </ul>
+                <c:if test="${empty comments}"><p class="comment-empty">첫 댓글을 남겨 보세요.</p></c:if>
             </section>
         </article>
     </main>

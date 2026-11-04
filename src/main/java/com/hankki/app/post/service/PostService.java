@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.hankki.app.post.mapper.PostMapper;
+import com.hankki.app.post.model.CommentDto;
 import com.hankki.app.post.model.PostDto;
 import com.hankki.app.post.model.PostWriteRequest;
 
@@ -53,5 +54,31 @@ public class PostService {
 
     public int increaseViewCount(Long postId) {
         return postMapper.increaseViewCount(postId);
+    }
+
+    public void createComment(String loginId, Long postId, String content) {
+        if (loginId == null || loginId.trim().isEmpty()) {
+            throw new IllegalArgumentException("로그인 후 댓글을 작성할 수 있습니다.");
+        }
+        if (postId == null || postMapper.findVisiblePost(postId) == null) {
+            throw new IllegalArgumentException("게시글을 찾을 수 없습니다.");
+        }
+
+        String normalizedContent = content == null ? "" : content.trim();
+        if (normalizedContent.isEmpty() || normalizedContent.length() > 1000) {
+            throw new IllegalArgumentException("댓글은 1자 이상 1,000자 이하로 입력해 주세요.");
+        }
+
+        CommentDto comment = new CommentDto();
+        comment.setCommentId(postMapper.nextCommentId());
+        comment.setPostId(postId);
+        comment.setContent(normalizedContent);
+        if (postMapper.insertComment(comment, loginId) != 1) {
+            throw new IllegalStateException("회원 상태를 확인할 수 없어 댓글을 저장하지 못했습니다.");
+        }
+    }
+
+    public List<CommentDto> findVisibleComments(Long postId) {
+        return postMapper.findVisibleComments(postId);
     }
 }
