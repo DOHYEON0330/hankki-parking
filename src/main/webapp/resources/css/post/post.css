@@ -60,6 +60,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .cmt .who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .cmt .who span { font-size: 12px; color: var(--text-weak); }
 .cmt .text { margin-top: 4px; white-space: pre-line; word-break: break-all; }
+.cmt .text.deleted { color: var(--text-weak); }
 .cmt .acts { display: flex; gap: 12px; margin-top: 6px; }
 .cmt .acts form { display: inline; }
 .cmt .acts button { font-size: 12px; color: var(--text-sub); }

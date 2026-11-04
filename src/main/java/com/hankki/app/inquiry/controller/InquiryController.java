@@ -80,4 +80,58 @@ public class InquiryController {
 		}
 	}
 
+	@GetMapping("/edit")
+	public String editForm(@RequestParam Long inquiryId, HttpSession session, Model model, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst("/inquiry/edit?inquiryId=" + inquiryId, redirect);
+
+		UserInquiryDto inquiry = userInquiryService.findEditableInquiry(inquiryId, memberId);	// 작성자 본인인지 서버에서 확인한다 (F-27-06)
+		if (inquiry == null) return backToList("수정할 수 없는 건의예요.", redirect);
+
+		model.addAttribute("dto", inquiry);
+		return "inquiry/write";
+	}
+
+	@PostMapping("/edit")
+	public String edit(@RequestParam Long inquiryId, InquiryWriteRequest request, HttpSession session, Model model, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst("/inquiry/edit?inquiryId=" + inquiryId, redirect);
+
+		UserInquiryDto inquiry = userInquiryService.findEditableInquiry(inquiryId, memberId);
+		if (inquiry == null) return backToList("수정할 수 없는 건의예요.", redirect);
+
+		try {
+			if (!userInquiryService.updateInquiry(memberId, inquiryId, request)) return backToList("수정할 수 없는 건의예요.", redirect);
+		} catch (IllegalArgumentException e) {
+			inquiry.setTitle(request.getTitle());		// 입력한 값을 그대로 보여 주고 안내한다
+			inquiry.setContent(request.getContent());
+			inquiry.setPublicFlag(request.isOpen() ? "Y" : "N");
+			model.addAttribute("dto", inquiry);
+			model.addAttribute("errorMessage", e.getMessage());
+			return "inquiry/write";
+		}
+		redirect.addAttribute("inquiryId", inquiryId);
+		redirect.addFlashAttribute("flash", "건의를 수정했어요.");
+		return "redirect:/inquiry/view";
+	}
+
+	@PostMapping("/delete")
+	public String delete(@RequestParam Long inquiryId, HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return loginFirst("/inquiry/view?inquiryId=" + inquiryId, redirect);
+
+		boolean deleted = userInquiryService.deleteInquiry(memberId, inquiryId);
+		return backToList(deleted ? "건의를 삭제했어요." : "삭제할 수 없는 건의예요.", redirect);
+	}
+
+	private String loginFirst(String back, RedirectAttributes redirect) {	// 로그인한 뒤 돌아올 주소를 함께 넘긴다
+		redirect.addAttribute("back", back);
+		return "redirect:/auth/login";
+	}
+
+	private String backToList(String message, RedirectAttributes redirect) {
+		redirect.addFlashAttribute("flash", message);
+		return "redirect:/inquiry/list";
+	}
+
 }

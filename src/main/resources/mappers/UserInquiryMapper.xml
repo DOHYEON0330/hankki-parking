@@ -25,6 +25,7 @@
 			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
 			i.title AS title, i.public_flag AS publicFlag,
 			TO_CHAR(i.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			TO_CHAR(i.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt,
 			CASE WHEN EXISTS (
 				SELECT 1 FROM tblSuggestionReply sr WHERE sr.inquiry_id = i.inquiry_id AND sr.usable_flag = 'Y'
 			) THEN 'ANSWERED' ELSE 'WAITING' END AS answerStatus
@@ -58,5 +59,51 @@
 		)
 		WHERE ROWNUM = 1
 	</select>
+
+	<!-- 차단 회원도 자기 건의는 고칠 수 있다 (F-04-01). 탈퇴 회원만 막는다 -->
+	<sql id="editableMember">
+		EXISTS (
+			SELECT 1 FROM tblMember wm
+			WHERE wm.member_id = #{memberId}
+				AND wm.usable_flag = 'Y'
+				AND wm.withdrawn_flag = 'N'
+		)
+	</sql>
+
+	<select id="findEditableInquiry" resultType="com.hankki.app.inquiry.model.UserInquiryDto">
+		<include refid="inquiryColumns" />
+			, i.content AS content
+		FROM tblInquiry i
+		LEFT JOIN tblMember m ON m.member_id = i.member_id
+		WHERE i.inquiry_id = #{inquiryId}
+			AND i.member_id = #{memberId}
+			AND i.usable_flag = 'Y'
+			AND <include refid="editableMember" />
+	</select>
+
+	<!-- 작성자만 내용과 공개 여부를 바꾼다 (F-27-06) -->
+	<update id="updateInquiry">
+		UPDATE tblInquiry
+		SET title = #{inquiry.title},
+			content = #{inquiry.content},
+			public_flag = #{inquiry.publicFlag},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE inquiry_id = #{inquiry.inquiryId}
+			AND member_id = #{memberId}
+			AND usable_flag = 'Y'
+			AND <include refid="editableMember" />
+	</update>
+
+	<update id="deleteInquiry">
+		UPDATE tblInquiry
+		SET usable_flag = 'N',
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE inquiry_id = #{inquiryId}
+			AND member_id = #{memberId}
+			AND usable_flag = 'Y'
+			AND <include refid="editableMember" />
+	</update>
 
 </mapper>

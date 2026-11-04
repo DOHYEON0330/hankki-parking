@@ -6,8 +6,6 @@
 <c:set var="menu" value="board" />
 <%-- 쓰기는 로그인한 회원 중 차단되지 않은 회원만 --%>
 <c:set var="canWrite" value="${not empty sessionScope.auth and not sessionScope.auth.blocked}" />
-<%-- 댓글은 아직 서버 기능이 없어 건수만 보여 준다 --%>
-<c:set var="commentsReady" value="${false}" />
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -31,8 +29,8 @@
 		</c:when>
 
 		<c:otherwise>
-			<%-- 글 수정과 삭제는 아직 서버 기능이 없어 숨긴다 --%>
-			<c:set var="mine" value="${false}" />
+			<%-- 수정과 삭제는 내 글에만 보인다. 실제 확인은 서버에서 다시 한다 --%>
+			<c:set var="mine" value="${canWrite and sessionScope.auth.id eq dto.loginId}" />
 
 			<!-- 게시글 상세 (F-27-01, F-27-03, F-27-04) -->
 			<article class="card">
@@ -53,6 +51,7 @@
 							<a href="${path}/post/edit?postId=${dto.postId}" class="btn line sm">수정</a>
 							<form method="post" action="${path}/post/delete" data-confirm="글을 삭제할까요? 삭제한 글은 목록과 상세 화면에서 보이지 않아요.">
 								<input type="hidden" name="postId" value="${dto.postId}">
+								<input type="hidden" name="type" value="${dto.boardType}">
 								<button type="submit" class="btn line sm">삭제</button>
 							</form>
 						</div>
@@ -63,45 +62,53 @@
 			<!-- 댓글과 대댓글 (F-27-05) -->
 			<section class="card comments" id="comments">
 				<h2>댓글 ${dto.commentCount}</h2>
-				<c:if test="${not commentsReady}"><p class="empty">댓글 기능은 곧 연결돼요.</p></c:if>
-				<c:if test="${commentsReady}">
 
 				<c:forEach items="${comments}" var="cmt">
-					<c:set var="myCmt" value="${canWrite and sessionScope.auth.id eq cmt.writerId}" />
-					<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
-						<div class="who"><b><c:out value="${cmt.writer}" /></b><span>${cmt.regdate}</span></div>
-						<div class="text"><c:out value="${cmt.content}" /></div>
-						<div class="acts">
-							<c:if test="${canWrite and cmt.depth eq 0}">
-								<button type="button" data-toggle="reply-${cmt.seq}">답글</button>
-							</c:if>
-							<c:if test="${myCmt}">
-								<button type="button" data-toggle="edit-${cmt.seq}">수정</button>
-								<form method="post" action="${path}/post/comment/delete" data-confirm="댓글을 삭제할까요?">
-									<input type="hidden" name="commentId" value="${cmt.seq}">
-									<input type="hidden" name="postId" value="${dto.postId}">
-									<button type="submit">삭제</button>
-								</form>
-							</c:if>
-						</div>
+					<c:choose>
+						<%-- 지운 댓글은 답글이 남아 있을 때만 자리를 남긴다 --%>
+						<c:when test="${cmt.deleted}">
+							<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
+								<div class="text deleted">삭제된 댓글이에요.</div>
+							</div>
+						</c:when>
+						<c:otherwise>
+							<c:set var="myCmt" value="${canWrite and sessionScope.auth.id eq cmt.loginId}" />
+							<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
+								<div class="who"><b><c:out value="${cmt.nickname}" /></b><span>${cmt.createdAt}<c:if test="${not empty cmt.updatedAt}"> · 수정됨</c:if></span></div>
+								<div class="text"><c:out value="${cmt.content}" /></div>
+								<div class="acts">
+									<c:if test="${canWrite and cmt.depth eq 0}">
+										<button type="button" data-toggle="reply-${cmt.commentId}">답글</button>
+									</c:if>
+									<c:if test="${myCmt}">
+										<button type="button" data-toggle="edit-${cmt.commentId}">수정</button>
+										<form method="post" action="${path}/post/comment/delete" data-confirm="댓글을 삭제할까요?">
+											<input type="hidden" name="commentId" value="${cmt.commentId}">
+											<input type="hidden" name="postId" value="${dto.postId}">
+											<button type="submit">삭제</button>
+										</form>
+									</c:if>
+								</div>
 
-						<c:if test="${myCmt}">
-							<form class="cmt-form hide" id="edit-${cmt.seq}" method="post" action="${path}/post/comment/edit">
-								<input type="hidden" name="commentId" value="${cmt.seq}">
-								<input type="hidden" name="postId" value="${dto.postId}">
-								<textarea name="content" required><c:out value="${cmt.content}" /></textarea>
-								<button type="submit" class="btn primary sm">저장</button>
-							</form>
-						</c:if>
-						<c:if test="${canWrite and cmt.depth eq 0}">
-							<form class="cmt-form hide" id="reply-${cmt.seq}" method="post" action="${path}/post/comment/write">
-								<input type="hidden" name="postId" value="${dto.postId}">
-								<input type="hidden" name="parentCommentId" value="${cmt.seq}">
-								<textarea name="content" placeholder="답글을 입력하세요" required></textarea>
-								<button type="submit" class="btn primary sm">등록</button>
-							</form>
-						</c:if>
-					</div>
+								<c:if test="${myCmt}">
+									<form class="cmt-form hide" id="edit-${cmt.commentId}" method="post" action="${path}/post/comment/edit">
+										<input type="hidden" name="commentId" value="${cmt.commentId}">
+										<input type="hidden" name="postId" value="${dto.postId}">
+										<textarea name="content" maxlength="1000" required><c:out value="${cmt.content}" /></textarea>
+										<button type="submit" class="btn primary sm">저장</button>
+									</form>
+								</c:if>
+								<c:if test="${canWrite and cmt.depth eq 0}">
+									<form class="cmt-form hide" id="reply-${cmt.commentId}" method="post" action="${path}/post/comment/write">
+										<input type="hidden" name="postId" value="${dto.postId}">
+										<input type="hidden" name="parentCommentId" value="${cmt.commentId}">
+										<textarea name="content" maxlength="1000" placeholder="답글을 입력하세요" required></textarea>
+										<button type="submit" class="btn primary sm">등록</button>
+									</form>
+								</c:if>
+							</div>
+						</c:otherwise>
+					</c:choose>
 				</c:forEach>
 
 				<c:if test="${empty comments}">
@@ -113,7 +120,7 @@
 					<c:when test="${canWrite}">
 						<form class="cmt-form" method="post" action="${path}/post/comment/write">
 							<input type="hidden" name="postId" value="${dto.postId}">
-							<textarea name="content" placeholder="댓글을 입력하세요" required></textarea>
+							<textarea name="content" maxlength="1000" placeholder="댓글을 입력하세요" required></textarea>
 							<button type="submit" class="btn primary">등록</button>
 						</form>
 					</c:when>
@@ -125,7 +132,6 @@
 						<div class="write-lock"><span>차단된 계정은 댓글을 쓸 수 없어요. 읽기는 할 수 있어요.</span></div>
 					</c:otherwise>
 				</c:choose>
-				</c:if>
 			</section>
 		</c:otherwise>
 	</c:choose>
