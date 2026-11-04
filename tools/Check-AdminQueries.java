@@ -7,6 +7,11 @@ import com.hankki.app.review.model.ReviewDto;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
+import java.lang.reflect.*;
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.reflection.ParamNameResolver;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.session.*;
@@ -46,13 +51,14 @@ class CheckAdminQueries {
                 params.put("id",-1L);params.put("memberId",-1L);params.put("roleId",-1L);params.put("offset",0L);params.put("end",10L);
                 params.put("actor",-1L);params.put("type","__UNMATCHED_TEST_TYPE__");params.put("hidden","Y");params.put("reason","parse only");
                 params.put("facilityId",-1L);params.put("status","__PARSE_ONLY__");params.put("note","parse only");
+                params.put("suggestionType",null); // Keep the unconfigured dashboard branch as a separate case.
                 params.put("asOf",Timestamp.valueOf("2026-11-03 12:00:00"));params.put("start",java.sql.Date.valueOf("2026-06-01"));
                 List<Boolean> modes=name.contains("PostMapper")?List.of(false,true):List.of(false);
                 for(boolean comments:modes) {
                     params.put("comments",comments); params.put("row",name.contains("InquiryMapper")?reply:post);
                     if(name.contains("PointMapper"))params.put("row",pointRow);
                     if(name.contains("ReviewMapper"))params.put("row",review);
-                    Object argument=name.contains("ServiceNoticeMapper") && (name.endsWith(".insert") || name.endsWith(".update") || name.endsWith(".updateVisibility"))?notice:params;
+                    Object argument=arguments(factory.getConfiguration(),name,params,notice);
                     org.apache.ibatis.mapping.MappedStatement mapped=factory.getConfiguration().getMappedStatement(name);
                     // NEXTVAL changes a sequence even inside SELECT; inspect its syntax without consuming IDs.
                     boolean select=mapped.getSqlCommandType()==org.apache.ibatis.mapping.SqlCommandType.SELECT && !name.matches(".*\\.lock.*")
@@ -88,8 +94,8 @@ class CheckAdminQueries {
                         }
                     }
                     for(int variantIndex=0;variantIndex<variants.size();variantIndex++) {
-                    Object variantArgument=argument==notice?notice:variants.get(variantIndex);
                     try {
+                        Object variantArgument=arguments(factory.getConfiguration(),name,variants.get(variantIndex),notice);
                         if(select) session.selectList(name,variantArgument);
                         else {
                             BoundSql bound=mapped.getBoundSql(variantArgument);String sql=bound.getSql();StringBuilder oracle=new StringBuilder();int bind=0;
@@ -101,8 +107,10 @@ class CheckAdminQueries {
                         }
                         System.out.println("PASS "+(select?"SELECT ":"PARSE_ONLY ")+name+(name.contains("PostMapper")?" comments="+comments:"")+" variant="+variantIndex);
                     } catch(Exception e) {
-                        failures++;Throwable cause=e;while(cause.getCause()!=null)cause=cause.getCause();
-                        System.out.println("FAIL "+name+" cause="+cause.getClass().getSimpleName()+(cause instanceof SQLException?" code="+((SQLException)cause).getErrorCode():""));
+                        failures++;Throwable cause=e;SQLException sqlFailure=null;
+                        for(Throwable item=e;item!=null;item=item.getCause())if(item instanceof SQLException){sqlFailure=(SQLException)item;break;}
+                        while(cause.getCause()!=null)cause=cause.getCause();
+                        System.out.println("FAIL "+name+" cause="+cause.getClass().getSimpleName()+(sqlFailure==null?"":" code="+sqlFailure.getErrorCode()));
                     }
                     }
                 }
@@ -110,5 +118,59 @@ class CheckAdminQueries {
             connection.rollback();
         }
         if(failures>0)System.exit(1);
+    }
+
+    /** Match the real Mapper method contract: a single scalar must not be sent as a Map.
+     * Synthetic IDs/filters match no production row; mutations remain PARSE_ONLY. */
+    private static Object arguments(Configuration configuration,String statement,Map<String,Object> supplied,ServiceNoticeDto notice) throws Exception {
+        int split=statement.lastIndexOf('.');
+        Class<?> mapper=Class.forName(statement.substring(0,split));
+        String methodName=statement.substring(split+1);
+        String selectKey=org.apache.ibatis.executor.keygen.SelectKeyGenerator.SELECT_KEY_SUFFIX;
+        if(methodName.endsWith(selectKey))methodName=methodName.substring(0,methodName.length()-selectKey.length());
+        List<Method> methods=new ArrayList<>();
+        for(Method method:mapper.getMethods())if(method.getName().equals(methodName))methods.add(method);
+        if(methods.size()!=1)throw new IllegalArgumentException("ambiguous Mapper method");
+        Method method=methods.get(0);Parameter[] parameters=method.getParameters();Object[] values=new Object[parameters.length];
+        for(int i=0;i<parameters.length;i++) {
+            Parameter parameter=parameters[i];Param named=parameter.getAnnotation(Param.class);
+            String name=named==null?parameter.getName():named.value();Class<?> type=parameter.getType();
+            Object existing=supplied.get(name);
+            if(existing==null && supplied.containsKey(name) && !type.isPrimitive())values[i]=null;
+            else if(existing!=null && boxed(type).isInstance(existing))values[i]=existing;
+            else if(type==ServiceNoticeDto.class)values[i]=notice;
+            else if(type==RowBounds.class)values[i]=new RowBounds(0,10);
+            else if(scalar(type,name)!=null)values[i]=scalar(type,name);
+            else {
+                Object bean=type.getDeclaredConstructor().newInstance();
+                for(PropertyDescriptor property:Introspector.getBeanInfo(type,Object.class).getPropertyDescriptors()) {
+                    Method get=property.getReadMethod(),set=property.getWriteMethod();
+                    if(get==null || set==null || get.invoke(bean)!=null)continue;
+                    Object value=scalar(property.getPropertyType(),property.getName());
+                    if(value!=null)set.invoke(bean,value);
+                }
+                values[i]=bean;
+            }
+        }
+        return new ParamNameResolver(configuration,method).getNamedParams(values);
+    }
+    private static Class<?> boxed(Class<?> type) {
+        if(type==long.class)return Long.class;if(type==int.class)return Integer.class;
+        if(type==boolean.class)return Boolean.class;if(type==double.class)return Double.class;return type;
+    }
+    private static Object scalar(Class<?> type,String name) {
+        type=boxed(type);
+        if(type==String.class) {
+            if(name.equals("from"))return "2026-01-01";
+            if(name.equals("to"))return "2026-12-31";
+            return "__admin_verification_no_match__";
+        }
+        if(type==Long.class)return -1L;
+        if(type==Integer.class)return name.toLowerCase(Locale.ROOT).matches(".*(limit|size|end).*")?10:name.equals("offset")?0:-1;
+        if(type==Boolean.class)return false;if(type==Double.class)return -1.0;
+        if(type==BigDecimal.class)return BigDecimal.ONE;
+        if(type==Timestamp.class)return Timestamp.valueOf("2026-11-03 12:00:00");
+        if(type==java.sql.Date.class)return java.sql.Date.valueOf("2026-06-01");
+        return null;
     }
 }

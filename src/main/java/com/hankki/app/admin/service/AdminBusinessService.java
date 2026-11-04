@@ -3,6 +3,7 @@ package com.hankki.app.admin.service;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,10 +69,7 @@ public class AdminBusinessService {
 	@Transactional
 	public void approve(AdminBusinessReviewRequest request) {
 
-		AdminBusinessApplicationDto dto = businessMapper.findById(request.getApplicationId());
-		if (dto == null) {
-			throw new IllegalArgumentException("신청을 찾을 수 없습니다.");
-		}
+		AdminBusinessApplicationDto dto = lockForDecision(request.getApplicationId());
 
 		List<String> problems = findApproveProblems(dto);
 		if (!problems.isEmpty()) {
@@ -109,10 +107,7 @@ public class AdminBusinessService {
 			throw new IllegalArgumentException("회수 사유가 너무 깁니다. (한글 약 160자 이내)");
 		}
 
-		AdminBusinessApplicationDto dto = businessMapper.findById(request.getApplicationId());
-		if (dto == null) {
-			throw new IllegalArgumentException("신청을 찾을 수 없습니다.");
-		}
+		AdminBusinessApplicationDto dto = lockForDecision(request.getApplicationId());
 		if (!"APPROVED".equals(dto.getApprovalStatus())) {
 			throw new IllegalArgumentException("승인된 신청만 권한을 회수할 수 있습니다.");
 		}
@@ -127,6 +122,29 @@ public class AdminBusinessService {
 		if (businessMapper.revoke(dto.getApplicationId(), reason, request.getAdminMemberId()) != 1) {
 			throw new IllegalStateException("그사이 다른 관리자가 처리한 신청입니다.");
 		}
+	}
+
+	private AdminBusinessApplicationDto lockForDecision(Long applicationId) {
+		if (applicationId == null || applicationId <= 0) {
+			throw new IllegalArgumentException("올바른 신청 번호를 선택해 주세요.");
+		}
+		// The first read identifies lock targets only; it must never authorize the mutation.
+		AdminBusinessApplicationDto observed = businessMapper.findById(applicationId);
+		if (observed == null || observed.getFacilityId() == null || observed.getMemberId() == null) {
+			throw new IllegalArgumentException("신청을 찾을 수 없습니다.");
+		}
+		// Shared facility/applicant rows serialize different applications too, not just one request.
+		if (businessMapper.lockFacility(observed.getFacilityId()) == null
+				|| businessMapper.lockApplicant(observed.getMemberId()) == null
+				|| businessMapper.lockApplication(applicationId) == null) {
+			throw new IllegalStateException("신청 대상이 변경되었습니다. 다시 조회해 주세요.");
+		}
+		AdminBusinessApplicationDto current = businessMapper.findById(applicationId);
+		if (current == null || !Objects.equals(observed.getFacilityId(), current.getFacilityId())
+				|| !Objects.equals(observed.getMemberId(), current.getMemberId())) {
+			throw new IllegalStateException("신청 대상이 변경되었습니다. 다시 조회해 주세요.");
+		}
+		return current;
 	}
 
 	//승인할 수 없는 이유 목록 (비어 있으면 승인 가능). F-03-02, 팀 규칙(2026-11-04)

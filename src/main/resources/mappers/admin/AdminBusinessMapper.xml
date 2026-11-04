@@ -2,6 +2,17 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminBusinessMapper">
 
+	<!-- Lock base tables only (Oracle). Flush the earlier routing/eligibility read after waiting. -->
+	<select id="lockFacility" resultType="long" flushCache="true" useCache="false">
+		SELECT facility_id FROM tblFacility WHERE facility_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplicant" resultType="long" flushCache="true" useCache="false">
+		SELECT member_id FROM tblMember WHERE member_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplication" resultType="long" flushCache="true" useCache="false">
+		SELECT application_id FROM tblBusinessApplication WHERE application_id=#{id} FOR UPDATE WAIT 5
+	</select>
+
     <select id="findList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
     	SELECT a.application_id,
        		a.facility_id,
