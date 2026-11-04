@@ -1,9 +1,11 @@
-param([ValidateRange(1024,65535)][int]$Port = 8080)
+param([ValidateRange(1024,65535)][int]$Port = 8080, [switch]$ResetDb)
 # Rebuilds, checks Oracle read-only, then replaces the local server. A failed step leaves the running server alone.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $jdk = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 Set-Location $root
+. (Join-Path $PSScriptRoot 'AdminDbConfig.ps1')
+if ($ResetDb) { Clear-AdminDbConfig }
 $env:JAVA_HOME = $jdk
 $env:Path = (Join-Path $jdk 'bin') + ';' + $env:Path
 
@@ -22,11 +24,7 @@ if ($Port -ne (Get-OwnServerPort) -and (Test-PortInUse $Port)) {
     throw "Port $Port is used by another program. Nothing was changed. Stop that program or use -Port."
 }
 
-$env:HANKKI_DB_URL = Read-Host 'Oracle JDBC URL'
-$env:HANKKI_DB_USERNAME = Read-Host 'Oracle account'
-$secret = Read-Host 'Oracle password' -AsSecureString
-try { $env:HANKKI_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password }
-finally { Remove-Variable secret }
+Set-AdminDbEnvironment
 
 try {
     Write-Host '[1/5] Build (the running server stays up)'
@@ -48,7 +46,11 @@ try {
 
     Write-Host '[3/5] Oracle connection (read-only)'
     & (Join-Path $jdk 'bin\java.exe') '-cp' "$cp;$classes" 'CheckAdminDatabase' > 'target-admin\integrated-oracle-connect.log'
-    if ($LASTEXITCODE -ne 0) { throw 'Oracle connection failed. The running server was not replaced.' }
+    if ($LASTEXITCODE -ne 0) {
+        Clear-AdminDbConfig
+        throw 'Oracle connection failed. The running server was not replaced.'
+    }
+    Save-AdminDbEnvironment
 
     Write-Host '[4/5] SQL check (SELECT read-only, changes parsed only)'
     & (Join-Path $jdk 'bin\java.exe') '-cp' "$cp;$classes" 'CheckAdminQueries' > 'target-admin\integrated-oracle-queries.log'

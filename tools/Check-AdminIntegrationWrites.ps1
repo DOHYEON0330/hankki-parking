@@ -3,14 +3,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $jdk = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot'
 Set-Location $root
+. (Join-Path $PSScriptRoot 'AdminDbConfig.ps1')
 $classpathFile = 'target-admin\test-classpath.txt'
 if (-not (Test-Path -LiteralPath $classpathFile)) { throw 'Run tools\Restart-AdminServer.ps1 first.' }
 
-$env:HANKKI_DB_URL = Read-Host 'Oracle JDBC URL'
-$env:HANKKI_DB_USERNAME = Read-Host 'Oracle account'
-$secret = Read-Host 'Oracle password' -AsSecureString
-try { $env:HANKKI_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password }
-finally { Remove-Variable secret }
+Set-AdminDbEnvironment
 
 try {
     $classes = Join-Path $root 'target-admin\oracle-checks'
