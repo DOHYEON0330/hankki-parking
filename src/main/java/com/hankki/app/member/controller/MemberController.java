@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.hankki.app.auth.model.AuthDto;
 import com.hankki.app.member.model.MemberDto;
 import com.hankki.app.member.model.MemberJoinRequest;
+import com.hankki.app.member.model.MemberUpdateRequest;
 import com.hankki.app.member.model.MyPageDto;
 import com.hankki.app.member.service.MemberService;
 
@@ -30,6 +31,8 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/member")
 @RequiredArgsConstructor
 public class MemberController {
+
+	private static final long ROLE_ADMIN = 4L;	// 서비스 관리자 역할 번호
 
 	private final MemberService memberService;	// 회원가입을 처리한다
 
@@ -74,6 +77,10 @@ public class MemberController {
 	public ResponseEntity<MyPageDto> mypageData(HttpSession session) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 읽는다
 		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		if (!isActive(memberService.findById(memberId))) {		// 다른 브라우저에서 탈퇴한 세션은 끝낸다
+			session.invalidate();
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
 		return ResponseEntity.ok(memberService.findMyPage(memberId));
 	}
 	@GetMapping("/mypage")		// GET /member/mypage 요청이 오면 아래 메서드를 실행한다
@@ -85,14 +92,66 @@ public class MemberController {
 		}
 
 		MemberDto member = memberService.findById(memberId);	// 세션 값만 믿지 않고 현재 상태를 다시 읽는다
-		if (member == null || "Y".equals(member.getWithdrawnFlag())) {
-			session.invalidate();
-			redirect.addAttribute("error", "left");
-			return "redirect:/auth/login";
-		}
+		if (!isActive(member)) return leftMember(session, redirect);
 
 		session.setAttribute(AuthDto.SESSION_AUTH, AuthDto.from(member));
 		model.addAttribute("member", member);
 		return "member/mypage";	// 보여줄 화면 이름을 돌려준다
+	}
+	@PostMapping("/mypage/info")							// 내 정보 저장 (F-02-04)
+	public String updateInfo(MemberUpdateRequest request,	// 폼에서 보낸 값 중 바꿀 수 있는 값만 받는다
+							@RequestParam(required = false) MultipartFile photo,	// 새 프로필 사진 (선택)
+							HttpSession session,
+							RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 저장한다
+		if (memberId == null) {
+			redirect.addAttribute("back", "/member/mypage");
+			return "redirect:/auth/login";
+		}
+		MemberDto member = memberService.findById(memberId);
+		if (!isActive(member)) return leftMember(session, redirect);
+
+		String error = memberService.validateUpdate(request);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
+		if (error != null) {
+			redirect.addFlashAttribute("infoError", error);
+			return "redirect:/member/mypage?tab=info";
+		}
+		try {
+			if (memberService.updateProfile(member, request, photo) == 0) return leftMember(session, redirect);
+			redirect.addFlashAttribute("flash", "내 정보를 저장했어요.");
+		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
+			redirect.addFlashAttribute("infoError", e.getMessage());
+		}
+		return "redirect:/member/mypage?tab=info";				// 다시 읽은 값으로 화면을 보여 준다
+	}
+	@PostMapping("/withdraw")								// 회원탈퇴 (F-02-05)
+	public String withdraw(HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) {
+			redirect.addAttribute("back", "/member/mypage?tab=withdraw");
+			return "redirect:/auth/login";
+		}
+		MemberDto member = memberService.findById(memberId);
+		if (!isActive(member)) return leftMember(session, redirect);
+
+		if (member.getRoleId() != null && member.getRoleId() == ROLE_ADMIN) {	// 서비스 관리자는 회원가입으로 다시 만들 수 없다
+			redirect.addFlashAttribute("flash", "서비스 관리자 계정은 탈퇴할 수 없어요.");
+			return "redirect:/member/mypage?tab=withdraw";
+		}
+
+		memberService.withdraw(memberId);
+		session.invalidate();									// 이 브라우저의 로그인을 끝낸다
+		redirect.addFlashAttribute("flash", "회원탈퇴가 처리됐어요.");
+		return "redirect:/map";
+	}
+
+	private boolean isActive(MemberDto member) {	// 지금도 쓸 수 있는 계정인지
+		return member != null && !"Y".equals(member.getWithdrawnFlag());
+	}
+
+	private String leftMember(HttpSession session, RedirectAttributes redirect) {	// 탈퇴한 회원의 세션은 끝내고 안내와 함께 로그인 화면으로 보낸다
+		session.invalidate();
+		redirect.addAttribute("error", "left");
+		return "redirect:/auth/login";
 	}
 }

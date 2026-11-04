@@ -12,6 +12,7 @@ import com.hankki.app.member.mapper.MemberMapper;
 import com.hankki.app.member.mapper.MyPageMapper;
 import com.hankki.app.member.model.MemberDto;
 import com.hankki.app.member.model.MemberJoinRequest;
+import com.hankki.app.member.model.MemberUpdateRequest;
 import com.hankki.app.member.model.MyPageDto;
 
 import lombok.RequiredArgsConstructor;
@@ -52,12 +53,33 @@ public class MemberService {
 			return "입력하지 않은 항목이 있어요.";
 		}
 		if (byteLength(request.getPassword()) > 72) return "비밀번호는 72바이트까지 쓸 수 있어요.";	// BCrypt가 처리하는 최대 길이
-		if (byteLength(request.getNickname()) > 50) return "닉네임이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";	// DB 칸이 50바이트
-		if (byteLength(request.getMemberName()) > 50) return "이름이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";
-		if (byteLength(request.getEmail()) > 254 || !EMAIL.matcher(request.getEmail()).matches()) return "이메일 형식을 확인해 주세요.";
-		if (!PHONE.matcher(request.getPhone()).matches()) return "전화번호 형식을 확인해 주세요.";
+		String error = checkProfile(request.getNickname(), request.getMemberName(), request.getEmail(), request.getPhone());
+		if (error != null) return error;
 
 		return checkLoginId(request.getLoginId());
+	}
+
+	public String validateUpdate(MemberUpdateRequest request) {	// 입력값이 잘못됐으면 안내 문구를, 괜찮으면 null을 돌려준다
+		request.setNickname(trim(request.getNickname()));
+		request.setMemberName(trim(request.getMemberName()));
+		request.setEmail(trim(request.getEmail()));
+		request.setPhone(trim(request.getPhone()));
+
+		if (request.getNickname().isEmpty() || request.getMemberName().isEmpty()
+				|| request.getEmail().isEmpty() || request.getPhone().isEmpty()) {
+			return "입력하지 않은 항목이 있어요.";
+		}
+		if (!isEmpty(request.getPassword()) && byteLength(request.getPassword()) > 72) return "비밀번호는 72바이트까지 쓸 수 있어요.";
+
+		return checkProfile(request.getNickname(), request.getMemberName(), request.getEmail(), request.getPhone());
+	}
+
+	private String checkProfile(String nickname, String memberName, String email, String phone) {	// 가입과 내 정보가 같은 기준으로 검사한다
+		if (byteLength(nickname) > 50) return "닉네임이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";	// DB 칸이 50바이트
+		if (byteLength(memberName) > 50) return "이름이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";
+		if (byteLength(email) > 254 || !EMAIL.matcher(email).matches()) return "이메일 형식을 확인해 주세요.";
+		if (!PHONE.matcher(phone).matches()) return "전화번호 형식을 확인해 주세요.";
+		return null;
 	}
 
 	public int join(MemberJoinRequest request, MultipartFile photo) {	// 회원가입을 처리하고, 저장된 줄 수를 돌려준다
@@ -74,6 +96,36 @@ public class MemberService {
 			profileImageStorageService.delete(profilePath);				// 저장에 실패하면 올린 사진도 지운다
 			throw e;
 		}
+	}
+
+	public int updateProfile(MemberDto member, MemberUpdateRequest request, MultipartFile photo) {	// 내 정보를 저장하고, 저장된 줄 수를 돌려준다
+
+		String oldPath = member.getProfilePath();
+		String newPath = profileImageStorageService.store(photo);		// 새 사진이 있으면 저장하고, 없으면 null을 받는다
+		String profilePath = newPath != null ? newPath : request.isDeletePhoto() ? null : oldPath;
+		request.setProfilePath(profilePath);
+
+		String password = request.getPassword();
+		request.setPassword(isEmpty(password) ? null : passwordEncoder.encode(password));	// 비워 두면 비밀번호를 바꾸지 않는다
+
+		int updated;
+		try {
+			updated = memberMapper.updateMember(member.getMemberId(), request);
+		} catch (RuntimeException e) {
+			profileImageStorageService.delete(newPath);					// 저장에 실패하면 올린 사진도 지운다
+			throw e;
+		}
+
+		if (updated == 0) {
+			profileImageStorageService.delete(newPath);
+		} else if (oldPath != null && !oldPath.equals(profilePath)) {
+			profileImageStorageService.delete(oldPath);					// DB에 저장된 뒤에 예전 사진을 지운다
+		}
+		return updated;
+	}
+
+	public int withdraw(Long memberId) {	// 탈퇴 처리하고, 바뀐 줄 수를 돌려준다
+		return memberMapper.withdrawMember(memberId);
 	}
 
 	public MyPageDto findMyPage(Long memberId) {	// 마이페이지 화면이 읽을 내용을 모은다

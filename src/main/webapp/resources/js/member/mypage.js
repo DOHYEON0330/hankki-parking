@@ -1,5 +1,5 @@
 /* ==========================================================
-   한끼주차 - 마이페이지 (활동 건수, 포인트, 신청 내역은 DB 값. 업체 신청 시설과 저장 동작은 아직 시연)
+   한끼주차 - 마이페이지 (내 정보 저장, 회원탈퇴, 활동 건수, 포인트, 신청 내역은 DB 값. 업체 신청 제출과 활동 수정은 아직 시연)
    순서도 기준: 내 정보 · 내 활동 · 내 포인트 · 업체 신청 · 회원탈퇴 · 로그아웃
    ========================================================== */
 
@@ -76,14 +76,30 @@ function setTab(tab) {
 }
 
 /* ---------- 내 정보 ---------- */
+const bytes = (t) => new TextEncoder().encode(t).length;	// DB 칸의 크기는 바이트로 잰다
+
 function checkInfo() {
+	const nick = $('#infoNick').value.trim();
+	const name = $('#infoName').value.trim();
 	const email = $('#infoEmail').value.trim();
 	const pw = $('#infoPw').value;
-	if (!$('#infoNick').value.trim() || !$('#infoName').value.trim()) return '닉네임과 이름은 비워 둘 수 없어요.';
-	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return '이메일 형식을 확인해 주세요.';
+	if (!nick || !name) return '닉네임과 이름은 비워 둘 수 없어요.';
+	if (bytes(nick) > 50) return '닉네임이 너무 길어요. 한글은 16자까지 쓸 수 있어요.';
+	if (bytes(name) > 50) return '이름이 너무 길어요. 한글은 16자까지 쓸 수 있어요.';
+	if (bytes(email) > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return '이메일 형식을 확인해 주세요.';
 	if (!/^[0-9-]{9,13}$/.test($('#infoTel').value.trim())) return '전화번호 형식을 확인해 주세요.';
-	if (pw && pw !== $('#infoPw2').value) return '새 비밀번호가 서로 달라요.';
+	if (bytes(pw) > 72) return '비밀번호는 72바이트까지 쓸 수 있어요.';
+	if (pw !== $('#infoPw2').value) return '새 비밀번호가 서로 달라요.';
 	return '';
+}
+
+// url이 있으면 사진을, 없으면 닉네임 첫 글자를 보여 준다
+function showAvatar(url) {
+	const box = $('#infoAvatar');
+	box.style.backgroundImage = url ? 'url(' + url + ')' : '';
+	box.style.backgroundSize = url ? 'cover' : '';
+	box.style.backgroundPosition = url ? 'center' : '';
+	box.textContent = url ? '' : box.dataset.initial;
 }
 
 /* ---------- 내 활동 ---------- */
@@ -301,27 +317,46 @@ document.addEventListener('click', (e) => {
 		if (fn) fn();
 		return;
 	}
-	if (t.closest('#infoPhotoDel')) { $('#infoPhoto').value = ''; return toast('프로필 사진을 지웠어요. 저장하면 반영돼요. (시안)'); }
+	if (t.closest('#infoPhotoDel')) {
+		$('#infoPhoto').value = '';
+		$('#infoPhotoDelFlag').value = 'true';
+		showAvatar('');
+		return toast('변경사항을 저장하면 사진이 지워져요.');
+	}
 	if (t.closest('#wdBtn')) {
-		return confirmBox('정말 탈퇴할까요?', '탈퇴하면 같은 아이디로 다시 로그인할 수 없어요.', '탈퇴', () => {
-			toast('탈퇴 처리 후 비회원 메인 화면으로 이동해요. (시안)');
-			setTimeout(() => { location.href = document.body.dataset.main; }, 1200);
-		});
+		return confirmBox('정말 탈퇴할까요?', '탈퇴하면 같은 아이디로 다시 로그인할 수 없어요.', '탈퇴', () => $('#wdForm').submit());
 	}
 	if (t.closest('[data-close]') || t.classList.contains('modal')) closeModals();
 });
 
+// 프로필 사진 미리보기 (저장은 변경사항 저장을 눌러야 한다)
+$('#infoPhoto').addEventListener('change', (e) => {
+	const file = e.target.files[0];
+	if (!file) return;
+	let err = '';
+	if (file.type !== 'image/jpeg' && file.type !== 'image/png') err = '프로필 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.';
+	else if (file.size > 2 * 1024 * 1024) err = '프로필 사진은 2MB 이하로 선택해 주세요.';
+	$('#infoError').textContent = err;
+	if (err) {
+		e.target.value = '';
+		return;
+	}
+	$('#infoPhotoDelFlag').value = 'false';
+	const reader = new FileReader();
+	reader.onload = () => showAvatar(reader.result);
+	reader.readAsDataURL(file);
+});
+
 $('#infoForm').addEventListener('submit', (e) => {
-	e.preventDefault();
 	const err = checkInfo();
 	$('#infoError').textContent = err;
-	if (!err) {
-		$('#infoPw').value = '';
-		$('#infoPw2').value = '';
-		toast('변경사항을 저장했어요. (시안)');
-	}
+	if (err) e.preventDefault();	// 문제가 없으면 폼을 그대로 서버로 보낸다
 });
-$('#infoForm').addEventListener('reset', () => { $('#infoError').textContent = ''; });
+$('#infoForm').addEventListener('reset', () => {
+	$('#infoError').textContent = '';
+	$('#infoPhotoDelFlag').value = 'false';
+	showAvatar($('#infoAvatar').dataset.photo);
+});
 
 $('#reviewForm').addEventListener('submit', (e) => {
 	e.preventDefault();
