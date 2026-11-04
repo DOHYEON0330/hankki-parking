@@ -38,6 +38,8 @@ H2/MockMvc 테스트의 TEST_* 값·테스트 세션은 src/test의 격리 환�
 
 로그인/로그아웃 계약은 원격96d8ed6에서 확인한 memberId(Long)/화면용auth·관리자 role4, GET /auth/login·POST /auth/login(id,pw,back), GET/POST /auth/logout·공통 토큰 없음·세션 무효화·/map 이동이다. **최종 통합 브랜치·커밋은 여전히 대기**이며 현재 관리자/dev에 로그인 코드를 병합하지 않았다. [통합 체크리스트](handoff/admin-auth-integration-checklist.md)에 따라 실제 인증·권한·관리자 자체 CSRF·로그아웃 후 재접근을 검증한다.
 
+최종 fetch에서는 origin/feature/main-member-yohan이 `b1ccf816d6748c0eb45a2dd9ab05d236a704adfb`로 갱신됐음을 확인했다(회원/지도/커뮤니티/건의/채팅 등 변경). 이 원격 갱신 자체를 담당자의 최종 통합본 통보로 해석하지 않는다. 새57개 파일의 통합/전체 흐름을 검증한 결과가 아니며 현재 관리자에 병합하지 않았다. 최종 대상 통보 후 실제 코드와 계약을 다시 대조한다.
+
 헤더 로그아웃은 계속 native disabled이고8096은 변경405다. 건의 종류/공식 답변 정책, 리뷰 요청 상태·종류/공개 소비자, 포인트 원지급/취소/source/생산자 정책의 미확정 차단은 유지한다. DB 시퀀스·제약조건·기존 계정은 담당자 외 중복 변경하지 않는다. 팀 승인 전 Open/Draft·dev 병합 보류를 유지한다.
 
 ## 재현과 이전 Oracle 이력

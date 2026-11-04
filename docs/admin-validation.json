@@ -719,7 +719,9 @@
     "loginId": "seed_staff",
     "loginIdConfirmedByUser": true,
     "mavenTestsRerun": true,
-    "oracleTestsRerun": false
+    "oracleTestsRerun": false,
+    "observedLatestRemoteCommit": "b1ccf816d6748c0eb45a2dd9ab05d236a704adfb",
+    "latestRemoteIsConfirmedFinalIntegration": false
   },
   "preloginSixMenuRegression": {
     "report": "docs/admin-prelogin-regression-20261104.md",
