@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 서비스 소스는 **b40594945390eeaef1880272f02ef8b9ff6d1d40**, 추가 Oracle 검증 도구는 **9a44dd3e92dfb000bacfa1da015e382148c09fa7**다. 최신 [공지·건의 Oracle 쓰기 검증](../admin-notice-inquiry-oracle-writes.md)을 먼저 읽는다. 공지 INSERT/UPDATE·CLOB/audit·숨김/복구·revision·BYTE 한도, 비공개 건의 필터·답변 CLOB/audit·PK/FK·다중 Mapper rollback의17건 PASS이며 전용 test_admin_ 검증행은 새 연결에서0건이다. Maven test126개/실패·오류·skip0도 재실행했다. 이번에는 commit·DDL·시퀀스 소비·권한/기존 계정 변경이 없다. 시퀀스3개 연결·memberId(Long)/role4 합의는 유지한다. BCrypt/실제 로그인·로그아웃·답변/취소 등 미확정 업무 정책은 대기다. 이전b405949의JSP38/HTTP89/Oracle조회88·PARSE27/포인트12/번호각1개 발급은 이력이다. 실제 Oracle 서비스 전체 흐름·commit·다중 세션 경합은 미검증이다.
+현재 서비스 소스는 **b40594945390eeaef1880272f02ef8b9ff6d1d40**, 최신 Oracle 검증 도구는 **0422ab2070c03978724145508029fb4b8186db62**다. [리뷰·업체 요청 Oracle 쓰기 검증](../admin-review-oracle-writes.md)을 먼저 읽는다. 숨김/복구·공개 상세/평점·CLOB/audit·500/1000BYTE 경계, 승인 SQL의 리뷰/요청 동시 변경·반려 시 리뷰 보존·중복 거부·PK/FK·공통 rollback 등26건 PASS이며 test_admin_ 전용 행은 새 연결에서0건이다. Maven test126개/실패·오류·skip0도 재실행했다. commit·DDL·시퀀스 소비·권한/기존 계정 변경이 없다. SQL_CHECK_*는 도구 안에서만 쓰는 미커밋 표식이며 운영 계약이 아니다. 실제 로그인/로그아웃·공개 소비자/업체 요청 상태·종류 계약은 미확정 차단을 유지한다. 이전 공지/건의17건·b405949의JSP38/HTTP89/Oracle조회88·PARSE27/포인트12/번호각1개 발급은 이력이고 이번 미재실행이다. 실제 Oracle Spring 서비스 전체 흐름·commit·다중 세션 경합은 미검증이다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -440,3 +440,13 @@ git status --short --branch
 - Oracle17건 PASS:공지CLOB/audit/검색·수정·revision409·201BYTE제목12899·숨김/복구·미존재0행·원복, 비공개건의필터/종류범위·답변CLOB/audit/상태·reply PK00001·외래키02291·공지와답변다중Mapper rollback·타연결미노출·최종행0. 예상제약오류는정상검증이며 최종FAIL0이다.
 - Maven test126/실패·오류·skip0 재실행PASS. Oracle17은별도항목이며JUnit수에합산하지않는다. 기존JSP38/HTTP89/전체Oracle조회88·PARSE27/포인트12/시퀀스번호3소비는b405949이력으로이번미재실행. 새번호소비0·commit/DDL/권한수정0·기존서버재시작없음.
 - Mapper저장/필터와JDBC rollback 범위이며실제인증·Spring서비스Oracle전체흐름·다중세션동시성/commit은미검증이다. SINGLE_ACTIVE/답변추가·수정·삭제정책을확정하거나활성화하지않았다. 실제로그인/공통로그아웃·미확정계약차단·Open/Draft·dev병합보류유지. [재현/범위/증거](../admin-notice-inquiry-oracle-writes.md).
+
+## 최신 리뷰·업체 요청 Oracle 검증과 다음 작업 (2026-11-04)
+
+- 재현 명령·26개 결과·Oracle/H2/실제 인증 경계는 [리뷰 Oracle 보고서](../admin-review-oracle-writes.md)를 따른다. Maven test126개에 Oracle26개를 합산하지 않는다. 리뷰 H2/MockMvc16개는 권한·CSRF·기본 차단·시설 불일치·중복·경합·서비스 rollback을 포함하지만 실제 Oracle 동시성 시험은 아니다.
+- 운영 코드/설정은 변경하지 않고 tools/Check-AdminReviewWrites.java와 문서만 추가/수정했다. 실제 로그인·Spring 서비스 전체 흐름은 BLOCKED, Oracle commit/다중 세션 경합·실제 공개 소비자/다른PC/CI는 NOT TESTED다. 기존 서버는 재시작/종료하지 않았다.
+- 8095 /hankki는 실제 Oracle 서비스이며 인증/업무 계약을 충족해야 쓸 수 있다. 8096 /admin-fixture는 H2 읽기 전용으로 계속 변경405다. 이번 Oracle SQL 검증이 실제 관리자 로그인이나 미리보기 쓰기 활성화를 뜻하지 않는다.
+- memberId(Long)/role4·시퀀스3개 합의는 유지한다. 로그인 담당자가 BCrypt/실제 로그인·공통 로그아웃 URL/메서드/CSRF/인증 종료/이동 경로를 알리면 먼저 정상 인증을 검증한다. 수동 세션/임시 관리자 없이 연결한다.
+- 리뷰 소비 담당자와 목록/직접 상세/동적 COUNT·AVG의 활성·비숨김 조건을 확인하고 ADMIN_REVIEW_PUBLIC_READ_MODE를 정한다. 업체 요청 담당자와 실제 승인/반려 상태 및 요청 종류를 정한 뒤 나머지 ADMIN_REVIEW_REQUEST_*를 설정한다. 운영 기본값·추측 코드·SQL_CHECK_* 복사는 금지한다.
+- 서비스는 현재 권한/CSRF·요청/리뷰 revision·현재 업체 시설 연결·활성/대기 상태를 계속 검증한다. Oracle Mapper 단독 호출이 이 업무 검사를 모두 수행한다고 가정하지 않는다. 계약 합의 후 승인된 환경에서 실제 인증·공개 소비자·동시 요청까지 검증한다.
+- DB 시퀀스·제약조건 변경은 담당자가 수행한다. 기존 tracked target/classes/config/mybatis-config.xml 로컬 변경은 보존·Commit 제외한다. PR #1은 Open/Draft·미병합이며 팀 승인 전 dev를 직접 Commit/Push하거나 Ready/Merge하지 않는다.

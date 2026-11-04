@@ -180,3 +180,11 @@
 - Oracle17건 PASS:공지CLOB/audit/검색·수정·revision409·201BYTE제목12899·숨김/복구·미존재0행·원복, 비공개건의필터/종류범위·답변CLOB/audit/상태·reply PK00001·외래키02291·공지와답변다중Mapper rollback·타연결미노출·최종행0. 예상제약오류는정상검증이며 최종FAIL0이다.
 - Maven test126/실패·오류·skip0 재실행PASS. Oracle17은별도항목이며JUnit수에합산하지않는다. 기존JSP38/HTTP89/전체Oracle조회88·PARSE27/포인트12/시퀀스번호3소비는b405949이력으로이번미재실행. 새번호소비0·commit/DDL/권한수정0·기존서버재시작없음.
 - Mapper저장/필터와JDBC rollback 범위이며실제인증·Spring서비스Oracle전체흐름·다중세션동시성/commit은미검증이다. SINGLE_ACTIVE/답변추가·수정·삭제정책을확정하거나활성화하지않았다. 실제로그인/공통로그아웃·미확정계약차단·Open/Draft·dev병합보류유지. [재현/범위/증거](admin-notice-inquiry-oracle-writes.md).
+
+## 2026-11-04 — 리뷰·업체 요청 Oracle rollback 쓰기 검증
+
+- 시작 head015717a, 검증 도구 `0422ab2070c03978724145508029fb4b8186db62`, 실제 서비스 소스b405949 유지. 기존 tracked target/classes/config/mybatis-config.xml 변경은 보존·Commit 제외한다. Controller/Service/Mapper/JSP/CSS/JS·공통 설정·인증/정책 기본값은 변경하지 않았다.
+- 실제 Oracle 컬럼/PK/UNIQUE/FK/CHECK와 활성 트리거 없음을 확인했다. test_admin_ 전용 비활성/차단 회원4·시설2·업체 연결1·리뷰4·요청5를 한 JDBC 트랜잭션에 만들고 finally rollback·새 연결 검증행0을 확인했다. 기존 임시 계정·tblAuth·포인트 원장·시퀀스/제약조건·DDL/commit 변경은 없다. 인수 없이는 접속 전 종료2다.
+- Oracle26건 PASS: CLOB/작성자·검색/필터, 비활성/다른 시설 평점 제외, 숨김/복구·공개 직접 상세/평점·원문/audit·500BYTE와501오류·revision409, 빈 집계 AVG NULL, 비활성/미존재0행, 요청/업체 단일 테이블 잠금·대기 검색, 승인 리뷰/요청 동시 변경·반려 리뷰 보존·중복/비활성/기처리시각 거부, 1000BYTE/1002오류·처리 필터·PK00001/FK02291·공통 rollback·잔액/권한 무변경·타연결미노출·최종행0. 예상 제약 오류는 정상 검증이며 최종FAIL0이다.
+- Maven test126/실패·오류·skip0 재실행PASS. 리뷰 서비스/MockMvc16개를 포함하며 Oracle26건은 JUnit 수에 합산하지 않는다. 기존 공지/건의17·포인트12·JSP38/HTTP89·Oracle SELECT88/PARSE27·시퀀스3개 발급은 이력으로 이번 미재실행이다. 서비스 소스가 같아 서버를 재시작/종료하지 않았다.
+- SQL_CHECK_APPROVED/SQL_CHECK_REJECTED·test_admin_ 종류는 미커밋 검증용이며 운영 계약/환경변수에 넣지 않았다. 실제 관리자 인증·Spring 서비스 Oracle 전체 쓰기 흐름은 BLOCKED, Oracle commit/다중 세션 경합·실제 공개 소비자/다른PC/CI는 NOT TESTED다. 미확정 공개 소비자/업체 요청 상태·종류 차단·Open/Draft·팀 승인 전 dev 병합 보류를 유지한다. [재현/범위/증거](admin-review-oracle-writes.md).

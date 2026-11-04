@@ -1,6 +1,6 @@
 # Claude Code 시작 프롬프트
 
-2026-11-04 최신 추가 검증은 [공지·건의 Oracle 쓰기](../admin-notice-inquiry-oracle-writes.md)이며 도구9a44dd3에서 Oracle Mapper rollback17건·검증행0과 Maven test126개를 확인했다. 실제 서비스 소스/시퀀스 연결b405949·memberId(Long)/role4 합의는 유지한다. 실제 로그인/로그아웃·미확정 업무 정책 차단·Draft·dev 병합 보류를 유지한다. 과거JSP/HTTP/조회 전체 검증과 이번Mapper/JDBC검증을 구분한다.
+2026-11-04 최신 추가 검증은 [리뷰·업체 요청 Oracle 쓰기](../admin-review-oracle-writes.md)이며 도구0422ab2에서 실제 ReviewMapper/JDBC rollback26건·새 연결 검증행0과 Maven test126개를 확인했다. 실제 서비스 소스b405949·memberId(Long)/role4·기존 시퀀스3개 합의는 유지한다. SQL_CHECK_*는 미커밋 검증 전용이며 운영 값으로 복사하지 않는다. 실제 로그인/로그아웃·공개 소비자/업체 요청 코드 등 미확정 계약 차단·Draft·dev 병합 보류를 유지한다. 이전 공지/건의17·포인트12·JSP/HTTP/조회 전체 검증은 이력이며 이번 미재실행이다. 실제 인증/Spring 서비스 Oracle 전체 흐름·commit/다중 세션 경합은 미검증이다.
 
 현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 b40594945390eeaef1880272f02ef8b9ff6d1d40이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
 

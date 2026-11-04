@@ -1,6 +1,7 @@
 # hankki-parking
 
-2026-11-04 최신: [공지·건의 Oracle 쓰기 검증](docs/admin-notice-inquiry-oracle-writes.md)17건과 Maven test126개를 통과했습니다. test_admin_ 전용 행은 모두 rollback·잔존0이고 DDL/시퀀스/권한 변경은 없습니다. [시퀀스 연결](docs/admin-sequence-integration.md)은 유지하며 실제 로그인/로그아웃·미확정 업무 정책은 대기입니다.
+2026-11-04 최신: [리뷰·업체 요청 Oracle 쓰기 검증](docs/admin-review-oracle-writes.md)26건과 Maven test126개를 통과했습니다. test_admin_ 전용 행은 모두rollback·새 연결 잔존0이고 commit/DDL/시퀀스/권한 변경은 없습니다. 기존 [공지·건의 검증](docs/admin-notice-inquiry-oracle-writes.md)17건은 이전 이력입니다. 실제 로그인/로그아웃·리뷰 공개 소비자/요청 코드 등 미확정 계약은 차단하며 Open/Draft·팀 승인 전 dev 병합 보류를 유지합니다.
+
 한끼주차 - Spring 프로젝트
 
 ## 서비스 관리자 개발

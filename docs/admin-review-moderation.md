@@ -1,5 +1,7 @@
 # 서비스 관리자 리뷰 숨김·복구 및 업체 요청 처리
 
+2026-11-04 추가: [실제 Oracle 쓰기 검증](admin-review-oracle-writes.md)26건·새 연결 검증행0, Maven test126개 PASS다. 아래 구현 당시73개/조회·구문/HTTP 수치는 이력이다. 서비스 소스/차단 계약은 그대로이며 memberId(Long)/role4 합의는 완료됐지만 실제 로그인/로그아웃·공개 소비자/업체 요청 상태·종류는 대기다. SQL_CHECK_* 표식은 운영 값이 아니다. 단독 Mapper/JDBC rollback을 실제 인증/Spring 서비스 Oracle 전체 흐름·동시성 검증으로 보고하지 않는다.
+
 2026-11-03, feature/admin-dohyun. 시작 head e322534, origin/dev 1597ff1, PR #1 Open/Draft·미병합. 기존 세 가지 수정 확인과 병합 승인 보류는 유지한다. 애플리케이션 기준 `d87d4f22a9f88f69bcbe008e44f9a67e8478f083`. **구현 및 가능한 검증 완료, 실제 계약 연동은 차단 유지**다.
 
 ## 확인한 요구사항·DB와 구현 범위

@@ -1,6 +1,6 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-04 최신 추가 검증은 [공지·건의 Oracle 쓰기](admin-notice-inquiry-oracle-writes.md), 도구9a44dd3이다. 실제 서비스 소스/시퀀스 연결은b405949 그대로다. Oracle Mapper rollback17건·새 연결 검증행0과 Maven test126개 PASS다. 기존 JSP38/HTTP89/Oracle SELECT88·PARSE27·포인트12·시퀀스각1개 발급은 이전b405949 이력이며 이번에 반복하지 않았다. 실제 로그인/로그아웃·미확정 업무 정책 차단과 Draft·dev 병합 보류를 유지한다.
+2026-11-04 최신 추가 검증은 [리뷰·업체 요청 Oracle 쓰기](admin-review-oracle-writes.md), 도구0422ab2이다. 실제 서비스 소스/시퀀스 연결은b405949 그대로다. Oracle ReviewMapper/JDBC rollback26건·새 연결 검증행0과 Maven test126개 PASS다. 이전 공지/건의17·포인트12·JSP38/HTTP89·Oracle SELECT88/PARSE27·시퀀스각1개 발급은 이력이며 이번 미재실행이다. 실제 로그인/로그아웃·미확정 업무 정책 차단과 Draft·dev 병합 보류를 유지한다.
 
 2026-11-02 기준 원격 개인 브랜치와 로컬 프로젝트에서 기존 CLAUDE.md를 찾지 못해, 사용자 지시와 검증된 현재 코드를 기준으로 작성했다. 이전 개발자가 작성한 문서라고 간주하지 않는다.
 
@@ -52,3 +52,5 @@
 시퀀스 이름은 seq_service_notice/seq_suggestion_reply/seq_point_transaction으로 합의 완료이며 코드와 DB에서 확인했다. ADMIN_NOTICE_ID_MODE/ADMIN_REPLY_ID_MODE/ADMIN_POINT_TRANSACTION_ID_MODE=SEQUENCE를 명시적으로 설정한다. 기본값/임의 번호 fallback은 추가하지 않는다. 실제 번호 검증으로각1개가 소비됐고 rollback으로 되돌리지 않는다. 시퀀스 생성·초기화/제약조건 변경은 담당자에게 맡긴다. 답변 정책·취소 코드가 미확정이면 번호가 준비돼도 해당 변경 기능은 차단한다.
 
 공지·건의 검증은 tools/Check-AdminNoticeInquiryWrites.java --rollback-only로 재현한다. test_admin_ 전용 비활성/차단 회원·공지·건의·답변을 한 JDBC 트랜잭션에 만들고 finally rollback 및 새 연결 잔존0을 확인한다. tblAuth·기존 계정·시퀀스·제약조건을 변경하지 않는다. Mapper의 저장/필터·PK/FK 검증을 실제 관리자 인증 또는 공식 답변 개수 정책의 확정으로 간주하지 않는다. 서비스/Controller Oracle 전체 흐름은 실제 로그인과 계약 확정 후 별도 검증한다.
+
+리뷰 Oracle 재현은 tools/Check-AdminReviewWrites.java --rollback-only를 사용한다. SQL_CHECK_APPROVED/SQL_CHECK_REJECTED와 test_admin_ 종류는 미커밋 전용 표식이며 운영 ADMIN_REVIEW_*에 넣지 않는다. 비활성/차단 회원·시설·업체 연결·리뷰·요청만 생성하고 finally rollback·새 연결 잔존0을 확인한다. tblAuth·기존 계정·포인트·시퀀스·제약조건은 변경하지 않는다. 권한/현재 업체 관계·공개 소비자 계약은 기존 서비스 차단을 유지하며 이 검증을 실제 로그인/Spring 서비스 Oracle E2E·다중 세션 동시성 성공으로 보고하지 않는다.
