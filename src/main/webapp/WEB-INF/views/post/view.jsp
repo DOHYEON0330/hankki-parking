@@ -1,69 +1,146 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="${empty dto ? '게시글' : dto.title}" />
+<c:set var="menu" value="board" />
+<%-- 쓰기는 로그인한 회원 중 차단되지 않은 회원만 --%>
+<c:set var="canWrite" value="${not empty sessionScope.auth and not sessionScope.auth.blocked}" />
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${post.title}"/> | 커뮤니티 | 한끼주차</title>
-    <link rel="icon" href="<c:url value='/resources/favicon.svg'/>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/layout.css'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/components.css'/>">
+<%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="${path}/resources/css/post/post.css?v=${ver}">
 </head>
-<body class="content-page">
-    <%@ include file="/WEB-INF/views/inc/header.jsp" %>
-    <main class="sub-wrap post-detail-wrap">
-        <a class="post-back-link" href="<c:url value='/community'/>">‹ 커뮤니티 목록</a>
-        <article class="board-card post-detail-card">
-            <c:if test="${not empty writeSuccess}"><p class="write-success"><c:out value="${writeSuccess}"/></p></c:if>
-            <header class="post-detail-header">
-                <span class="post-kind ${post.postType eq 'QUESTION' ? 'kind-question' : 'kind-share'}">
-                    <c:choose><c:when test="${post.postType eq 'QUESTION'}">질문</c:when><c:otherwise>정보 공유</c:otherwise></c:choose>
-                </span>
-                <h1><c:out value="${post.title}"/></h1>
-                <div class="post-detail-meta">
-                    <span><c:out value="${post.nickname}"/></span>
-                    <span><c:out value="${post.createdAt}"/></span>
-                    <span>조회 <c:out value="${post.viewCount}"/></span>
-                </div>
-            </header>
-            <div class="post-detail-content"><c:out value="${post.content}"/></div>
-            <div class="post-detail-actions">
-                <a class="button button-secondary" href="<c:url value='/community'/>">목록으로</a>
-                <c:if test="${empty pageContext.request.userPrincipal}">
-                    <a class="button button-primary" href="<c:url value='/login'/>">로그인하고 댓글 쓰기</a>
-                </c:if>
-            </div>
-            <section class="post-detail-comments" aria-label="댓글">
-                <h2>댓글 <span><c:out value="${post.commentCount}"/></span></h2>
-                <c:if test="${not empty commentSuccess}"><p class="comment-message comment-success"><c:out value="${commentSuccess}"/></p></c:if>
-                <c:if test="${not empty commentError}"><p class="comment-message comment-error"><c:out value="${commentError}"/></p></c:if>
-                <c:choose>
-                    <c:when test="${not empty pageContext.request.userPrincipal}">
-                        <form class="comment-form" action="<c:url value='/community/post/${post.postId}/comment'/>" method="post">
-                            <label class="visually-hidden" for="comment-content">댓글 내용</label>
-                            <textarea id="comment-content" name="content" maxlength="1000" placeholder="댓글을 입력해 주세요." required></textarea>
-                            <div class="comment-form-actions"><small>최대 1,000자</small><button class="button button-primary" type="submit">댓글 등록</button></div>
-                        </form>
-                    </c:when>
-                    <c:otherwise>
-                        <p>비회원은 게시글을 읽을 수 있어요. 댓글 작성은 <a href="<c:url value='/login'/>">로그인</a> 후 이용할 수 있습니다.</p>
-                    </c:otherwise>
-                </c:choose>
-                <ul class="comment-list">
-                    <c:forEach var="comment" items="${comments}">
-                        <li class="comment-item">
-                            <div class="comment-meta"><strong><c:out value="${comment.nickname}"/></strong><time><c:out value="${comment.createdAt}"/></time></div>
-                            <p><c:out value="${comment.content}"/></p>
-                        </li>
-                    </c:forEach>
-                </ul>
-                <c:if test="${empty comments}"><p class="comment-empty">첫 댓글을 남겨 보세요.</p></c:if>
-            </section>
-        </article>
-    </main>
+<body class="sub">
+
+<%@ include file="/WEB-INF/views/inc/header.jsp" %>
+
+<main class="sub-wrap">
+
+	<c:choose>
+		<%-- 없거나 숨긴 글 (F-27-01: 숨긴 글은 직접 주소로도 보이지 않음) --%>
+		<c:when test="${empty dto}">
+			<div class="card denied">
+				<b>글을 볼 수 없어요.</b>
+				삭제되었거나 숨겨진 글이에요.
+				<div class="btns"><a href="${path}/post/list" class="btn line">목록으로</a></div>
+			</div>
+		</c:when>
+
+		<c:otherwise>
+			<%-- 수정과 삭제는 내 글에만 보인다. 실제 확인은 서버에서 다시 한다 --%>
+			<c:set var="mine" value="${canWrite and sessionScope.auth.id eq dto.loginId}" />
+
+			<!-- 게시글 상세 (F-27-01, F-27-03, F-27-04) -->
+			<article class="card">
+				<div class="post-head">
+					<span class="badge info">${dto.typeName}</span>
+					<h1><c:out value="${dto.title}" /></h1>
+					<div class="meta">
+						<c:out value="${dto.nickname}" /> · ${dto.createdAt} 작성
+						<c:if test="${not empty dto.updatedAt}"> · ${dto.updatedAt} 수정</c:if>
+						· 댓글 ${dto.commentCount}개
+					</div>
+				</div>
+				<div class="post-body"><c:out value="${dto.content}" /></div>
+				<div class="post-acts">
+					<a href="${path}/post/list?type=${dto.boardType}" class="btn line sm">목록</a>
+					<c:if test="${mine}">
+						<div class="right">
+							<a href="${path}/post/edit?postId=${dto.postId}" class="btn line sm">수정</a>
+							<form method="post" action="${path}/post/delete" data-confirm="글을 삭제할까요? 삭제한 글은 목록과 상세 화면에서 보이지 않아요.">
+								<input type="hidden" name="postId" value="${dto.postId}">
+								<input type="hidden" name="type" value="${dto.boardType}">
+								<button type="submit" class="btn line sm">삭제</button>
+							</form>
+						</div>
+					</c:if>
+				</div>
+			</article>
+
+			<!-- 댓글과 대댓글 (F-27-05) -->
+			<section class="card comments" id="comments">
+				<h2>댓글 ${dto.commentCount}</h2>
+
+				<c:forEach items="${comments}" var="cmt">
+					<c:choose>
+						<%-- 지운 댓글은 답글이 남아 있을 때만 자리를 남긴다 --%>
+						<c:when test="${cmt.deleted}">
+							<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
+								<div class="text deleted">삭제된 댓글이에요.</div>
+							</div>
+						</c:when>
+						<c:otherwise>
+							<c:set var="myCmt" value="${canWrite and sessionScope.auth.id eq cmt.loginId}" />
+							<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
+								<div class="who"><b><c:out value="${cmt.nickname}" /></b><span>${cmt.createdAt}<c:if test="${not empty cmt.updatedAt}"> · 수정됨</c:if></span></div>
+								<div class="text"><c:out value="${cmt.content}" /></div>
+								<div class="acts">
+									<c:if test="${canWrite and cmt.depth eq 0}">
+										<button type="button" data-toggle="reply-${cmt.commentId}">답글</button>
+									</c:if>
+									<c:if test="${myCmt}">
+										<button type="button" data-toggle="edit-${cmt.commentId}">수정</button>
+										<form method="post" action="${path}/post/comment/delete" data-confirm="댓글을 삭제할까요?">
+											<input type="hidden" name="commentId" value="${cmt.commentId}">
+											<input type="hidden" name="postId" value="${dto.postId}">
+											<button type="submit">삭제</button>
+										</form>
+									</c:if>
+								</div>
+
+								<c:if test="${myCmt}">
+									<form class="cmt-form hide" id="edit-${cmt.commentId}" method="post" action="${path}/post/comment/edit">
+										<input type="hidden" name="commentId" value="${cmt.commentId}">
+										<input type="hidden" name="postId" value="${dto.postId}">
+										<textarea name="content" maxlength="1000" required><c:out value="${cmt.content}" /></textarea>
+										<button type="submit" class="btn primary sm">저장</button>
+									</form>
+								</c:if>
+								<c:if test="${canWrite and cmt.depth eq 0}">
+									<form class="cmt-form hide" id="reply-${cmt.commentId}" method="post" action="${path}/post/comment/write">
+										<input type="hidden" name="postId" value="${dto.postId}">
+										<input type="hidden" name="parentCommentId" value="${cmt.commentId}">
+										<textarea name="content" maxlength="1000" placeholder="답글을 입력하세요" required></textarea>
+										<button type="submit" class="btn primary sm">등록</button>
+									</form>
+								</c:if>
+							</div>
+						</c:otherwise>
+					</c:choose>
+				</c:forEach>
+
+				<c:if test="${empty comments}">
+					<p class="empty">첫 댓글을 남겨 보세요.</p>
+				</c:if>
+
+				<%-- 댓글 쓰기: 회원만. 비회원은 로그인 안내, 차단 회원은 읽기만 --%>
+				<c:choose>
+					<c:when test="${canWrite}">
+						<form class="cmt-form" method="post" action="${path}/post/comment/write">
+							<input type="hidden" name="postId" value="${dto.postId}">
+							<textarea name="content" maxlength="1000" placeholder="댓글을 입력하세요" required></textarea>
+							<button type="submit" class="btn primary">등록</button>
+						</form>
+					</c:when>
+					<c:when test="${empty sessionScope.auth}">
+						<c:url var="loginBack" value="/auth/login"><c:param name="back" value="/post/view?postId=${dto.postId}" /></c:url>
+						<div class="write-lock"><span>로그인하면 댓글을 쓸 수 있어요.</span><a href="${loginBack}" class="btn primary sm">로그인</a></div>
+					</c:when>
+					<c:otherwise>
+						<div class="write-lock"><span>차단된 계정은 댓글을 쓸 수 없어요. 읽기는 할 수 있어요.</span></div>
+					</c:otherwise>
+				</c:choose>
+			</section>
+		</c:otherwise>
+	</c:choose>
+
+</main>
+
+<script src="${path}/resources/js/post/post.js?v=${ver}"></script>
 </body>
 </html>

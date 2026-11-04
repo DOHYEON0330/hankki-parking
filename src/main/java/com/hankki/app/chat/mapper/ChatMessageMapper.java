@@ -2,12 +2,13 @@ package com.hankki.app.chat.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatReportSummaryDto;
-import com.hankki.app.chat.model.ChatRoomDto;
 
+@Mapper
 public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
     ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
@@ -20,6 +21,8 @@ public interface ChatMessageMapper {
                            @Param("facilityId") Long facilityId,
                            @Param("messageId") Long messageId,
                            @Param("reportItemId") Long reportItemId,
-                           @Param("crowdLevel") String crowdLevel,
-                           @Param("gpsStatus") String gpsStatus);
+                           @Param("textValue") String textValue,
+                           @Param("unitName") String unitName,
+                           @Param("gpsStatus") String gpsStatus,
+                           @Param("memberId") Long memberId);
 }

@@ -1,21 +1,117 @@
-.write-wrap { max-width: 860px; }
-.write-card { padding: 27px 30px 30px; }
-.write-heading { margin-bottom: 22px; }
-.write-heading .eyebrow { margin-bottom: 5px; }
-.write-heading h2 { margin: 0; color: #202b3c; font-size: 24px; letter-spacing: -.035em; }
-.write-heading p { margin: 7px 0 0; color: #667085; font-size: 13px; }
-.write-fields { display: grid; gap: 18px; }
-.write-field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
-.write-field > label, .write-field > legend { color: #344054; font-size: 13px; font-weight: 750; }
-.write-field input[type="text"], .write-field select, .write-field textarea { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #dfe5ed; border-radius: 9px; outline: 0; background: #fff; color: #263247; font-size: 13px; }
-.write-field textarea { min-height: 240px; resize: vertical; line-height: 1.7; }
-.write-field input:focus, .write-field select:focus, .write-field textarea:focus { border-color: #8eb0f4; box-shadow: 0 0 0 3px rgba(47,111,237,.1); }
-.write-field small { color: #8791a2; font-size: 11px; }
-.visibility-field { display: flex; align-items: center; gap: 16px; }
-.visibility-field legend { float: left; margin-right: 8px; }
-.visibility-field label { display: inline-flex; align-items: center; gap: 6px; color: #536073; font-size: 12px; }
-.visibility-field input { accent-color: #2f6fed; }
-.write-error { margin: 0 0 18px; padding: 11px 13px; border: 1px solid #f1c8c8; border-radius: 9px; background: #fff5f5; color: #b42318; font-size: 12px; }
-.write-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 25px; padding-top: 18px; border-top: 1px solid #edf0f4; }
-.write-actions .button { min-height: 40px; cursor: pointer; }
-@media (max-width: 680px) { .write-card { padding: 22px 16px; } .write-field textarea { min-height: 190px; } }
+@charset "UTF-8";
+
+/* ==========================================================
+   한끼주차 - 커뮤니티 · 건의게시판
+   색, 버튼, 배지, 헤더는 layout.css를 그대로 씀 (디자인은 마지막에 다듬음)
+   ========================================================== */
+
+body.sub { height: auto; overflow: auto; }
+input, textarea, select { font: inherit; color: inherit; }
+
+.sub-wrap { max-width: 960px; margin: 0 auto; padding: 28px 24px 64px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+.page-head h1 { font-size: 24px; letter-spacing: -.02em; }
+.page-head p { margin-top: 4px; color: var(--text-sub); }
+
+.card { padding: 20px 22px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.card + .card { margin-top: 14px; }
+
+/* ---------- 목록 ---------- */
+.board-tabs { display: flex; gap: 4px; margin: -6px 0 6px; border-bottom: 1px solid var(--border); }
+.board-tabs a { padding: 10px 14px; font-weight: 600; color: var(--text-sub); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.board-tabs a.on { color: var(--primary); border-color: var(--primary); }
+
+.post-list li { border-bottom: 1px solid var(--border); }
+.post-list li:last-child { border-bottom: 0; }
+.post-list a, .post-list .locked { display: flex; align-items: center; gap: 12px; padding: 14px 4px; }
+.post-list a:hover .title { color: var(--primary); }
+.post-list .num { width: 36px; flex-shrink: 0; font-size: 12px; color: var(--text-weak); text-align: center; }
+.post-list .main { flex: 1; min-width: 0; }
+.post-list .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-list .title em { margin-left: 4px; font-style: normal; font-size: 12px; color: var(--primary); }
+.post-list .meta { margin-top: 2px; font-size: 12px; color: var(--text-weak); }
+.post-list .side { display: flex; gap: 6px; flex-shrink: 0; }
+.post-list .locked .title { color: var(--text-weak); font-weight: 500; }
+
+.pager { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+.pager a, .pager span { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; color: var(--text-sub); border: 1px solid var(--border); background: #fff; }
+.pager .on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* ---------- 상세 ---------- */
+.post-head { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.post-head h1 { margin-top: 8px; font-size: 21px; letter-spacing: -.02em; word-break: break-all; }
+.post-head .meta { margin-top: 6px; font-size: 13px; color: var(--text-sub); }
+.post-body { margin: 18px 0 22px; padding: 24px 22px; border: 1px solid #eef1f5; border-radius: 12px; background: #fafbfc; color: #354257; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-all; }
+.post-acts { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.post-acts .right { display: flex; gap: 8px; }
+.answer-box { padding: 14px 16px; border-radius: 10px; background: var(--primary-soft); white-space: pre-line; }
+.answer-box b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--primary); }
+.answer-box.wait { background: var(--bg); color: var(--text-sub); }
+.answer-box + .post-acts { margin-top: 16px; }
+.denied { padding: 48px 20px; text-align: center; color: var(--text-sub); }
+.denied b { display: block; margin-bottom: 6px; font-size: 16px; color: var(--text); }
+.denied .btns { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+
+/* ---------- 댓글 ---------- */
+.comments h2 { margin-bottom: 4px; font-size: 16px; }
+.cmt { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cmt.reply { position: relative; padding-left: 28px; }
+.cmt.reply::before { content: "↳"; position: absolute; left: 8px; top: 12px; color: var(--text-weak); }
+.cmt .who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.cmt .who span { font-size: 12px; color: var(--text-weak); }
+.cmt .text { margin-top: 4px; white-space: pre-line; word-break: break-all; }
+.cmt .text.deleted { color: var(--text-weak); }
+.cmt .acts { display: flex; gap: 12px; margin-top: 6px; }
+.cmt .acts form { display: inline; }
+.cmt .acts button { font-size: 12px; color: var(--text-sub); }
+.cmt .acts button:hover { color: var(--primary); }
+.cmt-form { display: flex; gap: 8px; margin-top: 10px; }
+.cmt-form textarea { flex: 1; min-height: 42px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; outline: none; }
+.cmt-form textarea:focus { border-color: var(--primary); }
+.comments .write-lock { margin-top: 12px; }
+
+/* ---------- 글쓰기 ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field input[type="text"], .field select, .field textarea { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; outline: none; }
+.field input[type="text"], .field select { height: 42px; }
+.field input[readonly] { background: var(--bg); color: var(--text-sub); }
+.field textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); }
+.field .count { align-self: flex-end; font-size: 12px; color: var(--text-weak); }
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+.form-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ---------- 이용 안내 ---------- */
+.guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.guide-grid .card + .card { margin-top: 0; }
+.guide-card.wide { grid-column: 1 / -1; }
+.guide-card h2 { margin-bottom: 10px; font-size: 16px; }
+.guide-card ul { padding-left: 18px; list-style: disc; color: var(--text-sub); }
+.guide-card li + li { margin-top: 5px; }
+.guide-card p { color: var(--text-sub); }
+.guide-card .btns { margin-top: 12px; }
+.guide-card .help { margin-top: 10px; }
+.source-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.source-row > div { padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+.source-row b { display: block; margin: 6px 0 2px; }
+.source-row p { font-size: 13px; }
+.source-row .src { margin-left: 0; }
+.tbl-wrap { overflow-x: auto; }
+.scope-tbl { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px; }
+.scope-tbl th, .scope-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+.scope-tbl thead th { background: var(--bg); color: var(--text-sub); font-weight: 600; }
+.scope-tbl tbody th { text-align: left; font-weight: 500; }
+
+@media (max-width: 640px) {
+	.guide-grid, .source-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+	.sub-wrap { padding: 20px 16px 48px; }
+	.page-head { flex-direction: column; align-items: stretch; }
+	.post-list .num { display: none; }
+	.post-list .side { flex-direction: column; align-items: flex-end; }
+	.card { padding: 16px; }
+}

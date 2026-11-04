@@ -9,48 +9,19 @@
 
 
 <security:http>
-	<security:intercept-url pattern="/login" access="permitAll" />
-	<security:intercept-url pattern="/signup" access="permitAll" />
-	<security:intercept-url pattern="/signup/**" access="permitAll" />
-	<security:intercept-url pattern="/" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/index" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/community/write" method="GET" access="isAuthenticated()" />
-	<security:intercept-url pattern="/community/write" method="POST" access="isAuthenticated()" />
-	<security:intercept-url pattern="/community/post/*/comment" method="POST" access="isAuthenticated()" />
-	<security:intercept-url pattern="/community" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/community/**" method="GET" access="permitAll" />
-    <security:intercept-url pattern="/post/**" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/suggestion/write" method="GET" access="isAuthenticated()" />
-	<security:intercept-url pattern="/suggestion/write" method="POST" access="isAuthenticated()" />
-	<security:intercept-url pattern="/suggestion" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/suggestion/**" method="GET" access="permitAll" />
-    <security:intercept-url pattern="/inquiry/**" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/guide" method="GET" access="permitAll" />	<!-- CSS/JS/이미지 정적 리소스는 로그인 전에도 제공 -->
-	<security:intercept-url pattern="/mypage" method="GET" access="isAuthenticated()" />
-	<security:intercept-url pattern="/mypage/**" access="isAuthenticated()" />
-	<security:intercept-url pattern="/chat/api/rooms/*/messages" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/chat/api/rooms" method="GET" access="permitAll" />
-	<!-- 채팅 API 읽기는 공개. 메시지 작성은 ChatRoomController에서 로그인 여부를 확인 -->
-	<security:intercept-url pattern="/chat/api/**" access="permitAll" />
-	<security:intercept-url pattern="/chat/ws" method="GET" access="permitAll" />
-	<security:intercept-url pattern="/resources/**" access="permitAll" />
-	<security:intercept-url pattern="/uploads/profiles/**" access="permitAll" />
-	<security:form-login login-page="/login" login-processing-url="/login"
-		username-parameter="username" password-parameter="password"
-		authentication-failure-url="/login?error" />
-	<security:logout logout-success-url="/login?logout" invalidate-session="true" delete-cookies="JSESSIONID" />
+	<security:form-login />
 	<security:csrf disabled="true"/>
 </security:http>
 <security:authentication-manager>
-    <security:authentication-provider user-service-ref="customUserDetailsService">
+    <security:authentication-provider>
+        <security:user-service>
+            <security:user
+                name="test"
+                password="{noop}test1234"
+                authorities="ROLE_USER"/>
+        </security:user-service>
         <security:password-encoder ref="bCryptPasswordEncoder"/>
     </security:authentication-provider>
 </security:authentication-manager>
-
-<bean id="customUserDetailsService" class="com.hankki.app.auth.security.CustomUserDetailsService">
-    <constructor-arg ref="memberMapper" />
-</bean>
 		
 </beans>
-
-

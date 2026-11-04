@@ -1,93 +1,320 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="마이페이지" />
+<c:set var="menu" value="mypage" />
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>마이페이지 | 한끼주차</title>
-    <link rel="icon" href="<c:url value='/resources/favicon.svg'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/layout.css'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/components.css'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/member/mypage.css'/>">
+<%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
+	<link rel="stylesheet" href="${path}/resources/css/member/mypage.css?v=${ver}">
 </head>
-<body class="content-page">
-    <%@ include file="/WEB-INF/views/inc/header.jsp" %>
-    <main class="sub-wrap mypage-wrap">
-        <aside class="mypage-side">
-            <div class="mypage-user">
-                <span class="mypage-avatar"><c:choose><c:when test="${not empty myPage.member.profilePath}"><img src="<c:url value='${myPage.member.profilePath}'/>" alt="프로필 사진"></c:when><c:otherwise><c:out value="${fn:substring(myPage.member.nickname, 0, 1)}"/></c:otherwise></c:choose></span>
-                <div><strong><c:out value="${myPage.member.nickname}"/></strong><span><c:out value="${myPage.member.loginId}"/> · 일반 회원</span></div>
-            </div>
-            <a class="mypage-point-shortcut ${activeTab eq 'point' ? 'active' : ''}" href="<c:url value='/mypage?tab=point'/>"><span>내 포인트</span><b><c:out value="${myPage.member.pointBalance}"/>P</b></a>
-            <nav class="mypage-tabs" aria-label="마이페이지 메뉴">
-                <a class="${activeTab eq 'info' ? 'active' : ''}" href="<c:url value='/mypage?tab=info'/>">내 정보</a>
-                <a class="${activeTab eq 'activity' ? 'active' : ''}" href="<c:url value='/mypage?tab=activity'/>">내 활동</a>
-                <a class="${activeTab eq 'point' ? 'active' : ''}" href="<c:url value='/mypage?tab=point'/>">내 포인트</a>
-                <a class="${activeTab eq 'apply' ? 'active' : ''}" href="<c:url value='/mypage?tab=apply'/>">업체 신청</a>
-                <a class="${activeTab eq 'withdraw' ? 'active' : ''}" href="<c:url value='/mypage?tab=withdraw'/>">회원탈퇴</a>
-            </nav>
-            <form class="mypage-logout" action="<c:url value='/logout'/>" method="post"><button type="submit">로그아웃</button></form>
-        </aside>
-        <section class="mypage-content">
-            <c:choose>
-                <c:when test="${activeTab eq 'info'}">
-                    <header class="mypage-heading"><h2>내 정보</h2><p>계정과 연락처 정보를 확인할 수 있어요.</p></header>
-                    <section class="mypage-card profile-card">
-                        <div class="profile-card-heading"><span class="mypage-avatar large"><c:choose><c:when test="${not empty myPage.member.profilePath}"><img src="<c:url value='${myPage.member.profilePath}'/>" alt="프로필 사진"></c:when><c:otherwise><c:out value="${fn:substring(myPage.member.nickname, 0, 1)}"/></c:otherwise></c:choose></span><div><h3><c:out value="${myPage.member.nickname}"/></h3><p>프로필 사진이 없으면 이름 첫 글자로 표시돼요.</p></div></div>
-                        <h3 class="mypage-section-title">기본 정보</h3>
-                        <dl class="member-info-grid">
-                            <div><dt>아이디</dt><dd><c:out value="${myPage.member.loginId}"/><small>아이디는 변경할 수 없어요.</small></dd></div>
-                            <div><dt>닉네임</dt><dd><c:out value="${myPage.member.nickname}"/></dd></div>
-                            <div><dt>이메일</dt><dd><c:out value="${myPage.member.email}"/></dd></div>
-                            <div><dt>이름</dt><dd><c:out value="${myPage.member.memberName}"/></dd></div>
-                            <div><dt>전화번호</dt><dd><c:out value="${myPage.member.phone}"/></dd></div>
-                            <div><dt>가입일</dt><dd><c:out value="${myPage.member.createdAt}"/></dd></div>
-                        </dl>
-                        <p class="mypage-helper">가입일: <c:out value="${myPage.member.createdAt}"/> · 최근 수정: <c:out value="${myPage.member.updatedAt}"/></p>
-                    </section>
-                </c:when>
-                <c:when test="${activeTab eq 'activity'}">
-                    <header class="mypage-heading"><h2>내 활동</h2><p>내가 작성한 리뷰, 게시글, 댓글, 건의 현황이에요.</p></header>
-                    <div class="activity-count-grid">
-                        <article class="mypage-card activity-count"><span>리뷰</span><b><c:out value="${myPage.activity.reviewCount}"/></b><small>작성한 리뷰</small></article>
-                        <article class="mypage-card activity-count"><span>게시글</span><b><c:out value="${myPage.activity.postCount}"/></b><small>작성한 게시글</small></article>
-                        <article class="mypage-card activity-count"><span>댓글</span><b><c:out value="${myPage.activity.commentCount}"/></b><small>작성한 댓글</small></article>
-                        <a class="mypage-card activity-count" href="<c:url value='/suggestion'/>"><span>건의</span><b><c:out value="${myPage.activity.inquiryCount}"/></b><small>작성한 건의</small></a>
-                    </div>
-                    
-                </c:when>
-                <c:when test="${activeTab eq 'point'}">
-                    <header class="mypage-heading"><h2>내 포인트</h2><p>리뷰를 쓰거나 현장 제보가 인정되면 포인트가 지급돼요.</p></header>
-                    <div class="point-summary-grid">
-                        <article class="mypage-card"><span>현재 잔액</span><strong><c:out value="${myPage.member.pointBalance}"/>P</strong></article>
-                        <article class="mypage-card"><span>이번 달 지급</span><strong class="positive">+<c:out value="${myPage.pointSummary.monthEarned}"/>P</strong></article>
-                        <article class="mypage-card"><span>이번 달 사용</span><strong><c:out value="${myPage.pointSummary.monthUsed}"/>P</strong></article>
-                        <article class="mypage-card"><span>이번 달 지급 취소</span><strong class="negative">-<c:out value="${myPage.pointSummary.monthCanceled}"/>P</strong></article>
-                    </div>
-                    <section class="mypage-card point-history">
-                        <div class="mypage-card-heading"><h3>거래 내역</h3><span>최근 30건</span></div>
-                        <div class="table-scroll"><table class="mypage-table"><thead><tr><th>일시</th><th>내용</th><th>종류</th><th>금액</th><th>잔액</th></tr></thead><tbody>
-                            <c:forEach var="transaction" items="${myPage.pointTransactions}"><tr><td><c:out value="${transaction.processedAt}"/></td><td><c:out value="${transaction.sourceType}"/><c:if test="${not empty transaction.cancelReason}"><small><c:out value="${transaction.cancelReason}"/></small></c:if></td><td><c:choose><c:when test="${not empty transaction.originalTransactionId}">지급 취소</c:when><c:when test="${transaction.pointAmount gt 0}">지급</c:when><c:otherwise>사용</c:otherwise></c:choose></td><td class="${transaction.pointAmount gt 0 ? 'positive' : 'negative'}"><c:if test="${transaction.pointAmount gt 0}">+</c:if><c:out value="${transaction.pointAmount}"/>P</td><td><c:out value="${transaction.balanceAfter}"/>P</td></tr></c:forEach>
-                        </tbody></table></div>
-                        <c:if test="${empty myPage.pointTransactions}"><p class="mypage-empty">아직 포인트 거래 내역이 없어요.</p></c:if>
-                        <p class="mypage-helper">지급량과 한도는 운영 정책에 따라 달라질 수 있어요.</p>
-                    </section>
-                </c:when>
-                <c:when test="${activeTab eq 'apply'}">
-                    <header class="mypage-heading"><h2>업체 신청</h2><p>운영하는 식당이나 주차장을 신청하고 심사 상태를 확인할 수 있어요.</p></header>
-                    <section class="mypage-card">
-                        <div class="mypage-card-heading"><h3>신청 내역</h3><span>내 계정으로 신청한 시설</span></div>
-                        <c:choose><c:when test="${not empty myPage.applications}"><div class="application-list"><c:forEach var="application" items="${myPage.applications}"><article class="application-item"><div><strong><c:out value="${application.facilityName}"/></strong><span><c:out value="${application.placeType}"/> · <c:out value="${application.createdAt}"/></span></div><span class="application-status"><c:choose><c:when test="${application.approvalStatus eq 'PENDING'}">검토 대기</c:when><c:when test="${application.approvalStatus eq 'APPROVED'}">승인</c:when><c:when test="${application.approvalStatus eq 'REJECTED'}">반려</c:when><c:otherwise><c:out value="${application.approvalStatus}"/></c:otherwise></c:choose></span><c:if test="${not empty application.reviewNote}"><p><c:out value="${application.reviewNote}"/></p></c:if></article></c:forEach></div></c:when><c:otherwise><p class="mypage-empty">아직 업체 신청 내역이 없어요.</p></c:otherwise></c:choose>
-                        
-                    </section>
-                </c:when>
-                <c:otherwise>
-                    <header class="mypage-heading"><h2>회원탈퇴</h2><p>탈퇴 전에 계정과 활동 정보 보관 내용을 확인해 주세요.</p></header>
-                    <section class="mypage-card withdraw-card"><h3>탈퇴하면 이렇게 처리돼요</h3><ul><li>탈퇴 후에는 같은 아이디로 다시 로그인할 수 없어요.</li><li>작성한 리뷰·게시글·댓글은 유지되고 작성자는 ‘탈퇴 회원’으로 표시돼요.</li><li>포인트 거래 기록과 비공개 건의는 서비스 기록으로 보관돼요.</li><li>업체 계정은 담당 시설을 더 이상 관리할 수 없어요.</li></ul><div class="withdraw-confirm-note">회원탈퇴를 진행하면 다시 로그인할 수 없으니 내용을 확인해 주세요.</div></section>
-                </c:otherwise>
-            </c:choose>
-        </section>
-    </main>
+<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}" data-role="${sessionScope.auth.role}" data-blocked="${sessionScope.auth.blocked}">
+
+<%@ include file="/WEB-INF/views/inc/header.jsp" %>
+
+<main class="mp-wrap">
+
+	<!-- 왼쪽 메뉴 -->
+	<aside class="mp-side">
+		<div class="mp-profile">
+			<c:choose>
+				<c:when test="${not empty member.profilePath}"><span class="avatar lg" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
+				<c:otherwise><span class="avatar lg"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span></c:otherwise>
+			</c:choose>
+			<div>
+				<b><c:out value="${sessionScope.auth.nickname}" /></b>
+				<span>
+					<c:out value="${sessionScope.auth.id}" /> ·
+					<c:choose>
+						<c:when test="${sessionScope.auth.role eq 'admin'}">서비스 관리자</c:when>
+						<c:when test="${sessionScope.auth.role eq 'food'}">음식점 업체</c:when>
+						<c:when test="${sessionScope.auth.role eq 'park'}">주차장 업체</c:when>
+						<c:otherwise>회원</c:otherwise>
+					</c:choose>
+					<c:if test="${sessionScope.auth.blocked}"> · 차단됨</c:if>
+				</span>
+			</div>
+		</div>
+		<div class="mp-point">
+			<span>내 포인트</span>
+			<b id="sidePoint">0P</b>
+		</div>
+		<nav class="mp-menu" id="mpMenu">
+			<button type="button" data-tab="info">내 정보</button>
+			<button type="button" data-tab="activity">내 활동</button>
+			<button type="button" data-tab="point">내 포인트</button>
+			<button type="button" data-tab="apply">업체 신청</button>
+			<button type="button" data-tab="withdraw">회원탈퇴</button>
+		</nav>
+		<!-- 로그아웃 (F-02-03) -->
+		<a href="${path}/auth/logout" class="mp-logout">로그아웃</a>
+	</aside>
+
+	<section class="mp-main">
+
+		<!-- 내 정보 (F-02-04) -->
+		<div class="mp-panel" id="tab-info">
+			<div class="mp-head">
+				<h2>내 정보</h2>
+				<p>아이디를 뺀 정보를 바꿀 수 있어요.</p>
+			</div>
+			<form class="card" id="infoForm" method="post" action="${path}/member/mypage/info" enctype="multipart/form-data" novalidate>
+				<input type="hidden" id="infoPhotoDelFlag" name="deletePhoto" value="false">
+				<div class="card-title">프로필 사진 <span class="sub">선택</span></div>
+				<div class="photo-row">
+					<%-- data-photo, data-initial: 되돌리기와 사진 삭제가 화면을 다시 그릴 때 쓰는 값 --%>
+					<c:choose>
+						<c:when test="${not empty member.profilePath}"><span class="avatar xl" id="infoAvatar" data-photo="${path}${fn:escapeXml(member.profilePath)}" data-initial="${fn:escapeXml(fn:substring(member.nickname, 0, 1))}" style="background-image:url('${path}${fn:escapeXml(member.profilePath)}');background-size:cover;background-position:center;"></span></c:when>
+						<c:otherwise><span class="avatar xl" id="infoAvatar" data-photo="" data-initial="${fn:escapeXml(fn:substring(member.nickname, 0, 1))}"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span></c:otherwise>
+					</c:choose>
+					<div>
+						<div class="photo-btns">
+							<label class="btn line sm">사진 변경<input type="file" accept="image/jpeg,image/png" id="infoPhoto" name="photo" hidden></label>
+							<button type="button" class="btn line sm" id="infoPhotoDel">사진 삭제</button>
+						</div>
+						<p class="help">사진이 없으면 이름 첫 글자로 보여요.</p>
+					</div>
+				</div>
+
+				<div class="card-title">기본 정보</div>
+				<div class="field-grid">
+					<div class="field">
+						<label for="infoId">아이디</label>
+						<input type="text" id="infoId" value="${fn:escapeXml(member.loginId)}" readonly>
+						<p class="help">아이디는 바꿀 수 없어요.</p>
+					</div>
+					<div class="field">
+						<label for="infoNick">닉네임</label>
+						<input type="text" id="infoNick" name="nickname" value="${fn:escapeXml(member.nickname)}" maxlength="20">
+					</div>
+					<div class="field">
+						<label for="infoEmail">이메일</label>
+						<input type="email" id="infoEmail" name="email" value="${fn:escapeXml(member.email)}">
+					</div>
+					<div class="field">
+						<label for="infoName">이름</label>
+						<input type="text" id="infoName" name="memberName" value="${fn:escapeXml(member.memberName)}" maxlength="20">
+					</div>
+					<div class="field">
+						<label for="infoTel">전화번호</label>
+						<input type="tel" id="infoTel" name="phone" value="${fn:escapeXml(member.phone)}">
+					</div>
+				</div>
+
+				<div class="card-title">비밀번호 변경</div>
+				<div class="field-grid">
+					<div class="field">
+						<label for="infoPw">새 비밀번호</label>
+						<input type="password" id="infoPw" name="password" placeholder="바꾸지 않으려면 비워 두세요" autocomplete="new-password">
+					</div>
+					<div class="field">
+						<label for="infoPw2">새 비밀번호 확인</label>
+						<input type="password" id="infoPw2" autocomplete="new-password">
+					</div>
+				</div>
+				<p class="form-error" id="infoError"><c:out value="${infoError}" /></p>
+
+				<div class="card-foot">
+					<span class="help">가입일 <c:out value="${member.createdAt}" /><c:if test="${not empty member.updatedAt}"> · 최근 수정 <c:out value="${member.updatedAt}" /></c:if></span>
+					<div class="btns">
+						<button type="reset" class="btn line">되돌리기</button>
+						<button type="submit" class="btn primary">변경사항 저장</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<!-- 내 활동 (F-25-01, F-25-03, F-25-04, F-27, F-29-02) -->
+		<div class="mp-panel" id="tab-activity">
+			<div class="mp-head">
+				<h2>내 활동</h2>
+				<p>내가 쓴 리뷰, 게시글, 댓글, 건의를 모아 보고 고칠 수 있어요.</p>
+			</div>
+			<div class="card">
+				<div class="sub-tabs" id="actTabs">
+					<button type="button" data-act="review">리뷰 <em id="cnt-review">0</em></button>
+					<button type="button" data-act="post">게시글 <em id="cnt-post">0</em></button>
+					<button type="button" data-act="comment">댓글 <em id="cnt-comment">0</em></button>
+					<button type="button" data-act="suggest">건의 <em id="cnt-suggest">0</em></button>
+				</div>
+				<ul class="act-list" id="actList"></ul>
+				<p class="notice" id="actHelp"></p>
+			</div>
+		</div>
+
+		<!-- 내 포인트 (F-30-04) -->
+		<div class="mp-panel" id="tab-point">
+			<div class="mp-head">
+				<h2>내 포인트</h2>
+				<p>리뷰를 쓰거나 현장 제보가 인정되면 포인트가 지급돼요.</p>
+			</div>
+			<div class="stat-row">
+				<div class="card stat"><span>현재 잔액</span><b id="pointNow">0P</b></div>
+				<div class="card stat"><span>이번 달 지급</span><b class="plus" id="pointIn">0P</b></div>
+				<div class="card stat"><span>이번 달 지급 취소</span><b class="minus" id="pointCancel">0P</b></div>
+			</div>
+			<div class="card">
+				<div class="card-title">
+					거래 내역
+					<div class="period" id="period">
+						<button type="button" data-period="1">1개월</button>
+						<button type="button" data-period="3">3개월</button>
+						<button type="button" data-period="0">전체</button>
+					</div>
+				</div>
+				<div class="tbl-wrap">
+					<table class="tbl">
+						<thead>
+							<tr><th>일시</th><th>내용</th><th>종류</th><th class="num">금액</th><th class="num">잔액</th></tr>
+						</thead>
+						<tbody id="pointRows"></tbody>
+					</table>
+				</div>
+				<p class="notice">관리자가 지급을 취소하면 잔액이 0보다 작아질 수 있어요. 이후 지급되는 포인트로 다시 채워져요.</p>
+			</div>
+		</div>
+
+		<!-- 업체 신청 (F-03-01) -->
+		<div class="mp-panel" id="tab-apply">
+			<div class="mp-head">
+				<h2>업체 신청</h2>
+				<p>운영하는 식당이나 주차장을 신청하면 관리자가 확인한 뒤 업체 권한을 드려요.</p>
+			</div>
+			<div class="card">
+				<div class="card-title">신청 상태 <span class="badge" id="applyBadge"></span></div>
+				<ol class="steps" id="applySteps">
+					<li>신청</li>
+					<li>관리자 검토</li>
+					<li>승인 또는 반려</li>
+				</ol>
+				<p class="apply-msg" id="applyMsg"></p>
+			</div>
+			<form class="card" id="applyForm" method="post" action="${path}/member/mypage/apply" novalidate>
+				<input type="hidden" id="applyFacilityId" name="facilityId">
+				<div class="card-title">새 신청</div>
+				<div class="field">
+					<label>업체 종류</label>
+					<div class="seg-select" id="applyKind">
+						<button type="button" data-kind="food">식당</button>
+						<button type="button" data-kind="park">주차장</button>
+					</div>
+				</div>
+				<div class="field">
+					<label for="applySearch">대상 시설</label>
+					<input type="text" id="applySearch" placeholder="시설 이름이나 주소로 찾기">
+					<ul class="pick-list" id="applyPick"></ul>
+				</div>
+				<div class="field">
+					<label for="applyProof">증빙 내용</label>
+					<textarea id="applyProof" name="proofNote" rows="3" placeholder="사업자등록번호처럼 관리자가 확인할 내용을 적어 주세요."></textarea>
+				</div>
+				<ul class="rule-list">
+					<li>한 계정은 한 업체에만 연결돼요.</li>
+					<li>이미 다른 계정과 연결된 시설은 신청할 수 없어요.</li>
+					<li>검토 중인 신청이 있으면 새로 신청할 수 없어요.</li>
+				</ul>
+				<div class="card-foot">
+					<span class="help" id="applyPicked">선택한 시설이 없어요.</span>
+					<button type="submit" class="btn primary" id="applySubmit">신청하기</button>
+				</div>
+			</form>
+			<div class="card">
+				<div class="card-title">신청 내역</div>
+				<ul class="act-list" id="applyHistory"></ul>
+			</div>
+		</div>
+
+		<!-- 회원탈퇴 (F-02-05) -->
+		<div class="mp-panel" id="tab-withdraw">
+			<div class="mp-head">
+				<h2>회원탈퇴</h2>
+				<p>탈퇴하기 전에 아래 내용을 확인해 주세요.</p>
+			</div>
+			<div class="card">
+				<ul class="warn-list">
+					<li><b>로그인</b>탈퇴하면 같은 아이디로 다시 로그인할 수 없어요.</li>
+					<li><b>내가 쓴 글</b>리뷰, 게시글, 댓글은 지워지지 않고 작성자가 '탈퇴 회원'으로 보여요.</li>
+					<li><b>포인트</b>잔액과 거래 내역은 그대로 보관돼요.</li>
+					<li><b>업체 연결</b>업체 계정이었다면 연결 자료는 보관되지만 더 이상 관리할 수 없어요.</li>
+					<li><b>비공개 건의</b>비공개로 쓴 건의는 탈퇴해도 비공개로 남아요.</li>
+				</ul>
+				<label class="check"><input type="checkbox" id="wdAgree"> 위 내용을 모두 확인했어요.</label>
+				<div class="card-foot">
+					<span></span>
+					<button type="button" class="btn danger" id="wdBtn" disabled>회원탈퇴</button>
+				</div>
+				<form id="wdForm" method="post" action="${path}/member/withdraw"></form>
+			</div>
+		</div>
+
+	</section>
+</main>
+
+<!-- 리뷰 수정 -->
+<div class="modal" id="reviewModal">
+	<form class="dialog" id="reviewForm">
+		<div class="dialog-head">
+			<h3>리뷰 수정 <span class="sub" id="reviewPlace"></span></h3>
+			<button type="button" class="x" data-close>×</button>
+		</div>
+		<div class="dialog-body">
+			<div class="form-row">
+				<label>별점</label>
+				<div class="star-input" id="starInput">
+					<button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button>
+				</div>
+			</div>
+			<div class="form-row">
+				<label for="reviewText">내용</label>
+				<textarea rows="4" id="reviewText" maxlength="1000"></textarea>
+			</div>
+		</div>
+		<div class="dialog-foot">
+			<button type="button" class="btn line" data-close>취소</button>
+			<button type="submit" class="btn primary">저장</button>
+		</div>
+	</form>
+</div>
+
+<!-- 댓글 수정 -->
+<div class="modal" id="commentModal">
+	<form class="dialog" id="commentForm">
+		<div class="dialog-head">
+			<h3>댓글 수정</h3>
+			<button type="button" class="x" data-close>×</button>
+		</div>
+		<div class="dialog-body">
+			<div class="form-row">
+				<label for="commentText">내용</label>
+				<textarea rows="3" id="commentText" maxlength="1000"></textarea>
+			</div>
+		</div>
+		<div class="dialog-foot">
+			<button type="button" class="btn line" data-close>취소</button>
+			<button type="submit" class="btn primary">저장</button>
+		</div>
+	</form>
+</div>
+
+<!-- 확인 -->
+<div class="modal" id="confirmModal">
+	<div class="dialog">
+		<div class="dialog-head">
+			<h3 id="confirmTitle"></h3>
+			<button type="button" class="x" data-close>×</button>
+		</div>
+		<div class="dialog-body"><p id="confirmMsg"></p></div>
+		<div class="dialog-foot">
+			<button type="button" class="btn line" data-close>취소</button>
+			<button type="button" class="btn danger" id="confirmOk"></button>
+		</div>
+	</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="${path}/resources/js/member/mypage.js?v=${ver}"></script>
 </body>
 </html>

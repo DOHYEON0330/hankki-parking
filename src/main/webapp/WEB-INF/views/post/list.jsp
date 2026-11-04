@@ -1,62 +1,80 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="커뮤니티" />
+<c:set var="menu" value="board" />
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>커뮤니티 | 한끼주차</title>
-    <link rel="icon" href="<c:url value='/resources/favicon.svg'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/layout.css'/>">
-    <link rel="stylesheet" href="<c:url value='/resources/css/common/components.css'/>">
+<%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
+	<link rel="stylesheet" href="${path}/resources/css/post/post.css?v=${ver}">
 </head>
-<body class="content-page">
-    <%@ include file="/WEB-INF/views/inc/header.jsp" %>
-    <main class="sub-wrap">
-        <section class="page-head">
-            <div>
-                <span class="eyebrow">HANKKI COMMUNITY</span>
-                <h2>커뮤니티</h2>
-                <p>맛집과 주차장 정보를 이웃과 나눠보세요.</p>
-            </div>
-            <c:choose>
-                <c:when test="${not empty pageContext.request.userPrincipal}"><a class="button button-primary" href="<c:url value='/community/write'/>">글쓰기 <span aria-hidden="true">＋</span></a></c:when>
-                <c:otherwise><a class="button button-primary" href="<c:url value='/login'/>">로그인하고 글쓰기 <span aria-hidden="true">＋</span></a></c:otherwise>
-            </c:choose>
-        </section>
+<body class="sub">
 
-        <section class="board-card" aria-label="커뮤니티 게시글">
-            <div class="board-toolbar">
-                <div class="board-tabs" role="group" aria-label="게시글 종류">
-                    <button class="board-tab is-active" type="button" data-board-filter="all">전체 <span><c:out value="${fn:length(posts)}"/></span></button>
-                    <button class="board-tab" type="button" data-board-filter="question">질문</button>
-                    <button class="board-tab" type="button" data-board-filter="share">정보 공유</button>
-                </div>
-                <label class="board-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="게시글 검색" data-board-search><span class="visually-hidden">게시글 검색</span></label>
-            </div>
-            <div class="board-meta"><span>전체 <b><c:out value="${fn:length(posts)}"/></b>개의 게시글</span><span>최신순</span></div>
-            <ul class="post-list" id="board-list">
-                <c:forEach var="post" items="${posts}">
-                    <c:url var="postDetailUrl" value="/community/post/${post.postId}"/>
-                    <li class="post-row" data-board-type="${post.postType eq 'QUESTION' ? 'question' : 'share'}">
-                        <c:choose>
-                            <c:when test="${post.postType eq 'QUESTION'}"><span class="post-kind kind-question">질문</span></c:when>
-                            <c:otherwise><span class="post-kind kind-share">정보 공유</span></c:otherwise>
-                        </c:choose>
-                        <div class="post-main">
-                            <a class="post-title" href="<c:out value='${postDetailUrl}'/>"><c:out value="${post.title}"/></a>
-                            <p class="post-excerpt"><c:out value="${post.content}"/></p>
-                            <div class="post-meta"><span><c:out value="${post.nickname}"/></span><span><c:out value="${post.createdAt}"/></span><span>댓글 <c:out value="${post.commentCount}"/></span><span>조회 <c:out value="${post.viewCount}"/></span></div>
-                        </div>
-                        <span class="post-arrow" aria-hidden="true">›</span>
-                    </li>
-                </c:forEach>
-            </ul>
-            <p class="empty-board" <c:if test="${not empty posts}">hidden</c:if>>등록된 게시글이 없습니다.</p>
-        </section>
-        <p class="guest-note"><span aria-hidden="true">ⓘ</span> 비회원은 게시글을 읽을 수 있으며, 작성·댓글은 로그인 후 이용할 수 있습니다.</p>
-    </main>
-    <script src="<c:url value='/resources/js/post/board.js'/>"></script>
+<%@ include file="/WEB-INF/views/inc/header.jsp" %>
+
+<main class="sub-wrap">
+
+	<!-- 커뮤니티 목록 (F-27-01) -->
+	<div class="page-head">
+		<div>
+			<h1>커뮤니티</h1>
+			<p>맛집과 주차 정보를 묻고 나눠요.</p>
+		</div>
+		<%-- 글쓰기는 회원만. 차단 회원은 버튼 대신 안내 (F-27-02, F-04-01) --%>
+		<c:choose>
+			<c:when test="${empty sessionScope.auth}">
+				<c:url var="loginWrite" value="/auth/login"><c:param name="back" value="/post/write?type=${type}" /></c:url>
+				<a href="${loginWrite}" class="btn line">로그인하고 글쓰기</a>
+			</c:when>
+			<c:when test="${sessionScope.auth.blocked}">
+				<span class="write-lock">차단된 계정은 글을 쓸 수 없어요.</span>
+			</c:when>
+			<c:otherwise>
+				<a href="${path}/post/write?type=${type}" class="btn primary">글쓰기</a>
+			</c:otherwise>
+		</c:choose>
+	</div>
+
+	<div class="card">
+		<nav class="board-tabs">
+			<a href="${path}/post/list?type=question" class="${type eq 'question' ? 'on' : ''}">질문 게시판</a>
+			<a href="${path}/post/list?type=share" class="${type eq 'share' ? 'on' : ''}">공유 게시판</a>
+		</nav>
+
+		<c:choose>
+			<c:when test="${empty list}">
+				<p class="empty">아직 글이 없어요.</p>
+			</c:when>
+			<c:otherwise>
+				<ul class="post-list">
+					<c:forEach items="${list}" var="dto" varStatus="st">
+						<li style="--i:${st.index}">
+							<a href="${path}/post/view?postId=${dto.postId}">
+								<span class="num">${dto.postId}</span>
+								<div class="main">
+									<div class="title">
+										<c:out value="${dto.title}" />
+										<c:if test="${dto.commentCount > 0}"><em>[${dto.commentCount}]</em></c:if>
+									</div>
+									<div class="meta">
+										<c:out value="${dto.nickname}" /> · ${dto.createdAt}
+										<c:if test="${not empty dto.updatedAt}"> · 수정됨</c:if>
+									</div>
+								</div>
+							</a>
+						</li>
+					</c:forEach>
+				</ul>
+			</c:otherwise>
+		</c:choose>
+
+		<%-- 페이지 이동 (시연: 1쪽만). 실제 구현 시 page 값으로 나눠 조회 --%>
+		<div class="pager"><span class="on">1</span></div>
+	</div>
+
+</main>
+
 </body>
 </html>

@@ -1,13 +1,12 @@
 package com.hankki.app.inquiry.model;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
-@Getter
-@Setter
-public class InquiryWriteRequest {
-    private String inquiryType = "SERVICE";
-    private String title;
-    private String content;
-    private String publicFlag = "Y";
+@Data
+public class InquiryWriteRequest {	// 건의 폼에서 받는 값
+
+	private String title;	// 제목
+	private String content;	// 내용
+	private boolean open;	// 공개 여부
+
 }

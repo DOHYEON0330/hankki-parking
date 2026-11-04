@@ -11,6 +11,7 @@ public class FacilityDto {
     private String facilityType;
     private String facilityName;
     private String address;
+    private String phone;
     private String districtName;
     private BigDecimal latitude;
     private BigDecimal longitude;

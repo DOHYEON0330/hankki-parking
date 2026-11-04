@@ -11,6 +11,8 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -66,6 +68,12 @@ public class ProfileImageStorageService {
             try { Files.deleteIfExists(destination); } catch (IOException ignored) { }
             throw new IllegalStateException("프로필 사진을 저장하지 못했습니다.", ex);
         }
+    }
+
+    public Resource load(String fileName) {
+        if (!fileName.matches("[0-9a-f]{32}\\.(jpg|png)")) return null;    // 저장할 때 만든 이름만 읽는다
+        Path file = uploadDirectory.resolve(fileName).normalize();
+        return Files.isRegularFile(file) ? new FileSystemResource(file) : null;
     }
 
     public void delete(String profilePath) {

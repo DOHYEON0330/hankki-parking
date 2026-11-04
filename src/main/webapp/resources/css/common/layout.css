@@ -1,292 +1,160 @@
-/* 공통 헤더: 지도 시안의 색상과 간격을 현재 JSP 클래스에 맞춰 적용 */
+@charset "UTF-8"; /* 이 파일의 글자 인코딩을 UTF-8로 지정 */
+
+/* ==========================================================
+   한끼주차 사용자 화면 공통 디자인
+   ========================================================== */
+
+/* ---------- 1. 색 이름표: 여기 값을 바꾸면 쓰는 곳이 모두 바뀜 ---------- */
+:root {
+	--primary: #2f6fed;       /* 대표 파란색: 회원가입 버튼, 선택된 메뉴 */
+	--primary-dark: #1f56c9;  /* 파란 버튼에 마우스를 올렸을 때의 색 */
+	--primary-soft: #eaf1fe;  /* 옅은 파랑: 프로필 동그라미 바탕 */
+	--food: #f0742a;          /* 맛집을 나타내는 주황색 */
+	--food-soft: #fff1e8;     /* 옅은 주황: 맛집 배지 바탕 */
+	--park: #2b9a66;          /* 주차장을 나타내는 초록색 */
+	--park-soft: #e6f6ee;     /* 옅은 초록: 주차장 배지 바탕 */
+
+	--success: #1f9d55;       /* 성공, 여유 상태의 글자색 */
+	--success-soft: #e5f6ec;  /* 성공, 여유 상태의 바탕색 */
+	--warning: #c27c0e;       /* 주의, 보통 상태의 글자색 */
+	--warning-soft: #fdf3dc;  /* 주의, 보통 상태의 바탕색 */
+	--danger: #d64545;        /* 위험, 혼잡 상태의 글자색 */
+	--danger-soft: #fdeaea;   /* 위험, 혼잡 상태의 바탕색 */
+	--muted: #6b7280;         /* 눈에 덜 띄는 회색 글자 */
+	--muted-soft: #f1f2f4;    /* 눈에 덜 띄는 회색 바탕 */
+
+	--bg: #f4f6f9;            /* 화면 전체의 바탕색 */
+	--surface: #ffffff;       /* 헤더, 카드 같은 흰색 면 */
+	--border: #e3e6eb;        /* 테두리 선 색 */
+	--text: #1f2430;          /* 기본 글자색 */
+	--text-sub: #5b6271;      /* 보조 글자색 */
+	--text-weak: #8b92a0;     /* 가장 옅은 글자색 */
+
+	--radius: 10px;           /* 카드 모서리의 둥근 정도 */
+	--shadow: 0 1px 2px rgba(16, 24, 40, .05);        /* 카드의 옅은 그림자 */
+	--shadow-float: 0 6px 20px rgba(16, 24, 40, .12); /* 떠 있는 창의 진한 그림자 */
+	--gnb-h: 60px;            /* 헤더 높이 */
+}
+
+/* ---------- 2. 기본값: 브라우저마다 다른 기본 모양을 통일 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; } /* 모든 요소의 기본 여백 없애기 */
+html, body { height: 100%; }                         /* 화면 높이를 꽉 채우기 */
 body {
-	margin: 0;
+	font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif; /* 글꼴 */
+	font-size: 14px;          /* 기본 글자 크기 */
+	line-height: 1.5;         /* 줄 간격 */
+	color: var(--text);       /* 글자색 */
+	background: var(--bg);    /* 바탕색 */
+}
+a { color: inherit; text-decoration: none; }  /* 링크의 파란색과 밑줄 없애기 */
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } /* 버튼 기본 모양 없애기 */
+input, textarea { font: inherit; color: inherit; } /* 입력칸 글꼴을 화면과 같게 */
+ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
+.hide { display: none !important; }           /* 이 이름이 붙으면 화면에서 숨김 */
+
+/* ---------- 3. 버튼 ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 600; white-space: nowrap; transition: background .15s, border-color .15s; } /* 모든 버튼의 기본 모양 */
+.btn.line { border: 1px solid var(--border); background: var(--surface); } /* 흰 바탕에 테두리: 로그인 버튼 */
+.btn.line:hover { border-color: #c9ced6; }            /* 흰 버튼에 마우스를 올렸을 때 */
+.btn.primary { background: var(--primary); color: #fff; } /* 파란 바탕: 회원가입 버튼 */
+.btn.primary:hover { background: var(--primary-dark); }   /* 파란 버튼에 마우스를 올렸을 때 */
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; } /* 조금 작은 버튼 */
+.link-btn { font-size: 12px; color: var(--primary); } /* 글자만 있는 버튼: 필터 초기화 */
+
+/* ---------- 4. 배지: 작은 표시 ---------- */
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--muted-soft); color: var(--muted); white-space: nowrap; } /* 모든 배지의 기본 모양 */
+.badge.food { background: var(--food-soft); color: var(--food); }          /* 맛집용: 양식, 카페 */
+.badge.park { background: var(--park-soft); color: var(--park); }          /* 주차장용: 공영 */
+.badge.success { background: var(--success-soft); color: var(--success); } /* 초록 표시 */
+.badge.warning { background: var(--warning-soft); color: var(--warning); } /* 노란 표시 */
+.badge.danger { background: var(--danger-soft); color: var(--danger); }    /* 빨간 표시 */
+.badge.info { background: var(--primary-soft); color: var(--primary); }    /* 파란 표시 */
+
+/* ---------- 5. 헤더: 화면 맨 위 한 줄 (inc/header.jsp) ---------- */
+.gnb {
+	height: var(--gnb-h);     /* 높이 60px */
+	display: flex; align-items: center; gap: 28px; /* 로고, 메뉴, 버튼을 가로로 나란히 */
+	padding: 0 24px;          /* 좌우 여백 */
+	background: var(--surface); /* 흰 바탕 */
+	border-bottom: 1px solid var(--border); /* 아래쪽 구분선 */
+}
+.logo { display: flex; align-items: center; gap: 9px; flex-shrink: 0; } /* 로고 묶음: 그림과 글자를 나란히 */
+.logo-mark { width: 32px; height: 32px; display: block; }               /* 로고 그림 크기 */
+.logo-text { font-size: 21px; font-weight: 800; letter-spacing: -.02em; } /* 로고 글자 '한끼주차' */
+.logo-text b { color: var(--primary); font-weight: 800; }               /* '주차' 부분만 파란색 */
+.gnb-menu { display: flex; gap: 4px; flex: 1; }                         /* 가운데 메뉴 묶음 */
+.gnb-menu a { position: relative; padding: 8px 14px; font-size: 15px; font-weight: 600; color: var(--text-sub); border-radius: 8px; white-space: nowrap; } /* 메뉴 하나의 모양 */
+.gnb-menu a:hover { background: var(--bg); color: var(--text); }        /* 메뉴에 마우스를 올렸을 때 */
+.gnb-menu a { transition: background .15s, color .15s; }                /* 색이 부드럽게 바뀌게 */
+.gnb-menu a.on { color: var(--primary); }                               /* 지금 보고 있는 메뉴는 파란색 */
+.gnb-menu a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -11px; height: 2px; background: var(--primary); transform: scaleX(0); transition: transform .22s ease, opacity .22s ease; opacity: 0; } /* 메뉴 밑줄: 평소에는 숨김 */
+.gnb-menu a.on::after { transform: scaleX(1); opacity: 1; }             /* 지금 메뉴에는 밑줄 표시 */
+.gnb-menu a:not(.on):hover::after { transform: scaleX(1); opacity: .35; } /* 마우스를 올리면 옅은 밑줄 */
+.gnb-util .util-link { font-size: 13px; font-weight: 600; color: var(--text-sub); white-space: nowrap; transition: color .15s; } /* '업체 신청' 글자 */
+.gnb-util .util-link:hover { color: var(--primary); }                   /* '업체 신청'에 마우스를 올렸을 때 */
+@media (max-width: 640px) { .gnb-util .util-link { display: none; } }   /* 작은 화면에서는 '업체 신청' 숨김 */
+.gnb-util { display: flex; align-items: center; gap: 12px; flex-shrink: 0; } /* 오른쪽 버튼 묶음 */
+.gnb-util .btn.on { border-color: var(--primary); color: var(--primary); }   /* 마이페이지를 보고 있을 때의 버튼 */
+.user { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-sub); } /* 로그인 후 닉네임 묶음 */
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 13px; font-weight: 700; } /* 닉네임 앞 동그라미 */
+
+/* ---------- 6. 처리 결과 알림: 저장 후 잠깐 떴다 사라짐 (inc/header.jsp) ---------- */
+.flash { position: fixed; left: 50%; top: calc(var(--gnb-h) + 12px); z-index: 70; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 8px; background: var(--text); color: #fff; font-size: 13px; box-shadow: var(--shadow-float); animation: flash-in .3s ease both, flash-out .4s ease 3.5s forwards; } /* 헤더 아래 가운데에 뜨는 검은 안내 */
+@keyframes flash-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } } /* 나타나는 움직임 */
+@keyframes flash-out { to { opacity: 0; visibility: hidden; } } /* 3.5초 뒤 사라지는 움직임 */
+
+/* ---------- 7. 작은 안내 ---------- */
+.help { font-size: 12px; color: var(--text-weak); } /* 입력칸 아래의 작은 설명 */
+.notice { padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 12px; color: var(--text-sub); margin-top: 12px; } /* 회색 바탕의 안내 상자 */
+.star { color: #f5a623; } /* 별점의 노란 별 */
+.src { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; font-size: 11px; background: var(--muted-soft); color: var(--text-weak); } /* 정보 출처 표시: 회원 */
+.src.owner { background: var(--food-soft); color: var(--food); } /* 정보 출처 표시: 업체 */
+.src.api { background: var(--primary-soft); color: var(--primary); } /* 정보 출처 표시: 공식 */
+.empty { padding: 40px 20px; text-align: center; color: var(--text-weak); } /* 내용이 없을 때의 안내 */
+
+/* ---------- 8. 창(모달): 화면 위에 뜨는 입력 창 ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(16, 24, 40, .45); } /* 창 뒤의 어두운 바탕. 평소에는 숨김 */
+.modal.open { display: grid; } /* open이 붙으면 창을 보여 줌 */
+.dialog { width: 420px; max-width: calc(100% - 32px); background: #fff; border-radius: 12px; box-shadow: var(--shadow-float); } /* 창 본체 */
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); } /* 창의 제목 줄 */
+.dialog-head h3 { font-size: 16px; } /* 창 제목 글자 */
+.dialog-head .x { font-size: 20px; color: var(--text-sub); } /* 창 닫기 버튼 */
+.dialog-body { padding: 16px 18px; } /* 창의 내용 */
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); } /* 창 아래의 버튼 줄 */
+.form-row { margin-bottom: 12px; } /* 창 안의 입력 한 줄 */
+.form-row label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; } /* 입력칸 이름 */
+.form-row textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; } /* 여러 줄 입력칸 */
+.star-input button { font-size: 24px; color: #d6d9de; } /* 별점 고르기: 고르기 전 회색 별 */
+.star-input button.on { color: #f5a623; } /* 별점 고르기: 고른 노란 별 */
+
+/* ---------- 9. 움직임: 움직임 줄이기 설정이면 꺼짐 ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } /* 아래에서 올라오며 나타남 */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } } /* 서서히 나타남 */
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } } /* 살짝 떠오르며 나타남 */
+.btn { transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; } /* 버튼 색이 부드럽게 바뀜 */
+.btn:active { transform: scale(.97); } /* 버튼을 누르면 살짝 눌림 */
+.modal.open { animation: fade-in .2s ease; } /* 창 바탕은 서서히 나타남 */
+.modal.open .dialog { animation: pop-in .25s cubic-bezier(.2, .8, .2, 1); } /* 창은 살짝 떠오름 */
+.sub-wrap > *, .auth-card, .mp-side { animation: fade-up .35s ease both; } /* 화면을 처음 열 때 내용이 나타남 */
+.sub-wrap > :nth-child(2) { animation-delay: .05s; } /* 두 번째 내용은 조금 늦게 */
+.sub-wrap > :nth-child(3) { animation-delay: .1s; } /* 세 번째 내용은 더 늦게 */
+.mp-panel.on { animation: fade-up .3s ease both; } /* 마이페이지 탭을 바꿀 때 */
+.post-list li { animation: fade-up .3s ease both; animation-delay: calc(min(var(--i, 0), 10) * 35ms); } /* 게시글 목록이 차례로 나타남 */
+.post-list a { border-radius: 8px; transition: background .15s; } /* 게시글 줄의 색 변화 */
+.post-list a:hover { background: var(--bg); } /* 게시글 줄에 마우스를 올렸을 때 */
+.cmt-form { animation: fade-in .2s ease; } /* 댓글 입력칸이 나타날 때 */
+.mp-menu button, .sub-tabs button, .board-tabs a, .act-list li { transition: background .15s, color .15s, border-color .15s; } /* 메뉴, 탭의 색 변화 */
+
+@media (prefers-reduced-motion: reduce) { /* 움직임 줄이기 설정이면 모든 움직임을 끔 */
+	*, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-.header {
-	--header-primary: #2f6fed;
-	--header-text: #1f2430;
-	--header-muted: #5b6271;
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	gap: 28px;
-	width: 100%;
-	min-height: 60px;
-	padding: 0 24px;
-	border-bottom: 1px solid #e3e6eb;
-	background: #fff;
-	color: var(--header-text);
-	font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
-	line-height: 1.5;
+/* ---------- 10. 작은 화면의 헤더 ---------- */
+@media (max-width: 1024px) {
+	.gnb { gap: 14px; } /* 간격을 좁힘 */
+	.gnb-menu { display: none; } /* 가운데 메뉴를 숨김 */
 }
-
-.header *,
-.header *::before,
-.header *::after {
-	box-sizing: border-box;
+@media (max-width: 640px) {
+	.gnb { padding: 0 16px; } /* 좌우 여백을 줄임 */
+	.user { display: none; } /* 닉네임을 숨김 */
 }
-
-.header h1 {
-	flex-shrink: 0;
-	margin: 0;
-	font-size: inherit;
-}
-
-.header a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.header .logo {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	white-space: nowrap;
-}
-
-.header .logo-image {
-	display: block;
-	width: 32px;
-	height: 32px;
-	object-fit: contain;
-}
-
-.header .logo-text {
-	font-size: 21px;
-	font-weight: 800;
-	letter-spacing: -0.02em;
-}
-
-.header .logo-text > b {
-	color: var(--header-primary);
-	font-weight: inherit;
-}
-
-.header .menu-list {
-	display: flex;
-	align-items: center;
-	flex: 1;
-	gap: 4px;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.header .menu-item {
-	flex-shrink: 0;
-}
-
-.header .menu-item > a {
-	position: relative;
-	display: block;
-	padding: 8px 14px;
-	border-radius: 8px;
-	color: var(--header-muted);
-	font-size: 15px;
-	font-weight: 600;
-	white-space: nowrap;
-	transition: background-color 0.15s, color 0.15s;
-}
-
-.header .menu-item > a:hover {
-	background: #f4f6f9;
-	color: var(--header-text);
-}
-
-/* 현재 메뉴의 링크에 class="on" 또는 aria-current="page"를 지정 */
-.header .menu-item > a.on,
-.header .menu-item > a[aria-current="page"] {
-	color: var(--header-primary);
-}
-
-.header .menu-item > a::after {
-	content: "";
-	position: absolute;
-	right: 14px;
-	bottom: -10px;
-	left: 14px;
-	height: 2px;
-	background: var(--header-primary);
-	opacity: 0;
-	transform: scaleX(0);
-	transition: transform 0.2s, opacity 0.2s;
-}
-
-.header .menu-item > a:hover::after {
-	opacity: 0.35;
-	transform: scaleX(1);
-}
-
-.header .menu-item > a.on::after,
-.header .menu-item > a[aria-current="page"]::after {
-	opacity: 1;
-	transform: scaleX(1);
-}
-
-.header .user-menu {
-	flex-shrink: 0;
-	margin-left: auto;
-}
-
-.header .user {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 40px;
-	padding: 4px 8px;
-	border: 1px solid transparent;
-	border-radius: 8px;
-	background: transparent;
-	color: var(--header-text);
-	font: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.header .user:hover {
-	background: #f4f6f9;
-}
-
-.header .user-profile {
-	display: grid;
-	place-items: center;
-	flex-shrink: 0;
-	width: 30px;
-	height: 30px;
-	overflow: hidden;
-	border-radius: 50%;
-	background: #eaf1fe;
-	color: var(--header-primary);
-	font-weight: 700;
-}
-
-.header .user-profile img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.header .nick {
-	max-width: 120px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.header .nick:empty {
-	display: none;
-}
-
-.header a:focus-visible,
-.header button:focus-visible {
-	outline: 2px solid var(--header-primary);
-	outline-offset: 3px;
-}
-
-/* 좁은 화면에서는 메뉴를 다음 줄로 내려 가로 잘림을 방지 */
-@media (max-width: 760px) {
-	.header {
-		flex-wrap: wrap;
-		gap: 8px 16px;
-		padding: 12px 16px 0;
-	}
-
-	.header .menu-list {
-		order: 3;
-		flex: 0 0 100%;
-		overflow-x: auto;
-		padding-bottom: 10px;
-	}
-
-	.header .menu-item > a {
-		padding: 8px 12px;
-		font-size: 14px;
-	}
-
-	.header .menu-item > a::after {
-		bottom: -6px;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.header .menu-item > a,
-	.header .menu-item > a::after {
-		transition: none;
-	}
-}
-
-/* 공통 헤더 로그인/가입 링크 */
-.header .header-auth {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-.header .auth-member-name { max-width: 120px; overflow: hidden; color: #536073; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.header .auth-logout-form { display: flex; margin: 0; }
-.header .auth-link {
-	display: inline-flex;
-	min-height: 36px;
-	align-items: center;
-	justify-content: center;
-	padding: 0 13px;
-	border: 1px solid #d8dee8;
-	border-radius: 9px;
-	background: #fff;
-	color: #344054;
-	font-size: 12px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-.header .auth-link--primary {
-	border-color: #2f6fed;
-	background: #2f6fed;
-	color: #fff;
-}
-.header button.auth-link { font-family: inherit; cursor: pointer; }
-.header .auth-link:hover { filter: brightness(.97); }
-
-/* 로그인 프로필 드롭다운과 마이페이지 바로가기 */
-.header .account-dropdown { position: relative; margin-left: 2px; }
-.header .account-dropdown > summary { list-style: none; }
-.header .account-dropdown > summary::-webkit-details-marker { display: none; }
-.header .account-trigger { display: flex; min-height: 40px; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 22px; background: #f5f7fb; color: #253044; cursor: pointer; }
-.header .account-trigger:hover, .header .account-dropdown[open] .account-trigger { background: #edf2ff; }
-.header .account-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: #e8efff; color: #2f6fed; font-weight: 800; }
-.header .account-login { max-width: 110px; overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.header .account-chevron { color: #8791a2; font-size: 13px; }
-.header .account-popover { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; width: 220px; padding: 8px; border: 1px solid #e3e8ef; border-radius: 14px; background: #fff; box-shadow: 0 14px 35px rgba(21, 33, 56, .16); }
-.header .account-popover-profile { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 9px 8px 13px; border-bottom: 1px solid #e8ecf2; }
-.header .account-popover-profile .account-avatar { width: 34px; height: 34px; flex-basis: 34px; }
-.header .account-popover-profile b, .header .account-popover-profile small { display: block; }
-.header .account-popover-profile b { color: #263247; font-size: 13px; }
-.header .account-popover-profile small { margin-top: 2px; color: #8a94a5; font-size: 11px; }
-.header .account-popover > a { display: block; padding: 9px 10px; border-radius: 8px; color: #485368; font-size: 12px; text-decoration: none; }
-.header .account-popover > a:hover { background: #f4f7ff; color: #2f6fed; }
-.header .account-logout { margin-top: 4px; padding-top: 5px; border-top: 1px solid #e8ecf2; }
-.header .account-logout button { width: 100%; padding: 8px 10px; border: 0; background: transparent; color: #798395; text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
-.header .business-shortcut { color: #647084; font-size: 11px; text-decoration: none; }
-@media (max-width: 760px) { .header .business-shortcut { display: none; } .header .account-popover { right: -4px; } }
-/* 로그인 프로필 드롭다운과 마이페이지 바로가기 */
-.header .account-dropdown { position: relative; margin-left: 2px; }
-.header .account-dropdown > summary { list-style: none; }
-.header .account-dropdown > summary::-webkit-details-marker { display: none; }
-.header .account-trigger { display: flex; min-height: 40px; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 22px; background: #f5f7fb; color: #253044; cursor: pointer; }
-.header .account-trigger:hover, .header .account-dropdown[open] .account-trigger { background: #edf2ff; }
-.header .account-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: #e8efff; color: #2f6fed; font-weight: 800; }
-.header .account-login { max-width: 110px; overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.header .account-chevron { color: #8791a2; font-size: 13px; }
-.header .account-popover { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; width: 220px; padding: 8px; border: 1px solid #e3e8ef; border-radius: 14px; background: #fff; box-shadow: 0 14px 35px rgba(21, 33, 56, .16); }
-.header .account-popover-profile { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 9px 8px 13px; border-bottom: 1px solid #e8ecf2; }
-.header .account-popover-profile .account-avatar { width: 34px; height: 34px; flex-basis: 34px; }
-.header .account-popover-profile b, .header .account-popover-profile small { display: block; }
-.header .account-popover-profile b { color: #263247; font-size: 13px; }
-.header .account-popover-profile small { margin-top: 2px; color: #8a94a5; font-size: 11px; }
-.header .account-popover > a { display: block; padding: 9px 10px; border-radius: 8px; color: #485368; font-size: 12px; text-decoration: none; }
-.header .account-popover > a:hover { background: #f4f7ff; color: #2f6fed; }
-.header .account-logout { margin-top: 4px; padding-top: 5px; border-top: 1px solid #e8ecf2; }
-.header .account-logout button { width: 100%; padding: 8px 10px; border: 0; background: transparent; color: #798395; text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
-.header .business-shortcut { color: #647084; font-size: 11px; text-decoration: none; }
-@media (max-width: 760px) { .header .business-shortcut { display: none; } .header .account-popover { right: -4px; } }

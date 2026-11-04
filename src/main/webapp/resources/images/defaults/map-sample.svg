@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+	<!-- 메인 지도 자리의 예시 그림. 지도 API를 붙이면 이 파일은 지움 -->
+	<rect width="1000" height="1000" fill="#eef0ec"/>
+	<path fill="#c6dcef" d="M0 760 C 180 700, 300 820, 470 780 S 760 640, 1000 700 L 1000 900 C 760 860, 600 960, 420 920 S 150 880, 0 930 Z"/>
+	<ellipse fill="#d7e9cf" cx="760" cy="560" rx="110" ry="70"/>
+	<ellipse fill="#d7e9cf" cx="180" cy="300" rx="80" ry="50"/>
+	<g stroke="#ffffff" stroke-width="14" fill="none">
+		<path d="M0 420 L1000 380"/>
+		<path d="M420 0 L460 1000"/>
+		<path d="M0 160 L1000 220"/>
+		<path d="M780 0 L700 760"/>
+	</g>
+	<g stroke="#fafaf7" stroke-width="6" fill="none">
+		<path d="M150 0 L240 760"/>
+		<path d="M0 600 L1000 540"/>
+		<path d="M600 0 L580 760"/>
+	</g>
+</svg>

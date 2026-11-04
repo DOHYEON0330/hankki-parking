@@ -2,37 +2,23 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:mybatis-spring="http://mybatis.org/schema/mybatis-spring"
-	xmlns:tx="http://www.springframework.org/schema/tx"
-    xmlns:context="http://www.springframework.org/schema/context"
-xsi:schemaLocation="http://mybatis.org/schema/mybatis-spring http://mybatis.org/schema/mybatis-spring-1.2.xsd
-		http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
-		http://www.springframework.org/schema/tx https://www.springframework.org/schema/tx/spring-tx.xsd
-        http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
+	xsi:schemaLocation="http://mybatis.org/schema/mybatis-spring http://mybatis.org/schema/mybatis-spring-1.2.xsd
+		http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd">
 	
-	<!-- Database settings are loaded from ignored db.properties. -->
-    <context:property-placeholder location="classpath:db.properties" />
-
-    <!-- Root Context: defines shared resources visible to all other web components -->
-    <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">	
-        <property name="driverClassName" value="${db.driverClassName}" />
-        <property name="jdbcUrl" value="${db.jdbcUrl}" />
-        <property name="username" value="${db.username}" />
-        <property name="password" value="${db.password}" />
+	<!-- Root Context: defines shared resources visible to all other web components -->
+    <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">
+        <property name="driverClassName" value="net.sf.log4jdbc.sql.jdbcapi.DriverSpy" />
+        <property name="jdbcUrl" value="jdbc:log4jdbc:oracle:thin:@192.168.10.51:1521/XEPDB1" />
+        <property name="username" value="hankki" />
+        <property name="password" value="REDACTED" />
     </bean>
     <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
         <constructor-arg ref="hikariConfig" />
     </bean>
-    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-        <constructor-arg ref="dataSource" />
-    </bean>
-    <tx:annotation-driven transaction-manager="transactionManager" />
     <bean id="sessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
         <property name="dataSource" ref="dataSource" />
-		<property name="mapperLocations" value="classpath*:mappers/**/*.xml" />
+        <property name="mapperLocations" value="classpath:mappers/*.xml" />
         <property name="configLocation" value="classpath:config/mybatis-config.xml" />
     </bean>
     <mybatis-spring:scan base-package="com.hankki.app" factory-ref="sessionFactory" />
 </beans>
-
-
-

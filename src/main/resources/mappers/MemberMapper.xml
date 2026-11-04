@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.member.mapper.MemberMapper">
+
+	<insert id="insertMember" parameterType="com.hankki.app.member.model.MemberJoinRequest">
+		INSERT INTO tblMember (
+			member_id, login_id, password_hash, nickname,
+			member_name, email, phone, profile_path, created_at, usable_flag
+		) VALUES (
+			seq_member.NEXTVAL, #{loginId}, #{password}, #{nickname},
+			#{memberName}, #{email}, #{phone}, #{profilePath,jdbcType=VARCHAR}, SYSDATE, 'Y'
+		)
+	</insert>
+
+	<!-- 탈퇴한 아이디도 다시 쓰지 않으므로 상태와 상관없이 센다 -->
+	<select id="countByLoginId" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM tblMember WHERE login_id = #{loginId}
+	</select>
+
+	<sql id="memberColumns">
+		SELECT m.member_id AS memberId, m.login_id AS loginId, m.password_hash AS passwordHash,
+			m.nickname AS nickname, m.member_name AS memberName, m.email AS email, m.phone AS phone,
+			m.profile_path AS profilePath, m.blocked_flag AS blockedFlag, m.withdrawn_flag AS withdrawnFlag,
+			m.point_balance AS pointBalance, a.role_id AS roleId,
+			TO_CHAR(m.created_at, 'YYYY.MM.DD') AS createdAt, TO_CHAR(m.updated_at, 'YYYY.MM.DD') AS updatedAt
+		FROM tblMember m
+		LEFT JOIN tblAuth a ON a.member_id = m.member_id
+	</sql>
+
+	<select id="selectByLoginId" parameterType="string" resultType="com.hankki.app.member.model.MemberDto">
+		<include refid="memberColumns" />
+		WHERE m.login_id = #{loginId} AND m.usable_flag = 'Y'
+	</select>
+
+	<select id="selectById" parameterType="long" resultType="com.hankki.app.member.model.MemberDto">
+		<include refid="memberColumns" />
+		WHERE m.member_id = #{memberId} AND m.usable_flag = 'Y'
+	</select>
+
+	<!-- 회원 번호는 세션 값만 받는다. 아이디, 역할, 차단, 포인트는 바꾸지 않는다 (F-02-04) -->
+	<update id="updateMember">
+		UPDATE tblMember
+		SET nickname = #{request.nickname},
+			member_name = #{request.memberName},
+			email = #{request.email},
+			phone = #{request.phone},
+			profile_path = #{request.profilePath,jdbcType=VARCHAR},
+			<if test="request.password != null">password_hash = #{request.password},</if>
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE member_id = #{memberId}
+			AND withdrawn_flag = 'N'
+			AND usable_flag = 'Y'
+	</update>
+
+	<!-- 글, 포인트, 업체 연결은 그대로 두고 상태만 바꾼다 (F-02-05) -->
+	<update id="withdrawMember" parameterType="long">
+		UPDATE tblMember
+		SET withdrawn_flag = 'Y',
+			withdrawn_at = SYSDATE,
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE member_id = #{memberId}
+			AND withdrawn_flag = 'N'
+			AND usable_flag = 'Y'
+	</update>
+
+</mapper>
