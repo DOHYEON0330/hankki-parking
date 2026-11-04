@@ -30,8 +30,8 @@ const SUGGESTS = [
 
 const PATH = document.body.dataset.path || '';
 
-// 포인트 거래 (최신순). 잔액은 현재 잔액에서 거꾸로 계산
-const POINT_NOW = 1250;
+// 포인트 거래 (최신순, 시연 데이터). 현재 잔액만 실제 값이고, 거래별 잔액은 거꾸로 계산
+const POINT_NOW = Number(document.body.dataset.point || 0);
 const POINTS = [
 	{ at: '2026-10-28 14:07', kind: 'give', why: '현장 제보 인정', target: '성수역 공영주차장', amount: 10 },
 	{ at: '2026-10-27 12:31', kind: 'give', why: '리뷰 작성', target: '한끼 파스타', amount: 100 },

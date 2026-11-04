@@ -19,8 +19,11 @@ if ($('#loginForm')) {
 
 /* ---------- 회원가입 (F-02-01) ---------- */
 if ($('#joinForm')) {
-	// 시연: 이미 쓰는 아이디. 실제 구현 시 Ajax로 서버에 물어봄
-	const TAKEN = ['hong01', 'admin', 'left', 'block'];
+	const LOGIN_ID = /^[a-z0-9_]{1,20}$/;
+	// 중복 확인 주소는 폼의 가입 주소(/member/join)에서 만든다
+	const CHECK_URL = $('#joinForm').getAttribute('action').replace(/\/join$/, '/check-id');
+	// 서버와 같은 아이디 기준: 앞뒤 공백 제거, 소문자 변환
+	const normalizeId = () => $('#id').value.trim().toLowerCase();
 	let checkedId = '';
 
 	const setIdMsg = (text, cls) => {
@@ -28,20 +31,26 @@ if ($('#joinForm')) {
 		$('#idMsg').className = 'help ' + (cls || '');
 	};
 
-	$('#idCheck').addEventListener('click', () => {
-		const id = $('#id').value.trim();
+	$('#idCheck').addEventListener('click', async () => {
+		const id = normalizeId();
+		checkedId = '';
 		if (!id) return setIdMsg('아이디를 입력해 주세요.', 'bad');
-		if (TAKEN.indexOf(id) > -1) {
-			checkedId = '';
-			return setIdMsg('이미 쓰는 아이디예요.', 'bad');
+		if (!LOGIN_ID.test(id)) return setIdMsg('아이디는 영문 소문자, 숫자, 밑줄(_)로 20자까지 쓸 수 있어요.', 'bad');
+		try {
+			const res = await fetch(CHECK_URL + '?loginId=' + encodeURIComponent(id));
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			const data = await res.json();
+			$('#id').value = data.loginId;
+			if (data.available) checkedId = data.loginId;
+			setIdMsg(data.message, data.available ? 'ok' : 'bad');
+		} catch (err) {
+			setIdMsg('중복 확인에 실패했어요. 잠시 후 다시 해 주세요.', 'bad');
 		}
-		checkedId = id;
-		setIdMsg('쓸 수 있는 아이디예요.', 'ok');
 	});
 
 	// 확인한 뒤 아이디를 바꾸면 다시 확인
 	$('#id').addEventListener('input', () => {
-		if (checkedId && $('#id').value.trim() !== checkedId) {
+		if (checkedId && normalizeId() !== checkedId) {
 			checkedId = '';
 			setIdMsg('아이디가 바뀌었어요. 중복 확인을 다시 해 주세요.', '');
 		}
@@ -73,7 +82,7 @@ if ($('#joinForm')) {
 		if (empty.length) {
 			empty.forEach(n => $('#' + n[0]).classList.add('bad'));
 			err = '입력하지 않은 항목이 있어요: ' + empty.map(n => n[1]).join(', ');
-		} else if (checkedId !== $('#id').value.trim()) {
+		} else if (checkedId !== normalizeId()) {
 			err = '아이디 중복 확인을 해 주세요.';
 		} else if ($('#pw').value !== $('#pw2').value) {
 			$('#pw2').classList.add('bad');

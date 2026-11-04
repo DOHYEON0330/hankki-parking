@@ -10,13 +10,13 @@
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
 	<link rel="stylesheet" href="${path}/resources/css/member/mypage.css?v=${ver}">
 </head>
-<body class="mypage" data-main="${path}/map" data-path="${path}">
+<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}">
 
 <%@ include file="/WEB-INF/views/inc/header.jsp" %>
 
 <main class="mp-wrap">
 
-	<!-- 왼쪽 메뉴 (프로필은 세션의 로그인 정보, 나머지 내용은 시연 데이터) -->
+	<!-- 왼쪽 메뉴 (프로필, 내 정보, 포인트 잔액은 실제 회원 정보. 나머지 내용은 시연 데이터) -->
 	<aside class="mp-side">
 		<div class="mp-profile">
 			<span class="avatar lg"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
@@ -60,7 +60,7 @@
 			<form class="card" id="infoForm" novalidate>
 				<div class="card-title">프로필 사진 <span class="sub">선택</span></div>
 				<div class="photo-row">
-					<span class="avatar xl" id="infoAvatar">홍</span>
+					<span class="avatar xl" id="infoAvatar"><c:out value="${fn:substring(member.nickname, 0, 1)}" /></span>
 					<div>
 						<div class="photo-btns">
 							<label class="btn line sm">사진 변경<input type="file" accept="image/*" id="infoPhoto" hidden></label>
@@ -74,24 +74,24 @@
 				<div class="field-grid">
 					<div class="field">
 						<label for="infoId">아이디</label>
-						<input type="text" id="infoId" value="hong01" readonly>
+						<input type="text" id="infoId" value="${fn:escapeXml(member.loginId)}" readonly>
 						<p class="help">아이디는 바꿀 수 없어요.</p>
 					</div>
 					<div class="field">
 						<label for="infoNick">닉네임</label>
-						<input type="text" id="infoNick" value="hong" maxlength="20">
+						<input type="text" id="infoNick" value="${fn:escapeXml(member.nickname)}" maxlength="20">
 					</div>
 					<div class="field">
 						<label for="infoEmail">이메일</label>
-						<input type="email" id="infoEmail" value="hong@example.com">
+						<input type="email" id="infoEmail" value="${fn:escapeXml(member.email)}">
 					</div>
 					<div class="field">
 						<label for="infoName">이름</label>
-						<input type="text" id="infoName" value="홍길동" maxlength="20">
+						<input type="text" id="infoName" value="${fn:escapeXml(member.memberName)}" maxlength="20">
 					</div>
 					<div class="field">
 						<label for="infoTel">전화번호</label>
-						<input type="tel" id="infoTel" value="010-0000-0000">
+						<input type="tel" id="infoTel" value="${fn:escapeXml(member.phone)}">
 					</div>
 				</div>
 

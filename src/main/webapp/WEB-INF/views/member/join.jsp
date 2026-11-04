@@ -23,7 +23,7 @@
 		<div class="field">
 			<label for="id">아이디 <em>*</em></label>
 			<div class="inline">
-				<input type="text" id="id" name="id" maxlength="20" autocomplete="username">
+				<input type="text" id="id" name="loginId" maxlength="20" autocomplete="username" value="${fn:escapeXml(memberJoinRequest.loginId)}">
 				<button type="button" class="btn line" id="idCheck">중복 확인</button>
 			</div>
 			<p class="help" id="idMsg">가입한 뒤에는 아이디를 바꿀 수 없어요.</p>
@@ -32,7 +32,7 @@
 		<div class="field-grid">
 			<div class="field">
 				<label for="pw">비밀번호 <em>*</em></label>
-				<input type="password" id="pw" name="pw" autocomplete="new-password">
+				<input type="password" id="pw" name="password" autocomplete="new-password">
 			</div>
 			<div class="field">
 				<label for="pw2">비밀번호 확인 <em>*</em></label>
@@ -40,19 +40,19 @@
 			</div>
 			<div class="field">
 				<label for="nickname">닉네임 <em>*</em></label>
-				<input type="text" id="nickname" name="nickname" maxlength="20">
+				<input type="text" id="nickname" name="nickname" maxlength="20" value="${fn:escapeXml(memberJoinRequest.nickname)}">
 			</div>
 			<div class="field">
 				<label for="name">이름 <em>*</em></label>
-				<input type="text" id="name" name="name" maxlength="20">
+				<input type="text" id="name" name="memberName" maxlength="20" value="${fn:escapeXml(memberJoinRequest.memberName)}">
 			</div>
 			<div class="field">
 				<label for="email">이메일 <em>*</em></label>
-				<input type="email" id="email" name="email" autocomplete="email">
+				<input type="email" id="email" name="email" autocomplete="email" value="${fn:escapeXml(memberJoinRequest.email)}">
 			</div>
 			<div class="field">
 				<label for="tel">전화번호 <em>*</em></label>
-				<input type="tel" id="tel" name="tel" placeholder="010-0000-0000" autocomplete="tel">
+				<input type="tel" id="tel" name="phone" placeholder="010-0000-0000" autocomplete="tel" value="${fn:escapeXml(memberJoinRequest.phone)}">
 			</div>
 		</div>
 
@@ -67,7 +67,7 @@
 			</div>
 		</div>
 
-		<p class="form-error" id="joinError"></p>
+		<p class="form-error" id="joinError"><c:out value="${joinError}" /></p>
 		<button type="submit" class="btn primary block">가입하기</button>
 
 		<div class="auth-links">
