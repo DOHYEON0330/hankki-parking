@@ -1,24 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns:mybatis-spring="http://mybatis.org/schema/mybatis-spring"
-	xsi:schemaLocation="http://mybatis.org/schema/mybatis-spring http://mybatis.org/schema/mybatis-spring-1.2.xsd
-		http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd">
-	
-	<!-- Root Context: defines shared resources visible to all other web components -->
-    <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">
-        <property name="driverClassName" value="net.sf.log4jdbc.sql.jdbcapi.DriverSpy" />
-        <property name="jdbcUrl" value="jdbc:log4jdbc:oracle:thin:@192.168.10.51:1521/XEPDB1" />
-        <property name="username" value="hankki" />
-        <property name="password" value="REDACTED" />
-    </bean>
-    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
-        <constructor-arg ref="hikariConfig" />
-    </bean>
-    <bean id="sessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
-        <property name="dataSource" ref="dataSource" />
-        <property name="mapperLocations" value="classpath:mappers/*.xml" />
-        <property name="configLocation" value="classpath:config/mybatis-config.xml" />
-    </bean>
-    <mybatis-spring:scan base-package="com.hankki.app" factory-ref="sessionFactory" />
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:context="http://www.springframework.org/schema/context" xmlns:mybatis="http://mybatis.org/schema/mybatis-spring"
+ xsi:schemaLocation="http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+ http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+ http://mybatis.org/schema/mybatis-spring https://mybatis.org/schema/mybatis-spring.xsd">
+ <context:property-placeholder/>
+ <!-- Optional local environment values. Never commit database credentials. -->
+ <bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">
+  <property name="driverClassName" value="oracle.jdbc.OracleDriver"/>
+  <property name="jdbcUrl" value="${HANKKI_DB_URL:jdbc:oracle:thin:@localhost:1521/XEPDB1}"/>
+  <property name="username" value="${HANKKI_DB_USERNAME:}"/>
+  <property name="password" value="${HANKKI_DB_PASSWORD:}"/>
+  <property name="maximumPoolSize" value="5"/>
+  <property name="minimumIdle" value="1"/>
+  <property name="connectionTimeout" value="30000"/>
+  <property name="initializationFailTimeout" value="-1"/>
+ </bean>
+ <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close"><constructor-arg ref="hikariConfig"/></bean>
+ <bean id="sessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+  <property name="dataSource" ref="dataSource"/>
+  <property name="mapperLocations" value="classpath*:mappers/**/*.xml"/>
+  <property name="configLocation" value="classpath:config/mybatis-config.xml"/>
+ </bean>
+ <!-- Only annotated Mapper interfaces; never session adapters or ID generators. -->
+ <mybatis:scan base-package="com.hankki.app" annotation="org.apache.ibatis.annotations.Mapper" factory-ref="sessionFactory"/>
+ <context:component-scan base-package="com.hankki.app">
+  <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+  <context:exclude-filter type="annotation" expression="org.springframework.web.bind.annotation.ControllerAdvice"/>
+ </context:component-scan>
 </beans>

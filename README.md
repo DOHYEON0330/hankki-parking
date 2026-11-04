@@ -1,2 +1,25 @@
 # hankki-parking
+
+2026-11-04 최신: [공지·답변·포인트 시퀀스 연결](docs/admin-sequence-integration.md)을 완료했습니다. memberId(Long)·관리자 역할4 및 시퀀스3개 이름은 합의 완료입니다. Maven126개/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·실제 번호3개 발급 PASS이며 로그인/로그아웃과 미확정 업무 정책은 대기입니다.
 한끼주차 - Spring 프로젝트
+
+## 서비스 관리자 개발
+
+개인 브랜치의 관리자 구현/환경/연동 경계는 [통합 안내](docs/admin-integration.md), [HTML 디자인 이식](docs/admin-ui-reference.md), [진행 기록](docs/codex-admin-progress.md)을 참고합니다.
+Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·역할·건의 코드 미설정 상태는 접근을 차단합니다. 팀 리뷰 전 dev 병합은 하지 않습니다.
+
+작업을 이어갈 때는 [개발 지침](docs/CLAUDE.md), [관리자 인수인계](docs/handoff/admin-handoff.md), [자체 코드 리뷰](docs/admin-self-review.md)를 먼저 읽습니다. 서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다.
+
+현재 PR #1은 팀 승인 전 Draft/미병합입니다. [이전 병합 전 검증 기록](docs/admin-premerge-verification.md)의 승인/후속 브랜치 절차를 유지하며, 현재 코드의 검증·미확정 계약은 아래 [전체 리뷰](docs/admin-six-menu-review.md)를 따릅니다.
+
+포인트 설정·관리, 원지급 전액 취소의 음수 잔액 허용, 미확정 쓰기 계약 및 포인트 수정 시점의 57개 테스트/HTTP 56건은 [포인트 기능 인수인계](docs/admin-points.md)를 참고합니다. 팀 리뷰의 세 가지 수정과 당시 검증은 [복구 기록](docs/admin-recovery-20261103.md)에 있습니다.
+
+리뷰 숨김·복구 및 업체 요청 승인·반려의 조건부 구현과 미확정 계약은 [리뷰 관리](docs/admin-review-moderation.md)를 읽습니다. 최신 UI 변경 검증은 테스트113개/JSP38개/HTTP89건입니다. 계정 메뉴를 정리한664a712에서 Maven113개/JSP38개/HTTP89건과 Chrome6메뉴를 다시 통과했습니다. SQL 미변경으로 Oracle은 이번 미재실행이며, 직전37638f8의 SELECT88·구문24 PASS와 구분합니다. 공유 Oracle의 DML/DDL은 실행하지 않았습니다. 6개 메뉴 전체 자체 리뷰·수정 사항과 남은 기능/팀 결정 계약은 [전체 리뷰](docs/admin-six-menu-review.md)를 읽습니다. 실제 로그인·공개 화면·Oracle 쓰기 연동은 별도 대기 상태입니다.
+
+관리자 홈의 월/주 승인·회수 시각 기록, 제보 접수 히트맵, 채팅·포인트 변동·API 원본 연결 집계와 대기 지표는 [홈 집계 인수인계](docs/admin-dashboard-metrics.md)를 참고합니다.
+
+공지·건의 답변 번호의 양수 검증/충돌 재시도 보강과 해당 단계의 103개 테스트는 [번호 생성기 연결 검증](docs/admin-generated-id-safety.md)을 참고합니다. 운영 번호 방식과 미확정 인증/쓰기 정책을 활성화한 변경은 아닙니다.
+
+최신 [세션 만료·비공개 건의 검증](docs/admin-session-lifecycle.md)은 관리자 세션 만료의500을401로 처리하고 비공개 건의 관리자 열람을 확인합니다. 해당 세션 검증 시점은 전체113개/HTTP88이며 실제 로그인·쓰기 계약 차단과 Draft·병합보류를 유지합니다.
+
+관리자 헤더의 **관리자 버튼을 누르면 열리는 계정 드롭다운**을 원본 시안 형태로 구현했습니다. 관리자 표시와 로그아웃만 남기고 일반 회원용5항목은 제거했습니다. 로그아웃은 공통 계약 확정 전 비활성입니다. 실제 로그아웃은 공통 계약 확정 후 연결하며 [로그아웃 인수인계](docs/admin-logout-integration.md)를 따릅니다.

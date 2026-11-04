@@ -21,6 +21,7 @@
         <spring-security.version>5.8.16</spring-security.version>
     </properties>
     <dependencies>
+        <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version><scope>test</scope></dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
@@ -88,6 +89,7 @@
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>4.12</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.mybatis</groupId>
@@ -191,6 +193,7 @@
 			<version>2.21.0</version>
 		</dependency>
     </dependencies>
+    <profiles><profile><id>admin-validation</id><build><directory>target-admin</directory></build></profile></profiles>
     <build>
         <plugins>
             <plugin>

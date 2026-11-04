@@ -1,0 +1,70 @@
+# Claude Code 시작 프롬프트
+
+2026-11-04 최신 시작점은 [시퀀스 연결](../admin-sequence-integration.md)과 [인증 계약](../admin-auth-point-verification.md)이다. b405949에서3개 SEQUENCE 생성기를 연결했고 Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·실제 번호각1개를 확인했다. memberId(Long)/role4와 seq_service_notice/seq_suggestion_reply/seq_point_transaction을 다시 미정으로 취급하지 않는다. BCrypt/로그인·로그아웃·미확정 업무 정책은 대기다.
+
+현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 b40594945390eeaef1880272f02ef8b9ff6d1d40이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
+
+```text
+Hankki Parking의 기존 Spring Legacy MVC 관리자 개발을 이어받으세요.
+저장소: https://github.com/yohan-02/hankki-parking
+기존 개인 브랜치: feature/admin-dohyun / dev 대상 Draft PR #1
+
+2026-11-03 팀원은 10467ea의 세 가지 수정을 코드·문서로 확인하고 미확정 계약 차단과
+Oracle 검증 경계에 동의했습니다. 팀원이 테스트를 직접 실행한 것은 아니며 병합 승인도 아닙니다.
+별도의 명시적 팀 승인 전까지 Open/Draft·dev 병합 보류를 유지하세요.
+
+먼저 git status와 인증을 확인해 기존 로컬 작업을 보존하고 git fetch origin을 실행하세요.
+먼저 PR #1의 실제 Merged 상태와 최신 dev 포함 여부를 확인하세요. 아직 미병합이면
+개인 브랜치의 최신 상태로 검토하며 dev에 관리자 기능이 있다고 가정하지 마세요.
+작업 트리가 깨끗할 때 원격 최신 상태를 안전하게 반영하세요. 강제 덮어쓰기는 금지합니다.
+실제 병합 완료 후에는 팀과 합의한 자신의 브랜치를 최신 origin/dev에서 만드세요.
+예시 이름 feature/admin-claude는 합의용이며 기존 담당 브랜치를 삭제/강제 변경하지 마세요.
+docs/CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-self-review.md, docs/admin-six-menu-review.md, docs/admin-generated-id-safety.md, docs/admin-session-lifecycle.md, docs/admin-logout-integration.md,
+docs/admin-points.md, docs/admin-review-moderation.md, docs/admin-dashboard-metrics.md, docs/admin-premerge-verification.md(이전 이력), docs/admin-integration.md와 docs/admin-validation.json을
+읽고 실제 코드/원격 head와 대조하세요. GitHub Checks 0건을 CI PASS로 표시하지 마세요.
+
+Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유지하세요.
+다른 PC의 JDK PATH/설치 경로/Oracle 환경변수는 인수인계의 단계별 명령으로 확인하세요.
+8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
+8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
+세션 memberId(Java Long)와 관리자 role_id4는 합의 완료입니다. 환경변수 기본값/수동 세션을 추가하지 말고 실제 로그인 완료 후 연결하세요. auth는 화면용입니다. 건의/거래 코드·번호/답변 정책은 미확정 차단을 유지하세요. seq_member/seq_auth·UNIQUE·임시 계정 수정은 회원/로그인 담당자에게 맡기고 중복 실행하지 마세요.
+현재 검증은 Maven126개/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·공지/답변/포인트 번호각1개 발급 PASS입니다. 실제 로그인/로그아웃·Oracle 서비스 전체 흐름과 commit/다중 세션 경합은 대기입니다. 이전113/118개 및 조회 전용 단계는 이력으로 구분하세요. 최신 admin-sequence-integration.md를 읽으세요.
+최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
+번호 생성기는 SEQUENCE 모드로 합의된 기존 Oracle 시퀀스3개를 사용하도록 연결됐습니다. 설정 미지정·답변/취소 등 업무 계약 미확정이면 기존 서버/UI 차단을 유지하세요. 시퀀스/제약조건을 중복 생성·초기화하지 마세요.
+신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.
+다른 PC에서 다시 확인하기 전에는 새 PC 검증 완료로 표시하지 마세요. 실제 Oracle 변경 E2E는 미검증입니다.
+
+PC 디자인 원본 hankki-all.html은 Git에 없으며 별도 전달과 SHA256 확인이 필요합니다.
+원본이 없어도 현재 구현의 빌드·실행은 가능하지만 원본 비교 UI 변경은 자료 확보 후 진행하세요.
+포인트 설정/관리와 명시적 계약이 필요한 원지급 취소가 추가됐습니다.
+ADMIN_POINT_* 5개 계약은 기본 미설정이며 테스트 값을 운영에 복사하지 마세요.
+2026-11-03 확정 리뷰에 따라 원지급 전액 취소는 잔액 부족 시 음수를 허용합니다.
+GRANT_REVERSAL 모드이며 일반 사용/임의 지급·차감으로 확대하지 마세요.
+관리자 전용 head/footer는 WEB-INF/views/admin/inc/에 있습니다.
+승인된 스캔 분리·트랜잭션·@Mapper·DB 환경변수 구성을 유지하세요.
+서비스 관리자 전용 Claude 개발 지침은 docs/CLAUDE.md에 있으므로 후속 개발 시작 시 해당 문서를 명시적으로 읽어야 합니다.
+루트 관리자 CLAUDE.md를 다시 만들거나 자동 적용을 가정하지 마세요.
+임의 수동 지급/차감, 미정 사용 정책/정책 이력을 추가하지 마세요.
+기존 구현을 재작성하지 말고 실제 계약이 확인된 미완료 기능부터, 요청받은 범위만 이어서 작업하세요.
+리뷰 숨김/복구·업체 요청 승인/반려의 조건부 API/SQL은 구현됐습니다.
+새 ADMIN_REVIEW_* 4개 계약과 실제 공개 목록/직접 상세/평점 소비 계약 확인 전 쓰기를 차단하세요.
+TEST_* 값은 운영에 복사하지 말고 격리 Oracle에서 실제 로그인/쓰기 E2E를 검증하세요.
+홈의 추가 집계는 승인/회수 시각 기록·채팅/제보 접수·금액 부호별 변동·API 원본 연결 사실입니다.
+고유 계정 역사·혼잡도 인정/GPS·자동 지급·수집 성공으로 해석하지 마세요.
+주차 부분 만료/업무 분류/수집·정제 이력은 계약 대기를 유지하세요.
+다른 팀원 기능/공통 설정을 임의 변경하지 말고 테스트·인수인계를 갱신한 뒤 개인 브랜치에 Commit/Push하세요.
+현재 PR #1은 팀 승인 전 Draft를 유지하고 dev 직접 Commit/Push/병합은 하지 마세요.
+승인·필수 Checks/보호 규칙·Merge 방식 확인 없이 Ready 전환/병합하지 마세요.
+병합 후 추가 변경도 자신의 브랜치/새 PR/팀 리뷰로 진행하세요.
+이번 요청이 인수인계 검증뿐이면 검증·문서 반영 후 결과를 보고하고 새 개발은 시작하지 마세요.
+```
+
+6개 메뉴 전체 자체 리뷰의 최신 기준은 ../admin-six-menu-review.md다. 오류 메뉴 복귀와 유니코드 검증 수정/전체95개 회귀를 보존한다. 실제 세션·권한·코드·번호/공개 소비 계약과 격리 Oracle 쓰기를 먼저 확인하며, 미정 계약/읽기 전용 미리보기/Draft/병합 보류를 해제하지 않는다.
+
+번호 생성기 후속 연결에서는 ../admin-generated-id-safety.md를 읽는다. 공지/답변의 0·음수 번호 차단과 부모 잠금/같은 트랜잭션의 최대3회 답변 PK 재시도를 보존한다. 운영 번호 방식은 여전히 팀 확정이 필요하며, H2 회귀를 실제 Oracle 쓰기 성공으로 보지 않는다.
+
+세션 후속 연결은 ../admin-session-lifecycle.md를 읽는다. 세션API만 만료401로 처리하고 업무예외/트랜잭션 의미를 보존한다. 관리자는 비공개 건의도 조회한다. 실제 로그인·동시로그아웃/만료/역할회수와 격리Oracle쓰기를 팀 계약 확정 후 재검증한다. 미리보기 읽기전용·Draft·dev병합보류를 해제하지 않는다.
+
+로그아웃 UI는 ../admin-logout-integration.md를 읽는다. 현재버튼은disabled/type=button이며 URL/폼/이벤트·임시API가 없다. 실제공통로그아웃계약 확정전 활성화하지 않고, 연결후 세션·SecurityContext인증종료/재접근차단을 검증한다. 미리보기읽기전용·Draft·dev병합보류 유지.
+
+최신 헤더는 docs/admin-logout-integration.md의 관리자 표시·로그아웃만 있는 계정 드롭다운이다. 사용자 요청으로 일반 회원용 내 정보/내 활동/내 포인트/업체 신청/회원탈퇴는 제거했다. 이를 미연동 항목으로 간주해 재추가하지 않는다. 트리거는 활성/팝업 기본hidden, 로그아웃은 공통 계약 전disabled다. 이번664a712에서113개/JSP38/HTTP89·Chrome6메뉴를 재검증했고 Oracle은 SQL미변경으로 미재실행했다. 직전37638f8의 조회/구문112PASS는 이력이다. 관리자 범위 CSS/JS disclosure·자산 캐시 참조와 Draft/dev병합보류를 유지한다.

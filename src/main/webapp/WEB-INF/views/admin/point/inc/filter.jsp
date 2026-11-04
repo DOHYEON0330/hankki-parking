@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<form class="filter sa-point-filter" method="get" action="<c:out value='${pointListUrl}'/>">
+<input type="hidden" name="tab" value="<c:out value='${query.tab}'/>">
+<c:choose><c:when test="${query.tab eq 'members'}"><label for="point-balance">잔액</label><select class="select" id="point-balance" name="balance"><option value="ALL">전체</option><option value="POSITIVE" ${query.balance eq 'POSITIVE' ? 'selected' : ''}>양수</option><option value="ZERO" ${query.balance eq 'ZERO' ? 'selected' : ''}>0 P</option><option value="NEGATIVE" ${query.balance eq 'NEGATIVE' ? 'selected' : ''}>음수</option></select></c:when><c:otherwise>
+<label for="point-status">변동</label><select class="select" id="point-status" name="status"><option value="ALL">전체</option><option value="CREDIT" ${query.status eq 'CREDIT' ? 'selected' : ''}>양수 변동</option><option value="DEBIT" ${query.status eq 'DEBIT' ? 'selected' : ''}>음수 변동</option><option value="CANCELLATION" ${query.status eq 'CANCELLATION' ? 'selected' : ''}>원거래 연결 취소</option></select>
+<label for="point-source">원인</label><select class="select" id="point-source" name="sourceType"><option value="">전체 원인</option><c:forEach var="source" items="${sourceTypes}"><option value="<c:out value='${source}'/>" ${query.sourceType eq source ? 'selected' : ''}><c:out value="${source}"/></option></c:forEach></select>
+<label for="point-from">기간</label><input class="input" type="date" id="point-from" name="from" value="<c:out value='${query.from}'/>"><span>~</span><label class="sa-visually-hidden" for="point-to">종료일</label><input class="input" type="date" id="point-to" name="to" value="<c:out value='${query.to}'/>">
+</c:otherwise></c:choose>
+<label for="point-search">회원</label><input class="input" type="search" id="point-search" name="q" maxlength="100" value="<c:out value='${query.q}'/>" placeholder="아이디 · 닉네임 · 회원 번호"><button class="btn primary" type="submit">검색</button><c:url var="pointResetUrl" value="${pointPaginationPath}"><c:param name="tab" value="${query.tab}"/></c:url><a class="btn" href="<c:out value='${pointResetUrl}'/>">초기화</a>
+</form>
