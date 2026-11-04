@@ -1,6 +1,6 @@
 param(
     [string]$TomcatHome = 'C:\dev\apache-tomcat-9.0.122',
-    [ValidateRange(1024,65535)][int]$Port = 8095,
+    [ValidateRange(1024,65535)][int]$Port = 8080,
     [switch]$Stop,
     [switch]$NoBuild
 )

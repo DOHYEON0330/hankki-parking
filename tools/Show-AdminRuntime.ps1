@@ -2,7 +2,7 @@ param([switch]$Follow)
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $projectRoot
-$Host.UI.RawUI.WindowTitle=$(if($Follow){'Hankki - Tomcat 9 live logs (8095 / 8096)'}else{'Hankki - Maven, Git and runtime status'})
+$Host.UI.RawUI.WindowTitle=$(if($Follow){'Hankki - Tomcat 9 live logs (8080 / 8096)'}else{'Hankki - Maven, Git and runtime status'})
 Write-Host "Project: $projectRoot" -ForegroundColor Cyan
 Write-Host ('Branch: '+(git branch --show-current))
 Write-Host ('Commit: '+(git rev-parse --short HEAD))
@@ -12,8 +12,8 @@ if($reports.Count) {
     Write-Host ('Last Maven test run: tests={0}, failures={1}, errors={2}' -f
         ($reports.testsuite.tests|Measure-Object -Sum).Sum,($reports.testsuite.failures|Measure-Object -Sum).Sum,($reports.testsuite.errors|Measure-Object -Sum).Sum)
 }
-Write-Host 'Application: http://127.0.0.1:8095/hankki/index'
-Write-Host 'Admin: http://127.0.0.1:8095/hankki/admin/dashboard (closed until login contracts are configured)'
+Write-Host 'Application: http://127.0.0.1:8080/hankki/index'
+Write-Host 'Admin: http://127.0.0.1:8080/hankki/admin/dashboard (closed until login contracts are configured)'
 Write-Host 'Read-only TEST DATA: http://127.0.0.1:8096/admin-fixture/admin/dashboard'
 if(-not $Follow){git status --short; return}
 Write-Host 'Live logs below. Ctrl+C stops this viewer; Tomcat keeps running.' -ForegroundColor Yellow

@@ -70,3 +70,11 @@ FAIL 17건 중 16건은 코드 17004이며 도구가 단순값 파라미터에 M
 | 옮긴 파일 | `sql/`의 DDL·seed·검증·설정 SQL 9개 (실행하지 않음) |
 | 반영하지 않은 코드 | 같은 기능의 Controller·Service·Mapper·JSP, `/community`·`/signup`·`/suggestion` 주소, `CustomUserDetailsService` 로그인, `chat.js` |
 | 요한 기준 유지 | 현장 제보는 시설 150m 안에서만 저장. 형준 브랜치의 범위 밖 제보(GPS 미인증 저장)는 옮기지 않음 |
+
+## 로컬 실행 포트
+
+기본 실제 서버 포트를 8095에서 8080으로 바꿨다. 카카오 지도 등록 주소 `http://localhost:8080`에 맞춘 값이다. 이전 문서의 8095는 당시 기록이다. 재시작은 저장소 루트에서 아래 명령 하나로 한다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps1
+```

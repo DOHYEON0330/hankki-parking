@@ -1,4 +1,4 @@
-﻿param([string]$FixtureUrl='http://127.0.0.1:8096/admin-fixture',[string]$ApplicationUrl='http://127.0.0.1:8095/hankki')
+﻿param([string]$FixtureUrl='http://127.0.0.1:8096/admin-fixture',[string]$ApplicationUrl='http://127.0.0.1:8080/hankki')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Net.Http
 $client=New-Object System.Net.Http.HttpClient
