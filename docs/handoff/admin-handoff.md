@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 구현·검증 기준은 **b40594945390eeaef1880272f02ef8b9ff6d1d40**이며 최신 [시퀀스 연결/설정/검증](../admin-sequence-integration.md)을 먼저 읽는다. 공지 seq_service_notice·답변 seq_suggestion_reply·포인트 seq_point_transaction을 정적 Mapper NEXTVAL과 공통 생성기로 연결했다. SEQUENCE 모드를 명시할 때만 사용한다. memberId(Long)·관리자 역할4는 합의 완료이고 seed_staff 역할4도 반영됐다. BCrypt/실제 로그인·공통 로그아웃은 대기다. Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·기존 시퀀스에서 양수/미사용 번호 각1개 발급 PASS다. 검증 번호3개는 소비됐으며 DDL·제약/계정 변경은 없었다. 실제 Oracle 서비스 전체 흐름·commit/동시 경합은 미검증이다. 미확정 업무 정책 차단과 관리자 표시/비활성 로그아웃만 있는 계정 팝업을 유지한다.
+현재 서비스 소스는 **b40594945390eeaef1880272f02ef8b9ff6d1d40**, 추가 Oracle 검증 도구는 **9a44dd3e92dfb000bacfa1da015e382148c09fa7**다. 최신 [공지·건의 Oracle 쓰기 검증](../admin-notice-inquiry-oracle-writes.md)을 먼저 읽는다. 공지 INSERT/UPDATE·CLOB/audit·숨김/복구·revision·BYTE 한도, 비공개 건의 필터·답변 CLOB/audit·PK/FK·다중 Mapper rollback의17건 PASS이며 전용 test_admin_ 검증행은 새 연결에서0건이다. Maven test126개/실패·오류·skip0도 재실행했다. 이번에는 commit·DDL·시퀀스 소비·권한/기존 계정 변경이 없다. 시퀀스3개 연결·memberId(Long)/role4 합의는 유지한다. BCrypt/실제 로그인·로그아웃·답변/취소 등 미확정 업무 정책은 대기다. 이전b405949의JSP38/HTTP89/Oracle조회88·PARSE27/포인트12/번호각1개 발급은 이력이다. 실제 Oracle 서비스 전체 흐름·commit·다중 세션 경합은 미검증이다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
 
@@ -432,3 +432,11 @@ git status --short --branch
 - Oracle SELECT88/PARSE27 PASS. NEXTVAL은 읽기 전용 도구에서 PARSE_ONLY로 처리한다. 실제 Oracle에서 포인트1개·공지1개·답변1개의 양수/미사용 번호를 발급해 총3개 소비했다. 테이블 행 생성/commit·시퀀스 생성/초기화·제약 변경은 없다. 별도 포인트 rollback-only12건/최종검증행0도 확인했다.
 - JSP38/HTTP89·헤더68 PASS. 첫 cold-start 요청60초 지연은 준비후재요청200/전체PASS로 확인했다. 최신WAR배포동일/오류로그0·팀7파일/원본HTML/자산Check보존·테스트/이전생성기클래스WAR제외. 이전 생성기 .class만 확인해 제거 후 재포장한 단계는skipTests였고126PASS는 그 전 전체테스트실행결과다.
 - seed_staff 역할4는반영됐으나 BCrypt/실제로그인·공통로그아웃은대기다. 업무코드/답변·공개소비·취소정책의미확정차단·Open/Draft·dev병합보류유지. Oracle실서비스전체흐름/commit·다중세션경합/새PC/CI는미검증. [설정/재현/증거](../admin-sequence-integration.md).
+
+## 2026-11-04 — 공지·건의 Oracle rollback 쓰기 검증
+
+- 도구 `9a44dd3e92dfb000bacfa1da015e382148c09fa7`. 서비스/Mapper/JSP/인증/정책 기본값은변경없음, 서비스 소스b405949 유지. 기존 tracked target/classes/config/mybatis-config.xml 로컬 변경은보존·Commit제외한다.
+- 실제 Oracle PK/FK/컬럼과 활성트리거없음을 확인하고 test_admin_ 전용 비활성/차단 회원·공지·건의·답변만 생성했다. 새 도구는 --rollback-only 미지정 시접속전종료2, 한JDBC트랜잭션·finally명시적rollback·새연결검증행0을 확인한다. auth/기존계정·시퀀스·제약조건은건드리지않았다.
+- Oracle17건 PASS:공지CLOB/audit/검색·수정·revision409·201BYTE제목12899·숨김/복구·미존재0행·원복, 비공개건의필터/종류범위·답변CLOB/audit/상태·reply PK00001·외래키02291·공지와답변다중Mapper rollback·타연결미노출·최종행0. 예상제약오류는정상검증이며 최종FAIL0이다.
+- Maven test126/실패·오류·skip0 재실행PASS. Oracle17은별도항목이며JUnit수에합산하지않는다. 기존JSP38/HTTP89/전체Oracle조회88·PARSE27/포인트12/시퀀스번호3소비는b405949이력으로이번미재실행. 새번호소비0·commit/DDL/권한수정0·기존서버재시작없음.
+- Mapper저장/필터와JDBC rollback 범위이며실제인증·Spring서비스Oracle전체흐름·다중세션동시성/commit은미검증이다. SINGLE_ACTIVE/답변추가·수정·삭제정책을확정하거나활성화하지않았다. 실제로그인/공통로그아웃·미확정계약차단·Open/Draft·dev병합보류유지. [재현/범위/증거](../admin-notice-inquiry-oracle-writes.md).

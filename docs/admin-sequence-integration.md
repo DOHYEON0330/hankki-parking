@@ -1,5 +1,7 @@
 # 공지·답변·포인트 거래 시퀀스 연결
 
+추가 검증: [공지·건의 Oracle 쓰기17건](admin-notice-inquiry-oracle-writes.md)을 완료했다. 이번에는 시퀀스를 소비하지 않았으며 아래 번호각1개 발급과 실행 결과는b405949 단계 이력이다.
+
 2026-11-04 (Asia/Seoul). 구현·검증 기준은 `b40594945390eeaef1880272f02ef8b9ff6d1d40`다. feature/admin-dohyun / dev 대상 PR #1 Open/Draft이며 팀 승인 전 미병합이다.
 
 ## 합의된 번호 생성

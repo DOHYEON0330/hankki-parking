@@ -11,7 +11,8 @@
     "maven": "3.9.11",
     "tests": 126,
     "failuresOrErrors": 0,
-    "rerunThisUpdate": true
+    "rerunThisUpdate": true,
+    "command": "mvnw -Padmin-validation test"
   },
   "oracle": {
     "result": "PASS",
@@ -21,14 +22,17 @@
     "previousResult": "PASS",
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
     "rerunThisUpdate": true,
-    "scope": "88 SELECT/27 PARSE_ONLY PASS including3 NEXTVAL syntax-only checks; actual sequence probes allocated1 ID each for notice/reply/points. Separate rollback-only point DML12 PASS, no fixture residue. No commit/DDL/auth/constraint changes; real login/service Oracle E2E pending.",
+    "scope": "Current:17 actual Oracle notice/inquiry Mapper/JDBC rollback checks PASS; fixture rows0, no commit/DDL/sequence/auth writes. SELECT88/PARSE27, point12 and3 sequence IDs are historical atb405949; not rerun. Real login/Spring service Oracle E2E pending.",
     "sharedDdlExecuted": false,
     "commitExecuted": false,
-    "readOnlySuiteCountsHistorical": false,
-    "readOnlySuiteRerunThisUpdate": true,
+    "readOnlySuiteCountsHistorical": true,
+    "readOnlySuiteRerunThisUpdate": false,
     "lastReadOnlyVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
     "pointMapperRollbackWriteChecks": 12,
-    "sequenceIdsConsumed": 3
+    "sequenceIdsConsumed": 0,
+    "previousSequenceIdsConsumed": 3,
+    "noticeInquiryMapperRollbackWriteChecks": 17,
+    "pointMapperWritesRerunThisUpdate": false
   },
   "http": {
     "result": "PASS",
@@ -36,13 +40,13 @@
     "failures": 0,
     "logoutHeaderChecks": 68,
     "accountMenuChecks": 68,
-    "rerunThisUpdate": true,
+    "rerunThisUpdate": false,
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
   },
   "jsp": {
     "result": "PASS",
     "compiledClasses": 38,
-    "rerunThisUpdate": true,
+    "rerunThisUpdate": false,
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
   },
   "productionWarTestArtifacts": [],
@@ -51,8 +55,8 @@
   "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
   "desktopBrowser": "Historical PASS at664a712:6 menus, compact account dropdown and keyboard interactions. NOT TESTED this update; no UI changes.",
-  "freshWarIndex": "PASS:index200 with current sequence implementation WAR",
-  "startupRetry": "First cold-start request exceeded60s; after readiness bothURLs200 and full89 checks passed",
+  "freshWarIndex": "Historical PASS atb405949:index200. Not rerun this update; production source unchanged.",
+  "startupRetry": "Historical b405949 cold-start timeout recovered with readiness/89PASS; no server restart this update.",
   "javascriptSyntax": "Historical Node --check/Chrome PASS at664a712; JS unchanged and not rerun this update.",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
@@ -514,7 +518,7 @@
     "actualLoginLogoutAndOracleWriteE2E": "BLOCKED",
     "mergedIntoDev": false
   },
-  "verificationSourceCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+  "verificationSourceCommit": "9a44dd3e92dfb000bacfa1da015e382148c09fa7",
   "agreedAuthentication": {
     "report": "docs/admin-auth-point-verification.md",
     "status": "AGREED; seed_staff BCrypt and actual login/logout pending",
@@ -598,5 +602,26 @@
     "runtimeErrorLines": 0,
     "actualLoginAndOracleServiceE2E": "BLOCKED",
     "oracleCommitAndMultiSessionRace": "NOT TESTED"
+  },
+  "noticeInquiryOracleWrites": {
+    "report": "docs/admin-notice-inquiry-oracle-writes.md",
+    "sourceCommit": "9a44dd3e92dfb000bacfa1da015e382148c09fa7",
+    "applicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+    "tool": "tools/Check-AdminNoticeInquiryWrites.java",
+    "result": "PASS",
+    "checks": 17,
+    "scope": "Actual ServiceNoticeMapper/InquiryMapper DML, NoticeRevision and JDBC rollback, not real login/Spring service/commit/concurrency E2E",
+    "fixtureLoginPrefix": "test_admin_",
+    "fixtureMemberInactiveAndBlocked": true,
+    "fixtureRowsRemaining": 0,
+    "existingTemporaryAccountsChanged": false,
+    "authRowsWritten": false,
+    "commitExecuted": false,
+    "ddlExecuted": false,
+    "sequenceIdsConsumed": 0,
+    "modeGuardExitCode": 2,
+    "mavenTests": 126,
+    "oracleCommitAndMultiSessionRace": "NOT TESTED",
+    "realLoginAndOracleServiceE2E": "BLOCKED"
   }
 }

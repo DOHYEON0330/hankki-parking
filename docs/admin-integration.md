@@ -1,6 +1,6 @@
 # 서비스 관리자 통합 안내
 
-2026-11-04 최신 계약/구현은 [시퀀스 연결](admin-sequence-integration.md)과 [인증·포인트 검증](admin-auth-point-verification.md)을 따른다. memberId(Long)·관리자 역할4 및 번호용 시퀀스3개는 합의 완료다. Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트 rollback12건·실제 번호3개 발급 PASS다. 실제 로그인/로그아웃과 미확정 업무 정책은 대기다.
+2026-11-04 최신 추가 검증은 [공지·건의 Oracle 쓰기](admin-notice-inquiry-oracle-writes.md)17건·Maven test126개 PASS다. 서비스 소스와 [시퀀스 연결](admin-sequence-integration.md)은b405949 그대로며 [인증 계약](admin-auth-point-verification.md)을 유지한다. 전용 행은 모두rollback·잔존0이고 기존 계정/권한·DDL·시퀀스는 변경하지 않았다. 실제 로그인/로그아웃·미확정 업무 정책은 대기다.
 
 2026-11-02, `origin/dev`의 `24b09bcd8983d615523ed9fd25eaf51b93fc08f4`에서 만든 `feature/admin-dohyun` 작업이다. 기존 로컬 프로젝트를 덮어쓰지 않고 별도 Git 작업 트리에서 구현했다. PC 관리자 화면을 우선하며 모바일 전용 기능은 추가하지 않았다. 최우선 디자인은 사용자가 지정한 hankki-all.html이며, 상세 이식 기준은 admin-ui-reference.md에 기록했다.
 
