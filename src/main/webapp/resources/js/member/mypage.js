@@ -35,7 +35,7 @@ const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: nul
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const dot = (d) => d.replace(/-/g, '.');
-const pt = (n) => (n > 0 ? '+' : '') + n.toLocaleString() + 'P';
+const pt = (n) => (n > 0 ? '+' : '') + (n || 0).toLocaleString() + 'P';	// -0이 "-0P"로 보이지 않게 0으로 바꾼다
 const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); };
 const addMonths = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setMonth(t.getMonth() + n); return ymd(t); };

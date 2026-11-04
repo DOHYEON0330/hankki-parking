@@ -1,10 +1,9 @@
 package com.hankki.app.inquiry.service;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
+import com.hankki.app.common.model.PageResult;
 import com.hankki.app.inquiry.mapper.UserInquiryMapper;
 import com.hankki.app.inquiry.model.InquiryWriteRequest;
 import com.hankki.app.inquiry.model.UserInquiryDto;
@@ -47,8 +46,10 @@ public class UserInquiryService {	// 이용자 건의게시판 (관리자 답변
 		return inquiry.getInquiryId();
 	}
 
-	public List<UserInquiryDto> findInquiries() {
-		return userInquiryMapper.findInquiries();
+	public PageResult<UserInquiryDto> findInquiries(int page) {	// 목록 한 쪽을 돌려준다
+		PageResult<UserInquiryDto> result = new PageResult<>(page, userInquiryMapper.countInquiries());
+		result.setList(userInquiryMapper.findInquiries(result.getStartRow(), result.getEndRow()));
+		return result;
 	}
 
 	public UserInquiryDto findInquiry(Long inquiryId) {	// 답변까지 함께 읽는다

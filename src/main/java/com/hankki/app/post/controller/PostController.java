@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.auth.model.AuthDto;
+import com.hankki.app.common.model.PageResult;
 import com.hankki.app.post.model.PostWriteRequest;
 import com.hankki.app.post.model.UserPostDto;
 import com.hankki.app.post.service.UserPostService;
@@ -33,10 +34,12 @@ public class PostController {
 	private final UserPostService userPostService;
 
 	@GetMapping("/list")
-	public String list(@RequestParam(defaultValue = "question") String type, Model model) {
+	public String list(@RequestParam(defaultValue = "question") String type, @RequestParam(defaultValue = "1") int page, Model model) {
 		String board = "share".equals(type) ? "share" : "question";
+		PageResult<UserPostDto> result = userPostService.findVisiblePosts(board, page);
 		model.addAttribute("type", board);
-		model.addAttribute("list", userPostService.findVisiblePosts(board));
+		model.addAttribute("list", result.getList());
+		model.addAttribute("pager", result);
 		return "post/list";
 	}
 

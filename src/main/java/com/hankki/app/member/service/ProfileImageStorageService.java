@@ -60,6 +60,7 @@ public class ProfileImageStorageService {
             }
             Files.createDirectories(uploadDirectory);
             if (!ImageIO.write(decoded, extension.substring(1), destination.toFile())) {
+                Files.deleteIfExists(destination);    // 변환하지 못하면 빈 파일이 남지 않게 지운다
                 throw new IllegalArgumentException("프로필 사진 형식을 변환하지 못했습니다.");
             }
             decoded.flush();

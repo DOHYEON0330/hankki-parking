@@ -61,7 +61,13 @@ if ($('#joinForm')) {
 	$('#photo').addEventListener('change', (e) => {
 		const file = e.target.files[0];
 		const box = $('#photoPreview');
-		if (!file) {
+		// 서버까지 보내지 않고 화면에서 먼저 막는다
+		let err = '';
+		if (file && file.type !== 'image/jpeg' && file.type !== 'image/png') err = '프로필 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.';
+		else if (file && file.size > 2 * 1024 * 1024) err = '프로필 사진은 2MB 이하로 선택해 주세요.';
+		$('#joinError').textContent = err;
+		if (err) e.target.value = '';
+		if (!file || err) {
 			box.style.backgroundImage = '';
 			box.textContent = '+';
 			return;

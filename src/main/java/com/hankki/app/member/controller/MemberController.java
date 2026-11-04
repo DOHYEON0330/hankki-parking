@@ -55,7 +55,7 @@ public class MemberController {
 		} catch (DuplicateKeyException e) {					// 같은 아이디로 동시에 가입해 UNIQUE 제약에 걸린 경우
 			model.addAttribute("joinError", "이미 쓰는 아이디예요.");
 			return "member/join";
-		} catch (IllegalArgumentException e) {				// 사진 형식이나 크기가 맞지 않는 경우
+		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
 			model.addAttribute("joinError", e.getMessage());
 			return "member/join";
 		}

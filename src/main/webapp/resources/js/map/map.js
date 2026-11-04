@@ -567,6 +567,7 @@ function openChat(id) {
 				.then(list => {
 					if (state.chatFor !== id) return;
 					chatRoom = room;
+					setChatTab($('#chatTabs button.on').dataset.ctab);	// 방을 읽은 뒤에 입력창과 집계를 연다
 					$('#chatTalk').innerHTML = list.length ? '' : '<div class="empty">첫 메시지를 남겨 보세요.</div>';
 					list.forEach(receiveMessage);
 					$('#chatTalk').scrollTop = 99999;
@@ -583,7 +584,6 @@ function openChat(id) {
 						fetchChatMessages();
 						chatPollTimer = setInterval(fetchChatMessages, 4000);
 					};
-					fetchReportSummary();
 				});
 		})
 		.catch(() => {
@@ -613,7 +613,7 @@ function setChatTab(t) {
 	document.querySelectorAll('#chatTabs button').forEach(b => b.classList.toggle('on', b.dataset.ctab === t));
 	$('#chatTalk').classList.toggle('hide', t !== 'talk');
 	$('#chatReport').classList.toggle('hide', t !== 'report');
-	$('#chatForm').classList.toggle('hide', t !== 'talk' || !canWrite());
+	$('#chatForm').classList.toggle('hide', t !== 'talk' || !canWrite() || !chatRoom);	// 방이 없으면 입력창을 보여 주지 않는다
 	$('#chatLock').classList.toggle('hide', t !== 'talk' || canWrite());
 	if (!canWrite()) $('#chatLock').innerHTML = lockHtml('채팅을', '/map?place=' + state.chatFor);
 
@@ -722,6 +722,7 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-ctab]'))) return setChatTab(el.dataset.ctab);
 	if ((el = t.closest('[data-rp]'))) { state.report[el.dataset.rp] = el.dataset.val; return renderReport(); }
 	if (t.closest('#rpSubmit')) {
+		if (!chatRoom) return alert('이 시설의 그룹톡 방이 아직 없어서 제보할 수 없어요.');	// 고른 값을 지우지 않고 알려 준다
 		const crowd = state.report.crowd;
 		const wait = $('#rpWait') ? $('#rpWait').value.trim() : '';
 		const seat = state.report.seat === '모름' ? null : state.report.seat;	// 모르는 항목은 값을 만들지 않는다 (F-13-01)

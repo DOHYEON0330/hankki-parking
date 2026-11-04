@@ -70,8 +70,8 @@
 			</c:otherwise>
 		</c:choose>
 
-		<%-- 페이지 이동 (시연: 1쪽만). 실제 구현 시 page 값으로 나눠 조회 --%>
-		<div class="pager"><span class="on">1</span></div>
+		<c:set var="pagerUrl" value="${path}/post/list?type=${type}&page=" />
+		<%@ include file="/WEB-INF/views/inc/pager.jsp" %>
 	</div>
 
 </main>
