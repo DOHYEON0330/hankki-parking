@@ -196,3 +196,10 @@
 - [통합 검증 체크리스트](handoff/admin-auth-integration-checklist.md)에 최종 브랜치/커밋·안전한 Git 비교/충돌 확인, 환경변수/Maven/Tomcat/URL, Mapper 경로, 6메뉴·실제 권한/자체 CSRF·로그아웃/재접근·플래시 새 익명 세션 검사를 준비했다. 기존89건 도구의503 기대값과 실제 인증401/403/200을 분리하고 헤더 연결/회귀는 공통 처리 검증 뒤 수행한다.
 - 이번 PASS는 원격 계약/코드 대조와 문서 정적 검증이다. Maven126/리뷰 Oracle26·잔존0은 직전9e48fcf 기록이며 이번 미재실행이다. 실제 관리자 로그인·헤더 로그아웃·통합6메뉴/Oracle 쓰기 흐름은 BLOCKED/NOT TESTED로 유지한다. 기존 tracked target/classes/config/mybatis-config.xml은 보존·Commit 제외한다.
 - DB 시퀀스/제약/기존 계정 중복 변경 없이 관리자 자체 CSRF·미확정 업무 계약 차단·비활성 로그아웃·PR #1 Open/Draft·팀 승인 전 dev 병합 보류를 유지한다.
+
+## 2026-11-04 — 계정 아이디 확인 및 로그인 전 6메뉴 회귀
+
+- 검증 시작 소스 `a9811002c862591bfef785fd3c862650b91010b0`, 서비스 소스b405949 그대로다. 사용자가 정확한 시험 아이디 seed_staff를 확인했고 비밀번호/해시/쿠키는 기록하지 않았다. 최종 통합 커밋은 대기이며 로그인 브랜치를 병합하거나 실제 계정으로 시험하지 않았다.
+- 기존126개를 Maven test로 재실행해 실패·오류·skip0, Jasper38개/오류0, 기존Tomcat HTTP89건/실패0·헤더68, Node구문·자산버전0 PASS. 조회/입력 오류/권한·CSRF/세션·revision·중복·트랜잭션 회귀와 관련 Controller/Service/폼·JS를 검토했다. 추가 오류가 재현되지 않아 운영/팀 공통 소스는 변경하지 않았다.
+- 팀 보호7파일·원본HTML해시·기존 tracked target/classes/config/mybatis-config.xml 변경을 보존했다. 기존 서버는 재시작/종료하지 않았고 Oracle 검증 도구/DDL/DML/시퀀스·제약/계정 변경은 실행하지 않았다. 이전 Oracle 리뷰26/공지17/포인트12·전체조회/번호발급은 이번 미재실행 이력이다.
+- 실제 인증/로그아웃·통합6메뉴는BLOCKED, 브라우저 조작/Console·Oracle 전체쓰기/다중세션/commit·다른PC/CI/병합후검증은NOT TESTED다. 미확정 업무 계약·비활성 로그아웃·8096읽기전용·PR #1 Open/Draft·팀승인전dev병합보류를 유지한다. [재현/범위/증거](admin-prelogin-regression-20261104.md).

@@ -1,6 +1,8 @@
 # hankki-parking
 
-로그인·로그아웃 계약을 원격96d8ed6에서 확인하고 [최종 통합 검증 절차](docs/handoff/admin-auth-integration-checklist.md)를 준비했습니다. 최종 통합 커밋/정확한 시험 아이디와 실제 관리자 로그인·로그아웃 시험은 대기입니다. 이번 변경은 문서만이며 아래126개/Oracle26건은 직전 이력입니다. 헤더 로그아웃 비활성·미확정 업무 계약·Draft·dev 병합 보류를 유지합니다.
+2026-11-04 [로그인 전 6메뉴 회귀](docs/admin-prelogin-regression-20261104.md): Maven126개·JSP38·HTTP89/헤더68·JS/자산 검사 PASS. 추가 오류가 재현되지 않아 운영 코드는 변경하지 않았습니다. 시험 아이디는 seed_staff로 확인됐고 최종 통합 커밋·실제 인증/로그아웃은 대기입니다. 비밀번호는 기록하지 않습니다. 미확정 업무 계약 차단·Draft·dev 병합 보류를 유지합니다.
+
+로그인·로그아웃 계약을 원격96d8ed6에서 확인하고 [최종 통합 검증 절차](docs/handoff/admin-auth-integration-checklist.md)를 준비했습니다. 시험 아이디는 seed_staff로 확정됐고 최종 통합 커밋/실제 관리자 로그인·로그아웃 시험은 대기입니다. 이번 변경은 문서만이며 아래126개/Oracle26건은 직전 이력입니다. 헤더 로그아웃 비활성·미확정 업무 계약·Draft·dev 병합 보류를 유지합니다.
 
 2026-11-04 최신: [리뷰·업체 요청 Oracle 쓰기 검증](docs/admin-review-oracle-writes.md)26건과 Maven test126개를 통과했습니다. test_admin_ 전용 행은 모두rollback·새 연결 잔존0이고 commit/DDL/시퀀스/권한 변경은 없습니다. 기존 [공지·건의 검증](docs/admin-notice-inquiry-oracle-writes.md)17건은 이전 이력입니다. 실제 로그인/로그아웃·리뷰 공개 소비자/요청 코드 등 미확정 계약은 차단하며 Open/Draft·팀 승인 전 dev 병합 보류를 유지합니다.
 

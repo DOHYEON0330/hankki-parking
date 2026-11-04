@@ -1,6 +1,8 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-04 로그인·로그아웃 계약 수신: feature/main-member-yohan의96d8ed6에서 memberId(Long)/auth 발급·세션 무효화·/map 이동을 읽어 확인했다. 로그인 담당자는 seed_staff 역할4/암호화 완료를 통보했지만 최종 통합 커밋과 정확한 시험 아이디는 대기다. [최종 통합 검증 절차](handoff/admin-auth-integration-checklist.md)를 먼저 읽는다. 현재 관리자/dev에 로그인 커밋을 병합하지 않았고 로그아웃은 계속 비활성이다. 이번에는 문서만 변경했으며 아래126개/Oracle26건은 직전 검증 이력이다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+2026-11-04 후속: 시험 아이디는 seed_staff로 사용자 확인 완료다. [로그인 전 6메뉴 회귀](admin-prelogin-regression-20261104.md)에서 Maven126개·JSP38·HTTP89/헤더68·JS 구문/자산 검사를 재실행해 PASS했다. 추가 오류가 재현되지 않아 운영 소스는 변경하지 않았다. 최종 통합 커밋과 실제 인증/헤더 연결은 대기다. 비밀번호를 기록하지 않고 미확정 업무 계약·로그아웃 비활성·Open/Draft·dev 병합 보류를 유지한다. 아래 이전 단계의 수치/대기 사유는 해당 시점 기록이다.
+
+2026-11-04 로그인·로그아웃 계약 수신: feature/main-member-yohan의96d8ed6에서 memberId(Long)/auth 발급·세션 무효화·/map 이동을 읽어 확인했다. 로그인 담당자는 seed_staff 역할4/암호화 완료를 통보했지만 시험 아이디 seed_staff는 확정됐고 최종 통합 커밋은 대기다. [최종 통합 검증 절차](handoff/admin-auth-integration-checklist.md)를 먼저 읽는다. 현재 관리자/dev에 로그인 커밋을 병합하지 않았고 로그아웃은 계속 비활성이다. 이번에는 문서만 변경했으며 아래126개/Oracle26건은 직전 검증 이력이다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 
 2026-11-04 최신 추가 검증은 [리뷰·업체 요청 Oracle 쓰기](admin-review-oracle-writes.md), 도구0422ab2이다. 실제 서비스 소스/시퀀스 연결은b405949 그대로다. Oracle ReviewMapper/JDBC rollback26건·새 연결 검증행0과 Maven test126개 PASS다. 이전 공지/건의17·포인트12·JSP38/HTTP89·Oracle SELECT88/PARSE27·시퀀스각1개 발급은 이력이며 이번 미재실행이다. 실제 로그인/로그아웃·미확정 업무 정책 차단과 Draft·dev 병합 보류를 유지한다.
 
@@ -19,7 +21,7 @@
 - 로컬 수정은 보존한다. `git fetch origin` 후 원격 변경을 검토하고, 로컬 변경이 정리된 상태에서만 최신 원격을 반영한다.
 - 관리자 Controller/Service/Mapper/JSP와 기존 URL을 유지한다. 다른 담당자 기능·공통 설정은 필요한 근거와 영향 검증 없이 변경하지 않는다.
 - PC UI 최우선 원본은 `C:/요구사항_spring/hankki-all.html`이다. 원본을 수정/삭제하지 않고, iframe·가상 계정·고정 데모 데이터를 운영 코드에 넣지 않는다. 모바일 전용 기능은 우선순위에서 제외한다.
-- 합의된 인증 계약은 memberId(Java Long)와 서비스 관리자 role_id=4다. auth는 화면 표시용이며 권한 근거로 사용하지 않는다. 로그인 구현·seed_staff BCrypt/역할4 완료 통보와 공통 로그아웃 GET/POST /auth/logout·토큰없음·세션무효화·/map 계약을 받았다. 최종 통합 커밋/정확한 시험 아이디와 실제 관리자 인증 검증은 대기다. 건의/리뷰/포인트 등 미확정 업무 정책과 관리자 자체 CSRF는 유지한다. 세션·권한 기본값/가상 관리자를 추가하거나 계약 수신만으로 헤더 로그아웃을 활성화하지 않는다.
+- 합의된 인증 계약은 memberId(Java Long)와 서비스 관리자 role_id=4다. auth는 화면 표시용이며 권한 근거로 사용하지 않는다. 로그인 구현·seed_staff BCrypt/역할4 완료 통보와 공통 로그아웃 GET/POST /auth/logout·토큰없음·세션무효화·/map 계약을 받았다. 시험 아이디 seed_staff는 확정됐고 최종 통합 커밋/실제 관리자 인증 검증은 대기다. 건의/리뷰/포인트 등 미확정 업무 정책과 관리자 자체 CSRF는 유지한다. 세션·권한 기본값/가상 관리자를 추가하거나 계약 수신만으로 헤더 로그아웃을 활성화하지 않는다.
 - DB 비밀번호·토큰은 출력/커밋하지 않는다. 실행은 HANKKI_DB_* 환경변수를 사용한다. 사용자 승인으로 공유 DB의 test_admin_ 전용 임시 데이터를 사용한 쓰기 검증이 가능하다. 검증 범위·정리를 기록하고 기존 임시 계정은 보존한다. seq_member/seq_auth·login_id/tblAuth.member_id UNIQUE·임시 계정 암호/역할 변경은 회원/로그인 담당자가 실행하므로 중복 실행하지 않는다.
 - 빌드는 `mvnw -Padmin-validation package`를 사용한다. 팀 dev가 추적하는 target 산출물은 업로드하지 않는다. 테스트 fixture/H2/JUnit은 운영 WAR에 포함하지 않는다.
 - 변경에 맞는 테스트·JSP/SQL/실행 검증을 하고 PASS/FAIL/BLOCKED를 구분해 인수인계 문서를 갱신한 후 개인 브랜치 Commit/Push와 Draft PR 설명을 갱신한다.

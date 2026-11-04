@@ -1,5 +1,7 @@
 # 관리자 계정 메뉴·로그아웃 연동
 
+2026-11-04 후속: 시험 아이디는 seed_staff로 사용자 확인 완료다. [로그인 전 6메뉴 회귀](admin-prelogin-regression-20261104.md)에서 Maven126개·JSP38·HTTP89/헤더68·JS 구문/자산 검사를 재실행해 PASS했다. 추가 오류가 재현되지 않아 운영 소스는 변경하지 않았다. 최종 통합 커밋과 실제 인증/헤더 연결은 대기다. 비밀번호를 기록하지 않고 미확정 업무 계약·로그아웃 비활성·Open/Draft·dev 병합 보류를 유지한다. 아래 이전 단계의 수치/대기 사유는 해당 시점 기록이다.
+
 2026-11-04 계약 갱신: 로그인 담당자의96d8ed6를 읽어 GET/POST /auth/logout·공통 CSRF 토큰 없음·session.invalidate()·/map 이동을 확인했다. 역할4/비밀번호 수정 완료는 담당자 통보이며 실제 관리자 로그인은 미검증이다. 현재 관리자/dev에는 해당 커밋이 없고 형준 담당자와의 최종 통합 커밋을 기다린다. [즉시 검증할 절차](handoff/admin-auth-integration-checklist.md)를 따른다. 이번 수정은 문서만이며 헤더/서버/DB를 변경하지 않았고 로그아웃은 비활성 유지다. 아래 UI/113개 테스트는664a712 당시 이력이다.
 
 2026-11-03. 현재 UI/검증 기준은 `664a712ffb49d0bb8104c66bfc4aca99b8bda7e0`다. 문서 포함 최종 head는 개인 브랜치/PR #1에서 확인한다.
@@ -18,7 +20,7 @@
 - 원격 근거: feature/main-member-yohan / `96d8ed615177c7ad711806d4a5cb47fe0f305133`의 AuthController/AuthDto/MemberDto와 security-context. 세션 memberId(Long), 표시용auth(id/nickname/role/blocked), ADMIN_SERVICE_ROLE_ID=4다.
 - 로그인: GET /auth/login, POST /auth/login(id, pw, back). 실제 인증 후 세션 ID 변경과 memberId/auth 저장을 확인했다.
 - 로그아웃: 공통 /auth/logout의 GET·POST, CSRF 토큰 없음(현재 공통 Spring Security CSRF 비활성), 세션 무효화 후 /map 이동. 관리자 자체 `_csrf` 검사는 계속 유지한다.
-- seed_staff 역할4·비밀번호 수정 완료 및 test_kim의 로그인/로그아웃 확인은 담당자 보고다. 담당자는 seed_staff 로그인은 직접 시험하지 않았다고 밝혔다. 메시지의 seed_staff/seed-staff 혼용을 먼저 확인하고 비밀번호는 문서/PR/로그에 남기지 않는다.
+- seed_staff 역할4·비밀번호 수정 완료 및 test_kim의 로그인/로그아웃 확인은 담당자 보고다. 담당자는 seed_staff 로그인은 직접 시험하지 않았다고 밝혔다. 아이디는 seed_staff로 사용자 확인 완료이며 비밀번호는 문서/PR/로그에 남기지 않는다.
 - 최종 통합 브랜치/커밋·실제 관리자 로그인/헤더 로그아웃·인증 쿠키/SecurityContext/만료·재접근 차단은 대기다. 코드에서 명시적으로 확인한 종료 동작은 session.invalidate()이며 나머지 상태 정리를 시험했다고 간주하지 않는다.
 
 헤더는 현재 native disabled와 기존 안내 문구를 유지한다. 최종 통합본에서 공통 POST 처리부터 검증한 뒤 실제 서비스 헤더에 연결하고 안내/회귀 검사를 함께 갱신한다.8096 읽기 전용 fixture는 계속 비활성이다. 제거한 일반 회원5개 항목을 재추가하지 않는다. 자세한 환경/실행/검증표·기존89건 도구의503 기대값 주의는 [통합 체크리스트](handoff/admin-auth-integration-checklist.md)를 따른다.

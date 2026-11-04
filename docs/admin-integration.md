@@ -1,6 +1,8 @@
 # 서비스 관리자 통합 안내
 
-2026-11-04 로그인/로그아웃 계약은 수신·원격96d8ed6 대조 완료다. [최종 통합 검증 준비](handoff/admin-auth-integration-checklist.md)를 따른다. memberId(Long)/role4, GET·POST /auth/logout·토큰 없음·세션 무효화·/map 계약을 받았으며 seed_staff 역할/암호 수정 완료는 담당자 통보다. 최종 통합본과 정확한 시험 아이디·실제 인증/헤더 연결은 대기다. 이번에는 문서만 갱신하며 서버/DB/로그아웃 비활성·관리자 자체 CSRF·미확정 업무 계약·Open/Draft·dev 병합 보류를 유지한다. 아래126/Oracle26 등은 직전 검증 이력이다.
+2026-11-04 후속: 시험 아이디는 seed_staff로 사용자 확인 완료다. [로그인 전 6메뉴 회귀](admin-prelogin-regression-20261104.md)에서 Maven126개·JSP38·HTTP89/헤더68·JS 구문/자산 검사를 재실행해 PASS했다. 추가 오류가 재현되지 않아 운영 소스는 변경하지 않았다. 최종 통합 커밋과 실제 인증/헤더 연결은 대기다. 비밀번호를 기록하지 않고 미확정 업무 계약·로그아웃 비활성·Open/Draft·dev 병합 보류를 유지한다. 아래 이전 단계의 수치/대기 사유는 해당 시점 기록이다.
+
+2026-11-04 로그인/로그아웃 계약은 수신·원격96d8ed6 대조 완료다. [최종 통합 검증 준비](handoff/admin-auth-integration-checklist.md)를 따른다. memberId(Long)/role4, GET·POST /auth/logout·토큰 없음·세션 무효화·/map 계약을 받았으며 seed_staff 역할/암호 수정 완료는 담당자 통보다. 시험 아이디 seed_staff는 확정됐고 최종 통합본/실제 인증·헤더 연결은 대기다. 이번에는 문서만 갱신하며 서버/DB/로그아웃 비활성·관리자 자체 CSRF·미확정 업무 계약·Open/Draft·dev 병합 보류를 유지한다. 아래126/Oracle26 등은 직전 검증 이력이다.
 
 2026-11-04 최신 추가 검증은 [리뷰·업체 요청 Oracle 쓰기](admin-review-oracle-writes.md)26건·Maven test126개 PASS다. 서비스 소스/시퀀스 연결은b405949 그대로다. test_admin_ 전용 행은 모두rollback·새 연결 잔존0이고 기존 계정/권한·포인트·DDL·시퀀스/제약조건을 변경하지 않았다. SQL_CHECK_*는 미커밋 검증 표식이며 운영 계약이 아니다. 공개 소비자/업체 요청 상태·종류·실제 로그인/로그아웃과 서비스 전체 흐름은 계속 대기다. 이전 공지/건의17건 및 포인트12/전체조회·JSP/HTTP 검증은 이번 미재실행 이력이다. Open/Draft·dev 병합 보류를 유지한다.
 

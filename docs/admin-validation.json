@@ -11,10 +11,10 @@
     "maven": "3.9.11",
     "tests": 126,
     "failuresOrErrors": 0,
-    "rerunThisUpdate": false,
+    "rerunThisUpdate": true,
     "command": "mvnw -Padmin-validation test",
     "skipped": 0,
-    "lastVerifiedSourceCommit": "0422ab2070c03978724145508029fb4b8186db62"
+    "lastVerifiedSourceCommit": "a9811002c862591bfef785fd3c862650b91010b0"
   },
   "oracle": {
     "result": "PASS",
@@ -24,7 +24,7 @@
     "previousResult": "PASS",
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
     "rerunThisUpdate": false,
-    "scope": "Historical PASS:26 review Mapper/JDBC rollback checks at0422ab2, notice/inquiry17 at9a44dd3, SELECT88/PARSE27/point12/3 sequence IDs atb405949. Current update is auth-contract documentation/readiness only; no DB connection or DML/DDL/sequence consumption, no runtime rerun.",
+    "scope": "Historical only:review26 at0422ab2,notice/inquiry17 at9a44dd3,point12/SELECT88/PARSE27/3 sequence IDs atb405949. Current pre-login regression reruns H2/Maven126,JSP38,HTTP89 and JS/assets; no Oracle verification tool/DML/DDL/sequence changes or real login.",
     "sharedDdlExecuted": false,
     "commitExecuted": false,
     "readOnlySuiteCountsHistorical": true,
@@ -45,13 +45,13 @@
     "failures": 0,
     "logoutHeaderChecks": 68,
     "accountMenuChecks": 68,
-    "rerunThisUpdate": false,
+    "rerunThisUpdate": true,
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
   },
   "jsp": {
     "result": "PASS",
     "compiledClasses": 38,
-    "rerunThisUpdate": false,
+    "rerunThisUpdate": true,
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
   },
   "productionWarTestArtifacts": [],
@@ -62,7 +62,7 @@
   "desktopBrowser": "Historical PASS at664a712:6 menus, compact account dropdown and keyboard interactions. NOT TESTED this update; no UI changes.",
   "freshWarIndex": "Historical PASS atb405949:index200. Not rerun this update; production source unchanged.",
   "startupRetry": "Historical b405949 cold-start timeout recovered with readiness/89PASS; no server restart this update.",
-  "javascriptSyntax": "Historical Node --check/Chrome PASS at664a712; JS unchanged and not rerun this update.",
+  "javascriptSyntax": "PASS: Node --check admin.js rerun; browser Console NOT TESTED this update",
   "assetVersionCheck": "PASS: 0 stale JSP asset references",
   "gitHub": {
     "account": "DOHYEON0330",
@@ -523,7 +523,7 @@
     "actualLoginLogoutAndOracleWriteE2E": "BLOCKED",
     "mergedIntoDev": false
   },
-  "verificationSourceCommit": "0422ab2070c03978724145508029fb4b8186db62",
+  "verificationSourceCommit": "a9811002c862591bfef785fd3c862650b91010b0",
   "agreedAuthentication": {
     "report": "docs/admin-auth-point-verification.md",
     "status": "AGREED; login/logout code read at96d8ed6, seed staff role/password completion reported; final integration and real administrator authentication unverified",
@@ -547,7 +547,9 @@
       "nickname",
       "role",
       "blocked"
-    ]
+    ],
+    "seedStaffLoginId": "seed_staff",
+    "seedStaffLoginIdConfirmedByUser": true
   },
   "oraclePointRollbackWrites": {
     "result": "PASS",
@@ -666,7 +668,7 @@
   "authenticationIntegrationReadiness": {
     "report": "docs/handoff/admin-auth-integration-checklist.md",
     "date": "2026-11-04",
-    "updateType": "documentation only",
+    "updateType": "pre-login regression and handoff; application unchanged",
     "startedAdminHead": "9e48fcff2d85a29ad91ff90111f20cb10ecc9a1b",
     "reportedBranch": "feature/main-member-yohan",
     "sourceCommit": "96d8ed615177c7ad711806d4a5cb47fe0f305133",
@@ -704,19 +706,53 @@
     },
     "seedStaffRoleAndPasswordUpdated": "reported by implementer",
     "seedStaffLoginVerified": false,
-    "loginIdVariantsNeedConfirmation": [
-      "seed_staff",
-      "seed-staff"
-    ],
+    "loginIdVariantsNeedConfirmation": [],
     "credentialsStored": false,
     "productionCodeChanged": false,
     "serverRestarted": false,
     "dbConnectionOrChangeExecuted": false,
     "adminOwnCsrfRetained": true,
     "unconfirmedBusinessContractsBlocked": true,
-    "actualAdminLoginLogout": "BLOCKED pending final integrated commit/exact login ID/deployment",
+    "actualAdminLoginLogout": "BLOCKED pending final integrated commit and deployment",
     "sixMenuIntegratedRuntime": "NOT TESTED",
-    "mavenOrOracleTestsRerun": false,
-    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged"
+    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
+    "loginId": "seed_staff",
+    "loginIdConfirmedByUser": true,
+    "mavenTestsRerun": true,
+    "oracleTestsRerun": false
+  },
+  "preloginSixMenuRegression": {
+    "report": "docs/admin-prelogin-regression-20261104.md",
+    "sourceCommit": "a9811002c862591bfef785fd3c862650b91010b0",
+    "date": "2026-11-04",
+    "result": "PASS",
+    "applicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+    "applicationChanged": false,
+    "newProductErrorsReproduced": 0,
+    "mavenTests": 126,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "jspClasses": 38,
+    "httpChecks": 89,
+    "httpFailures": 0,
+    "headerChecks": 68,
+    "javascriptSyntax": "PASS:Node --check",
+    "staleAssetReferences": 0,
+    "protectedTeamFilesUnchanged": 7,
+    "existingTrackedTargetFilePreserved": true,
+    "originalHtmlHashUnchanged": true,
+    "serverRestarted": false,
+    "oracleVerificationToolsRerun": false,
+    "sharedDmlOrDdlExecuted": false,
+    "sequenceIdsConsumed": 0,
+    "confirmedLoginId": "seed_staff",
+    "credentialsStored": false,
+    "actualAuthenticationAndIntegratedRuntime": "BLOCKED",
+    "browserConsoleAndUiActions": "NOT TESTED",
+    "oracleCommitAndMultiSessionRace": "NOT TESTED",
+    "unconfirmedBusinessContractsBlocked": true,
+    "logoutNativeDisabled": true,
+    "devMerge": "ON HOLD:Open/Draft/unmerged"
   }
 }
