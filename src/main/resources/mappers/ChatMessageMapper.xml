@@ -15,6 +15,15 @@
         <result property="gpsStatus" column="GPS_STATUS"/>
     </resultMap>
 
+    <resultMap id="chatReportSummaryMap" type="com.hankki.app.chat.model.ChatReportSummaryDto">
+        <result property="memberCount" column="MEMBER_COUNT"/>
+        <result property="lowCount" column="LOW_COUNT"/>
+        <result property="mediumCount" column="MEDIUM_COUNT"/>
+        <result property="highCount" column="HIGH_COUNT"/>
+        <result property="crowdLevel" column="CROWD_LEVEL"/>
+        <result property="lastReportTime" column="LAST_REPORT_TIME"/>
+    </resultMap>
+
     <select id="findRecentMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
                content, request_key, sent_time, gps_status
@@ -34,6 +43,56 @@
         )
         WHERE ROWNUM &lt;= 100
         ORDER BY sent_time, message_id
+    </select>
+
+    <!-- 최근 20분의 혼잡도 제보를 회원별 최신 1건만 세고 평균으로 대표값을 정한다 (F-20-01, 형준 님 코드) -->
+    <select id="findRecentReportSummary" resultMap="chatReportSummaryMap">
+        WITH report_rows AS (
+            SELECT m.member_id,
+                   r.text_value AS crowd_level,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY m.member_id
+                       ORDER BY m.sent_at DESC, m.message_id DESC
+                   ) AS member_row_number
+            FROM tblChatMessage m
+            JOIN tblMemberReport r ON r.message_id = m.message_id
+            WHERE m.room_id = #{roomId}
+              AND m.message_type = 'REPORT'
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+              AND r.report_source = 'CHAT'
+              AND r.usable_flag = 'Y'
+              AND r.text_value IN ('LOW', 'MEDIUM', 'HIGH')
+              AND m.sent_at &gt;= SYSDATE - (20 / 1440)
+        ), summary_counts AS (
+            SELECT COUNT(*) AS member_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'LOW' THEN 1 ELSE 0 END), 0) AS low_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'MEDIUM' THEN 1 ELSE 0 END), 0) AS medium_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'HIGH' THEN 1 ELSE 0 END), 0) AS high_count,
+                   ROUND(AVG(CASE crowd_level WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'HIGH' THEN 3 END), 2) AS average_crowd_score
+            FROM report_rows
+            WHERE member_row_number = 1
+        ), latest_update AS (
+            SELECT MAX(m.sent_at) AS last_report_at
+            FROM tblChatMessage m
+            WHERE m.room_id = #{roomId}
+              AND m.message_type = 'REPORT'
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+        )
+        SELECT summary_counts.member_count,
+               summary_counts.low_count,
+               summary_counts.medium_count,
+               summary_counts.high_count,
+               CASE
+                   WHEN summary_counts.member_count = 0 THEN NULL
+                   WHEN summary_counts.average_crowd_score &lt;= 1.66 THEN 'LOW'
+                   WHEN summary_counts.average_crowd_score &lt;= 2.33 THEN 'MEDIUM'
+                   ELSE 'HIGH'
+               END AS crowd_level,
+               TO_CHAR(latest_update.last_report_at, 'YYYY-MM-DD HH24:MI:SS') AS last_report_time
+        FROM summary_counts
+        CROSS JOIN latest_update
     </select>
 
     <select id="findExistingMessageId" resultType="long">
@@ -88,8 +147,9 @@
         )
         VALUES (
             #{reportId}, #{facilityId}, #{messageId}, #{reportItemId}, 'CHAT',
-            SUBSTRB(#{content}, 1, 30), '문자', SYSDATE, 'PENDING', 'VERIFIED',
-            SYSDATE, SYSDATE, 'Y', #{memberId}
+            #{textValue}, #{unitName}, SYSDATE, 'PENDING', #{gpsStatus},
+            CASE WHEN #{gpsStatus} = 'VERIFIED' THEN SYSDATE ELSE NULL END,
+            SYSDATE, 'Y', #{memberId}
         )
     </insert>
 </mapper>

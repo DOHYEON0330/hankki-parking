@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.hankki.app.auth.model.AuthDto;
 import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatMessageRequest;
+import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
 import com.hankki.app.chat.service.ChatMessageService;
 import com.hankki.app.chat.service.ChatRoomService;
@@ -44,6 +45,15 @@ public class ChatRoomController {
 	public List<ChatMessageDto> messages(@PathVariable Long roomId) {
 		try {
 			return chatRoomService.findRecentMessages(roomId);
+		} catch (IllegalArgumentException e) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+		}
+	}
+
+	@GetMapping("/rooms/{roomId}/report-summary")	// 최근 20분 현장 제보 집계. 비회원도 읽을 수 있다
+	public ChatReportSummaryDto reportSummary(@PathVariable Long roomId) {
+		try {
+			return chatRoomService.findRecentReportSummary(roomId);
 		} catch (IllegalArgumentException e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
 		}

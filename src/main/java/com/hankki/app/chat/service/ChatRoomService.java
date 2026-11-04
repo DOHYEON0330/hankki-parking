@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.hankki.app.chat.mapper.ChatMessageMapper;
 import com.hankki.app.chat.mapper.ChatRoomMapper;
 import com.hankki.app.chat.model.ChatMessageDto;
+import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
 
 import lombok.RequiredArgsConstructor;
@@ -30,5 +31,12 @@ public class ChatRoomService {
             throw new IllegalArgumentException("채팅방을 찾을 수 없습니다.");
         }
         return chatMessageMapper.findRecentMessages(roomId);
+    }
+
+    public ChatReportSummaryDto findRecentReportSummary(Long roomId) {
+        if (chatRoomMapper.findRoomById(roomId) == null) {
+            throw new IllegalArgumentException("채팅방을 찾을 수 없습니다.");
+        }
+        return chatMessageMapper.findRecentReportSummary(roomId);
     }
 }
