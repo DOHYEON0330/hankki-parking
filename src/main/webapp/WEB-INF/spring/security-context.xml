@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:security="http://www.springframework.org/schema/security"
+	xsi:schemaLocation="http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-5.8.xsd
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
+		
+<bean class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" id="bCryptPasswordEncoder" />
+
+
+<security:http>
+	<security:intercept-url pattern="/login" access="permitAll" />
+	<security:intercept-url pattern="/signup" access="permitAll" />
+	<security:intercept-url pattern="/signup/**" access="permitAll" />
+	<security:intercept-url pattern="/" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/index" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/community/write" method="GET" access="isAuthenticated()" />
+	<security:intercept-url pattern="/community/write" method="POST" access="isAuthenticated()" />
+	<security:intercept-url pattern="/community" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/community/**" method="GET" access="permitAll" />
+    <security:intercept-url pattern="/post/**" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/suggestion/write" method="GET" access="isAuthenticated()" />
+	<security:intercept-url pattern="/suggestion/write" method="POST" access="isAuthenticated()" />
+	<security:intercept-url pattern="/suggestion" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/suggestion/**" method="GET" access="permitAll" />
+    <security:intercept-url pattern="/inquiry/**" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/guide" method="GET" access="permitAll" />	<!-- CSS/JS/이미지 정적 리소스는 로그인 전에도 제공 -->
+	<security:intercept-url pattern="/mypage" method="GET" access="isAuthenticated()" />
+	<security:intercept-url pattern="/mypage/**" access="isAuthenticated()" />
+	<security:intercept-url pattern="/chat/api/**" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/chat/ws" method="GET" access="permitAll" />
+	<security:intercept-url pattern="/resources/**" access="permitAll" />
+	<security:intercept-url pattern="/uploads/profiles/**" access="permitAll" />
+	<security:form-login login-page="/login" login-processing-url="/login"
+		username-parameter="username" password-parameter="password"
+		authentication-failure-url="/login?error" />
+	<security:logout logout-success-url="/login?logout" invalidate-session="true" delete-cookies="JSESSIONID" />
+	<security:csrf disabled="true"/>
+</security:http>
+<security:authentication-manager>
+    <security:authentication-provider user-service-ref="customUserDetailsService">
+        <security:password-encoder ref="bCryptPasswordEncoder"/>
+    </security:authentication-provider>
+</security:authentication-manager>
+
+<bean id="customUserDetailsService" class="com.hankki.app.auth.security.CustomUserDetailsService">
+    <constructor-arg ref="memberMapper" />
+</bean>
+		
+</beans>
+
+

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
+
+    <resultMap id="facilityResultMap"
+               type="com.hankki.app.facility.model.FacilityDto">
+        <id property="facilityId" column="FACILITY_ID"/>
+        <result property="facilityType" column="FACILITY_TYPE"/>
+        <result property="facilityName" column="FACILITY_NAME"/>
+        <result property="address" column="ADDRESS"/>
+        <result property="districtName" column="DISTRICT_NAME"/>
+        <result property="latitude" column="LATITUDE"/>
+        <result property="longitude" column="LONGITUDE"/>
+        <result property="operationStatus" column="OPERATION_STATUS"/>
+        <result property="averageRating" column="AVERAGE_RATING"/>
+        <result property="reviewCount" column="REVIEW_COUNT"/>
+        <result property="operationHours" column="OPERATION_HOURS"/>
+        <result property="feeText" column="FEE_TEXT"/>
+        <result property="restaurantCrowdLevel" column="RESTAURANT_CROWD_LEVEL"/>
+        <result property="parkingSpaceAvailable" column="PARKING_SPACE_AVAILABLE"/>
+        <result property="parkingFreeSpaces" column="PARKING_FREE_SPACES"/>
+        <result property="parkingBaseSpaces" column="PARKING_BASE_SPACES"/>
+        <result property="parkingCrowdLevel" column="PARKING_CROWD_LEVEL"/>
+    </resultMap>
+
+    <select id="findDemoFacilities" resultMap="facilityResultMap">
+        SELECT facility.facility_id,
+               facility.facility_type,
+               facility.facility_name,
+               facility.address,
+               facility.district_name,
+               facility.latitude,
+               facility.longitude,
+               facility.operation_status,
+               review_summary.average_rating,
+               NVL(review_summary.review_count, 0) AS review_count,
+               facility_hours.operation_hours,
+               parking_detail.fee_text,
+               restaurant_status.crowd_level AS restaurant_crowd_level,
+               parking_status.space_available AS parking_space_available,
+               parking_status.free_spaces AS parking_free_spaces,
+               NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parking_base_spaces,
+               parking_status.crowd_level AS parking_crowd_level
+        FROM tblFacility facility
+        LEFT JOIN (
+            SELECT facility_id,
+                   ROUND(AVG(score), 1) AS average_rating,
+                   COUNT(*) AS review_count
+            FROM tblReview
+            WHERE usable_flag = 'Y'
+              AND hidden_flag = 'N'
+            GROUP BY facility_id
+        ) review_summary
+            ON review_summary.facility_id = facility.facility_id
+        LEFT JOIN (
+            SELECT facility_id,
+                   CASE
+                       WHEN COUNT(*) = 7
+                        AND SUM(CASE WHEN all_day_flag = 'Y' AND NVL(closed_flag, 'N') = 'N' THEN 1 ELSE 0 END) = 7
+                       THEN '매일 24시간'
+                       ELSE LISTAGG(
+                           CASE day_type
+                               WHEN 'MON' THEN '월'
+                               WHEN 'TUE' THEN '화'
+                               WHEN 'WED' THEN '수'
+                               WHEN 'THU' THEN '목'
+                               WHEN 'FRI' THEN '금'
+                               WHEN 'SAT' THEN '토'
+                               WHEN 'SUN' THEN '일'
+                               ELSE day_type
+                           END || ' ' ||
+                           CASE
+                               WHEN closed_flag = 'Y' THEN '휴무'
+                               WHEN all_day_flag = 'Y' THEN '24시간'
+                               ELSE NVL(start_time, '?') || '~' || NVL(end_time, '?')
+                           END,
+                           ' · '
+                       ) WITHIN GROUP (
+                           ORDER BY CASE day_type
+                               WHEN 'MON' THEN 1 WHEN 'TUE' THEN 2 WHEN 'WED' THEN 3
+                               WHEN 'THU' THEN 4 WHEN 'FRI' THEN 5 WHEN 'SAT' THEN 6
+                               WHEN 'SUN' THEN 7 ELSE 8
+                           END
+                       )
+                   END AS operation_hours
+            FROM tblFacilityHours
+            WHERE usable_flag = 'Y'
+            GROUP BY facility_id
+        ) facility_hours
+            ON facility_hours.facility_id = facility.facility_id
+        LEFT JOIN tblParkingDetail parking_detail
+            ON parking_detail.facility_id = facility.facility_id
+           AND parking_detail.usable_flag = 'Y'
+        LEFT JOIN tblRestaurantDetail restaurant_detail
+            ON restaurant_detail.facility_id = facility.facility_id
+           AND restaurant_detail.usable_flag = 'Y'
+        LEFT JOIN (
+            SELECT restaurant_id, crowd_level
+            FROM (
+                SELECT restaurant_id,
+                       crowd_level,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY restaurant_id
+                           ORDER BY NVL(calculated_at, crowd_last_at) DESC NULLS LAST,
+                                    restaurant_status_id DESC
+                       ) AS row_num
+                FROM tblRestaurantStatus
+                WHERE usable_flag = 'Y'
+            )
+            WHERE row_num = 1
+        ) restaurant_status
+            ON restaurant_status.restaurant_id = restaurant_detail.restaurant_id
+        LEFT JOIN (
+            SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level
+            FROM (
+                SELECT parking_id,
+                       space_available,
+                       free_spaces,
+                       base_spaces,
+                       crowd_level,
+                       valid_until,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY parking_id
+                           ORDER BY NVL(calculated_at, checked_at) DESC NULLS LAST,
+                                    parking_status_id DESC
+                       ) AS row_num
+                FROM tblParkingStatus
+                WHERE usable_flag = 'Y'
+            )
+            WHERE row_num = 1
+              AND (valid_until IS NULL OR valid_until >= SYSDATE)
+        ) parking_status
+            ON parking_status.parking_id = parking_detail.parking_id
+        WHERE facility.usable_flag = 'Y'
+          AND (
+                facility.facility_id BETWEEN 9910001 AND 9910005
+                OR facility.facility_id BETWEEN 9920001 AND 9920005
+              )
+        ORDER BY CASE facility.facility_type
+                     WHEN 'RESTAURANT' THEN 1
+                     WHEN 'PARKING' THEN 2
+                     ELSE 3
+                 END,
+                 facility.facility_id
+    </select>
+
+</mapper>

@@ -1,0 +1,5 @@
+db.driverClassName=net.sf.log4jdbc.sql.jdbcapi.DriverSpy
+db.jdbcUrl=jdbc:log4jdbc:oracle:thin:@localhost:1521:xe
+db.username=YOUR_LOCAL_ORACLE_USERNAME
+db.password=YOUR_LOCAL_ORACLE_PASSWORD
+

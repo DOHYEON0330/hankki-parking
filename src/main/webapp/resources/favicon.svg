@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+	<!-- 한끼주차 로고 마크: 포크(맛집) + P(주차) -->
+	<defs>
+		<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#f0742a"/>
+			<stop offset="1" stop-color="#2f6fed"/>
+		</linearGradient>
+	</defs>
+	<rect width="32" height="32" rx="9" fill="url(#g)"/>
+	<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M7.5 7.5v4.2a3 3 0 0 0 6 0V7.5M10.5 7.5v5.6M10.5 14.7v9.8" stroke-width="2"/>
+		<path d="M17.5 24.5v-17h4.3a4.4 4.4 0 0 1 0 8.8h-4.3" stroke-width="2.6"/>
+	</g>
+</svg>

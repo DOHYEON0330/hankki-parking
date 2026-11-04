@@ -1,0 +1,21 @@
+.write-wrap { max-width: 860px; }
+.write-card { padding: 27px 30px 30px; }
+.write-heading { margin-bottom: 22px; }
+.write-heading .eyebrow { margin-bottom: 5px; }
+.write-heading h2 { margin: 0; color: #202b3c; font-size: 24px; letter-spacing: -.035em; }
+.write-heading p { margin: 7px 0 0; color: #667085; font-size: 13px; }
+.write-fields { display: grid; gap: 18px; }
+.write-field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.write-field > label, .write-field > legend { color: #344054; font-size: 13px; font-weight: 750; }
+.write-field input[type="text"], .write-field select, .write-field textarea { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #dfe5ed; border-radius: 9px; outline: 0; background: #fff; color: #263247; font-size: 13px; }
+.write-field textarea { min-height: 240px; resize: vertical; line-height: 1.7; }
+.write-field input:focus, .write-field select:focus, .write-field textarea:focus { border-color: #8eb0f4; box-shadow: 0 0 0 3px rgba(47,111,237,.1); }
+.write-field small { color: #8791a2; font-size: 11px; }
+.visibility-field { display: flex; align-items: center; gap: 16px; }
+.visibility-field legend { float: left; margin-right: 8px; }
+.visibility-field label { display: inline-flex; align-items: center; gap: 6px; color: #536073; font-size: 12px; }
+.visibility-field input { accent-color: #2f6fed; }
+.write-error { margin: 0 0 18px; padding: 11px 13px; border: 1px solid #f1c8c8; border-radius: 9px; background: #fff5f5; color: #b42318; font-size: 12px; }
+.write-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 25px; padding-top: 18px; border-top: 1px solid #edf0f4; }
+.write-actions .button { min-height: 40px; cursor: pointer; }
+@media (max-width: 680px) { .write-card { padding: 22px 16px; } .write-field textarea { min-height: 190px; } }
