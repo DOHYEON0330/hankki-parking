@@ -23,8 +23,8 @@ public class AdminModuleConfiguration {
     @Bean public AdminSessionIdentity adminSessionIdentity(Environment env) {
         return new ConfiguredSessionIdentity(env.getProperty("ADMIN_SESSION_MEMBER_ID_ATTRIBUTE"));
     }
-    @Bean public AdminNoticeInterceptor adminNoticeInterceptor(AdminSessionIdentity identity) {
-        return new AdminNoticeInterceptor(identity);
+    @Bean public AdminNoticeInterceptor adminNoticeInterceptor(AdminSessionIdentity identity, AdminAuthorization authorization) {
+        return new AdminNoticeInterceptor(identity, authorization::requireAdmin);
     }
     @Bean public ServiceNoticeService serviceNoticeService(ServiceNoticeMapper mapper, AdminAuthorization auth, Environment env) {
         NoticeIdGenerator ids="SEQUENCE".equals(env.getProperty("ADMIN_NOTICE_ID_MODE"))

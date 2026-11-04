@@ -284,3 +284,149 @@ CREATE TABLE tblMemberReport (
     CONSTRAINT fk_mreport_message_id FOREIGN KEY ( message_id ) REFERENCES tblChatMessage ( message_id ),
     CONSTRAINT fk_mreport_report_item_id FOREIGN KEY ( report_item_id ) REFERENCES tblReportCategory ( report_item_id )
 );
+-- Facility detail tables, copied from the same supplied DDL for the admin facility pages.
+CREATE TABLE tblFacilityHours (
+    hours_id NUMBER(19) NOT NULL PRIMARY KEY,
+    facility_id NUMBER(19) NOT NULL,
+    day_type VARCHAR2(10 CHAR) NOT NULL,
+    start_time VARCHAR2(5 CHAR),
+    end_time VARCHAR2(5 CHAR),
+    end_day_offset NUMBER(1) DEFAULT 0 NOT NULL,
+    closed_flag CHAR(1),
+    all_day_flag CHAR(1) DEFAULT 'N' NOT NULL,
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblParkingDetail (
+    parking_id NUMBER(19) NOT NULL PRIMARY KEY,
+    facility_id NUMBER(19) NOT NULL,
+    parking_type VARCHAR2(30 CHAR),
+    total_spaces NUMBER(8),
+    fee_text VARCHAR2(1000 CHAR),
+    base_minutes NUMBER(6),
+    base_fee NUMBER(12),
+    extra_minutes NUMBER(6),
+    extra_fee NUMBER(12),
+    daily_fee NUMBER(12),
+    free_flag CHAR(1),
+    large_car_flag CHAR(1),
+    guide_text VARCHAR2(1000 CHAR),
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblParkingDrawing (
+    drawing_id NUMBER(19) NOT NULL PRIMARY KEY,
+    parking_id NUMBER(19),
+    floor_name VARCHAR2(30 CHAR) NOT NULL,
+    floor_order NUMBER(5),
+    drawing_name VARCHAR2(100 CHAR),
+    width NUMBER(12,2) NOT NULL,
+    height NUMBER(12,2) NOT NULL,
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblParkingStatus (
+    parking_status_id NUMBER(19) NOT NULL PRIMARY KEY,
+    parking_id NUMBER(19),
+    input_mode VARCHAR2(30 CHAR) NOT NULL,
+    free_spaces NUMBER(8),
+    space_available CHAR(1),
+    base_spaces NUMBER(8),
+    occupied_rate NUMBER(5,2),
+    crowd_level VARCHAR2(20 CHAR),
+    checked_at DATE,
+    calculated_at DATE,
+    valid_until DATE,
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblRestaurantDetail (
+    restaurant_id NUMBER(19) NOT NULL PRIMARY KEY,
+    facility_id NUMBER(19) NOT NULL,
+    food_type VARCHAR2(50 CHAR),
+    intro_text VARCHAR2(1000 CHAR),
+    parking_text VARCHAR2(500 CHAR),
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblRestaurantService (
+    service_id NUMBER(19) NOT NULL PRIMARY KEY,
+    service_name VARCHAR2(100 CHAR) NOT NULL,
+    description VARCHAR2(500 CHAR),
+    sort_order NUMBER(6) DEFAULT 0 NOT NULL,
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblRestaurantServiceSelection (
+    service_selection_id NUMBER(19) NOT NULL PRIMARY KEY,
+    service_id NUMBER(19),
+    restaurant_id NUMBER(19),
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
+CREATE TABLE tblParkingApi (
+    api_source_id VARCHAR2(150 CHAR) NOT NULL PRIMARY KEY,
+    parking_name VARCHAR2(200 CHAR),
+    address VARCHAR2(300 CHAR),
+    latitude NUMBER(10,7),
+    longitude NUMBER(10,7),
+    total_spaces NUMBER(8),
+    city_name VARCHAR2(50 CHAR),
+    district_name VARCHAR2(50 CHAR),
+    fee_type_code VARCHAR2(30 CHAR),
+    fee_type_name VARCHAR2(100 CHAR),
+    operator_code VARCHAR2(50 CHAR),
+    operator_name VARCHAR2(200 CHAR)
+);
+CREATE TABLE tblRestaurantApi (
+    api_source_id VARCHAR2(150 CHAR) NOT NULL PRIMARY KEY,
+    restaurant_name VARCHAR2(200 CHAR),
+    road_address VARCHAR2(500 CHAR),
+    lot_address VARCHAR2(500 CHAR),
+    permit_date DATE,
+    business_status_name VARCHAR2(100 CHAR),
+    business_status_code VARCHAR2(30 CHAR),
+    detail_status_name VARCHAR2(100 CHAR),
+    detail_status_code VARCHAR2(30 CHAR),
+    local_gov_code VARCHAR2(30 CHAR),
+    building_owner_type VARCHAR2(100 CHAR),
+    update_type VARCHAR2(30 CHAR),
+    source_updated_at DATE,
+    road_postal_code VARCHAR2(10 CHAR),
+    site_area NUMBER(14,2),
+    total_area NUMBER(14,2),
+    business_type_name VARCHAR2(100 CHAR),
+    surrounding_type_name VARCHAR2(100 CHAR),
+    monthly_rent NUMBER(19),
+    hygiene_type_name VARCHAR2(100 CHAR),
+    traditional_food VARCHAR2(200 CHAR),
+    traditional_store_no VARCHAR2(100 CHAR),
+    phone VARCHAR2(30 CHAR),
+    coord_x NUMBER(18,8),
+    coord_y NUMBER(18,8),
+    closed_date DATE,
+    homepage_url VARCHAR2(1000 CHAR),
+    lot_postal_code VARCHAR2(10 CHAR),
+    source_modified_at DATE
+);

@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <header class="sa-header topbar">
-<div class="crumb"><button type="button" class="sa-menu-toggle" data-menu-toggle aria-controls="service-admin-sidebar" aria-expanded="false" aria-label="관리자 메뉴 열기">☰</button>관리자 › <c:choose><c:when test="${activeMenu eq 'dashboard'}">HOME</c:when><c:when test="${activeMenu eq 'points' or activeMenu eq 'point-settings'}">포인트</c:when><c:otherwise>콘텐츠</c:otherwise></c:choose> › <b><c:out value="${pageTitle}"/></b>
+<div class="crumb"><button type="button" class="sa-menu-toggle" data-menu-toggle aria-controls="service-admin-sidebar" aria-expanded="false" aria-label="관리자 메뉴 열기">☰</button>관리자 › <c:choose><c:when test="${activeMenu eq 'dashboard'}">HOME</c:when><c:when test="${activeMenu eq 'points' or activeMenu eq 'point-settings'}">포인트</c:when><c:when test="${activeMenu eq 'member' or activeMenu eq 'business'}">회원 · 업체</c:when><c:when test="${activeMenu eq 'facility' or activeMenu eq 'data'}">시설 · 데이터</c:when><c:otherwise>콘텐츠</c:otherwise></c:choose> › <b><c:out value="${pageTitle}"/></b>
 </div>
 <div class="user">
 <c:if test="${preview}"><span class="badge info">화면 미리보기</span></c:if>

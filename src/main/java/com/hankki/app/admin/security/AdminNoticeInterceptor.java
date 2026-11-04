@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.function.LongConsumer;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
@@ -14,14 +15,17 @@ public class AdminNoticeInterceptor implements HandlerInterceptor {
     public static final String MEMBER = AdminNoticeInterceptor.class.getName() + ".member";
     private static final String CSRF = AdminNoticeInterceptor.class.getName() + ".csrf";
     private final AdminSessionIdentity identity;
+    private final LongConsumer requireAdmin;
     private final SecureRandom random = new SecureRandom();
-    public AdminNoticeInterceptor(AdminSessionIdentity identity) { this.identity = identity; }
+    /** Every /admin/** page is closed by default, so a new menu cannot forget the current role check. */
+    public AdminNoticeInterceptor(AdminSessionIdentity identity, LongConsumer requireAdmin) { this.identity = identity; this.requireAdmin = requireAdmin; }
 
     @Override public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", "DENY");
         long memberId = identity.memberId(request);
+        requireAdmin.accept(memberId);
         HttpSession session = AdminSessionAccess.require(request.getSession(false));
         String token;
         synchronized (session) {

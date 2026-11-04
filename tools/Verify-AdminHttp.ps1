@@ -114,6 +114,10 @@ try {
     $privateSuggestionPath='/admin/suggestions?selectedId=1&q=&status=ALL&publicFlag=ALL&page=1'
     $null=Check-Page $FixtureUrl $privateSuggestionPath 200 '비공개 원문'
     $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
+    foreach($path in @('/admin/member/list','/admin/member/view?memberId=2','/admin/business/application/list','/admin/business/application/view?applicationId=1','/admin/business/manager/list','/admin/facility/list','/admin/facility/view?facilityId=1','/admin/data/list')) {
+        $null=Check-Page $FixtureUrl $path 200 'sa-sidebar'
+        $null=Check-Page $ApplicationUrl $path 503
+    }
     $null=Check-Page $FixtureUrl '/resources/css/admin/admin-account.css' 200
     $results | Format-Table -AutoSize
     Write-Output "Shared-logout header checks: $script:logoutHeaderChecks"

@@ -23,7 +23,7 @@ class AdminNoticeSecurityTest {
     }
     @Test void csrfIsSessionBoundAndRequiredForPost() {
         Fixture f = new Fixture(); f.sessionValues.put("TEST_ONLY_MEMBER", 7L);
-        AdminNoticeInterceptor guard = new AdminNoticeInterceptor(new ConfiguredSessionIdentity("TEST_ONLY_MEMBER"));
+        AdminNoticeInterceptor guard = new AdminNoticeInterceptor(new ConfiguredSessionIdentity("TEST_ONLY_MEMBER"),id->{});
         assertTrue(guard.preHandle(f.request, f.response, new Object()));
         String token = (String) f.attributes.get("csrfToken"); assertNotNull(token);
         assertEquals("no-store", f.headers.get("Cache-Control"));

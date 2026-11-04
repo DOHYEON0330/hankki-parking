@@ -44,6 +44,11 @@ public class AdminServiceNoticeErrors {
             {"/admin/community","community","콘텐츠 목록으로"},
             {"/admin/suggestions","suggestions","건의 목록으로"},
             {"/admin/notices","notices","공지사항 목록으로"},
+            {"/admin/member","member","회원 목록으로","/admin/member/list"},
+            {"/admin/business/manager","business","업체 계정 목록으로","/admin/business/manager/list"},
+            {"/admin/business","business","업체 신청 목록으로","/admin/business/application/list"},
+            {"/admin/facility","facility","시설 목록으로","/admin/facility/list"},
+            {"/admin/data","data","데이터 수집으로","/admin/data/list"},
             {"/admin/dashboard","dashboard","서비스 관리자 홈으로"}
         };
         String[] destination=destinations[destinations.length-1];
@@ -51,10 +56,12 @@ public class AdminServiceNoticeErrors {
             if(path.equals(candidate[0]) || path.startsWith(candidate[0]+"/")) {destination=candidate;break;}
         }
         model.addAttribute("activeMenu",destination[1]);
-        model.addAttribute("errorReturnPath",destination[0]);
+        // A fourth value is the menu page when the matched prefix has no page of its own.
+        String returnPath=destination.length>3?destination[3]:destination[0];
+        model.addAttribute("errorReturnPath",returnPath);
         model.addAttribute("errorReturnLabel",destination[2]);
-        // destination[0] is a fixed path above, so the login form's back value never echoes request input.
-        if(status==401) model.addAttribute("errorLoginPath","/auth/login?back="+destination[0]);
+        // returnPath is a fixed path above, so the login form's back value never echoes request input.
+        if(status==401) model.addAttribute("errorLoginPath","/auth/login?back="+returnPath);
         model.addAttribute("dbConnected", false);
         return "admin/error";
     }

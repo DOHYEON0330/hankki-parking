@@ -28,7 +28,7 @@ class AdminSessionLifecycleTest {
         MockHttpServletRequest request=request(session);MockHttpServletResponse response=new MockHttpServletResponse();
         AdminNoticeInterceptor guard=new AdminNoticeInterceptor(r->{
             long id=new ConfiguredSessionIdentity(MEMBER).memberId(r);session.invalidate();return id;
-        });
+        },id->{});
         assertEquals(401,assertThrows(NoticeProblem.class,()->guard.preHandle(request,response,new Object())).getStatus());
         assertNull(request.getAttribute(AdminNoticeInterceptor.MEMBER));assertNull(request.getAttribute("adminMemberId"));
         assertEquals("no-store",response.getHeader("Cache-Control"));
@@ -44,7 +44,7 @@ class AdminSessionLifecycleTest {
                 }
             };
             session.setAttribute(MEMBER,1L);MockHttpServletRequest request=request(session);
-            AdminNoticeInterceptor guard=new AdminNoticeInterceptor(new ConfiguredSessionIdentity(MEMBER));
+            AdminNoticeInterceptor guard=new AdminNoticeInterceptor(new ConfiguredSessionIdentity(MEMBER),id->{});
             assertEquals(401,assertThrows(NoticeProblem.class,()->guard.preHandle(request,new MockHttpServletResponse(),new Object())).getStatus());
             assertNull(request.getAttribute("csrfToken"));assertNull(request.getAttribute(AdminNoticeInterceptor.MEMBER));
         }

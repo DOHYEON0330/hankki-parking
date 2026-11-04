@@ -26,7 +26,7 @@ class AdminSessionLifecycleIntegrationTest {
             new AdminCommunityController(fixture.posts,fixture.reviews),new AdminContentController(fixture.reviews),
             new AdminReviewActionRequestController(fixture.reviews),new AdminInquiryController(fixture.inquiries),
             new AdminServiceNoticeController(fixture.notices),new AdminPointController(fixture.context.getBean(PointService.class)))
-            .addInterceptors(new AdminNoticeInterceptor(request->{long actor=identity.memberId(request);HttpSession session=request.getSession(false);session.invalidate();return actor;}))
+            .addInterceptors(new AdminNoticeInterceptor(request->{long actor=identity.memberId(request);HttpSession session=request.getSession(false);session.invalidate();return actor;},id->{}))
             .setControllerAdvice(new AdminServiceNoticeErrors()).build();
     }
     @AfterEach void close(){fixture.close();}

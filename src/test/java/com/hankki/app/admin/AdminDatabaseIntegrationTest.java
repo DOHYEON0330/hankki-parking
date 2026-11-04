@@ -3,7 +3,7 @@ package com.hankki.app.admin;
 import com.hankki.app.admin.config.AdminModuleConfiguration;
 import com.hankki.app.admin.controller.*;
 import com.hankki.app.admin.security.*;
-import com.hankki.app.admin.service.AdminDashboardService;
+import com.hankki.app.admin.service.*;
 import com.hankki.app.common.model.*;
 import com.hankki.app.inquiry.service.InquiryService;
 import com.hankki.app.post.service.PostService;
@@ -42,6 +42,7 @@ class AdminDatabaseIntegrationTest {
         // Only the admin services: login and chat services need web beans outside this fixture.
         includeFilters=@ComponentScan.Filter(type=FilterType.ASSIGNABLE_TYPE, classes={
             AdminDashboardService.class, PostService.class, ReviewService.class, InquiryService.class,
+            AdminMemberService.class, AdminBusinessService.class, AdminFacilityService.class, AdminDataService.class,
             com.hankki.app.point.service.PointService.class}))
     static class FixtureConfig {
         @Bean DataSource dataSource() {
@@ -96,7 +97,9 @@ class AdminDatabaseIntegrationTest {
         mvc = MockMvcBuilders.standaloneSetup(new AdminServiceNoticeController(notices), new AdminCommunityController(posts,reviews),
             new AdminInquiryController(inquiries), new AdminWorkspaceController(context.getBean(AdminDashboardService.class)),
             new AdminContentController(reviews), new AdminReviewActionRequestController(reviews),
-            new AdminPointController(context.getBean(com.hankki.app.point.service.PointService.class)))
+            new AdminPointController(context.getBean(com.hankki.app.point.service.PointService.class)),
+            new AdminMemberController(context.getBean(AdminMemberService.class)), new AdminBusinessController(context.getBean(AdminBusinessService.class)),
+            new AdminFacilityController(context.getBean(AdminFacilityService.class)), new AdminDataController(context.getBean(AdminDataService.class)))
             .addInterceptors(context.getBean(AdminNoticeInterceptor.class)).setControllerAdvice(new AdminServiceNoticeErrors()).build();
     }
     @AfterEach void close() { if (context != null) context.close(); }

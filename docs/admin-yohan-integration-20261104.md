@@ -48,5 +48,5 @@ Java 11, 작업 트리를 임시 폴더에 복사한 깨끗한 빌드 기준이�
 
 ## 알려진 경계
 
-- `feature/admin-ikseong`과 합치면 해당 관리자 POST 폼에 `_csrf`가 없어 403이 된다. 폼에 `csrfToken` hidden 입력을 추가해야 한다.
+- `feature/admin-ikseong` 통합은 [익성 브랜치 통합 기록](admin-ikseong-integration-20261104.md)에서 해결했다.
 - `target/classes/com/hankki/app/map/MapController.class`가 추적 중이다. MapController 경로가 바뀌었으므로 Eclipse로 실행할 때 빈 이름 충돌이 나면 프로젝트 Clean을 실행한다.
