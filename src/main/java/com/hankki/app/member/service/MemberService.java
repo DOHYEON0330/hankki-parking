@@ -134,7 +134,17 @@ public class MemberService {
 		page.setPointSummary(myPageMapper.findPointSummary(memberId));
 		page.setPointTransactions(myPageMapper.findPointTransactions(memberId));
 		page.setApplications(myPageMapper.findBusinessApplications(memberId));
+		page.setPlaces(myPageMapper.findApplyPlaces());
 		return page;
+	}
+
+	public boolean applyBusiness(Long memberId, Long facilityId, String proofNote) {	// 업체 신청을 저장한다. 신청할 수 없으면 false를 돌려준다 (F-03-01)
+		String proof = trim(proofNote);
+		if (facilityId == null) throw new IllegalArgumentException("신청할 시설을 골라 주세요.");
+		if (proof.isEmpty()) throw new IllegalArgumentException("증빙 내용을 입력해 주세요.");
+		if (byteLength(proof) > 1000) throw new IllegalArgumentException("증빙 내용이 너무 길어요. 한글은 333자까지 쓸 수 있어요.");	// DB 칸이 1,000바이트
+
+		return myPageMapper.insertBusinessApplication(myPageMapper.nextApplicationId(), memberId, facilityId, proof) == 1;
 	}
 
 	public MemberDto authenticate(String loginId, String password) {	// 아이디와 비밀번호가 맞으면 회원을, 틀리면 null을 돌려준다

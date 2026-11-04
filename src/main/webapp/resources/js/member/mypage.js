@@ -1,5 +1,5 @@
 /* ==========================================================
-   한끼주차 - 마이페이지 (내 정보 저장, 회원탈퇴, 활동 건수, 포인트, 신청 내역은 DB 값. 업체 신청 제출과 활동 수정은 아직 시연)
+   한끼주차 - 마이페이지 (내 정보 저장, 회원탈퇴, 활동 건수, 포인트, 업체 신청은 DB 값. 내 활동의 목록과 수정은 아직 시연)
    순서도 기준: 내 정보 · 내 활동 · 내 포인트 · 업체 신청 · 회원탈퇴 · 로그아웃
    ========================================================== */
 
@@ -23,34 +23,17 @@ const POINT_NOW = Number(document.body.dataset.point || 0);
 let POINTS = [];
 const KIND = { give: ['지급', 'success'], use: ['사용', 'info'], cancel: ['지급 취소', 'danger'] };
 
-// 업체 신청 대상 시설 (linked: 이미 다른 계정과 연결된 시설)
-const PLACES = {
-	food: [
-		{ id: 'R-1', name: '한끼 파스타', addr: '성동구 성수동2가 289', linked: true },
-		{ id: 'R-2', name: '성수 브런치카페', addr: '성동구 성수동1가 13', linked: false },
-		{ id: 'R-3', name: '골목 돈까스', addr: '성동구 성수동2가 301', linked: false },
-		{ id: 'R-4', name: '성수 소곱창', addr: '성동구 성수동1가 685', linked: false }
-	],
-	park: [
-		{ id: 'P-1', name: '성수역 공영주차장', addr: '성동구 성수동2가 277', linked: true },
-		{ id: 'P-2', name: '서울숲 주차장', addr: '성동구 성수동1가 685', linked: false },
-		{ id: 'P-3', name: '뚝섬 제1주차장', addr: '성동구 성수동1가 656', linked: false }
-	]
-};
+// 업체 신청 대상 시설 (서버에서 읽는다. linked: 이미 다른 계정과 연결된 시설)
+const PLACES = { food: [], park: [] };
 const APPLY_STATE = {
 	none: { badge: ['신청 없음', ''], step: -1, msg: '아직 신청한 업체가 없어요.', locked: false },
 	wait: { badge: ['검토 대기', 'warning'], step: 1, msg: '관리자가 신청을 확인하고 있어요. 검토 중에는 새로 신청할 수 없어요.', locked: true },
 	ok: { badge: ['승인', 'success'], step: 2, msg: '업체 계정으로 승인되었어요. 담당 시설은 업체 관리 화면에서 관리해요.', locked: true },
-	no: { badge: ['반려', 'danger'], step: 2, msg: '신청이 반려되었어요. 내용을 확인한 뒤 다시 신청할 수 있어요.', locked: false }
-};
-const APPLY_HISTORY = {
-	none: [],
-	wait: [{ date: '2026-10-28', kind: '식당', name: '골목 돈까스', state: 'wait' }],
-	ok: [{ date: '2026-10-20', kind: '식당', name: '골목 돈까스', state: 'ok', done: '2026-10-22' }],
-	no: [{ date: '2026-10-20', kind: '주차장', name: '서울숲 주차장', state: 'no', done: '2026-10-21' }]
+	no: { badge: ['반려', 'danger'], step: 2, msg: '신청이 반려되었어요. 내용을 확인한 뒤 다시 신청할 수 있어요.', locked: false },
+	revoked: { badge: ['권한 회수', 'danger'], step: 2, msg: '업체 권한이 회수되었어요. 다시 신청할 수 있어요.', locked: false }
 };
 
-const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: null, apply: 'none', editId: null, star: 0, confirm: null };
+const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: null, apply: 'none', history: [], editId: null, star: 0, confirm: null };
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -220,8 +203,14 @@ function renderApply() {
 	document.querySelectorAll('#applySteps li').forEach((li, i) => {
 		li.className = i < st.step ? 'done' : i === st.step ? 'now' : '';
 	});
-	$('#applyMsg').innerHTML = esc(st.msg) + (state.apply === 'ok' ? '<a href="#">업체 관리 홈 ›</a>' : '');
-	$('#applyForm').classList.toggle('locked', st.locked);
+	// 화면에서도 막고, 저장할 때 서버가 다시 확인한다
+	const blocked = document.body.dataset.blocked === 'true';
+	const hasRole = document.body.dataset.role !== 'member';
+	let msg = st.msg;
+	if (blocked) msg = '차단된 계정은 업체를 신청할 수 없어요.';
+	else if (hasRole && state.apply !== 'ok') msg = '이미 업체나 관리자 권한이 있는 계정이에요.';
+	$('#applyMsg').innerHTML = esc(msg) + (state.apply === 'ok' ? '<a href="#">업체 관리 홈 ›</a>' : '');
+	$('#applyForm').classList.toggle('locked', st.locked || blocked || hasRole);
 
 	document.querySelectorAll('#applyKind button').forEach(b => b.classList.toggle('on', b.dataset.kind === state.kind));
 	const q = $('#applySearch').value.trim();
@@ -233,14 +222,15 @@ function renderApply() {
 		</li>`).join('') : '<li class="empty">찾는 시설이 없어요.</li>';
 	const picked = PLACES[state.kind].find(p => p.id === state.pick);
 	$('#applyPicked').textContent = picked ? `선택한 시설: ${picked.name}` : '선택한 시설이 없어요.';
+	$('#applyFacilityId').value = picked ? picked.id : '';
 
-	const STATE_TEXT = { wait: ['검토 대기', 'warning'], ok: ['승인', 'success'], no: ['반려', 'danger'] };
-	const hist = APPLY_HISTORY[state.apply];
+	const hist = state.history;
 	$('#applyHistory').innerHTML = hist.length ? hist.map(h => `
 		<li>
 			<div class="body">
-				<div class="top">${esc(h.name)} <span class="badge">${h.kind}</span> <span class="badge ${STATE_TEXT[h.state][1]}">${STATE_TEXT[h.state][0]}</span></div>
-				<div class="meta">${dot(h.date)} 신청${h.done ? ` · ${dot(h.done)} 처리` : ''}</div>
+				<div class="top">${esc(h.name)} <span class="badge">${h.kind}</span> <span class="badge ${APPLY_STATE[h.state].badge[1]}">${APPLY_STATE[h.state].badge[0]}</span></div>
+				<div class="meta">${dot(h.date)} 신청</div>
+				${h.note ? `<p class="text">${esc(h.note)}</p>` : ''}
 			</div>
 		</li>`).join('') : '<li class="empty">신청 내역이 없어요.</li>';
 }
@@ -381,19 +371,19 @@ $('#commentForm').addEventListener('submit', (e) => {
 });
 
 $('#applyForm').addEventListener('submit', (e) => {
-	e.preventDefault();
-	if (!state.pick) return toast('신청할 시설을 골라 주세요.');
-	const p = PLACES[state.kind].find(x => x.id === state.pick);
-	APPLY_HISTORY.wait = [{ date: TODAY, kind: state.kind === 'food' ? '식당' : '주차장', name: p.name, state: 'wait' }];
-	state.apply = 'wait';
-	state.pick = null;
-	$('#applyDemo').value = 'wait';
-	renderApply();
-	toast('신청했어요. 관리자가 확인하면 알려 드려요. (시안)');
+	const proof = $('#applyProof').value.trim();
+	let err = '';
+	if (!state.pick) err = '신청할 시설을 골라 주세요.';
+	else if (!proof) err = '증빙 내용을 입력해 주세요.';
+	else if (bytes(proof) > 1000) err = '증빙 내용이 너무 길어요. 한글은 333자까지 쓸 수 있어요.';
+	if (err) {
+		e.preventDefault();
+		toast(err);
+	}
 });
 
 $('#applySearch').addEventListener('input', renderApply);
-$('#applyDemo').addEventListener('change', (e) => { state.apply = e.target.value; state.pick = null; renderApply(); });
+$('#applySearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });	// 검색칸의 Enter로 신청되지 않게 한다
 $('#wdAgree').addEventListener('change', (e) => { $('#wdBtn').disabled = !e.target.checked; });
 
 renderActivity();
@@ -416,17 +406,18 @@ function applyMyPage(data) {
 		amount: t.pointAmount,
 		bal: t.balanceAfter
 	}));
-	const stateOf = (code) => /APPROV/.test(code) ? 'ok' : /REJECT/.test(code) ? 'no' : 'wait';
-	const hist = data.applications.map(a => ({
+	const stateOf = (code) => /APPROV/.test(code) ? 'ok' : /REJECT/.test(code) ? 'no' : /REVOK/.test(code) ? 'revoked' : 'wait';
+	state.history = data.applications.map(a => ({
 		date: a.createdAt.replace(/\./g, '-'),
 		kind: /PARK/.test(a.placeType) ? '주차장' : '식당',
 		name: a.facilityName,
-		state: stateOf(a.approvalStatus)
+		state: stateOf(a.approvalStatus),
+		note: a.reviewNote
 	}));
-	if (hist.length) {
-		state.apply = hist[0].state;
-		APPLY_HISTORY[state.apply] = hist;
-	}
+	if (state.history.length) state.apply = state.history[0].state;
+	const toPlace = (f) => ({ id: String(f.facilityId), name: f.facilityName, addr: f.address || '', linked: f.linked });
+	PLACES.food = data.places.filter(f => f.facilityType === 'RESTAURANT').map(toPlace);
+	PLACES.park = data.places.filter(f => f.facilityType === 'PARKING').map(toPlace);
 	renderActivity();
 	renderPoint();
 	renderApply();

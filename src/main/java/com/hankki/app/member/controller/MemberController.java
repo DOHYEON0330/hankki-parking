@@ -124,6 +124,24 @@ public class MemberController {
 		}
 		return "redirect:/member/mypage?tab=info";				// 다시 읽은 값으로 화면을 보여 준다
 	}
+	@PostMapping("/mypage/apply")							// 업체 신청 (F-03-01)
+	public String apply(@RequestParam(required = false) Long facilityId, @RequestParam(defaultValue = "") String proofNote,
+						HttpSession session, RedirectAttributes redirect) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) {
+			redirect.addAttribute("back", "/member/mypage?tab=apply");
+			return "redirect:/auth/login";
+		}
+		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
+
+		try {
+			boolean saved = memberService.applyBusiness(memberId, facilityId, proofNote);
+			redirect.addFlashAttribute("flash", saved ? "업체 신청을 보냈어요. 처리 결과는 이 화면에서 볼 수 있어요." : "신청할 수 없어요. 아래 신청 규칙을 확인해 주세요.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("flash", e.getMessage());
+		}
+		return "redirect:/member/mypage?tab=apply";
+	}
 	@PostMapping("/withdraw")								// 회원탈퇴 (F-02-05)
 	public String withdraw(HttpSession session, RedirectAttributes redirect) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);

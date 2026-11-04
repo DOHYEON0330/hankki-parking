@@ -10,13 +10,13 @@
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
 	<link rel="stylesheet" href="${path}/resources/css/member/mypage.css?v=${ver}">
 </head>
-<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}">
+<body class="mypage" data-main="${path}/map" data-path="${path}" data-point="${member.pointBalance}" data-role="${sessionScope.auth.role}" data-blocked="${sessionScope.auth.blocked}">
 
 <%@ include file="/WEB-INF/views/inc/header.jsp" %>
 
 <main class="mp-wrap">
 
-	<!-- 왼쪽 메뉴 (프로필, 내 정보, 포인트 잔액은 실제 회원 정보. 나머지 내용은 시연 데이터) -->
+	<!-- 왼쪽 메뉴 -->
 	<aside class="mp-side">
 		<div class="mp-profile">
 			<c:choose>
@@ -191,7 +191,8 @@
 				</ol>
 				<p class="apply-msg" id="applyMsg"></p>
 			</div>
-			<form class="card" id="applyForm" novalidate>
+			<form class="card" id="applyForm" method="post" action="${path}/member/mypage/apply" novalidate>
+				<input type="hidden" id="applyFacilityId" name="facilityId">
 				<div class="card-title">새 신청</div>
 				<div class="field">
 					<label>업체 종류</label>
@@ -204,6 +205,10 @@
 					<label for="applySearch">대상 시설</label>
 					<input type="text" id="applySearch" placeholder="시설 이름이나 주소로 찾기">
 					<ul class="pick-list" id="applyPick"></ul>
+				</div>
+				<div class="field">
+					<label for="applyProof">증빙 내용</label>
+					<textarea id="applyProof" name="proofNote" rows="3" placeholder="사업자등록번호처럼 관리자가 확인할 내용을 적어 주세요."></textarea>
 				</div>
 				<ul class="rule-list">
 					<li>한 계정은 한 업체에만 연결돼요.</li>
@@ -218,15 +223,6 @@
 			<div class="card">
 				<div class="card-title">신청 내역</div>
 				<ul class="act-list" id="applyHistory"></ul>
-			</div>
-			<div class="demo-bar">
-				<span>시안 상태 전환 · 실제 동작 아님</span>
-				<select id="applyDemo">
-					<option value="none">신청 없음</option>
-					<option value="wait">검토 대기</option>
-					<option value="ok">승인</option>
-					<option value="no">반려</option>
-				</select>
 			</div>
 		</div>
 
