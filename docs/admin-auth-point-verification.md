@@ -1,19 +1,21 @@
 # 합의된 인증 계약과 로그인 전 포인트 검증
 
+2026-11-04 계약 추가 수신: 로그인/로그아웃 구현은 원격96d8ed6에서 읽어 확인했고 seed_staff 역할4·비밀번호 수정 완료를 통보받았다. [최종 통합 검증 준비](handoff/admin-auth-integration-checklist.md)를 따른다. 현재 개인 브랜치/dev에는 로그인 코드를 병합하지 않았으며 정확한 시험 아이디·최종 통합본/실제 관리자 인증은 대기다. 공통 로그아웃 계약은 받았지만 헤더 연결은 계속 비활성이다. 아래 포인트/126개/Oracle 수치는 이전 검증 이력이며 이번 문서 수정으로 재실행하지 않았다.
+
 2026-11-04 최신 구현·검증은 `b40594945390eeaef1880272f02ef8b9ff6d1d40`와 [시퀀스 연결 문서](admin-sequence-integration.md)를 따른다. 아래6803041/664a712 단계는 초기 검증 이력이며 현재 번호 생성 연결과 Maven126/JSP38/HTTP89·Oracle SELECT88/PARSE27을 추가 완료했다. feature/admin-dohyun / PR #1 Open/Draft·dev 미병합이다.
 
 ## 확정된 계약과 준비 상태
 
 | 항목 | 합의 내용 | 실제 연동 상태 |
 | --- | --- | --- |
-| 회원번호 세션 | `memberId`, Java `Long`, 양수 회원번호 | 현재 ConfiguredSessionIdentity에 그대로 연결 가능. 실제 로그인 구현·배포·세션 발급 검증 대기 |
-| 화면용 로그인 정보 | 세션 `auth` | 화면 표시용이다. 관리자 권한 판단에는 사용하지 않으며 구조를 추정하지 않는다 |
+| 회원번호 세션 | `memberId`, Java `Long`, 양수 회원번호 | 현재 ConfiguredSessionIdentity와 계약 일치. 원격 로그인 구현 확인, 최종 통합·배포·실제 세션 검증 대기 |
+| 화면용 로그인 정보 | 세션 `auth` | id/nickname/role/blocked 구조를 원격 AuthDto에서 확인. 표시용이며 관리자 권한 판단에 사용하지 않음 |
 | 역할 | 일반회원1은 tblAuth 행 없음, 음식점2, 주차장3, 서비스 관리자4 | AdminAuthorization은 서버 설정과 DB 현재 역할을 검사. 다른 역할/회수·차단·탈퇴는 거부 |
 | 관리자 설정 | `ADMIN_SESSION_MEMBER_ID_ATTRIBUTE=memberId`, `ADMIN_SERVICE_ROLE_ID=4` | 합의 완료. 환경변수 미설정의 기본 차단은 유지하며 코드 기본값/가상 관리자/수동 세션은 추가하지 않음 |
-| 임시 관리자 | seed_staff 역할4 반영 완료(담당자 통보) | BCrypt/로그인 구현 완료 전 관리자 실사용 시험은 대기 |
-| 공통 로그아웃 | 로그인 담당자가 구현 후 URL·메서드·CSRF·인증 정리/이동 정보 공유 | 계약 상세/구현 대기. 관리자 팝업의 로그아웃은 계속 disabled |
+| 임시 관리자 | seed_staff 역할4·비밀번호 수정 완료(담당자 통보) | 담당자도 seed_staff 시험은 미실행. seed_staff/seed-staff 표기와 최종 통합 후 실제 로그인 확인 대기 |
+| 공통 로그아웃 | GET/POST /auth/logout, 공통 토큰 없음, 세션 무효화 후 /map | 원격 코드/계약 확인. 최종 통합·인증 정리/재접근 시험 전 관리자 팝업은 계속 disabled |
 
-로그인과 seed_staff 암호화 완료 후 기존 실행 환경에서 다음 비밀정보 없는 값만 설정하고 실제 로그인으로 확인한다. 이 설정 자체는 로그인이나 권한을 생성하지 않는다. 세션의 auth에 표시되는 역할 대신 DB의 현재 권한을 매 요청 검사한다.
+최종 통합 커밋과 정확한 시험 아이디를 확인한 뒤 기존 실행 환경에서 다음 비밀정보 없는 값만 설정하고 실제 로그인으로 확인한다. 이 설정 자체는 로그인이나 권한을 생성하지 않는다. 세션의 auth에 표시되는 역할 대신 DB의 현재 권한을 매 요청 검사한다.
 
 ```powershell
 $env:ADMIN_SESSION_MEMBER_ID_ATTRIBUTE = 'memberId'
@@ -41,7 +43,7 @@ $env:ADMIN_SERVICE_ROLE_ID = '4'
 | 종료 정리 | PASS:finally의 명시적 JDBC rollback 후 새 연결로 검증행이 남지 않음을 확인. commit·DDL·시퀀스 소비·권한 행 수정 없음. 기존 임시 계정/자료 변경 없음 |
 | 실행 모드 보호 | PASS:인수 미지정은 접속 전 종료코드2. rollback-only와 명시적 번호 발급 모드를 구분 |
 | JSP/HTTP·Oracle 조회 전체 | PASS:JSP38/HTTP89·Oracle SELECT88/PARSE27 재실행. Chrome/JS는 미변경으로 이번 미재실행 |
-| 실제 로그인/로그아웃·Spring 서비스의 Oracle 전체 흐름 | BLOCKED:로그인/계정 수정·공통 로그아웃, 업무 코드와 실제 번호 생성기 연결 대기 |
+| 실제 로그인/로그아웃·Spring 서비스의 Oracle 전체 흐름 | BLOCKED:최종 통합본/실제 관리자 로그인·헤더 로그아웃 시험과 미확정 업무 계약 대기. 번호 생성기 연결은 완료 |
 | Oracle commit·다중 세션 동시 취소·실제 자동 지급/사용 생산자 | NOT TESTED. Oracle 검사기는 Mapper/JDBC rollback 범위이며 H2의 서비스 경합·실패 rollback PASS와 구분 |
 
 이번 작업은 신규 회귀5개와 Oracle 검증 도구 추가이며 서비스 코드의 오류 수정은 없었다. 기존 tracked target/classes/config/mybatis-config.xml의 로컬 변경은 보존하며 이번 Commit에 포함하지 않는다. GitHub CI·다른 PC·다른 팀원 전체 흐름·병합 후 검증은 별도다.
@@ -63,3 +65,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Oracle point rollback verification failed.' }
 로컬 증거는 Git 제외 target-admin/point-contract-build-20261104.log, point-oracle-writes-20261104.log, point-oracle-write-guard-20261104.log, auth-contract-inspection-20261104.log 및 surefire-reports다. Clone에 로그가 포함되지는 않으며 도구/테스트로 재실행한다.
 
 현재 추가 조회에서는 시퀀스5개·역할2/3/4·tblAuth.member_id UNIQUE를 확인했다. login_id UNIQUE는 조회 당시 아직 없었으며 담당자가 적용한다. 기존 지급 종류/정책/거래 각1행과 REVIEW/DAILY/EARN·건의 SUGGESTION을 관측했으나, 취소 코드나 업무 정책을 NOT NULL/예시 행만으로 임의 확정하지 않는다. 실제 번호 검증은 포인트 --sequence-probe의1개 및 --notice-reply-sequence-probe의공지/답변각1개로 구분하며 총3개를 소비했다. rollback-only 검증은 번호 소비 없이 모든 검증행을 되돌린다. 최신 상세/명령/로그는 admin-sequence-integration.md를 따른다.
+
+최신 담당자 통보는 시퀀스5개와 UQ_LOGIN_ID(tblMember.login_id)/UQ_AUTH_MEMBER_ID(tblAuth.member_id) 준비 완료다. login_id UNIQUE도 직전 리뷰 검증의 메타데이터에서 존재를 확인했다. 앞의 없음/적용 대기 기록은 과거 조회 이력이다. 이번에는 DB를 읽거나 변경하지 않았으며 담당자 DDL을 중복 실행하지 않는다.

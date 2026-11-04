@@ -2,9 +2,17 @@
 
 최종 갱신: 2026-11-04 (Asia/Seoul). 기존 CLAUDE.md와 이 문서는 원격 개인 브랜치 및 확인한 로컬 프로젝트에서 발견되지 않아 현재 코드/실행 증거로 새로 작성했다. 존재하지 않던 이전 문서를 읽었다고 가정하지 않는다.
 
-현재 서비스 소스는 **b40594945390eeaef1880272f02ef8b9ff6d1d40**, 최신 Oracle 검증 도구는 **0422ab2070c03978724145508029fb4b8186db62**다. [리뷰·업체 요청 Oracle 쓰기 검증](../admin-review-oracle-writes.md)을 먼저 읽는다. 숨김/복구·공개 상세/평점·CLOB/audit·500/1000BYTE 경계, 승인 SQL의 리뷰/요청 동시 변경·반려 시 리뷰 보존·중복 거부·PK/FK·공통 rollback 등26건 PASS이며 test_admin_ 전용 행은 새 연결에서0건이다. Maven test126개/실패·오류·skip0도 재실행했다. commit·DDL·시퀀스 소비·권한/기존 계정 변경이 없다. SQL_CHECK_*는 도구 안에서만 쓰는 미커밋 표식이며 운영 계약이 아니다. 실제 로그인/로그아웃·공개 소비자/업체 요청 상태·종류 계약은 미확정 차단을 유지한다. 이전 공지/건의17건·b405949의JSP38/HTTP89/Oracle조회88·PARSE27/포인트12/번호각1개 발급은 이력이고 이번 미재실행이다. 실제 Oracle Spring 서비스 전체 흐름·commit·다중 세션 경합은 미검증이다.
+현재 서비스 소스는 **b40594945390eeaef1880272f02ef8b9ff6d1d40**, 직전 Oracle 검증 도구는 **0422ab2070c03978724145508029fb4b8186db62**다. 최신 문서 갱신은 로그인 담당자의96d8ed6 계약 수신과 [최종 통합 검증 준비](admin-auth-integration-checklist.md)다. 이번에는 문서만 수정하며 Maven/Oracle/HTTP/실제 인증을 재실행하지 않았다. 직전9e48fcf에 기록한 Maven126개·리뷰 Oracle26건/검증행0과 이전 공지/건의17·포인트12·JSP38/HTTP89·전체 Oracle 조회/시퀀스 발급은 이력이다. 현재 관리자/dev에 로그인 코드를 병합하지 않았고 헤더 로그아웃·미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 
 **현재 병합 상태: 팀 승인 전 보류, PR #1 Open/Draft, 미병합.** [이전 병합 전 검증 기록](../admin-premerge-verification.md)은 90be7d4의 36개 테스트 시점 이력이며, 이후 포인트 코드/테스트가 추가됐다. 최신 검증 요약은 admin-validation.json과 admin-points.md를 따른다. 로컬 PASS를 팀 승인이나 GitHub CI 성공으로 간주하지 않는다. 공통 설정 영향·기존 DB 자격 증명 이력·보호 규칙 확인 필요사항도 유지한다.
+
+## 로그인·로그아웃 계약 수신 (2026-11-04)
+
+feature/main-member-yohan의 `96d8ed615177c7ad711806d4a5cb47fe0f305133`를 읽어 세션 memberId(Long)/auth(id/nickname/role/blocked), 역할4, GET /auth/login·POST /auth/login(id,pw,back), GET/POST /auth/logout·공통 CSRF 토큰 없음·세션 무효화·/map 이동을 확인했다. 담당자는 seed_staff 역할/비밀번호 수정 완료와 test_kim 시험을 보고했지만 seed_staff 시험은 직접 하지 않았다고 밝혔다. 비밀번호는 기록하지 않는다.
+
+최종 통합본은 형준 담당자와 합친 뒤 전달할 예정이며 현재 관리자/dev에는 로그인 커밋이 포함되지 않았다. 정확한 시험 아이디가 seed_staff인지 seed-staff인지와 최종 브랜치/커밋을 먼저 확인한다. 로그인 구현 자체가 없다는 과거 설명은 해당 시점의 이력이며 현재 대기 사유는 **최종 통합·배포·실제 관리자 인증 검증**이다.
+
+[통합 체크리스트](admin-auth-integration-checklist.md)에 Git 비교/충돌 검사, 환경변수·Maven/Tomcat·실제 URL, 6개 메뉴·권한/자체 CSRF·로그아웃/캐시·이전 인증 재접근 검사와 Mapper 경로 중복 주의를 정리했다. 기존 Verify-AdminHttp.ps1은 인증 미설정503을 기대하므로 설정된 통합 서버의401/403/200 시험과 분리한다. 실제 헤더 연결은 공통 처리 검증 후 진행하며 이번에는 계속 disabled다. DB 시퀀스·제약·계정/팀원 소스·기존 서버는 변경하지 않았다.
 
 ## 팀원 확인 결과 (2026-11-03, 검토 head 10467ea)
 

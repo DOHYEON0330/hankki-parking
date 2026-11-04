@@ -1,5 +1,7 @@
 # 관리자 계정 메뉴·로그아웃 연동
 
+2026-11-04 계약 갱신: 로그인 담당자의96d8ed6를 읽어 GET/POST /auth/logout·공통 CSRF 토큰 없음·session.invalidate()·/map 이동을 확인했다. 역할4/비밀번호 수정 완료는 담당자 통보이며 실제 관리자 로그인은 미검증이다. 현재 관리자/dev에는 해당 커밋이 없고 형준 담당자와의 최종 통합 커밋을 기다린다. [즉시 검증할 절차](handoff/admin-auth-integration-checklist.md)를 따른다. 이번 수정은 문서만이며 헤더/서버/DB를 변경하지 않았고 로그아웃은 비활성 유지다. 아래 UI/113개 테스트는664a712 당시 이력이다.
+
 2026-11-03. 현재 UI/검증 기준은 `664a712ffb49d0bb8104c66bfc4aca99b8bda7e0`다. 문서 포함 최종 head는 개인 브랜치/PR #1에서 확인한다.
 
 ## 현재 UI와 동작
@@ -11,16 +13,17 @@
 - 로그아웃은 유일한 계정 동작이며 native disabled/type=button, 연동 대기·미확정 안내와 aria 설명을 유지한다. URL·form/formaction·클릭 핸들러·Controller/임시API·활성화 환경변수는 없다. 실제 세션/인증 해제·이동은 아직 수행하지 않는다.
 - 서비스 화면 보기는 별도로 유지한다. 변경 파일은 관리자header.jsp/CSS와 CSS 캐시 참조head.jsp, HTTP 검증 도구다. 공통 헤더·다른 담당자 코드·Java/JS·인증/SQL·DB는 변경하지 않았다. 원본 HTML은 보존했다.
 
-## 팀에서 받을 로그아웃 계약
+## 받은 로그인·로그아웃 계약과 남은 확인
 
-1. 공통 로그아웃 URL·HTTP 메서드·처리 Controller/Spring Security 설정의 파일/커밋. 마이페이지의 `/auth/logout` 링크만으로 처리 완료를 추정하지 않는다.
-2. 공통 CSRF 사용/토큰 전달 규약. 관리자 전용 CSRF를 같은 토큰이라고 가정하지 않는다.
-3. 세션·Spring Security 인증 및 인증 쿠키/remember-me 정리 방식, 성공 후 이동 경로, 미로그인/만료 요청 처리.
-4. 세션 memberId(Java Long)·서비스 관리자 role_id4는 합의 완료다. 실제 로그인과 임시 관리자 수정 완료 후 연결한다. auth는 화면용이고 권한 근거로 쓰지 않는다. 공통 로그아웃의 URL/메서드/CSRF·정리·이동 계약은 여전히 대기다.
+- 원격 근거: feature/main-member-yohan / `96d8ed615177c7ad711806d4a5cb47fe0f305133`의 AuthController/AuthDto/MemberDto와 security-context. 세션 memberId(Long), 표시용auth(id/nickname/role/blocked), ADMIN_SERVICE_ROLE_ID=4다.
+- 로그인: GET /auth/login, POST /auth/login(id, pw, back). 실제 인증 후 세션 ID 변경과 memberId/auth 저장을 확인했다.
+- 로그아웃: 공통 /auth/logout의 GET·POST, CSRF 토큰 없음(현재 공통 Spring Security CSRF 비활성), 세션 무효화 후 /map 이동. 관리자 자체 `_csrf` 검사는 계속 유지한다.
+- seed_staff 역할4·비밀번호 수정 완료 및 test_kim의 로그인/로그아웃 확인은 담당자 보고다. 담당자는 seed_staff 로그인은 직접 시험하지 않았다고 밝혔다. 메시지의 seed_staff/seed-staff 혼용을 먼저 확인하고 비밀번호는 문서/PR/로그에 남기지 않는다.
+- 최종 통합 브랜치/커밋·실제 관리자 로그인/헤더 로그아웃·인증 쿠키/SecurityContext/만료·재접근 차단은 대기다. 코드에서 명시적으로 확인한 종료 동작은 session.invalidate()이며 나머지 상태 정리를 시험했다고 간주하지 않는다.
 
-계약 확정 후 공통 로그아웃에 연결하고 실제 로그인→관리자에서 로그아웃→정해진 화면 이동→관리자/비공개 자료 재접근 차단을 검증한다. 뒤로가기/캐시·CSRF·세션 만료·쿠키 처리도 포함한다. 읽기 전용 fixture는 실제 인증/로그아웃 요청에 연결하지 않는다. 제거한 일반 회원 항목의 URL 계약은 관리자 계정 메뉴의 후속 작업 대상에서 제외했다.
+헤더는 현재 native disabled와 기존 안내 문구를 유지한다. 최종 통합본에서 공통 POST 처리부터 검증한 뒤 실제 서비스 헤더에 연결하고 안내/회귀 검사를 함께 갱신한다.8096 읽기 전용 fixture는 계속 비활성이다. 제거한 일반 회원5개 항목을 재추가하지 않는다. 자세한 환경/실행/검증표·기존89건 도구의503 기대값 주의는 [통합 체크리스트](handoff/admin-auth-integration-checklist.md)를 따른다.
 
-## 이번 검증
+## 기존 UI 검증 이력 (664a712, 이번 미재실행)
 
 | 항목 | 결과 |
 | --- | --- |

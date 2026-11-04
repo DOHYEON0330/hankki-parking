@@ -280,3 +280,11 @@
 - Oracle26건 PASS: CLOB/작성자·검색/필터, 비활성/다른 시설 평점 제외, 숨김/복구·공개 직접 상세/평점·원문/audit·500BYTE와501오류·revision409, 빈 집계 AVG NULL, 비활성/미존재0행, 요청/업체 단일 테이블 잠금·대기 검색, 승인 리뷰/요청 동시 변경·반려 리뷰 보존·중복/비활성/기처리시각 거부, 1000BYTE/1002오류·처리 필터·PK00001/FK02291·공통 rollback·잔액/권한 무변경·타연결미노출·최종행0. 예상 제약 오류는 정상 검증이며 최종FAIL0이다.
 - Maven test126/실패·오류·skip0 재실행PASS. 리뷰 서비스/MockMvc16개를 포함하며 Oracle26건은 JUnit 수에 합산하지 않는다. 기존 공지/건의17·포인트12·JSP38/HTTP89·Oracle SELECT88/PARSE27·시퀀스3개 발급은 이력으로 이번 미재실행이다. 서비스 소스가 같아 서버를 재시작/종료하지 않았다.
 - SQL_CHECK_APPROVED/SQL_CHECK_REJECTED·test_admin_ 종류는 미커밋 검증용이며 운영 계약/환경변수에 넣지 않았다. 실제 관리자 인증·Spring 서비스 Oracle 전체 쓰기 흐름은 BLOCKED, Oracle commit/다중 세션 경합·실제 공개 소비자/다른PC/CI는 NOT TESTED다. 미확정 공개 소비자/업체 요청 상태·종류 차단·Open/Draft·팀 승인 전 dev 병합 보류를 유지한다. [재현/범위/증거](admin-review-oracle-writes.md).
+
+## 2026-11-04 — 로그인·로그아웃 계약 수신과 최종 통합 검증 준비
+
+- 시작 head `9e48fcff2d85a29ad91ff90111f20cb10ecc9a1b`, origin/dev fa103ca, 로그인 담당자 커밋 `96d8ed615177c7ad711806d4a5cb47fe0f305133`를 fetch/읽기로 확인했다. 로그인 커밋은 현재 관리자/dev에 포함되지 않았고 담당자의 최종 통합본을 기다린다. 팀원 브랜치 병합·운영 소스/헤더/서버/DB 변경은 하지 않았다.
+- memberId(Long)/화면용auth/역할4, GET /auth/login·POST /auth/login(id,pw,back), GET/POST /auth/logout·공통 토큰 없음·세션 무효화·/map 이동을 기록했다. seed_staff 역할/비밀번호 수정 완료와 test_kim 시험은 담당자 보고이고 seed_staff 직접 시험은 미실행이다. 정확한 아이디(seed_staff/seed-staff)는 확인 대기이며 비밀번호/해시/쿠키를 기록하지 않는다.
+- [통합 검증 체크리스트](handoff/admin-auth-integration-checklist.md)에 최종 브랜치/커밋·안전한 Git 비교/충돌 확인, 환경변수/Maven/Tomcat/URL, Mapper 경로, 6메뉴·실제 권한/자체 CSRF·로그아웃/재접근·플래시 새 익명 세션 검사를 준비했다. 기존89건 도구의503 기대값과 실제 인증401/403/200을 분리하고 헤더 연결/회귀는 공통 처리 검증 뒤 수행한다.
+- 이번 PASS는 원격 계약/코드 대조와 문서 정적 검증이다. Maven126/리뷰 Oracle26·잔존0은 직전9e48fcf 기록이며 이번 미재실행이다. 실제 관리자 로그인·헤더 로그아웃·통합6메뉴/Oracle 쓰기 흐름은 BLOCKED/NOT TESTED로 유지한다. 기존 tracked target/classes/config/mybatis-config.xml은 보존·Commit 제외한다.
+- DB 시퀀스/제약/기존 계정 중복 변경 없이 관리자 자체 CSRF·미확정 업무 계약 차단·비활성 로그아웃·PR #1 Open/Draft·팀 승인 전 dev 병합 보류를 유지한다.

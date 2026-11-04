@@ -1,5 +1,7 @@
 # Claude Code 시작 프롬프트
 
+2026-11-04 로그인/로그아웃 계약은96d8ed6에서 읽어 확인했다. [최종 통합 검증 체크리스트](admin-auth-integration-checklist.md)를 먼저 읽는다. memberId(Long)/role4·GET/POST /auth/logout·토큰없음·세션무효화·/map 이동과 seed_staff 역할/비밀번호 수정 완료 통보를 기록했다. 현재 관리자/dev에는 로그인 코드를 병합하지 않았고 최종 통합본과 정확한 시험 아이디(seed_staff/seed-staff)를 기다린다. 실제 인증/헤더 연결은 아직 검증하지 않았으며 이번 문서 수정으로 아래126개/Oracle26건을 재실행하지 않았다. 관리자 자체 CSRF·미확정 업무 계약·Draft·dev 병합 보류를 유지한다.
+
 2026-11-04 최신 추가 검증은 [리뷰·업체 요청 Oracle 쓰기](../admin-review-oracle-writes.md)이며 도구0422ab2에서 실제 ReviewMapper/JDBC rollback26건·새 연결 검증행0과 Maven test126개를 확인했다. 실제 서비스 소스b405949·memberId(Long)/role4·기존 시퀀스3개 합의는 유지한다. SQL_CHECK_*는 미커밋 검증 전용이며 운영 값으로 복사하지 않는다. 실제 로그인/로그아웃·공개 소비자/업체 요청 코드 등 미확정 계약 차단·Draft·dev 병합 보류를 유지한다. 이전 공지/건의17·포인트12·JSP/HTTP/조회 전체 검증은 이력이며 이번 미재실행이다. 실제 인증/Spring 서비스 Oracle 전체 흐름·commit/다중 세션 경합은 미검증이다.
 
 현재 PR #1은 팀 승인 전 Draft/미병합이다. 아래 문구는 이 상태와 실제 병합 후 상태를 구분해 사용한다. 최신 커밋은 전달 메시지 또는 git rev-parse origin/feature/admin-dohyun으로 확인한다. 애플리케이션 검증 기준은 b40594945390eeaef1880272f02ef8b9ff6d1d40이며 이후 문서 커밋이 추가될 수 있다. origin/dev fa103ca까지 개인 브랜치37638f8에 통합했다. MyBatis XML의 서식 충돌은 팀 dev 파일 그대로 보존해 해결했다. 최신 UI 준비는 ../admin-logout-integration.md이며 이전 보강 검증은 ../admin-session-lifecycle.md이며 이전 전체메뉴/번호생성기 검증은 ../admin-generated-id-safety.md와 ../admin-six-menu-review.md, 팀원의 10467ea 확인과 병합 보류는 admin-handoff.md를 읽는다. ../admin-recovery-20261103.md와 ../admin-premerge-verification.md는 이전 단계 이력이다.
@@ -27,8 +29,8 @@ Java 11, Spring MVC/MyBatis/JSP, Tomcat 9, Oracle와 기존 디자인/URL을 유
 다른 PC의 JDK PATH/설치 경로/Oracle 환경변수는 인수인계의 단계별 명령으로 확인하세요.
 8095는 실제 WAR/Oracle 서비스이며 미확정 인증은 차단됩니다.
 8096은 H2 테스트 데이터의 읽기 전용 미리보기이며 실제 로그인/Oracle 쓰기 검증이 아닙니다.
-세션 memberId(Java Long)와 관리자 role_id4는 합의 완료입니다. 환경변수 기본값/수동 세션을 추가하지 말고 실제 로그인 완료 후 연결하세요. auth는 화면용입니다. 건의/거래 코드·번호/답변 정책은 미확정 차단을 유지하세요. seq_member/seq_auth·UNIQUE·임시 계정 수정은 회원/로그인 담당자에게 맡기고 중복 실행하지 마세요.
-최신 추가 검증은 Maven test126개·Oracle 공지/건의 Mapper rollback17건 PASS입니다. 실제 서비스 소스는b405949 그대로이고 JSP38/HTTP89·Oracle SELECT88/PARSE27·포인트12·번호각1개 발급은 이전 단계 이력입니다. 실제 로그인/서비스의 Oracle 전체 흐름과 commit/다중 세션 경합은 미검증입니다. admin-notice-inquiry-oracle-writes.md를 먼저 읽고 미확정 계약을 활성화하지 마세요.
+세션 memberId(Java Long)/역할4와 로그인·로그아웃 계약을 받았습니다. 96d8ed6은 최종 통합본이 아니며 현재 관리자/dev에는 포함되지 않았습니다. 최종 통합 커밋/정확한 아이디를 확인하고 admin-auth-integration-checklist.md대로 실제 인증을 검증하세요. auth는 표시용이며 관리자 자체 CSRF는 유지합니다. 비밀번호/쿠키를 기록하거나 환경변수 기본값/수동 세션을 추가하지 마세요. 시퀀스 연결은 완료됐고 미확정 업무 코드/답변·취소·공개 소비 정책은 계속 차단합니다. 담당자의 DB 시퀀스/UNIQUE/계정 변경을 중복 실행하지 마세요.
+직전 검증은 Maven test126개·리뷰 Oracle Mapper/JDBC rollback26건/검증행0이며 이번 문서 갱신에서는 재실행하지 않았습니다. 실제 서비스 소스b405949 그대로이고 공지/건의17·포인트12·JSP38/HTTP89·전체 Oracle 조회/번호 발급은 이전 이력입니다. 실제 인증/Oracle 서비스 전체 흐름·commit/다중 세션 경합은 대기이며 미확정 계약을 활성화하지 마세요.
 최신 dev의 메인/공통 헤더는 그대로 유지하며 /와 /index 모두 보존했습니다.
 번호 생성기는 SEQUENCE 모드로 합의된 기존 Oracle 시퀀스3개를 사용하도록 연결됐습니다. 설정 미지정·답변/취소 등 업무 계약 미확정이면 기존 서버/UI 차단을 유지하세요. 시퀀스/제약조건을 중복 생성·초기화하지 마세요.
 신규 번호가 불필요한 기존 공지 수정/숨김의 권한·CSRF·revision 검사는 그대로 유지하세요.

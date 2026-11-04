@@ -11,9 +11,10 @@
     "maven": "3.9.11",
     "tests": 126,
     "failuresOrErrors": 0,
-    "rerunThisUpdate": true,
+    "rerunThisUpdate": false,
     "command": "mvnw -Padmin-validation test",
-    "skipped": 0
+    "skipped": 0,
+    "lastVerifiedSourceCommit": "0422ab2070c03978724145508029fb4b8186db62"
   },
   "oracle": {
     "result": "PASS",
@@ -22,8 +23,8 @@
     "sharedDmlExecuted": true,
     "previousResult": "PASS",
     "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
-    "rerunThisUpdate": true,
-    "scope": "Current:26 actual Oracle ReviewMapper/JDBC rollback checks PASS; fixture rows0, no commit/DDL/sequence/auth/point writes. Notice/inquiry17 at9a44dd3 and SELECT88/PARSE27, point12,3 sequence IDs atb405949 are historical, not rerun. Real login/Spring service Oracle E2E pending.",
+    "rerunThisUpdate": false,
+    "scope": "Historical PASS:26 review Mapper/JDBC rollback checks at0422ab2, notice/inquiry17 at9a44dd3, SELECT88/PARSE27/point12/3 sequence IDs atb405949. Current update is auth-contract documentation/readiness only; no DB connection or DML/DDL/sequence consumption, no runtime rerun.",
     "sharedDdlExecuted": false,
     "commitExecuted": false,
     "readOnlySuiteCountsHistorical": true,
@@ -35,7 +36,8 @@
     "noticeInquiryMapperRollbackWriteChecks": 17,
     "pointMapperWritesRerunThisUpdate": false,
     "reviewMapperRollbackWriteChecks": 26,
-    "noticeInquiryMapperWritesRerunThisUpdate": false
+    "noticeInquiryMapperWritesRerunThisUpdate": false,
+    "sharedDmlExecutedThisUpdate": false
   },
   "http": {
     "result": "PASS",
@@ -408,7 +410,7 @@
     "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged",
     "historicalBeforeLogoutUi": true
   },
-  "sharedLogout": "BLOCKED: only logout remains in administrator account panel; common logout contract unconfirmed",
+  "sharedLogout": "BLOCKED pending final integrated commit/deployment/E2E; handler/method/common CSRF/session invalidation/redirect contract received and read at96d8ed6; header still disabled",
   "logoutHeader": {
     "report": "docs/admin-logout-integration.md",
     "implementationCommit": "929e59ca46d9eba66e6ab9b1b05729c9dac8a444",
@@ -524,7 +526,7 @@
   "verificationSourceCommit": "0422ab2070c03978724145508029fb4b8186db62",
   "agreedAuthentication": {
     "report": "docs/admin-auth-point-verification.md",
-    "status": "AGREED; seed_staff BCrypt and actual login/logout pending",
+    "status": "AGREED; login/logout code read at96d8ed6, seed staff role/password completion reported; final integration and real administrator authentication unverified",
     "sessionAttribute": "memberId",
     "javaType": "java.lang.Long",
     "displayAttribute": "auth",
@@ -535,10 +537,17 @@
     "parkingRoleId": 3,
     "productionConfigurationDefaultAdded": false,
     "fakeAuthenticationAdded": false,
-    "sharedLogout": "BLOCKED:handler/method/CSRF/cleanup/redirect pending",
+    "sharedLogout": "CONTRACT RECEIVED:GET/POST /auth/logout, no common CSRF token, session.invalidate then /map; integration and complete authentication-state/re-access verification pending",
     "newRegressionTests": 5,
     "testsAreIsolatedH2MockMvc": true,
-    "seedStaffRoleUpdate": "DONE per member implementer; role4 observed inDB"
+    "seedStaffRoleUpdate": "DONE per member implementer; role4 observed inDB",
+    "seedStaffPasswordUpdate": "DONE per member implementer; not authenticated by this agent",
+    "displayFields": [
+      "id",
+      "nickname",
+      "role",
+      "blocked"
+    ]
   },
   "oraclePointRollbackWrites": {
     "result": "PASS",
@@ -569,7 +578,7 @@
       "tblMember.login_id",
       "tblAuth.member_id"
     ],
-    "completion": "PARTIAL:5 sequences/auth member UNIQUE and roles2/3/4 observed; login_id UNIQUE still pending implementer confirmation",
+    "completion": "Implementer reports all5 sequences,UQ_LOGIN_ID,UQ_AUTH_MEMBER_ID ready; prior metadata confirmed login_id/auth member uniqueness. No DB inspection/change in this documentation update.",
     "snapshotDate": "2026-11-04",
     "observedSequenceCount": 5,
     "observedAuthCount": 3,
@@ -649,9 +658,65 @@
     "mavenTests": 126,
     "reviewH2ServiceAndMvcTests": 16,
     "productionContractsEnabled": false,
-    "rerunThisUpdate": true,
+    "rerunThisUpdate": false,
     "oracleCommitAndMultiSessionRace": "NOT TESTED",
     "realLoginAndOracleServiceE2E": "BLOCKED",
     "actualPublicConsumerE2E": "NOT TESTED"
+  },
+  "authenticationIntegrationReadiness": {
+    "report": "docs/handoff/admin-auth-integration-checklist.md",
+    "date": "2026-11-04",
+    "updateType": "documentation only",
+    "startedAdminHead": "9e48fcff2d85a29ad91ff90111f20cb10ecc9a1b",
+    "reportedBranch": "feature/main-member-yohan",
+    "sourceCommit": "96d8ed615177c7ad711806d4a5cb47fe0f305133",
+    "finalIntegratedCommit": null,
+    "finalIntegratedBranch": null,
+    "contractReceived": true,
+    "sourceCodeReview": "PASS",
+    "loginCommitIncludedInAdmin": false,
+    "loginCommitIncludedInDev": false,
+    "sessionAttribute": "memberId",
+    "javaType": "java.lang.Long",
+    "serviceRoleId": 4,
+    "login": {
+      "path": "/auth/login",
+      "pageMethod": "GET",
+      "processingMethod": "POST",
+      "fields": [
+        "id",
+        "pw",
+        "back"
+      ]
+    },
+    "logout": {
+      "path": "/auth/logout",
+      "reportedMethods": [
+        "GET",
+        "POST"
+      ],
+      "commonCsrfTokenRequired": false,
+      "currentHandlerMethodRestricted": false,
+      "observedSessionInvalidation": true,
+      "redirect": "/map",
+      "fullSecurityContextAndAuthenticationCookieCleanup": "NOT TESTED",
+      "nativeDisabledInAdmin": true
+    },
+    "seedStaffRoleAndPasswordUpdated": "reported by implementer",
+    "seedStaffLoginVerified": false,
+    "loginIdVariantsNeedConfirmation": [
+      "seed_staff",
+      "seed-staff"
+    ],
+    "credentialsStored": false,
+    "productionCodeChanged": false,
+    "serverRestarted": false,
+    "dbConnectionOrChangeExecuted": false,
+    "adminOwnCsrfRetained": true,
+    "unconfirmedBusinessContractsBlocked": true,
+    "actualAdminLoginLogout": "BLOCKED pending final integrated commit/exact login ID/deployment",
+    "sixMenuIntegratedRuntime": "NOT TESTED",
+    "mavenOrOracleTestsRerun": false,
+    "devMerge": "ON HOLD: no team approval; Open/Draft/unmerged"
   }
 }
