@@ -132,11 +132,12 @@
 			</div>
 			<div class="form-row">
 				<label>내용</label>
-				<textarea rows="4" placeholder="방문 경험을 남겨 주세요."></textarea>
+				<textarea rows="4" id="reviewContent" maxlength="1000" placeholder="방문 경험을 남겨 주세요."></textarea>
 			</div>
 			<div class="form-row">
 				<label>사진 (선택)</label>
-				<input type="file" accept="image/*">
+				<input type="file" id="reviewPhoto" accept="image/jpeg,image/png">
+				<p class="help">JPG 또는 PNG, 2MB 이하</p>
 			</div>
 			<p class="help">같은 식당에는 마지막 리뷰로부터 30일이 지나야 새 리뷰를 쓸 수 있어요.</p>
 		</div>

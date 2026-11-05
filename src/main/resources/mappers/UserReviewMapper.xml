@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.review.mapper.UserReviewMapper">
+
+	<!-- 숨기거나 지운 리뷰는 빼고 최신순으로 읽는다 (F-25-01) -->
+	<select id="findReviews" resultType="com.hankki.app.review.model.UserReviewDto">
+		SELECT r.review_id AS reviewId, r.score AS score, r.content AS content,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			TO_CHAR(r.created_at, 'YYYY.MM.DD') AS createdAt,
+			TO_CHAR(r.updated_at, 'YYYY.MM.DD') AS updatedAt,
+			(SELECT MAX(p.file_path) KEEP (DENSE_RANK FIRST ORDER BY p.sort_order, p.photo_id)
+				FROM tblReviewPhoto p
+				WHERE p.review_id = r.review_id AND p.usable_flag = 'Y') AS photoPath,
+			CASE WHEN r.member_id = #{memberId,jdbcType=NUMERIC} THEN 1 ELSE 0 END AS mine
+		FROM tblReview r
+		JOIN tblFacility f ON f.facility_id = r.facility_id AND f.usable_flag = 'Y'
+		LEFT JOIN tblMember m ON m.member_id = r.member_id
+		WHERE r.facility_id = #{facilityId}
+			AND r.usable_flag = 'Y'
+			AND r.hidden_flag = 'N'
+		ORDER BY r.created_at DESC, r.review_id DESC
+	</select>
+
+	<!-- 지우거나 숨긴 리뷰도 센다. 지우고 다시 써서 30일 규칙을 넘지 못하게 한다 (F-25-02) -->
+	<select id="findLastReview" resultType="com.hankki.app.review.model.UserReviewLastDto">
+		SELECT reviewId, remainDays
+		FROM (
+			SELECT review_id AS reviewId, CEIL(created_at + 30 - SYSDATE) AS remainDays
+			FROM tblReview
+			WHERE facility_id = #{facilityId}
+				AND member_id = #{memberId}
+			ORDER BY created_at DESC, review_id DESC
+		)
+		WHERE ROWNUM = 1
+	</select>
+
+	<select id="findSummary" resultType="com.hankki.app.review.model.UserReviewSummaryDto">
+		SELECT ROUND(AVG(score), 1) AS averageRating, COUNT(*) AS reviewCount
+		FROM tblReview
+		WHERE facility_id = #{facilityId}
+			AND usable_flag = 'Y'
+			AND hidden_flag = 'N'
+	</select>
+
+	<select id="nextReviewId" resultType="long">SELECT seq_review.NEXTVAL FROM dual</select>
+
+	<insert id="insertReview">
+		INSERT INTO tblReview (
+			review_id, facility_id, member_id, score, content,
+			hidden_flag, request_key, created_at, usable_flag, created_by
+		)
+		SELECT #{reviewId}, f.facility_id, m.member_id, #{score}, #{content},
+			'N', #{requestKey}, SYSDATE, 'Y', m.member_id
+		FROM tblFacility f
+		JOIN tblMember m ON m.member_id = #{memberId}
+		WHERE f.facility_id = #{facilityId}
+			AND f.facility_type = 'RESTAURANT'
+			AND f.usable_flag = 'Y'
+			AND m.usable_flag = 'Y'
+			AND m.blocked_flag = 'N'
+			AND m.withdrawn_flag = 'N'
+	</insert>
+
+	<select id="nextPhotoId" resultType="long">SELECT seq_review_photo.NEXTVAL FROM dual</select>
+
+	<insert id="insertPhoto">
+		INSERT INTO tblReviewPhoto (
+			photo_id, review_id, file_name, file_path, file_type, file_size,
+			sort_order, created_at, usable_flag, created_by
+		) VALUES (
+			#{photoId}, #{reviewId}, #{fileName}, #{filePath}, #{fileType}, #{fileSize},
+			0, SYSDATE, 'Y', #{memberId}
+		)
+	</insert>
+
+</mapper>

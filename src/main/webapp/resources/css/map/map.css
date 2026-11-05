@@ -146,7 +146,10 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .review { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .review .who { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
 .review .who span { color: var(--text-weak); font-size: 12px; }
-.review p { font-size: 13px; }
+.review p { font-size: 13px; white-space: pre-line; word-break: break-all; }
+.review .star { font-size: 12px; letter-spacing: 1px; }
+.review-photo { display: block; max-width: 100%; max-height: 180px; margin-top: 8px; border-radius: 8px; }
+.review .mine { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--primary); }
 .news { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .news b { display: block; }
 .news span { font-size: 12px; color: var(--text-weak); }
