@@ -43,7 +43,7 @@
 		</div>
 
 		<div class="list-meta">
-			<span>지도 영역 안 <b id="listCount">0</b>곳</span>
+			<span><span id="listScope">지도 영역 안</span> <b id="listCount">0</b>곳</span>
 			<button type="button" class="link-btn" id="filterReset">필터 초기화</button>
 		</div>
 

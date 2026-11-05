@@ -1,0 +1,107 @@
+package com.hankki.app.admin;
+
+import com.hankki.app.facility.mapper.FacilityMapper;
+import com.hankki.app.facility.model.FacilityDto;
+import com.hankki.app.facility.model.MapFacilityPageDto;
+import com.hankki.app.facility.service.FacilityService;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** 지도 화면이 지도 영역이나 검색어에 맞는 시설만 나눠 받는지 실제 SQL로 H2에서 확인한다. */
+class MapFacilityQueryTest {
+    static final BigDecimal SW_LAT = new BigDecimal("37.50"), SW_LNG = new BigDecimal("127.00");
+    static final BigDecimal NE_LAT = new BigDecimal("37.60"), NE_LNG = new BigDecimal("127.10");
+
+    AdminDatabaseIntegrationTest fixture;
+    FacilityService service;
+
+    @BeforeEach void setup() {
+        fixture = new AdminDatabaseIntegrationTest();
+        fixture.setup();
+        fixture.jdbc.execute("CREATE ALIAS IF NOT EXISTS TO_NUMBER FOR \"java.lang.Long.parseLong(java.lang.String)\"");	// H2에 없는 Oracle 함수
+        service = new FacilityService(fixture.context.getBean(FacilityMapper.class));
+    }
+    @AfterEach void close() { fixture.close(); }
+
+    private void facility(long id, String type, String name, String address, String lat, String lng) {
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name,address,latitude,longitude,operation_status) VALUES (?,?,?,?,?,?,'OPEN')",
+            id, type, name, address, lat == null ? null : new BigDecimal(lat), lng == null ? null : new BigDecimal(lng));
+    }
+    private List<Long> ids(MapFacilityPageDto page) {
+        return page.getFacilities().stream().map(FacilityDto::getFacilityId).collect(Collectors.toList());
+    }
+    private MapFacilityPageDto area() { return service.findMapFacilities(SW_LAT, SW_LNG, NE_LAT, NE_LNG, null); }
+
+    @Test void returnsOnlyPlacesInsideTheArea() {
+        facility(70001, "RESTAURANT", "영역 안 식당", "서울", "37.55", "127.05");
+        facility(70002, "PARKING", "영역 안 주차장", "서울", "37.56", "127.06");
+        facility(70003, "RESTAURANT", "영역 밖 식당", "서울", "37.70", "127.05");
+        facility(70004, "RESTAURANT", "좌표 없는 식당", "서울", null, null);
+
+        List<Long> found = ids(area());
+        assertTrue(found.containsAll(List.of(70001L, 70002L)));
+        assertFalse(found.contains(70003L));
+        assertFalse(found.contains(70004L));
+    }
+
+    @Test void limitsEachTypeAndSaysThereIsMore() {
+        for (long id = 71000; id < 71201; id++) facility(id, "RESTAURANT", "식당 " + id, "서울", "37.55", "127.05");
+        facility(72000, "PARKING", "주차장", "서울", "37.55", "127.05");
+
+        MapFacilityPageDto page = area();
+        assertEquals(200, page.getFacilities().stream().filter(f -> "RESTAURANT".equals(f.getFacilityType())).count());
+        assertTrue(page.isMoreFoods());
+        assertFalse(page.isMoreParks());
+        assertTrue(ids(page).contains(72000L));
+    }
+
+    @Test void placesWithReviewsComeFirstSoFiltersCanFindThem() {
+        for (long id = 73000; id < 73201; id++) facility(id, "RESTAURANT", "식당 " + id, "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblReview(review_id,facility_id,member_id,score,content) VALUES (79001,73200,1,5,'좋아요')");
+
+        assertEquals(73200L, area().getFacilities().get(0).getFacilityId());
+    }
+
+    @Test void keywordSearchesEverywhereIncludingPlacesWithoutCoordinates() {
+        facility(74001, "RESTAURANT", "Hanok Kitchen", "서울", null, null);
+        facility(74002, "RESTAURANT", "다른 식당", "서울 hanok로 1", "37.90", "127.90");
+        facility(74003, "RESTAURANT", "관계없는 식당", "부산", "37.55", "127.05");
+
+        List<Long> found = ids(service.findMapFacilities(null, null, null, null, " hanok "));
+        assertTrue(found.containsAll(List.of(74001L, 74002L)));
+        assertFalse(found.contains(74003L));
+    }
+
+    @Test void everyWordMustMatchNameOrAddress() {
+        facility(77001, "RESTAURANT", "바삭 치킨", "서울 강남구 역삼로 1", "37.55", "127.05");
+        facility(77002, "RESTAURANT", "바삭 치킨", "서울 마포구 합정로 1", "37.55", "127.05");
+        facility(77003, "RESTAURANT", "강남 국수", "서울 강남구 역삼로 2", "37.55", "127.05");
+
+        assertEquals(List.of(77001L), ids(service.findMapFacilities(null, null, null, null, "강남구  치킨")));
+    }
+
+    @Test void keywordTreatsPercentAsPlainText() {
+        facility(75001, "RESTAURANT", "할인 100% 식당", "서울", "37.55", "127.05");
+        facility(75002, "RESTAURANT", "할인 1000 식당", "서울", "37.55", "127.05");
+
+        assertEquals(List.of(75001L), ids(service.findMapFacilities(null, null, null, null, "100%")));
+    }
+
+    @Test void rejectsRequestsThatWouldReadEverything() {
+        assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(null, null, null, null, "  "));
+        assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(SW_LAT, null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(NE_LAT, SW_LNG, SW_LAT, NE_LNG, null));
+    }
+
+    @Test void findsOnePlaceWithoutCoordinatesAndSkipsUnusable() {
+        facility(76001, "RESTAURANT", "좌표 없는 식당", "서울", null, null);
+        facility(76002, "RESTAURANT", "숨긴 식당", "서울", "37.55", "127.05");
+        fixture.jdbc.update("UPDATE tblFacility SET usable_flag='N' WHERE facility_id=76002");
+
+        assertEquals("좌표 없는 식당", service.findMapFacility(76001L).getFacilityName());
+        assertNull(service.findMapFacility(76002L));
+    }
+}

@@ -3,8 +3,8 @@
 <mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
     <select id="test" resultType="string">select sysdate from dual</select>
 
-    <!-- 지도와 목록에 보여 줄 시설. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다 -->
-    <select id="findFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+    <!-- 지도와 목록에 보여 줄 시설의 값. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다 -->
+    <sql id="facilitySelect">
         SELECT facility.facility_id AS facilityId,
                facility.facility_type AS facilityType,
                facility.facility_name AS facilityName,
@@ -157,6 +157,36 @@
             ON parking_status.parking_id = parking_detail.parking_id
         WHERE facility.usable_flag = 'Y'
           AND facility.operation_status &lt;&gt; 'CLOSED'
-        ORDER BY facility.facility_id
+    </sql>
+
+    <!-- 시설이 십만 건을 넘어 지도 영역이나 검색어로 나눠 읽는다. 리뷰, 서비스, 제보가 있는 시설을 먼저 두어
+         화면 필터가 이 값을 놓치지 않게 하고, 나머지는 번호를 섞어 한쪽에 몰리지 않게 고른다. 뒤에 더 있는지는 한 건 더 읽어 안다 -->
+    <select id="findMapFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        <include refid="facilitySelect" />
+          AND facility.facility_type = #{facilityType}
+        <if test="swLat != null">
+          AND facility.latitude BETWEEN #{swLat} AND #{neLat}
+          AND facility.longitude BETWEEN #{swLng} AND #{neLng}
+        </if>
+        <!-- 띄어 쓴 낱말은 이름이나 주소에 모두 있어야 한다. "강남구 치킨"은 주소와 이름에서 함께 찾는다 -->
+        <foreach collection="keywordPatterns" item="pattern">
+          AND (UPPER(facility.facility_name) LIKE #{pattern} ESCAPE '\'
+               OR UPPER(facility.address) LIKE #{pattern} ESCAPE '\')
+        </foreach>
+        ORDER BY CASE
+                     WHEN review_summary.review_count &gt; 0
+                       OR restaurant_service.service_names IS NOT NULL
+                       OR report_summary.member_count &gt; 0
+                     THEN 0 ELSE 1
+                 END,
+                 MOD(facility.facility_id * 7919, 10007),
+                 facility.facility_id
+        FETCH FIRST #{fetchSize} ROWS ONLY
+    </select>
+
+    <!-- 주소로 바로 연 시설과 지도 밖에서 고른 시설. 좌표가 없어도 읽는다 -->
+    <select id="findMapFacility" resultType="com.hankki.app.facility.model.FacilityDto">
+        <include refid="facilitySelect" />
+          AND facility.facility_id = #{facilityId}
     </select>
 </mapper>

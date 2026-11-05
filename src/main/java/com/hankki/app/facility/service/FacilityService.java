@@ -1,11 +1,14 @@
 package com.hankki.app.facility.service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.hankki.app.facility.mapper.FacilityMapper;
 import com.hankki.app.facility.model.FacilityDto;
+import com.hankki.app.facility.model.MapFacilityPageDto;
 
 import lombok.RequiredArgsConstructor;
 
@@ -13,15 +16,46 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FacilityService {
 
+	private static final int MAP_LIMIT = 200;	// 종류별로 한 번에 보내는 수. 마커가 화면 요소라 이보다 많으면 지도가 느려진다
+	private static final int KEYWORD_MAX_LENGTH = 50;
+	private static final int KEYWORD_MAX_WORDS = 5;
+
 	private final FacilityMapper fMapper;
 
 	public String test() {
-		
+
 		return fMapper.test();
 	}
 
-	public List<FacilityDto> findFacilities() {	// 지도와 목록에 보여 줄 시설
-		return fMapper.findFacilities();
+	public MapFacilityPageDto findMapFacilities(BigDecimal swLat, BigDecimal swLng, BigDecimal neLat, BigDecimal neLng, String keyword) {	// 지도 영역이나 검색어에 맞는 시설
+		boolean hasArea = swLat != null && swLng != null && neLat != null && neLng != null;
+		boolean partArea = !hasArea && (swLat != null || swLng != null || neLat != null || neLng != null);
+		String text = keyword == null ? "" : keyword.trim();
+		if (partArea || (!hasArea && text.isEmpty())) throw new IllegalArgumentException("지도 영역이나 검색어가 필요해요.");
+		if (hasArea && (swLat.compareTo(neLat) > 0 || swLng.compareTo(neLng) > 0)) throw new IllegalArgumentException("지도 영역이 올바르지 않아요.");
+		if (text.length() > KEYWORD_MAX_LENGTH) text = text.substring(0, KEYWORD_MAX_LENGTH);
+		List<String> patterns = new ArrayList<>();
+		for (String word : text.split("\\s+")) {
+			if (!word.isEmpty() && patterns.size() < KEYWORD_MAX_WORDS) patterns.add("%" + escapeLike(word.toUpperCase()) + "%");
+		}
+
+		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
+		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
+		List<FacilityDto> facilities = new ArrayList<>(firstOf(foods));
+		facilities.addAll(firstOf(parks));
+		return new MapFacilityPageDto(facilities, foods.size() > MAP_LIMIT, parks.size() > MAP_LIMIT);
 	}
-	
+
+	public FacilityDto findMapFacility(Long facilityId) {	// 주소로 바로 연 시설과 지도 밖에서 고른 시설
+		return fMapper.findMapFacility(facilityId);
+	}
+
+	private List<FacilityDto> firstOf(List<FacilityDto> list) {
+		return list.size() > MAP_LIMIT ? list.subList(0, MAP_LIMIT) : list;
+	}
+
+	private String escapeLike(String text) {	// 검색어의 %, _를 글자 그대로 찾는다
+		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+	}
+
 }

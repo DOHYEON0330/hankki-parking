@@ -3,7 +3,8 @@
    순서도 기준: 맛집찾기 · 주차장찾기 · 상세 · 그룹톡(자유 채팅 · 현장 제보)
    ========================================================== */
 
-// 맛집과 주차장은 서버에서 읽어 채운다 (GET /map/facilities)
+// 맛집과 주차장은 지금 지도 영역이나 검색어에 맞는 것만 서버에서 읽어 채운다 (GET /map/facilities)
+// extra 표시가 붙은 시설은 목록에 넣지 않고 상세, 그룹톡, 주변 장소를 잇기 위해 남겨 둔 것이다
 let FOODS = [];
 let PARKS = [];
 
@@ -11,7 +12,7 @@ const FOOD_FILTERS = [['open', '영업 중'], ['rate', '평점 4.5 이상'], ['g
 // now: 지금이 운영시간 안인지 (빈자리 여부와는 다름)
 const PARK_FILTERS = [['free', '무료 주차'], ['large', '대형차'], ['now', '지금 운영 중']];
 
-const state = { mode: 'food', filters: {}, selected: null, area: null, show: 'all', radius: 500, zoom: 1, tab: 0, floor: 0, chatFor: null, report: {}, star: 0 };
+const state = { mode: 'food', filters: {}, selected: null, area: null, show: 'all', radius: 500, zoom: 1, tab: 0, floor: 0, chatFor: null, report: {}, star: 0, more: { food: false, park: false } };
 
 const $ = (s) => document.querySelector(s);
 const won = (n) => n == null ? '가격 정보 없음' : n.toLocaleString() + '원';
@@ -121,15 +122,13 @@ function renderFilters() {
 	updateFilterNav();
 }
 
+const keyword = () => $('#searchInput').value.trim();
+
 function currentList() {
-	const q = $('#searchInput').value.trim();
-	let list = state.mode === 'food' ? [...FOODS] : [...PARKS];
+	let list = (state.mode === 'food' ? FOODS : PARKS).filter(p => !p.extra);
 	Object.keys(state.filters).filter(k => state.filters[k]).forEach(k => {
 		list = list.filter(p => k === 'rate' ? (p.rate != null && p.rate >= 4.5) : p.attr[k] === true);
 	});
-	if (q) list = list.filter(p => p.name.includes(q) || (p.addr || '').includes(q));
-	// '이 지역에서 검색'을 누르면 그때의 지도 영역 안 시설만 보여 준다
-	if (state.area) list = list.filter(p => p.lat != null && state.area.contain(new kakao.maps.LatLng(p.lat, p.lng)));
 	// 이용자 위치는 쓰지 않음. 거리순은 시설을 고른 뒤 '주변 장소'에서만 (F-09-01)
 	return list;
 }
@@ -144,19 +143,28 @@ function nearParkIds() {
 // 화면 움직임: 내용이 바뀔 때만 한 번 (같은 내용을 다시 그릴 때는 움직이지 않음)
 const motion = { listKey: '', detailId: null, pinId: null };
 
+// 읽지 못했거나 한 번에 보여 줄 수를 넘었을 때 목록 맨 위에 알린다
+function listNote() {
+	if (crowdFailed) return `<li class="list-note">최신 장소를 불러오지 못했어요. ${crowdReadAt} 기준이에요.</li>`;
+	if (!state.more[state.mode]) return '';
+	return `<li class="list-note">${keyword() ? '검색 결과가 더 있어요. 검색어를 더 자세히 입력해 보세요.' : '이 지역에 장소가 더 있어요. 지도를 확대하면 더 보여요.'}</li>`;
+}
+
 function renderList() {
 	const list = currentList();
 	const near = nearParkIds();
+	$('#listScope').textContent = keyword() ? '검색 결과' : '지도 영역 안';
 	$('#listCount').textContent = list.length;
+	const note = listNote();
 	if (!list.length) {
 		motion.listKey = '';
-		$('#placeList').innerHTML = `<li class="empty">조건에 맞는 장소가 없어요.<br>필터를 해제하거나 지도를 옮겨 보세요.</li>`;
+		$('#placeList').innerHTML = `${note}<li class="empty">조건에 맞는 장소가 없어요.<br>필터를 해제하거나 지도를 옮겨 보세요.</li>`;
 		return;
 	}
 	const key = list.map(p => p.id).join(',');
 	const enter = key !== motion.listKey;
 	motion.listKey = key;
-	$('#placeList').innerHTML = list.map((p, i) => {
+	$('#placeList').innerHTML = note + list.map((p, i) => {
 		const on = state.selected === p.id ? 'on' : '';
 		// 목록이 바뀌었을 때만 위에서부터 차례로 나타남 (10번째 이후는 같은 때)
 		const cls = enter ? 'in' : '';
@@ -207,7 +215,9 @@ function renderMap() {
 	const items = [];
 	if (state.show !== 'park') FOODS.forEach(f => items.push(f));
 	if (state.show !== 'food') PARKS.forEach(p => items.push(p));
-	const placed = items.filter(p => p.lat != null && p.lng != null);
+	// 남겨 둔 식당은 마커를 만들지 않는다. 주차장은 반경 표시에 필요해 그린다
+	const kept = (p) => !p.extra || !isFood(p) || p.id === state.selected || p.id === state.chatFor;
+	const placed = items.filter(p => p.lat != null && p.lng != null && kept(p));
 	// 새로 고른 마커만 한 번 튐
 	const pop = state.selected !== motion.pinId;
 	motion.pinId = state.selected;
@@ -225,7 +235,7 @@ function renderMap() {
 			pins.set(p.id, pin);
 		}
 		const kind = isFood(p) ? 'food' : 'park';
-		const dim = kind === state.mode && !visible.includes(p.id) ? 'dim' : '';
+		const dim = kind === state.mode && !visible.includes(p.id) && state.selected !== p.id ? 'dim' : '';
 		const on = state.selected === p.id ? (pop ? 'on pop' : 'on') : '';
 		pin.overlay.setZIndex(state.selected === p.id ? 5 : 1);
 		if (kind === 'food') {
@@ -258,10 +268,10 @@ function relayoutMap() {
 	setTimeout(() => kmap.relayout(), 300);
 }
 
-// 시설이 모두 보이게 지도를 맞춘다
+// 검색 결과가 모두 보이게 지도를 맞춘다
 function fitMap() {
 	if (!kmap) return;
-	const placed = all().filter(p => p.lat != null && p.lng != null);
+	const placed = all().filter(p => !p.extra && p.lat != null && p.lng != null);
 	if (!placed.length) return;
 	kmap.relayout();	// 지도 크기를 먼저 맞춰야 확대 수준이 제대로 계산된다
 	const bounds = new kakao.maps.LatLngBounds();
@@ -299,31 +309,132 @@ function reportBox(p) {
 	</div>${crowdStale()}`;
 }
 
-// 새 제보가 없어도 다시 읽어 20분이 지난 제보가 빠지게 한다
-function refreshCrowd() {
-	return fetch(AUTH.path + '/map/facilities')
-		.then(res => {
-			if (!res.ok) throw new Error('HTTP ' + res.status);
-			return res.json();
+/* ---------- 시설 읽기 ---------- */
+const SEOUL_AREA = { swLat: 37.42, swLng: 126.76, neLat: 37.7, neLng: 127.18 };	// 카카오 지도를 읽지 못했을 때 쓰는 영역
+const NEAR_RANGE = 1000;	// 주변 장소 반경 버튼의 가장 큰 값(m)
+let loadSeq = 0;		// 늦게 온 이전 응답을 버리기 위한 번호
+let lastQuery = '';		// 마지막으로 읽은 조건. 지도 크기만 다시 맞출 때 같은 조건을 또 읽지 않는다
+let ignoreIdleUntil = 0;	// 시설을 골라 지도가 옮겨 가는 동안에는 목록을 바꾸지 않는다
+let idleTimer = null;
+let searchTimer = null;
+
+function boundsArea(bounds) {
+	const sw = bounds.getSouthWest();
+	const ne = bounds.getNorthEast();
+	return { swLat: sw.getLat(), swLng: sw.getLng(), neLat: ne.getLat(), neLng: ne.getLng() };
+}
+
+// 검색어가 있으면 서울 전체에서 찾고, '이 지역에서 검색'을 누른 뒤에는 그 영역 안에서만 찾는다
+function placesQuery() {
+	const q = keyword();
+	const params = new URLSearchParams();
+	if (q) params.set('keyword', q);
+	const area = q ? (state.area && boundsArea(state.area)) : (kmap ? boundsArea(kmap.getBounds()) : SEOUL_AREA);
+	if (area) Object.keys(area).forEach(k => params.set(k, area[k]));
+	return params.toString();
+}
+
+function fetchPage(query) {
+	return fetch(AUTH.path + '/map/facilities?' + query).then(res => {
+		if (!res.ok) throw new Error('HTTP ' + res.status);
+		return res.json();
+	});
+}
+
+function fetchPlace(facilityId) {	// 없는 시설이면 null을 돌려준다
+	return fetch(`${AUTH.path}/map/facilities/${facilityId}`).then(res => {
+		if (res.status === 404) return null;
+		if (!res.ok) throw new Error('HTTP ' + res.status);
+		return res.json();
+	});
+}
+
+function setPlaces(places) {
+	FOODS = places.filter(isFood);
+	PARKS = places.filter(p => !isFood(p));
+}
+
+// 새로 읽은 시설로 바꾸되, 열어 둔 상세와 그룹톡, 고른 시설의 주변 장소는 남긴다
+function applyPlaces(page) {
+	const fresh = page.facilities.map(toPlace);
+	const ids = new Set(fresh.map(p => p.id));
+	const sel = byId(state.selected);
+	const near = (p) => sel && isFood(p) !== isFood(sel) && gap(p, sel) <= NEAR_RANGE;
+	const kept = all().filter(p => !ids.has(p.id) && (p.id === state.selected || p.id === state.chatFor || near(p)));
+	kept.forEach(p => { p.extra = true; });
+	setPlaces(fresh.concat(kept));
+	state.more = { food: page.moreFoods, park: page.moreParks };
+}
+
+function loadPlaces() {	// 읽은 값을 썼으면 true, 더 새 요청이 있어 버렸으면 false
+	const seq = ++loadSeq;
+	const query = placesQuery();
+	lastQuery = query;
+	return fetchPage(query)
+		.then(page => {
+			if (seq !== loadSeq) return false;
+			applyPlaces(page);
+			return true;
 		})
-		.then(list => {
-			list.forEach(f => {
-				const p = all().find(x => x.facilityId === f.facilityId);
-				if (!p) return;
-				const fresh = toPlace(f);
-				p.report = fresh.report;
-				p.crowd = fresh.crowd;
-			});
+		.catch(err => {
+			lastQuery = '';	// 실패한 조건은 다음에 다시 읽는다
+			throw err;
+		});
+}
+
+// 지금 영역 밖에 남겨 둔 시설의 제보 값도 다시 읽는다
+function refreshKept() {
+	const list = all().filter(p => p.extra && (p.id === state.selected || p.id === state.chatFor));
+	return Promise.all(list.map(p => fetchPlace(p.facilityId).then(f => {
+		if (!f) return;
+		const fresh = toPlace(f);
+		p.report = fresh.report;
+		p.crowd = fresh.crowd;
+	})));
+}
+
+// 고른 시설의 주변 장소는 지도 영역과 상관없이 반경까지 읽는다 (F-06-02)
+function loadNear(p) {
+	if (p.lat == null) return;
+	const dLat = NEAR_RANGE / 111000;
+	const dLng = dLat / Math.cos(p.lat * Math.PI / 180);
+	const query = new URLSearchParams({ swLat: p.lat - dLat, swLng: p.lng - dLng, neLat: p.lat + dLat, neLng: p.lng + dLng }).toString();
+	fetchPage(query)
+		.then(page => {
+			if (state.selected !== p.id) return;
+			const ids = new Set(all().map(x => x.id));
+			const added = page.facilities.map(toPlace).filter(x => !ids.has(x.id));
+			added.forEach(x => { x.extra = true; });
+			setPlaces(all().concat(added));
+			renderPlaces();
+		})
+		.catch(() => {});	// 주변 장소는 읽어 둔 값으로 보여 준다
+}
+
+// 새 제보가 없어도 다시 읽어 20분이 지난 제보가 빠지게 한다
+function reloadPlaces() {
+	return loadPlaces()
+		.then(applied => refreshKept().then(() => applied))
+		.then(applied => {
 			crowdFailed = false;
 			crowdReadAt = nowTime();
+			return applied;
 		})
-		.catch(() => { crowdFailed = true; })
-		.then(() => {
-			renderList();
-			renderMap();
-			const p = byId(state.selected);
-			if (p && state.tab === (isFood(p) ? 0 : 2)) renderDetail();	// 혼잡도가 보이는 탭만 다시 그린다
+		.catch(() => {
+			crowdFailed = true;
+			return false;
+		})
+		.then(applied => {
+			renderPlaces();
+			return applied;
 		});
+}
+
+function renderPlaces() {
+	renderList();
+	renderMap();
+	const p = byId(state.selected);
+	if (p && (isFood(p) ? [0, 5] : [2, 3]).includes(state.tab)) renderDetail();	// 새 값이 보이는 탭만 다시 그린다
 }
 
 function renderDetail() {
@@ -810,7 +921,7 @@ function sendMine(text, report) {
 			receiveMessage(data);
 			if (report) {
 				fetchReportSummary();
-				refreshCrowd();
+				reloadPlaces();
 				if (data.reportNotice) showNotice(data.reportNotice);	// 10분이 지나지 않은 항목은 제보로 인정되지 않았다고 알린다 (F-13-01)
 			}
 		}))
@@ -832,7 +943,11 @@ function select(id) {
 	state.floor = 0;
 	renderAll();
 	const picked = byId(id);
-	if (kmap && picked.lat != null) kmap.panTo(latLngOf(picked));
+	if (kmap && picked.lat != null) {
+		ignoreIdleUntil = Date.now() + 800;
+		kmap.panTo(latLngOf(picked));
+	}
+	loadNear(picked);
 	const el = document.querySelector(`.place[data-id="${id}"]`);
 	if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	$('#detail').scrollTop = 0;
@@ -869,7 +984,7 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-mode]'))) { e.preventDefault(); return setMode(el.dataset.mode); }
 	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); return renderAll(); }
 	if ((el = t.closest('[data-fnav]'))) { $('#filterRow').scrollBy({ left: +el.dataset.fnav * 160 }); return; }
-	if (t.closest('#filterReset')) { state.filters = {}; state.area = null; renderFilters(); return renderAll(); }
+	if (t.closest('#filterReset')) { state.filters = {}; state.area = null; renderFilters(); renderAll(); return reloadPlaces(); }
 	if ((el = t.closest('.place, .mk'))) return select(el.dataset.id);
 	if ((el = t.closest('[data-go]'))) return select(el.dataset.go);
 	if ((el = t.closest('[data-tab]'))) { state.tab = +el.dataset.tab; return renderDetail(); }
@@ -924,7 +1039,7 @@ document.addEventListener('click', (e) => {
 		if (kmap) kmap.setLevel(kmap.getLevel() - (+el.dataset.zoom), { animate: true });
 		return;
 	}
-	if (t.closest('#areaSearch')) { if (kmap) state.area = kmap.getBounds(); return renderAll(); }
+	if (t.closest('#areaSearch')) { state.area = kmap && keyword() ? kmap.getBounds() : null; return reloadPlaces(); }
 	if (t.closest('#detailClose')) { state.selected = null; return renderAll(); }
 	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
 	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); $('#reviewForm').reset(); return $('#' + el.dataset.open).classList.add('open'); }
@@ -982,7 +1097,21 @@ $('#chatForm').addEventListener('submit', (e) => {
 
 $('#filterRow').addEventListener('scroll', updateFilterNav);
 window.addEventListener('resize', () => { updateFilterNav(); relayoutMap(); });
-$('#searchInput').addEventListener('input', renderAll);
+$('#searchInput').addEventListener('input', () => {
+	clearTimeout(searchTimer);
+	searchTimer = setTimeout(() => {
+		if (!keyword()) state.area = null;
+		const searching = !!keyword();
+		reloadPlaces().then(applied => { if (applied && searching) fitMap(); });
+	}, 300);
+});
+
+// 지도를 옮기거나 확대하면 그 영역의 시설을 다시 읽는다. 검색 중에는 조건이 같아 읽지 않는다
+if (kmap) kakao.maps.event.addListener(kmap, 'idle', () => {
+	if (Date.now() < ignoreIdleUntil) return;
+	clearTimeout(idleTimer);
+	idleTimer = setTimeout(() => { if (placesQuery() !== lastQuery) reloadPlaces(); }, 250);
+});
 
 // 주소 값으로 첫 화면 정하기
 // /map?mode=park 는 주차장찾기, /map?place=R-1 은 그 시설 상세 (음식점 업체의 '매장 페이지 보기'가 이 주소로 옴)
@@ -991,20 +1120,22 @@ const startMode = document.body.dataset.startMode === 'park' ? 'park' : 'food';
 renderFilters();
 renderAll();
 
-fetch(AUTH.path + '/map/facilities')
-	.then(res => {
-		if (!res.ok) throw new Error('HTTP ' + res.status);
-		return res.json();
+const startMatch = /^[RP]-(\d+)$/.exec(startPlace || '');
+(startMatch ? fetchPlace(startMatch[1]).catch(() => null) : Promise.resolve(null))
+	.then(f => {
+		if (f) {	// 주소로 연 시설이 지금 영역에 들도록 지도를 먼저 옮긴다
+			const place = toPlace(f);
+			setPlaces([place]);
+			state.selected = place.id;
+			if (kmap && place.lat != null) kmap.setCenter(latLngOf(place));
+		}
+		return loadPlaces();
 	})
-	.then(list => {
-		const places = list.map(toPlace);
-		FOODS = places.filter(isFood);
-		PARKS = places.filter(p => !isFood(p));
+	.then(() => {
 		crowdReadAt = nowTime();
-		setInterval(refreshCrowd, 60000);
-		fitMap();
-		if (startPlace && byId(startPlace)) {
-			select(startPlace);
+		setInterval(reloadPlaces, 60000);
+		if (state.selected) {
+			select(state.selected);
 		} else if (startMode === 'park') {
 			setMode('park');
 		} else {

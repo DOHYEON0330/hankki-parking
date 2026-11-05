@@ -165,6 +165,7 @@ class CheckAdminQueries {
             if(name.equals("to"))return "2026-12-31";
             return "__admin_verification_no_match__";
         }
+        if(type==List.class)return List.of("__admin_verification_no_match__");
         if(type==Long.class)return -1L;
         if(type==Integer.class)return name.toLowerCase(Locale.ROOT).matches(".*(limit|size|end).*")?10:name.equals("offset")?0:-1;
         if(type==Boolean.class)return false;if(type==Double.class)return -1.0;

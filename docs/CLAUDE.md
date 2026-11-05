@@ -1,6 +1,6 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-05 최신: 요한 `268b4d1`, 익성 `9a8f7d7` 병합 `d7c872b`. Maven 166개, JSP 62개, HTTP 109건, Oracle SELECT149/PARSE87 PASS. 쓰기 요청은 같은 출처만 통과한다. 롤백·잠금 수치는 `ce61ef1` 기준: 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
+2026-11-05 최신: 요한 `9decf09` 병합과 지도 영역 조회. Maven 174개, HTTP 109건, Oracle SELECT152/PARSE88 PASS. 지도는 영역별로 종류당 200곳까지만 읽는다. JSP 62개는 이전 기준. 쓰기 요청은 같은 출처만 통과한다. 롤백·잠금 수치는 `ce61ef1` 기준: 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
 
 2026-11-05 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
 
