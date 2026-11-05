@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.point.mapper.PointGrantMapper">
+
+	<!-- 같은 회원의 지급이 동시에 들어와도 잔액을 덮어쓰지 못하게 트랜잭션이 끝날 때까지 잠근다 -->
+	<select id="lockBalance" resultType="long">
+		SELECT point_balance
+		FROM tblMember
+		WHERE member_id = #{memberId}
+		FOR UPDATE
+	</select>
+
+	<select id="countByRequestKey" resultType="int">
+		SELECT COUNT(*) FROM tblPointTransaction WHERE request_key = #{requestKey}
+	</select>
+
+	<select id="findPolicy" resultType="com.hankki.app.point.model.PointGrantPolicyDto">
+		SELECT p.policy_id AS policyId, p.point_amount AS pointAmount,
+			p.limit_amount AS limitAmount, p.limit_period AS limitPeriod
+		FROM tblPointPolicy p
+		JOIN tblPointRewardType r ON r.reward_type_id = p.reward_type_id
+		WHERE r.reward_type = #{rewardType}
+			AND p.usable_flag = 'Y'
+			AND p.start_at &lt;= SYSDATE
+	</select>
+
+	<!-- 예전 거래는 지급 종류 칸이 비어 있을 수 있어 원인 종류로도 센다 -->
+	<select id="sumEarnedToday" resultType="long">
+		SELECT NVL(SUM(point_amount), 0)
+		FROM tblPointTransaction
+		WHERE member_id = #{memberId}
+			AND NVL(reward_type, source_type) = #{rewardType}
+			AND point_amount &gt; 0
+			AND original_transaction_id IS NULL
+			AND usable_flag = 'Y'
+			AND processed_at &gt;= TRUNC(SYSDATE)
+			AND processed_at &lt; TRUNC(SYSDATE) + 1
+	</select>
+
+	<select id="nextTransactionId" resultType="long">SELECT seq_point_transaction.NEXTVAL FROM dual</select>
+
+	<insert id="insertGrant">
+		INSERT INTO tblPointTransaction (
+			transaction_id, member_id, policy_id, transaction_type, point_amount, balance_after,
+			source_type, source_id, reward_type, request_key,
+			processed_at, created_at, usable_flag, created_by
+		) VALUES (
+			#{transactionId}, #{memberId}, #{policyId}, #{transactionType}, #{pointAmount}, #{balanceAfter},
+			#{sourceType}, #{sourceId}, #{rewardType}, #{requestKey},
+			SYSDATE, SYSDATE, 'Y', #{memberId}
+		)
+	</insert>
+
+	<update id="updateBalance">
+		UPDATE tblMember
+		SET point_balance = #{balanceAfter},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE member_id = #{memberId}
+	</update>
+
+</mapper>

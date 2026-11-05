@@ -842,6 +842,7 @@ $('#reviewForm').addEventListener('submit', (e) => {
 			f.review = summary.reviewCount;
 			$('#reviewModal').classList.remove('open');
 			renderAll();	// 별점과 리뷰 수, 목록을 저장된 값으로 다시 그린다
+			if (summary.earnedPoint > 0) alert(`리뷰를 등록했어요. ${summary.earnedPoint.toLocaleString()}P를 받았어요.`);
 		})
 		.catch(err => alert(err.message || '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
 		.finally(() => { submit.disabled = false; });
