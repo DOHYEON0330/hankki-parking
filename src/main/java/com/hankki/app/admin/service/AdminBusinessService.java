@@ -37,8 +37,15 @@ public class AdminBusinessService {
 	}
 
 	public List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search) {
-		
+
+		search.normalizePage();
+
 		return businessMapper.findList(search);
+	}
+
+	public long countList(AdminBusinessSearchRequest search) {
+
+		return businessMapper.countList(search);
 	}
 	
 	public AdminBusinessApplicationDto findById(Long applicationId) {

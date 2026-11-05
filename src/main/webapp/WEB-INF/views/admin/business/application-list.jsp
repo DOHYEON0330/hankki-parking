@@ -125,6 +125,7 @@
 		</c:otherwise>
 	</c:choose>
 </div>
+<c:set var="paginationUrl" value="/admin/business/application/list"/><%@ include file="/WEB-INF/views/admin/inc/list-pagination.jsp" %>
 <c:if test="${not isDone}">
 	<div class="list-foot"><span>신청자 정보 · 이력은 상세에서 확인하고, 승인 · 반려도 상세에서 처리합니다.</span></div>
 </c:if>

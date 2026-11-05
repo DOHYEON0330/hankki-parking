@@ -32,7 +32,27 @@
 	   		a.review_note,
 	        a.revoked_reason,
 	        TO_CHAR(NVL(a.revoked_at, a.reviewed_at), 'YYYY-MM-DD HH24:MI') AS processed_at,
-	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id
+	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id,
+	        f.address,
+	        (SELECT COUNT(*)
+	        FROM tblBusinessApplication a2
+	        WHERE a2.facility_id = a.facility_id
+	        	AND a2.approval_status = 'PENDING'
+	        	AND a2.application_id &lt;&gt; a.application_id) AS same_pending_count
+    	<include refid="listFrom"/>
+    	<choose>
+		    <when test="tab == 'done'">
+		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC NULLS LAST, a.application_id DESC
+		    </when>
+		    <otherwise>
+		        ORDER BY a.created_at DESC, a.application_id DESC
+		    </otherwise>
+		</choose>
+    	OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <!-- 목록과 개수가 같은 조건을 쓴다 -->
+    <sql id="listFrom">
     	FROM tblBusinessApplication a
     		INNER JOIN tblMember m ON a.member_id = m.member_id
     		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
@@ -57,14 +77,10 @@
     			AND a.place_type = #{placeType}
     		</if>
     	</where>
-    	<choose>
-		    <when test="tab == 'done'">
-		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC
-		    </when>
-		    <otherwise>
-		        ORDER BY a.created_at DESC
-		    </otherwise>
-		</choose>
+    </sql>
+
+    <select id="countList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="long">
+    	SELECT COUNT(*) <include refid="listFrom"/>
     </select>
 
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
