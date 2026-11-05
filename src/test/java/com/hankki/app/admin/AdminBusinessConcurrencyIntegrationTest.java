@@ -94,6 +94,14 @@ class AdminBusinessConcurrencyIntegrationTest {
         assertEquals(0,count("tblBusinessManager WHERE facility_id=2"));
     }
 
+    @Test void inactiveFacilityCannotBeApproved() {
+        application(7,2,3);
+        fixture.jdbc.update("UPDATE tblFacility SET usable_flag='N' WHERE facility_id=2");
+        assertThrows(IllegalArgumentException.class,()->approve(7));
+        assertEquals("PENDING",status(7));
+        assertEquals(0,count("tblAuth WHERE member_id=3"));
+        assertEquals(0,count("tblBusinessManager WHERE facility_id=2"));
+    }
     private void application(long id,long facility,long member) {
         fixture.jdbc.update("INSERT INTO tblBusinessApplication(application_id,facility_id,member_id,place_type) VALUES(?,?,?,'RESTAURANT')",id,facility,member);
     }

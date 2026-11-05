@@ -158,6 +158,9 @@ public class AdminBusinessService {
 		if (AdminRoles.forPlaceType(dto.getPlaceType()) == null) {
 			problems.add("업체 종류를 알 수 없어 줄 역할을 정할 수 없습니다.");
 		}
+		if ("N".equals(dto.getFacilityUsableFlag())) {
+			problems.add("대상 시설이 사용 중지 상태입니다.");
+		}
 		if ("Y".equals(dto.getWithdrawnFlag())) {
 			problems.add("신청자가 탈퇴했습니다.");
 		}

@@ -42,6 +42,14 @@ class ChatReportSummaryTest {
         assertEquals(0, mapper.findRecentReportSummary(1L).getMemberCount());
     }
 
+    @Test void memberDetailCountsOneChatReportOnceEvenWithSeveralItems() {
+        report(1, 1, "HIGH", 1);
+        fixture.jdbc.update("UPDATE tblMemberReport SET created_by=1 WHERE report_id=1");
+        fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,message_id,report_item_id,report_source,text_value,reported_at,created_by) VALUES (2,1,1,1,'CHAT','10',SYSDATE,1)");
+        fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,report_item_id,report_source,reported_at,created_by) VALUES (3,1,1,'CHAT',SYSDATE,1)");
+        assertEquals(2, fixture.context.getBean(com.hankki.app.admin.mapper.AdminMemberMapper.class).findById(1L).getReportCount());
+    }
+
     @Test void ignoresReportsWithoutGpsApproval() {
         report(1, 1, "HIGH", 1, "PENDING", "NOT_VERIFIED");
         assertEquals(0, mapper.findRecentReportSummary(1L).getMemberCount());

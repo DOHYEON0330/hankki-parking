@@ -3,6 +3,7 @@ package com.hankki.app.review.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.hankki.app.review.mapper.UserReviewMapper;
@@ -25,6 +26,7 @@ public class UserReviewService {
 		return userReviewMapper.findReviews(facilityId, memberId);
 	}
 
+	@Transactional(rollbackFor = Exception.class)	// 사진 행 저장이 실패하면 리뷰도 남기지 않는다
 	public UserReviewSummaryDto write(Long facilityId, Long memberId, Integer score, String content, MultipartFile photo) {	// 리뷰 저장 (F-25-02)
 		String text = content == null ? "" : content.trim();
 		if (score == null || score < 1 || score > 5) throw new IllegalArgumentException("별점을 1~5점 중에서 골라 주세요.");

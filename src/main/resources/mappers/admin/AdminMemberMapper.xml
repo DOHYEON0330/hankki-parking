@@ -86,7 +86,7 @@
            	(SELECT COUNT(*) FROM tblPost p WHERE p.member_id = #{memberId} AND p.usable_flag = 'Y') AS post_count,
            	(SELECT COUNT(*) FROM tblComment c WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y') AS comment_count,
            	(SELECT COUNT(*) FROM tblReview r WHERE r.member_id = #{memberId} AND r.usable_flag = 'Y') AS review_count,
-           	(SELECT COUNT(*) FROM tblMemberReport mr WHERE mr.created_by = #{memberId} AND mr.usable_flag = 'Y') AS report_count,
+           	(SELECT COUNT(DISTINCT NVL(mr.message_id, -mr.report_id)) FROM tblMemberReport mr WHERE mr.created_by = #{memberId} AND mr.usable_flag = 'Y') AS report_count,
            	(SELECT TO_CHAR(t.created_at, 'MM-DD HH24:MI') || ' · +' || t.point_amount FROM tblPointTransaction t
            		WHERE t.member_id = #{memberId} AND t.point_amount &gt; 0
            		ORDER BY t.created_at DESC, t.transaction_id DESC FETCH FIRST 1 ROW ONLY) AS last_grant,
