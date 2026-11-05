@@ -26,13 +26,13 @@
 			<div class="head">
 				<div>
 					<div class="name">${src.sourceType eq 'RESTAURANT_API' ? '식당 기본정보 API' : src.sourceType eq 'PARKING_API' ? '주차장 기본정보 API' : src.sourceType}</div>
-					<div class="org">추후 선정</div>
+					<div class="org">공공데이터</div>
 				</div>
-				<span class="badge">수집 기록 없음</span>
+				<span class="badge">${src.facilityCount gt 0 ? '시설 등록됨' : '등록 전'}</span>
 			</div>
 			<dl>
 				<dt>수집 지역</dt><dd>서울특별시 전체</dd>
-				<dt>최근 수집</dt><dd>-</dd>
+				<dt>최근 등록</dt><dd>${empty src.lastRegisteredAt ? '-' : src.lastRegisteredAt}</dd>
 				<dt>원천 자료</dt><dd><fmt:formatNumber value="${src.rawCount}"/>건</dd>
 				<dt>시설로 등록</dt><dd class="text-success"><fmt:formatNumber value="${src.facilityCount}"/>건</dd>
 				<dt>등록되지 않은 원천</dt><dd class="${src.unregisteredCount gt 0 ? 'text-warning' : ''}"><fmt:formatNumber value="${src.unregisteredCount}"/>건</dd>
@@ -82,7 +82,7 @@
 							<th>결과</th>
 						</tr>
 					</thead>
-					<tbody><tr><td colspan="7"><div class="empty">수집 실행 기록을 저장하기로 하면 표시됩니다.</div></td></tr></tbody>
+					<tbody><tr><td colspan="7"><div class="empty">수집 실행 기록은 아직 저장하지 않아요. 위 건수는 현재 DB 기준이에요.</div></td></tr></tbody>
 				</table>
 			</div>
 		</c:otherwise>
