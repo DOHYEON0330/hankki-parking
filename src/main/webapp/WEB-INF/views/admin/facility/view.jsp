@@ -15,7 +15,7 @@
 <head><c:set var="activeMenu" value="facility"/><c:set var="pageTitle" value="시설 상세"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=34122b787c01'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -68,7 +68,7 @@
 					<h2>기본정보</h2>
 					<span class="sub">공식 기본정보 · 업체 입력 · 관리자 수정을 출처로 구분합니다</span>
 				</div>
-				<button type="button" class="btn sm primary" disabled title="재수집 규칙 확정 후 연동">기본정보 수정</button>
+				<button type="button" class="btn sm primary" data-modal="facility-edit-modal">기본정보 수정</button>
 			</div>
 			<div class="table-wrap">
 				<table class="tbl compare">
@@ -190,15 +190,21 @@
 		<div class="card">
 			<div class="card-head"><h2>운영 상태 확인</h2></div>
 			<div class="card-body">
-				<div class="form-row">
-					<label for="facility-operation">확인 결과</label>
-					<select class="select" id="facility-operation" disabled title="운영 상태 코드 확정 후 연동">
-						<option>${dto.operationStatus eq 'OPEN' ? (isPark ? '운영 중' : '영업 중') : '운영 확인 필요'}</option>
-					</select>
-				</div>
-				<p class="help">폐업으로 확인되면 일반 검색에서 제외됩니다.</p>
-				<p class="help">폐업 근거가 부족하면 그대로 두고 확인 대상으로 표시합니다. (F-32-02)</p>
-				<div class="form-actions"><button type="button" class="btn primary" disabled title="운영 상태 코드 확정 후 연동">저장</button></div>
+				<form method="post" action="<c:url value='/admin/facility/operation'/>">
+					<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+					<input type="hidden" name="facilityId" value="${dto.facilityId}">
+					<div class="form-row">
+						<label for="facility-operation">확인 결과</label>
+						<select class="select" id="facility-operation" name="operationStatus">
+							<option value="OPEN" ${dto.operationStatus eq 'OPEN' ? 'selected' : ''}>${isPark ? '운영 중' : '영업 중'}</option>
+							<option value="UNKNOWN" ${dto.operationStatus eq 'UNKNOWN' ? 'selected' : ''}>운영 확인 필요</option>
+							<option value="CLOSED" ${dto.operationStatus eq 'CLOSED' ? 'selected' : ''}>폐업</option>
+						</select>
+					</div>
+					<p class="help">폐업으로 확인되면 일반 검색에서 제외됩니다.</p>
+					<p class="help">폐업 근거가 부족하면 그대로 두고 확인 대상으로 표시합니다. (F-32-02)</p>
+					<div class="form-actions"><button type="submit" class="btn primary">저장</button></div>
+				</form>
 			</div>
 		</div>
 
@@ -249,6 +255,29 @@
 	<div class="empty">중복 판단 기준(F-31-02)이 정해지면 표시됩니다.</div>
 </div>
 
+<div class="modal" id="facility-edit-modal" aria-hidden="true">
+	<form class="dialog" method="post" action="<c:url value='/admin/facility/update'/>">
+		<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+		<input type="hidden" name="facilityId" value="${dto.facilityId}">
+		<div class="dialog-head">
+			<h3>시설 기본정보 수정</h3>
+			<button type="button" class="close" data-close aria-label="닫기">&times;</button>
+		</div>
+		<div class="dialog-body">
+			<div class="form-row"><label for="edit-name">이름</label><input type="text" class="input" id="edit-name" name="facilityName" maxlength="66" required value="<c:out value='${dto.facilityName}'/>"></div>
+			<div class="form-row"><label for="edit-address">주소</label><input type="text" class="input" id="edit-address" name="address" maxlength="100" value="<c:out value='${dto.address}'/>"></div>
+			<div class="form-row"><label for="edit-detail">상세 주소</label><input type="text" class="input" id="edit-detail" name="addressDetail" maxlength="66" value="<c:out value='${dto.addressDetail}'/>"></div>
+			<div class="form-row"><label for="edit-phone">전화번호</label><input type="text" class="input" id="edit-phone" name="phone" maxlength="30" value="<c:out value='${dto.phone}'/>"></div>
+			<div class="form-row"><label for="edit-lat">위도</label><input type="text" class="input" id="edit-lat" name="latitude" inputmode="decimal" value="<c:out value='${dto.latitude}'/>"></div>
+			<div class="form-row"><label for="edit-lng">경도</label><input type="text" class="input" id="edit-lng" name="longitude" inputmode="decimal" value="<c:out value='${dto.longitude}'/>"></div>
+			<p class="help">다시 수집해도 이 값은 덮어쓰이지 않습니다.</p>
+		</div>
+		<div class="dialog-foot">
+			<button type="button" class="btn" data-close>닫기</button>
+			<button type="submit" class="btn primary">저장</button>
+		</div>
+	</form>
+</div>
 </main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
 </div>
 </body>

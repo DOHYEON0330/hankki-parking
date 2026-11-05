@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.hankki.app.admin.mapper.AdminMemberMapper;
 import com.hankki.app.admin.model.AdminMemberBlockRequest;
@@ -79,5 +80,55 @@ public class AdminMemberService {
 
 		return aMapper.unblock(request) == 1;
 	}
-	
+
+	//선택한 회원 일괄 차단. 본인과 처리할 수 없는 회원은 건너뛰고 바뀐 건수를 돌려준다
+	@Transactional(rollbackFor = Exception.class)
+	public int blockBatch(List<Long> memberIds, String reason, Long adminMemberId) {
+
+		checkBatch(memberIds);
+
+		int changed = 0;
+		for (Long memberId : memberIds) {
+			if (memberId.equals(adminMemberId)) {
+				continue;
+			}
+			AdminMemberBlockRequest request = new AdminMemberBlockRequest();
+			request.setMemberId(memberId);
+			request.setBlockReason(reason);
+			request.setAdminMemberId(adminMemberId);
+			if (block(request)) {
+				changed++;
+			}
+		}
+		return changed;
+	}
+
+	//선택한 회원 일괄 해제. 차단 상태가 아닌 회원은 건너뛴다
+	@Transactional(rollbackFor = Exception.class)
+	public int unblockBatch(List<Long> memberIds, Long adminMemberId) {
+
+		checkBatch(memberIds);
+
+		int changed = 0;
+		for (Long memberId : memberIds) {
+			AdminMemberBlockRequest request = new AdminMemberBlockRequest();
+			request.setMemberId(memberId);
+			request.setAdminMemberId(adminMemberId);
+			if (unblock(request)) {
+				changed++;
+			}
+		}
+		return changed;
+	}
+
+	private void checkBatch(List<Long> memberIds) {
+
+		if (memberIds == null || memberIds.isEmpty()) {
+			throw new IllegalArgumentException("회원을 선택해 주세요.");
+		}
+		if (memberIds.size() > 100) {
+			throw new IllegalArgumentException("한 번에 100건까지 처리할 수 있습니다.");
+		}
+	}
+
 }

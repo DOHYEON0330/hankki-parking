@@ -8,7 +8,7 @@
 <head><c:set var="activeMenu" value="facility"/><c:set var="pageTitle" value="시설 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=34122b787c01'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -96,7 +96,7 @@
 		<table class="tbl">
 			<thead>
 				<tr>
-					<th class="check"><input type="checkbox" disabled aria-label="전체 선택 (일괄 처리 연동 대기)"></th>
+					<th class="check"><input type="checkbox" data-batch-all="facility-batch" aria-label="전체 선택"></th>
 					<th>ID</th>
 					<th>${isPark ? '주차장명' : '상호명'}</th>
 					<th>주소</th>
@@ -124,7 +124,7 @@
 				<c:forEach items="${list}" var="dto">
 					<c:url var="viewUrl" value="/admin/facility/view"><c:param name="facilityId" value="${dto.facilityId}"/></c:url>
 					<tr>
-						<td class="check"><input type="checkbox" disabled aria-label="선택 (일괄 처리 연동 대기)"></td>
+						<td class="check"><input type="checkbox" name="facilityIds" value="${dto.facilityId}" form="facility-batch" aria-label="선택"></td>
 						<td>${dto.facilityId}</td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.facilityName}"/></a></td>
 						<td><c:out value="${dto.address}" default="-"/></td>
@@ -182,10 +182,12 @@
 		</table>
 	</div>
 	<div class="list-foot">
-		<div class="btn-group">
-			<button type="button" class="btn sm" disabled title="일괄 처리 연동 대기">선택 사용</button>
-			<button type="button" class="btn sm danger" disabled title="일괄 처리 연동 대기">선택 미사용</button>
-		</div>
+		<form id="facility-batch" class="btn-group" method="post" action="<c:url value='/admin/facility/usable-batch'/>">
+			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+			<input type="hidden" name="facilityType" value="${isPark ? 'PARKING' : 'RESTAURANT'}">
+			<button type="submit" class="btn sm" name="usableFlag" value="Y" data-batch-action disabled>선택 사용</button>
+			<button type="submit" class="btn sm danger" name="usableFlag" value="N" data-batch-action disabled onclick="return confirm('선택한 시설을 서비스에서 숨길까요?');">선택 미사용</button>
+		</form>
 		<c:set var="paginationUrl" value="/admin/facility/list"/><%@ include file="/WEB-INF/views/admin/inc/list-pagination.jsp" %>
 	</div>
 </div>

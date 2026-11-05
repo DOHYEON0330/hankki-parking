@@ -7,7 +7,7 @@
 <head><c:set var="activeMenu" value="member"/><c:set var="pageTitle" value="회원 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=34122b787c01'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -93,7 +93,7 @@
 		<table class="tbl">
 			<thead>
 				<tr>
-					<th class="check"><input type="checkbox" disabled aria-label="전체 선택 (일괄 처리 연동 대기)"></th>
+					<th class="check"><input type="checkbox" data-batch-all="member-batch" aria-label="전체 선택"></th>
 					<th>아이디</th>
 					<th>이름</th>
 					<th>이메일</th>
@@ -110,7 +110,7 @@
 				<c:forEach items="${list}" var="dto">
 					<c:url var="viewUrl" value="/admin/member/view"><c:param name="memberId" value="${dto.memberId}"/></c:url>
 					<tr>
-						<td class="check"><input type="checkbox" disabled aria-label="선택 (일괄 처리 연동 대기)"></td>
+						<td class="check"><input type="checkbox" name="memberIds" value="${dto.memberId}" form="member-batch" aria-label="선택"></td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.loginId}"/></a></td>
 						<td><c:out value="${dto.memberName}"/></td>
 						<td><c:out value="${dto.email}"/></td>
@@ -143,10 +143,30 @@
 		</table>
 	</div>
 	<div class="list-foot">
-		<div class="btn-group">
-			<button type="button" class="btn sm danger" disabled title="일괄 처리 연동 대기">선택 회원 차단</button>
-			<button type="button" class="btn sm" disabled title="일괄 처리 연동 대기">선택 회원 차단 해제</button>
-		</div>
+		<form id="member-batch" class="btn-group" method="post" action="<c:url value='/admin/member/unblock-batch'/>">
+			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+			<button type="button" class="btn sm danger" data-modal="member-batch-modal" data-batch-action disabled>선택 회원 차단</button>
+			<button type="submit" class="btn sm" data-batch-action disabled onclick="return confirm('선택한 회원의 차단을 해제할까요?');">선택 회원 차단 해제</button>
+			<div class="modal" id="member-batch-modal" aria-hidden="true">
+				<div class="dialog">
+					<div class="dialog-head">
+						<h3>선택 회원 차단</h3>
+						<button type="button" class="close" data-close aria-label="닫기">&times;</button>
+					</div>
+					<div class="dialog-body">
+						<div class="form-row">
+							<label for="member-batch-reason">사유</label>
+							<input type="text" class="input" id="member-batch-reason" name="blockReason" maxlength="160" placeholder="예) 광고 게시글 반복">
+						</div>
+						<p class="help">본인 계정과 이미 차단됐거나 탈퇴한 회원은 건너뜁니다.</p>
+					</div>
+					<div class="dialog-foot">
+						<button type="button" class="btn" data-close>닫기</button>
+						<button type="submit" class="btn danger solid" formaction="<c:url value='/admin/member/block-batch'/>">차단</button>
+					</div>
+				</div>
+			</div>
+		</form>
 		<c:set var="paginationUrl" value="/admin/member/list"/><%@ include file="/WEB-INF/views/admin/inc/list-pagination.jsp" %>
 	</div>
 </div>

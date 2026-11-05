@@ -275,4 +275,27 @@
 				AND usable_flag &lt;&gt; #{usableFlag}
 	</update>
 
+	<!-- 원천 식별값은 두고 화면에서 고친 값만 바꾼다. 재수집은 기존 자료를 건너뛴다 (F-33-01) -->
+	<update id="updateInfo">
+		UPDATE tblFacility
+			SET facility_name = #{request.facilityName},
+				address = #{request.address, jdbcType=VARCHAR},
+				address_detail = #{request.addressDetail, jdbcType=VARCHAR},
+				phone = #{request.phone, jdbcType=VARCHAR},
+				latitude = #{latitude, jdbcType=NUMERIC},
+				longitude = #{longitude, jdbcType=NUMERIC},
+				updated_at = SYSDATE,
+				updated_by = #{request.adminMemberId, jdbcType=NUMERIC}
+			WHERE facility_id = #{request.facilityId}
+	</update>
+
+	<update id="updateOperation" parameterType="com.hankki.app.admin.model.AdminFacilityOperationRequest">
+		UPDATE tblFacility
+			SET operation_status = #{operationStatus},
+				updated_at = SYSDATE,
+				updated_by = #{adminMemberId, jdbcType=NUMERIC}
+			WHERE facility_id = #{facilityId}
+				AND operation_status &lt;&gt; #{operationStatus}
+	</update>
+
 </mapper>

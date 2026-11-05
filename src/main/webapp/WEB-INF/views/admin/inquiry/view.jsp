@@ -4,7 +4,7 @@
 <html lang="ko">
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=34122b787c01'/>">
 </script>  <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a>

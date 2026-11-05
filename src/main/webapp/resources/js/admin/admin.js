@@ -93,6 +93,27 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
   });
+  // 목록의 체크박스 일괄 처리: 선택이 있어야 버튼이 켜진다
+  document.querySelectorAll('[data-batch-all]').forEach(function (all) {
+    var form = document.getElementById(all.dataset.batchAll);
+    if (!form) return;
+    var items = Array.from(document.querySelectorAll('input[type="checkbox"][form="' + form.id + '"]'));
+    var actions = form.querySelectorAll('[data-batch-action]');
+    function sync() {
+      var picked = items.filter(function (item) { return item.checked; }).length;
+      all.checked = items.length > 0 && picked === items.length;
+      all.indeterminate = picked > 0 && picked < items.length;
+      actions.forEach(function (button) { button.disabled = picked === 0; });
+    }
+    all.addEventListener('change', function () {
+      items.forEach(function (item) { item.checked = all.checked; });
+      sync();
+    });
+    items.forEach(function (item) { item.addEventListener('change', sync); });
+    window.addEventListener('pageshow', sync);
+    sync();
+  });
+
   document.querySelectorAll('tr[data-row-url]').forEach(function (row) {
     row.addEventListener('click', function (event) {
       if (event.target.closest('a,button,input,select,textarea')) return;

@@ -1,6 +1,6 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-05 최신: 코드 `c0f5381`. 요한 `aae7d62`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. Maven 153개, JSP 62개, HTTP 109건, Oracle SELECT144/PARSE81, 쓰기 롤백 31건, 잠금 6건 PASS. 공유 DB에 커밋되는 쓰기는 NOT TESTED다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다. 아래는 이전 기록이다.
+2026-11-05 최신: 코드 `c0f5381`. 요한 `aae7d62`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. Maven 153개, JSP 62개, HTTP 109건, Oracle SELECT144/PARSE81, 쓰기 롤백 31건, 잠금 6건 PASS. 공유 DB에 커밋되는 쓰기는 NOT TESTED다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다. 2026-11-05 추가: 사용자 지시로 건의 답변, 리뷰 숨김, 업체 요청, 지급 취소 설정을 `tools/Restart-AdminServer.ps1`에서 켰다. 코드 기본값은 없다. 값의 근거와 팀 확인 대상은 next-steps에 있다. 아래는 이전 기록이다.
 
 2026-11-04 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 

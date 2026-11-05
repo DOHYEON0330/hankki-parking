@@ -12,7 +12,7 @@
   <sql id="from">FROM tblInquiry i LEFT JOIN tblMember m ON m.member_id = i.member_id</sql>
   <sql id="columns">i.*, CASE WHEN <include refid="answered"/> THEN 1 ELSE 0 END answered,
     CASE WHEN m.member_id IS NULL THEN '작성자 미확인' WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END author</sql>
-  <sql id="filter"><where>i.inquiry_type = #{type}
+  <sql id="filter"><where>i.inquiry_type = #{type} AND i.usable_flag = 'Y'
     <choose><when test="query.status == 'WAITING'">AND NOT <include refid="answered"/></when><when test="query.status == 'ANSWERED'">AND <include refid="answered"/></when></choose>
     <if test="query.publicFlag != 'ALL'">AND i.public_flag = #{query.publicFlag}</if>
     <if test="query.q != ''">AND (INSTR(LOWER(i.title), LOWER(#{query.q})) &gt; 0 OR INSTR(LOWER(i.content), LOWER(#{query.q})) &gt; 0

@@ -129,6 +129,7 @@
         ) parking_status
             ON parking_status.parking_id = parking_detail.parking_id
         WHERE facility.usable_flag = 'Y'
+          AND facility.operation_status &lt;&gt; 'CLOSED'
         ORDER BY facility.facility_id
     </select>
 </mapper>
