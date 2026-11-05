@@ -12,10 +12,22 @@
 
 ## 현재 상태
 
-- 요한 `e625c68`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. 그룹톡은 형준 코드, 설정과 관리자용 파일은 내 쪽을 쓴다.
+- 요한 `95a834c`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. 그룹톡은 형준 코드, 설정과 관리자용 파일은 내 쪽을 쓴다.
 - 서버는 `http://localhost:8080/hankki`, DB는 재훈 님 DB `192.168.10.51:1521`.
 - 재시작: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps1`. 저장된 접속값을 쓰므로 입력이 없다. 한 터미널에서만 실행한다.
 - 지도는 `127.0.0.1`이 아니라 `localhost:8080`으로 연다.
+
+## 2026-11-05 요한 `95a834c` 병합 (`ce61ef1`)
+
+- 제보 포인트 정책, 포인트 내역 이름, 그룹톡 300자 규칙을 반영했다. 충돌 없음.
+- 공유 DB는 이미 적용 상태였다. 정책 REPORT 10P·REPORT_GPS 5P, `tblChatMessage.content` 300 CHAR. SQL을 실행하지 않았다.
+- 결과: Maven 166개, JSP 62개, HTTP 109건, Oracle SELECT 147·PARSE 87, 롤백 쓰기 31건, 잠금 6건 PASS.
+- 화면 확인: 현장 제보 인정 시 10P 지급과 "현장 제보 인정" 표시, 한글 150자 메시지 저장.
+- 미검증: REPORT_GPS 5P(앱 패널에서 GPS를 받을 수 없음).
+- `sql/`의 `seed.sql`, `*-setup.sql`, `*-seed.sql`은 로컬 재현용이다. 공유 DB에 실행하지 않는다. 형준 님이 로컬용을 정리하면 맞춘다.
+- `sql/sequence.sql`의 `ALTER TABLE`과 `MERGE`는 공유 DB에 이미 반영됐다. 다시 실행하지 않는다.
+- 공유 DB에 `SEQ_FACILITY`가 생겼다. 현재 21이고 기존 시설 번호가 5001부터라 대량 적재 시 겹칠 수 있다. 데이터 수집은 API 결정이 남았다.
+- 요한 님이 두 브랜치 통합을 시도 중이라고 했다. 통합 전에 겹치지 않게 확인한다.
 
 ## 2026-11-05 요한 `e625c68` 병합 (`aade71a`)
 

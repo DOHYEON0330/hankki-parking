@@ -1,6 +1,8 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+2026-11-05 최신: 요한 `95a834c` 병합 `ce61ef1`. Maven 166개, JSP 62개, HTTP 109건, Oracle SELECT147/PARSE87, 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
+
+2026-11-05 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
 
 [최신 검증·계약 설정 주의점](admin-commit-recovery-20261105.md)을 먼저 읽는다. 로컬 Restart의 명시적 활성 설정과 서버 코드의 기본 차단을 구분한다. 이 인수에서는 실행 설정·업무 코드·DB를 변경하지 않았다.
 
