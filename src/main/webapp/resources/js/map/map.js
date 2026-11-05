@@ -574,16 +574,21 @@ function foodDetail(f) {
 	<div class="d-head">
 		<h2>${f.name} <span class="badge food">${f.cat}</span></h2>
 		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
+		${noPinNote(f)}
 	</div>
 	<div class="d-actions">
-		<button type="button" class="btn line sm" data-tab="5">주변 주차장 ${nearParkIds().length}곳</button>
+		<button type="button" class="btn line sm" data-tab="5">주변 주차장${f.lat != null ? ` ${nearParkIds().length}곳` : ''}</button>
 		<button type="button" class="btn primary sm" data-chat="${f.id}">그룹톡</button>
 	</div>
 	${tabs(names)}
 	<div class="d-body">${body}</div>`;
 }
 
+// 좌표가 없는 시설은 마커와 주변 장소를 보여 줄 수 없어 상세에서 알린다
+const noPinNote = (p) => p.lat == null ? '<p class="notice no-pin">지도 위치 정보가 없어 지도에 표시되지 않아요. 주소를 참고해 주세요.</p>' : '';
+
 function nearList(base, pool, label) {
+	if (base.lat == null) return '<div class="empty">지도 위치 정보가 없어 주변 장소를 찾을 수 없어요</div>';
 	const list = pool.map(p => ({ p, d: gap(p, base) })).filter(o => o.d <= state.radius).sort((a, b) => a.d - b.d);
 	if (!list.length) return `<div class="empty">반경 ${km(state.radius)} 안에 ${label}이 없어요</div>`;
 	return `<div class="sec-title">주변 ${label} <span class="sub">반경 ${km(state.radius)} · 직선거리 순</span></div>` +
@@ -627,6 +632,7 @@ function parkDetail(p) {
 	<div class="d-head">
 		<h2>${p.name} <span class="badge park">${p.type}</span></h2>
 		<div class="line">${availHtml(p)}</div>
+		${noPinNote(p)}
 	</div>
 	<div class="d-actions">
 		<button type="button" class="btn line sm" data-tab="1">주차 현황</button>
