@@ -1,5 +1,13 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+[최신 검증·계약 설정 주의점](admin-commit-recovery-20261105.md)을 먼저 읽는다. 로컬 Restart의 명시적 활성 설정과 서버 코드의 기본 차단을 구분한다. 이 인수에서는 실행 설정·업무 코드·DB를 변경하지 않았다.
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
 2026-11-05 최신: 코드 `c0f5381`. 요한 `aae7d62`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. Maven 153개, JSP 62개, HTTP 109건, Oracle SELECT144/PARSE81, 쓰기 롤백 31건, 잠금 6건 PASS. 공유 DB에 커밋되는 쓰기는 NOT TESTED다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다. 2026-11-05 추가: 사용자 지시로 건의 답변, 리뷰 숨김, 업체 요청, 지급 취소 설정을 `tools/Restart-AdminServer.ps1`에서 켰다. 코드 기본값은 없다. 값의 근거와 팀 확인 대상은 next-steps에 있다. 아래는 이전 기록이다.
 
 2026-11-04 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.

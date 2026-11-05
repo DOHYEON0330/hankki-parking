@@ -1,5 +1,15 @@
 # Claude Code 시작 프롬프트
 
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+```text
+feature/admin-dohyun의 최신 원격과 로컬 변경을 확인하고 docs/CLAUDE.md, docs/admin-commit-recovery-20261105.md, docs/handoff/admin-handoff.md, docs/handoff/next-steps.md를 먼저 읽으세요. 코드 b67d59d의 화면 안 안내·확인창과 기존 통합 기능을 보존하세요. 이번 166테스트/JSP62/HTTP109/Oracle SELECT147·PARSE87과 과거 실제 쓰기 기록을 구분하세요. 기존 로컬 Restart에 팀 확인 대기값이 명시된 사실을 숨기거나 이를 공용 기본값으로 확정하지 마세요. 승인 없이 dev나 다른 팀원 브랜치를 병합하지 말고 PR #1 Draft를 유지하세요.
+```
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
 2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 
 ```text

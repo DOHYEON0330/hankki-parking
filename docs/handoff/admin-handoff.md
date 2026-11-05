@@ -1,5 +1,13 @@
 # 서비스 관리자 인수인계
 
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+[이번 검증과 미재실행 경계](../admin-commit-recovery-20261105.md), [다음 작업](next-steps.md)을 읽는다. 실제 주소는 localhost:8080/hankki, 8096은 H2 읽기 전용이다. 기존 Restart는 일부 팀 확인 대기 정책을 명시적으로 활성화하므로 신규 PC에서 확정값으로 복사하지 않는다. 서버 코드 기본 차단과 로컬 실행 설정을 구분한다. 아래 실행 방법의 Java/Maven/Tomcat·DPAPI·원본 디자인 전달 절차는 유지한다.
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
 2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 
 [이번 변경과 테스트 범위](../admin-business-concurrency-20261104.md). 실제 Oracle 쓰기/동시성·브라우저 업무 쓰기와 현재 조회/구문·H2 PASS를 구분한다. 확정된 세션 memberId(Long)·역할4·건의종류 SERVICE·공통 로그아웃은 연결됐고 업무별 미확정 정책은 계속 차단한다.
