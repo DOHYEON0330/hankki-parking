@@ -13,7 +13,7 @@ public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
     ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
     Long lockMemberForReport(@Param("memberId") Long memberId);
-    int hasRecentFacilityReport(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId);
+    int hasRecentApprovedReport(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId, @Param("reportItemId") Long reportItemId);
     Long findExistingMessageId(@Param("memberId") Long memberId, @Param("requestKey") String requestKey);
     Long findReportItemId(@Param("itemCode") String itemCode);
     Long nextMemberReportId();

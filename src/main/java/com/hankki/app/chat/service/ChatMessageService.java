@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.beans.BeanUtils;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -19,6 +21,7 @@ import com.hankki.app.chat.model.ChatRoomDto;
 import com.hankki.app.chat.socket.ChatSocketHandler;
 import com.hankki.app.member.mapper.MemberMapper;
 import com.hankki.app.member.model.MemberDto;
+import com.hankki.app.point.service.PointGrantService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,6 +36,7 @@ public class ChatMessageService {
     private final ChatRoomMapper chatRoomMapper;
     private final MemberMapper memberMapper;
     private final ChatSocketHandler socketHandler;
+    private final PointGrantService pointGrantService;
     @Transactional(rollbackFor = Exception.class)
     public ChatMessageDto sendMessage(Long roomId, ChatMessageRequest request, Long memberId) {
         if (request == null) {
@@ -67,15 +71,9 @@ public class ChatMessageService {
         }
 
         String gpsStatus = "NOT_CHECKED";
-        String checkStatus = "PENDING";
-        String checkReason = null;
         List<ReportValue> reportValues = report ? reportValues(request) : new ArrayList<>();
         if (report) {
-            gpsStatus = isNearFacility(request, room) ? "VERIFIED" : "NOT_VERIFIED";
-            checkStatus = "VERIFIED".equals(gpsStatus) ? "APPROVED" : "PENDING";
-            checkReason = "APPROVED".equals(checkStatus)
-                    ? "GPS 150m 이내·2분 이내 위치로 자동 인정"
-                    : "GPS 위치 또는 시각 미인증";
+            gpsStatus = isNearFacility(request, room) ? "VERIFIED" : "NOT_VERIFIED";	// 150m 안이면 인증 표시를 달고, 아니면 표시 없이 제보한다
 
             // 한 메시지의 각 선택 항목을 각각 구조화해 저장한다.
             for (ReportValue value : reportValues) {
@@ -106,8 +104,8 @@ public class ChatMessageService {
             if (existingMessageId != null) {
                 return chatMessageMapper.findMessageById(existingMessageId);
             }
-            if (chatMessageMapper.hasRecentFacilityReport(memberId, room.getFacilityId()) > 0) {
-                throw new ReportCooldownException("같은 시설에는 10분에 한 번만 현장 제보할 수 있어요.");
+            for (ReportValue value : reportValues) {	// 같은 회원, 시설, 항목의 직전 인정 제보로부터 10분을 본다 (F-19-01)
+                value.approved = chatMessageMapper.hasRecentApprovedReport(memberId, room.getFacilityId(), value.reportItemId) == 0;
             }
         }
 
@@ -118,14 +116,28 @@ public class ChatMessageService {
         message.setContent(content);
         message.setRequestKey(requestKey);
         message.setGpsStatus(gpsStatus);
-        chatMessageMapper.insertMessage(message);
+        try {
+            chatMessageMapper.insertMessage(message);
+        } catch (DuplicateKeyException e) {	// 같은 요청이 동시에 와서 먼저 저장된 경우 그 결과를 돌려준다 (F-17-02)
+            existingMessageId = chatMessageMapper.findExistingMessageId(memberId, requestKey);
+            if (existingMessageId == null) throw e;
+            return chatMessageMapper.findMessageById(existingMessageId);
+        }
 
-        if (report) {
-            for (ReportValue value : reportValues) {
-                chatMessageMapper.insertMemberReport(
-                        chatMessageMapper.nextMemberReportId(), room.getFacilityId(),
-                        message.getMessageId(), value.reportItemId, value.textValue, value.unitName,
-                        checkStatus, checkReason, gpsStatus, memberId);
+        boolean verified = "VERIFIED".equals(gpsStatus);
+        List<String> notApproved = new ArrayList<>();
+        for (ReportValue value : reportValues) {
+            Long reportId = chatMessageMapper.nextMemberReportId();
+            chatMessageMapper.insertMemberReport(
+                    reportId, room.getFacilityId(),
+                    message.getMessageId(), value.reportItemId, value.textValue, value.unitName,
+                    value.approved ? "APPROVED" : "REJECTED",
+                    value.approved ? (verified ? "GPS 150m 이내 확인" : "GPS 통과 표시 없이 인정") : "같은 항목의 직전 인정 제보로부터 10분이 지나지 않음",
+                    gpsStatus, memberId);
+            if (value.approved) {
+                pointGrantService.grantForReport(memberId, reportId, verified);	// F-30-01
+            } else {
+                notApproved.add(value.label());
             }
         }
 
@@ -140,7 +152,13 @@ public class ChatMessageService {
         } else {
             socketHandler.broadcast(roomId, saved);
         }
-        return saved;
+
+        ChatMessageDto result = new ChatMessageDto();	// 안내는 보낸 사람에게만 돌려주고 같은 방에는 전달하지 않는다
+        BeanUtils.copyProperties(saved, result);
+        if (!notApproved.isEmpty()) {
+            result.setReportNotice(String.join(", ", notApproved) + " 항목은 10분이 지나야 다시 제보로 인정돼요. 메시지는 채팅에 남았어요.");
+        }
+        return result;
     }
 
     // 시설 종류에 맞는 항목만 받아 서버에서 제보 문장을 만든다 (F-13-01)
@@ -228,11 +246,16 @@ public class ChatMessageService {
         private final String textValue;
         private final String unitName;
         private Long reportItemId;
+        private boolean approved;
 
         private ReportValue(String itemCode, String textValue, String unitName) {
             this.itemCode = itemCode;
             this.textValue = textValue;
             this.unitName = unitName;
+        }
+
+        private String label() {
+            return "CROWD_LEVEL".equals(itemCode) ? "혼잡도" : "WAIT_TIME".equals(itemCode) ? "대기시간" : "자리 여부";
         }
     }
 }

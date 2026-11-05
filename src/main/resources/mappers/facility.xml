@@ -21,7 +21,16 @@
                parking_detail.free_flag AS freeFlag,
                parking_detail.large_car_flag AS largeCarFlag,
                restaurant_service.service_names AS restaurantServices,
-               restaurant_status.crowd_level AS restaurantCrowdLevel,
+               CASE
+                   WHEN report_summary.crowd_score &lt;= 1.66 THEN 'LOW'
+                   WHEN report_summary.crowd_score &lt;= 2.33 THEN 'MEDIUM'
+                   WHEN report_summary.crowd_score IS NOT NULL THEN 'HIGH'
+               END AS reportCrowdLevel,
+               report_summary.member_count AS reportMemberCount,
+               report_summary.wait_minutes AS reportWaitMinutes,
+               report_summary.seat_yes AS reportSeatYes,
+               report_summary.seat_no AS reportSeatNo,
+               report_summary.last_report_time AS reportLastTime,
                parking_status.space_available AS parkingSpaceAvailable,
                parking_status.free_spaces AS parkingFreeSpaces,
                NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parkingBaseSpaces,
@@ -91,22 +100,40 @@
             GROUP BY sel.restaurant_id
         ) restaurant_service
             ON restaurant_service.restaurant_id = restaurant_detail.restaurant_id
+        <!-- 최근 20분 인정 제보를 항목마다 회원별 최신 하나만 남겨 모은다. 조회할 때마다 시각을 다시 계산한다 (F-20-01, F-21-01) -->
         LEFT JOIN (
-            SELECT restaurant_id, crowd_level
+            SELECT facility_id,
+                   COUNT(DISTINCT member_id) AS member_count,
+                   ROUND(AVG(CASE WHEN item_code = 'CROWD_LEVEL'
+                                  THEN CASE text_value WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'HIGH' THEN 3 END
+                             END), 2) AS crowd_score,
+                   ROUND(AVG(CASE WHEN item_code = 'WAIT_TIME' THEN TO_NUMBER(text_value) END)) AS wait_minutes,
+                   SUM(CASE WHEN item_code = 'PARKING_STATUS' AND text_value = 'YES' THEN 1 ELSE 0 END) AS seat_yes,
+                   SUM(CASE WHEN item_code = 'PARKING_STATUS' AND text_value = 'NO' THEN 1 ELSE 0 END) AS seat_no,
+                   TO_CHAR(MAX(reported_at), 'YYYY-MM-DD HH24:MI') AS last_report_time
             FROM (
-                SELECT restaurant_id,
-                       crowd_level,
+                SELECT r.facility_id, c.item_code, r.text_value, m.member_id, r.reported_at,
                        ROW_NUMBER() OVER (
-                           PARTITION BY restaurant_id
-                           ORDER BY NVL(calculated_at, crowd_last_at) DESC NULLS LAST,
-                                    restaurant_status_id DESC
+                           PARTITION BY r.facility_id, c.item_code, m.member_id
+                           ORDER BY m.sent_at DESC, m.message_id DESC
                        ) AS row_num
-                FROM tblRestaurantStatus
-                WHERE usable_flag = 'Y'
+                FROM tblMemberReport r
+                JOIN tblChatMessage m
+                    ON m.message_id = r.message_id
+                   AND m.hidden_flag = 'N'
+                   AND m.usable_flag = 'Y'
+                JOIN tblReportCategory c
+                    ON c.report_item_id = r.report_item_id
+                WHERE r.report_source = 'CHAT'
+                  AND r.usable_flag = 'Y'
+                  AND r.check_status = 'APPROVED'
+                  AND r.reported_at &gt;= SYSDATE - (20 / 1440)
+                  AND c.item_code IN ('CROWD_LEVEL', 'WAIT_TIME', 'PARKING_STATUS')
             )
             WHERE row_num = 1
-        ) restaurant_status
-            ON restaurant_status.restaurant_id = restaurant_detail.restaurant_id
+            GROUP BY facility_id
+        ) report_summary
+            ON report_summary.facility_id = facility.facility_id
         LEFT JOIN (
             SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level
             FROM (

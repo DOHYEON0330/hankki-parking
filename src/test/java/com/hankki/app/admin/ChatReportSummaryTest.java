@@ -50,16 +50,21 @@ class ChatReportSummaryTest {
         assertEquals(2, fixture.context.getBean(com.hankki.app.admin.mapper.AdminMemberMapper.class).findById(1L).getReportCount());
     }
 
-    @Test void ignoresReportsWithoutGpsApproval() {
+    @Test void countsApprovedReportsWithoutGps() {
+        report(1, 1, "HIGH", 1, "APPROVED", "NOT_VERIFIED");
+        assertEquals(1, mapper.findRecentReportSummary(1L).getMemberCount());
+    }
+
+    @Test void ignoresReportsNotApproved() {
         report(1, 1, "HIGH", 1, "PENDING", "NOT_VERIFIED");
         assertEquals(0, mapper.findRecentReportSummary(1L).getMemberCount());
     }
 
-    @Test void limitsSameFacilityReportsForTenMinutes() {
+    @Test void limitsSameItemReportsForTenMinutes() {
         report(1, 1, "HIGH", 9);
         report(2, 2, "HIGH", 11);
-        assertEquals(1, mapper.hasRecentFacilityReport(1L, 1L));
-        assertEquals(0, mapper.hasRecentFacilityReport(2L, 1L));
+        assertEquals(1, mapper.hasRecentApprovedReport(1L, 1L, 1L));
+        assertEquals(0, mapper.hasRecentApprovedReport(2L, 1L, 1L));
     }
 
     private void report(long id, long member, String value, int minutesAgo) {

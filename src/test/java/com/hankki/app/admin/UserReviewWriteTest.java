@@ -1,5 +1,7 @@
 package com.hankki.app.admin;
 
+import com.hankki.app.point.mapper.PointGrantMapper;
+import com.hankki.app.point.service.PointGrantService;
 import com.hankki.app.review.mapper.UserReviewMapper;
 import com.hankki.app.review.model.UserReviewLastDto;
 import com.hankki.app.review.service.ReviewPhotoStorageService;
@@ -47,7 +49,8 @@ class UserReviewWriteTest {
                         throw e.getCause();
                     }
                 });
-        UserReviewService target = new UserReviewService(mapper, new ReviewPhotoStorageService(uploads.toString()));
+        UserReviewService target = new UserReviewService(mapper, new ReviewPhotoStorageService(uploads.toString()),
+                new PointGrantService(fixture.context.getBean(PointGrantMapper.class)));
         ProxyFactory proxy = new ProxyFactory(target);
         proxy.setProxyTargetClass(true);
         proxy.addAdvice(new TransactionInterceptor(fixture.context.getBean(PlatformTransactionManager.class),
@@ -61,6 +64,24 @@ class UserReviewWriteTest {
         assertThrows(RuntimeException.class, () -> service.write(FACILITY, MEMBER, 5, "맛있어요", photo()));
         assertEquals(0, reviewCount());
         assertEquals(0, Files.list(uploads).count());
+        assertEquals(0, pointRows());
+        assertEquals(0, balance());
+    }
+
+    @Test void grantsPolicyPointsOnceWithTheReview() throws Exception {
+        createPhotoTable();
+        policy();
+        assertEquals(1, service.write(FACILITY, MEMBER, 4, "맛있어요", photo()).getReviewCount().intValue());
+        assertEquals(1, pointRows());
+        assertEquals(10, balance());
+    }
+
+    @Test void photoFailureAlsoRollsBackThePointGrant() throws Exception {
+        policy();
+        assertThrows(RuntimeException.class, () -> service.write(FACILITY, MEMBER, 5, "맛있어요", photo()));
+        assertEquals(0, reviewCount());
+        assertEquals(0, pointRows());
+        assertEquals(0, balance());
     }
 
     @Test void savesReviewWithPhotoAndStopsWhileThirtyDayRuleApplies() throws Exception {
@@ -75,6 +96,17 @@ class UserReviewWriteTest {
         assertEquals(1, reviewCount());
     }
 
+    private void policy() {
+        fixture.jdbc.execute("CREATE SEQUENCE seq_point_transaction START WITH 500");
+        fixture.jdbc.update("INSERT INTO tblPointRewardType(reward_type_id,reward_type) VALUES (900,'REVIEW')");
+        fixture.jdbc.update("INSERT INTO tblPointPolicy(policy_id,reward_type_id,point_amount,limit_amount,limit_period) VALUES (900,900,10,100,'DAILY')");
+    }
+    private int pointRows() {
+        return fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblPointTransaction WHERE member_id=?", Integer.class, MEMBER);
+    }
+    private int balance() {
+        return fixture.jdbc.queryForObject("SELECT point_balance FROM tblMember WHERE member_id=?", Integer.class, MEMBER);
+    }
     private int reviewCount() {
         return fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblReview WHERE facility_id=?", Integer.class, FACILITY);
     }
