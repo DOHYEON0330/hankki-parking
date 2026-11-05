@@ -347,7 +347,7 @@ function reviewHtml(r) {
 		<div class="star">${'★'.repeat(r.score)}${'☆'.repeat(5 - r.score)}</div>
 		<p>${esc(r.content)}</p>
 		${r.photoPath ? `<img class="review-photo" src="${AUTH.path}${esc(r.photoPath)}" alt="리뷰 사진">` : ''}
-		${r.mine ? `<a class="mine" href="${AUTH.path}/member/mypage?tab=activity&act=review">내 활동에서 수정 · 삭제</a>` : ''}
+		${r.mine && canWrite() ? `<div class="review-actions"><button type="button" class="btn line sm" data-review-edit="${r.reviewId}">수정</button><button type="button" class="btn line sm" data-review-del="${r.reviewId}">삭제</button></div>` : ''}
 	</div>`;
 }
 
@@ -359,12 +359,71 @@ function fetchReviews(f) {
 			return res.json();
 		})
 		.then(list => {
-			if (same()) $('#reviewList').innerHTML = list.length ? list.map(reviewHtml).join('') : '<div class="empty">리뷰 없음</div>';
+			if (!same()) return;
+			state.reviews = list;	// 수정 창이 지금 값을 읽는다
+			$('#reviewList').innerHTML = list.length ? list.map(reviewHtml).join('') : '<div class="empty">리뷰 없음</div>';
 		})
 		.catch(() => {
 			if (same()) $('#reviewList').innerHTML = '<div class="empty">리뷰를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
 		});
 }
+
+// 화면 안 안내와 확인창(common/notice.js)이 있으면 그것을 쓰고, 없으면 브라우저 기본 창을 쓴다
+const reviewNotice = (message) => (window.showNotice || alert)(message);
+const reviewConfirm = (message, onOk) => window.askConfirm ? window.askConfirm(message, onOk) : (confirm(message) && onOk());
+
+function openReviewEdit(id) {	// 본인 리뷰 수정 창을 지금 값으로 연다 (F-25-03)
+	const r = (state.reviews || []).find(x => String(x.reviewId) === id);
+	if (!r) return;
+	state.editReview = r.reviewId;
+	state.star = r.score;
+	renderStars();
+	$('#reviewEditForm').reset();
+	$('#editContent').value = r.content;
+	$('#editPhotoRemoveRow').classList.toggle('hide', !r.photoPath);	// 사진이 있는 리뷰만 지울 수 있다
+	$('#reviewEditModal').classList.add('open');
+}
+
+function sendReviewChange(url, data) {	// 수정과 삭제의 공통 전송. 별점과 리뷰 수, 목록을 저장된 값으로 다시 그린다
+	const f = byId(state.selected);
+	return fetch(AUTH.path + url, { method: 'POST', body: data })
+		.then(res => res.json().catch(() => ({})).then(d => {
+			if (!res.ok) throw new Error(d.message || '');
+			return d;
+		}))
+		.then(summary => {
+			if (f) {
+				f.rate = summary.averageRating;
+				f.review = summary.reviewCount;
+			}
+			$('#reviewEditModal').classList.remove('open');
+			renderAll();
+		})
+		.catch(err => reviewNotice(err.message || '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+}
+
+function deleteMyReview(id) {	// 본인 리뷰 삭제 (F-25-04)
+	reviewConfirm('리뷰를 삭제할까요? 삭제해도 같은 식당에는 마지막 리뷰로부터 30일이 지나야 새 리뷰를 쓸 수 있어요.', () => sendReviewChange(`/review/api/reviews/${id}/delete`));
+}
+
+$('#reviewEditForm').addEventListener('submit', (e) => {
+	e.preventDefault();
+	const content = $('#editContent').value.trim();
+	const photo = $('#editPhoto').files[0];
+	if (!content) return reviewNotice('리뷰 내용을 입력해 주세요.');
+	if (photo && photo.type !== 'image/jpeg' && photo.type !== 'image/png') return reviewNotice('리뷰 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.');
+	if (photo && photo.size > 2 * 1024 * 1024) return reviewNotice('리뷰 사진은 2MB 이하로 선택해 주세요.');
+
+	const data = new FormData();
+	data.append('score', state.star);
+	data.append('content', content);
+	if (photo) data.append('photo', photo);
+	if ($('#editPhotoRemove').checked) data.append('removePhoto', 'true');
+
+	const submit = $('#reviewEditForm button[type=submit]');
+	submit.disabled = true;	// 두 번 눌러도 한 번만 보낸다
+	sendReviewChange(`/review/api/reviews/${state.editReview}`, data).finally(() => { submit.disabled = false; });
+});
 
 function foodDetail(f) {
 	const names = ['기본정보', `리뷰 ${f.review ? f.review.toLocaleString() : ''}`.trim(), '메뉴', '사진', '소식', '주변 주차장'];
@@ -870,11 +929,13 @@ document.addEventListener('click', (e) => {
 	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
 	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); $('#reviewForm').reset(); return $('#' + el.dataset.open).classList.add('open'); }
 	if ((el = t.closest('[data-star]'))) { state.star = +el.dataset.star; return renderStars(); }
+	if ((el = t.closest('[data-review-edit]'))) return openReviewEdit(el.dataset.reviewEdit);
+	if ((el = t.closest('[data-review-del]'))) return deleteMyReview(el.dataset.reviewDel);
 	if (t.closest('[data-close]') || t.classList.contains('modal')) document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
 });
 
 function renderStars() {
-	document.querySelectorAll('#starInput button').forEach(b => b.classList.toggle('on', +b.dataset.star <= state.star));
+	document.querySelectorAll('#starInput button, #editStarInput button').forEach(b => b.classList.toggle('on', +b.dataset.star <= state.star));
 }
 
 $('#reviewForm').addEventListener('submit', (e) => {
