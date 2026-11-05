@@ -18,6 +18,9 @@
                NVL(review_summary.review_count, 0) AS reviewCount,
                facility_hours.operation_hours AS operationHours,
                parking_detail.fee_text AS feeText,
+               parking_detail.free_flag AS freeFlag,
+               parking_detail.large_car_flag AS largeCarFlag,
+               restaurant_service.service_names AS restaurantServices,
                restaurant_status.crowd_level AS restaurantCrowdLevel,
                parking_status.space_available AS parkingSpaceAvailable,
                parking_status.free_spaces AS parkingFreeSpaces,
@@ -77,6 +80,17 @@
         LEFT JOIN tblRestaurantDetail restaurant_detail
             ON restaurant_detail.facility_id = facility.facility_id
            AND restaurant_detail.usable_flag = 'Y'
+        LEFT JOIN (
+            SELECT sel.restaurant_id,
+                   LISTAGG(svc.service_name, ',') WITHIN GROUP (ORDER BY svc.sort_order, svc.service_id) AS service_names
+            FROM tblRestaurantServiceSelection sel
+            JOIN tblRestaurantService svc
+                ON svc.service_id = sel.service_id
+               AND svc.usable_flag = 'Y'
+            WHERE sel.usable_flag = 'Y'
+            GROUP BY sel.restaurant_id
+        ) restaurant_service
+            ON restaurant_service.restaurant_id = restaurant_detail.restaurant_id
         LEFT JOIN (
             SELECT restaurant_id, crowd_level
             FROM (

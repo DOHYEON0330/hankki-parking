@@ -78,10 +78,6 @@ public class MemberController {
 	public ResponseEntity<MyPageDto> mypageData(HttpSession session) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 읽는다
 		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		if (!isActive(memberService.findById(memberId))) {		// 다른 브라우저에서 탈퇴한 세션은 끝낸다
-			session.invalidate();
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
 		return ResponseEntity.ok(memberService.findMyPage(memberId));
 	}
 	@GetMapping("/mypage")		// GET /member/mypage 요청이 오면 아래 메서드를 실행한다
@@ -92,10 +88,9 @@ public class MemberController {
 			return "redirect:/auth/login";
 		}
 
-		MemberDto member = memberService.findById(memberId);	// 세션 값만 믿지 않고 현재 상태를 다시 읽는다
+		MemberDto member = memberService.findById(memberId);	// 화면에 보여 줄 회원 정보를 읽는다
 		if (!isActive(member)) return leftMember(session, redirect);
 
-		session.setAttribute(AuthDto.SESSION_AUTH, AuthDto.from(member));
 		model.addAttribute("member", member);
 		return "member/mypage";	// 보여줄 화면 이름을 돌려준다
 	}
@@ -133,7 +128,6 @@ public class MemberController {
 			redirect.addAttribute("back", "/member/mypage?tab=apply");
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		try {
 			boolean saved = memberService.applyBusiness(memberId, facilityId, proofNote);
@@ -151,7 +145,6 @@ public class MemberController {
 			redirect.addAttribute("back", ACTIVITY_REVIEW);
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		try {
 			boolean saved = memberService.updateReview(memberId, reviewId, score, content);
@@ -168,7 +161,6 @@ public class MemberController {
 			redirect.addAttribute("back", ACTIVITY_REVIEW);
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		boolean deleted = memberService.deleteReview(memberId, reviewId);
 		redirect.addFlashAttribute("flash", deleted ? "리뷰를 삭제했어요." : "삭제할 수 없는 리뷰예요.");

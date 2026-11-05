@@ -50,6 +50,7 @@ const isFood = (p) => p.id.startsWith('R-');
 /* ---------- 서버 값을 화면 값으로 바꾸기 ---------- */
 const CROWD = { LOW: '여유', MEDIUM: '보통', HIGH: '혼잡' };
 const safe = (v) => v == null ? null : esc(v);	// 화면에 그대로 넣는 값이라 미리 이스케이프한다
+const flag = (v) => v === 'Y' ? true : v === 'N' ? false : null;	// 값이 없으면 확인되지 않은 것으로 둔다 (F-10-01)
 
 function toPlace(f) {
 	const open = f.operationStatus === 'OPEN' ? true : f.operationStatus === 'CLOSED' ? false : null;
@@ -66,13 +67,15 @@ function toPlace(f) {
 			id: 'P-' + f.facilityId, type: '주차장', floor: false, total: null, apiTotal: f.parkingBaseSpaces,
 			mode, free: f.parkingFreeSpaces, has: f.parkingSpaceAvailable === 'Y',
 			fee: fee || '정보 없음',
-			attr: { free: fee && fee.includes('무료') ? true : null, large: null, now: open },
+			attr: { free: flag(f.freeFlag), large: flag(f.largeCarFlag), now: open },
 			crowd: CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel] } : null
 		});
 	}
+	const services = (f.restaurantServices || '').split(',');	// 식당이 고른 서비스 이름
+	const has = (name) => services.includes(name);
 	return Object.assign(base, {
 		id: 'R-' + f.facilityId, cat: '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
-		attr: { open, group: null, room: null, baby: null, stroller: null, pet: null },
+		attr: { open, group: has('단체석'), room: has('개별 룸'), baby: has('유아용 의자'), stroller: has('유모차'), pet: has('반려동물') },
 		crowd: CROWD[f.restaurantCrowdLevel] ? { level: CROWD[f.restaurantCrowdLevel] } : null,
 		menu: [], news: []
 	});
@@ -165,6 +168,7 @@ function renderList() {
 				</div>
 			</li>`;
 		}
+		const chips = PARK_FILTERS.filter(([k]) => k !== 'now' && p.attr[k]).map(([, l]) => `<span class="chip">${l}</span>`).join('');
 		return `
 		<li class="place ${on} ${cls}"${sty} data-id="${p.id}">
 			<div class="thumb park">P</div>
@@ -172,6 +176,7 @@ function renderList() {
 				<div class="name"><span>${p.name}</span><span class="badge park">${p.type}</span></div>
 				<div class="line">${availHtml(p)}</div>
 				<div class="line">${p.hours}${near.includes(p.id) ? ' · <span class="near-mark">식당 반경 안</span>' : ''}</div>
+				${chips ? `<div class="chips">${chips}</div>` : ''}
 			</div>
 		</li>`;
 	}).join('');
