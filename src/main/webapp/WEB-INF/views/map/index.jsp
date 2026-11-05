@@ -73,9 +73,10 @@
 			</div>
 
 			<div class="legend">
-				<div><i class="mk-dot food"></i>맛집</div>
-				<div><i class="mk-dot park"></i>주차장 · 업체 현황 있음</div>
-				<div><i class="mk-dot none"></i>주차장 · 현황 없음</div>
+				<%-- 지도 마커와 같은 아이콘 (map.js FORK_ICON, P_ICON) --%>
+				<div><i class="mk-dot food"><svg viewBox="5 5.5 11 21" width="5" height="10" aria-hidden="true"><path d="M7.5 7.5v4.2a3 3 0 0 0 6 0V7.5M10.5 7.5v5.6M10.5 14.7v9.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>맛집</div>
+				<div><i class="mk-dot park"><svg viewBox="15.5 5.5 12.5 21" width="6" height="10" aria-hidden="true"><path d="M17.5 24.5v-17h4.3a4.4 4.4 0 0 1 0 8.8h-4.3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>주차장 · 업체 현황 있음</div>
+				<div><i class="mk-dot none"><svg viewBox="15.5 5.5 12.5 21" width="6" height="10" aria-hidden="true"><path d="M17.5 24.5v-17h4.3a4.4 4.4 0 0 1 0 8.8h-4.3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>주차장 · 현황 없음</div>
 				<div><i class="mk-dot near"></i>식당 반경 안 주차장</div>
 			</div>
 
