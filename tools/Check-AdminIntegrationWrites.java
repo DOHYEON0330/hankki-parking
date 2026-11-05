@@ -128,7 +128,7 @@ class CheckAdminIntegrationWrites {
                     check("report_message_saved", chat.insertMessage(message) == 1);
                     Long item = chat.findReportItemId("CROWD_LEVEL");
                     check("crowd_report_item_exists", item != null);
-                    check("report_saved", chat.insertMemberReport(chat.nextMemberReportId(), facility, message.getMessageId(), item, "HIGH", "문자", "VERIFIED", applicant) == 1);
+                    check("report_saved", chat.insertMemberReport(chat.nextMemberReportId(), facility, message.getMessageId(), item, "HIGH", "문자", "APPROVED", "시험", "VERIFIED", applicant) == 1);
                     ChatReportSummaryDto summary = chat.findRecentReportSummary(room);
                     check("summary_counts_report", summary.getMemberCount() == 1 && "HIGH".equals(summary.getCrowdLevel()));
                     ChatMessageDto far = new ChatMessageDto();
@@ -139,8 +139,9 @@ class CheckAdminIntegrationWrites {
                     far.setRequestKey(marker + "f");
                     far.setGpsStatus("NOT_VERIFIED");
                     check("far_report_message_saved", chat.insertMessage(far) == 1);
-                    check("far_report_saved_without_gps", chat.insertMemberReport(chat.nextMemberReportId(), facility, far.getMessageId(), item, "LOW", "문자", "NOT_VERIFIED", other) == 1);
+                    check("far_report_saved_without_gps", chat.insertMemberReport(chat.nextMemberReportId(), facility, far.getMessageId(), item, "LOW", "문자", "PENDING", "시험", "NOT_VERIFIED", other) == 1);
                     check("far_report_gps_stays_unverified", "NOT_VERIFIED".equals(text(c, "SELECT gps_status FROM tblMemberReport WHERE message_id=?", far.getMessageId())));
+                    check("far_report_excluded_from_summary", chat.findRecentReportSummary(room).getMemberCount() == 1);
                 } finally {
                     phase = "rollback";
                     session.rollback(true);

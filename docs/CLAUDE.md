@@ -1,6 +1,8 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+2026-11-05 최신: 코드 `c0f5381`. 요한 `aae7d62`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. Maven 153개, JSP 62개, HTTP 109건, Oracle SELECT144/PARSE81, 쓰기 롤백 31건, 잠금 6건 PASS. 공유 DB에 커밋되는 쓰기는 NOT TESTED다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다. 아래는 이전 기록이다.
+
+2026-11-04 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
 
 [최신 수정·검증·남은 작업](admin-business-concurrency-20261104.md)과 [현재 실행 방법](handoff/admin-handoff.md)을 먼저 읽는다. 현재 통합 코드에 로그인/로그아웃이 있으므로 예전 미통합 대기 설명으로 되돌리지 않는다. 실제 서버는 localhost:8080/hankki, 8096은 읽기 전용 H2다. DB 캐시는 저장소 밖 Windows DPAPI이며 다른 PC로 복사하지 않는다. 번호·제약조건·계정을 중복 변경하지 않는다.
 

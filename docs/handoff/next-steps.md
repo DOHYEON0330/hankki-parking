@@ -1,6 +1,6 @@
 # 다음에 이어서 할 일
 
-2026-11-05 기준. 브랜치 `feature/admin-dohyun`의 `9e3ba2b`까지 푸시했다. 아래 문제 수정은 커밋 전이다. PR #1은 Open/Draft이고 dev 병합 전이다.
+2026-11-05 기준. 브랜치 `feature/admin-dohyun`의 `c0f5381`까지 푸시했다. PR #1 설명은 이 기준으로 갱신했다. PR #1은 Open/Draft이고 dev 병합 전이다.
 
 ## 현재 상태
 
@@ -9,7 +9,20 @@
 - 재시작: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps1`. 저장된 접속값을 쓰므로 입력이 없다. 한 터미널에서만 실행한다.
 - 지도는 `127.0.0.1`이 아니라 `localhost:8080`으로 연다.
 
-## 2026-11-05 문제 수정 (커밋 전)
+## 2026-11-05 데이터 수집 점검
+
+- 데이터 수집 메뉴는 원천 건수만 보여 주는 조회 화면이다. 수집 코드와 실행 이력 저장이 없다.
+- 공유 DB: `tblFacility` 4건, `tblParkingApi` 1건, `tblRestaurantApi` 1건. 시설 4건 모두 API 출처와 연결되지 않았다.
+- 테이블 구조는 전국주차장정보표준데이터(data.go.kr 15012896)와 일반음식점 인허가 데이터로 보인다. 음식점 좌표는 EPSG:5174라 위경도 변환이 필요하다.
+- 실시간 잔여 대수는 서울시 `GetParkingInfo`를 쓰는 사례가 있으나 공식 명세는 확인하지 못했다.
+- 적재는 공유 DB 쓰기이므로 재훈 님께 알린 뒤 한다. 소량 지역부터 파일 적재로 시작하는 안을 추천한다.
+
+## 2026-11-05 Oracle 재검증
+
+- 쓰기 흐름 31건 PASS, 잔여 행 0. 잠금 대기 6건 PASS.
+- `Check-AdminIntegrationWrites.java`를 새 `insertMemberReport` 인자에 맞췄다.
+
+## 2026-11-05 문제 수정 (`c0f5381`)
 
 - `UserReviewService.write`에 `@Transactional` 추가. 사진 행 저장이 실패하면 리뷰도 남지 않는다.
 - 사용 중지 시설은 업체 승인 불가.
