@@ -148,6 +148,38 @@
 	</form>
 </div>
 
+<!-- 리뷰 수정 -->
+<div class="modal" id="reviewEditModal">
+	<form class="dialog" id="reviewEditForm">
+		<div class="dialog-head">
+			<h3>리뷰 수정</h3>
+			<button type="button" class="x" data-close>×</button>
+		</div>
+		<div class="dialog-body">
+			<div class="form-row">
+				<label>별점</label>
+				<div class="star-input" id="editStarInput">
+					<button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button>
+				</div>
+			</div>
+			<div class="form-row">
+				<label>내용</label>
+				<textarea rows="4" id="editContent" maxlength="1000"></textarea>
+			</div>
+			<div class="form-row">
+				<label>사진 바꾸기 (선택)</label>
+				<input type="file" id="editPhoto" accept="image/jpeg,image/png">
+				<p class="help">JPG 또는 PNG, 2MB 이하. 고르지 않으면 지금 사진을 그대로 둬요.</p>
+				<label class="review-check" id="editPhotoRemoveRow"><input type="checkbox" id="editPhotoRemove"> 지금 사진 지우기</label>
+			</div>
+		</div>
+		<div class="dialog-foot">
+			<button type="button" class="btn line" data-close>취소</button>
+			<button type="submit" class="btn primary">저장</button>
+		</div>
+	</form>
+</div>
+
 	<%-- 지도 SDK는 지도 화면에서만 읽는다 (규칙 문서). 키는 등록한 도메인에서만 동작한다 --%>
 	<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fad2da304f84f3da7c15c369c9fb675a"></script>
 	<script src="${path}/resources/js/map/map.js?v=${ver}"></script>
