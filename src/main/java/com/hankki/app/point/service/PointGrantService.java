@@ -18,6 +18,8 @@ public class PointGrantService {	// 포인트 자동 지급 (F-30-01)
 
 	private static final String TYPE_EARN = "EARN";		// 지급 거래 종류. 관리자의 지급 취소가 이 값으로 원지급을 찾는다
 	private static final String REVIEW = "REVIEW";		// 리뷰의 지급 종류이자 원인 종류
+	private static final String REPORT = "REPORT";		// 제보의 지급 종류이자 원인 종류
+	private static final String REPORT_GPS = "REPORT_GPS";	// GPS 통과 제보의 추가 지급 종류
 	private static final String PERIOD_DAILY = "DAILY";	// 지금 정책에 있는 한도 기간
 
 	private final PointGrantMapper pointGrantMapper;
@@ -25,6 +27,13 @@ public class PointGrantService {	// 포인트 자동 지급 (F-30-01)
 	@Transactional(rollbackFor = Exception.class)
 	public long grantForReview(Long memberId, Long reviewId) {	// 리뷰를 저장한 트랜잭션 안에서 부른다. 지급한 포인트를 돌려준다
 		return grant(memberId, REVIEW, REVIEW, reviewId);
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	public long grantForReport(Long memberId, Long reportId, boolean gpsVerified) {	// 인정된 제보를 저장한 트랜잭션 안에서 부른다
+		long amount = grant(memberId, REPORT, REPORT, reportId);
+		if (gpsVerified) amount += grant(memberId, REPORT_GPS, REPORT, reportId);	// 같은 원인에 추가 포인트를 한 번 더 지급한다
+		return amount;
 	}
 
 	private long grant(Long memberId, String rewardType, String sourceType, Long sourceId) {

@@ -15,4 +15,5 @@ public class ChatMessageDto {
     private String requestKey;
     private String sentTime;
     private String gpsStatus;
+    private String reportNotice;	// 제보로 인정되지 않은 항목의 안내 (보낸 사람에게만 돌려준다)
 }

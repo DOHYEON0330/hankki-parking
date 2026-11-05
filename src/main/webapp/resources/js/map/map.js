@@ -52,11 +52,18 @@ const CROWD = { LOW: '여유', MEDIUM: '보통', HIGH: '혼잡' };
 const safe = (v) => v == null ? null : esc(v);	// 화면에 그대로 넣는 값이라 미리 이스케이프한다
 const flag = (v) => v === 'Y' ? true : v === 'N' ? false : null;	// 값이 없으면 확인되지 않은 것으로 둔다 (F-10-01)
 
+// 최근 20분 회원 제보 (F-20-01). 제보가 없으면 0으로 보이지 않게 null로 둔다
+function reportOf(f) {
+	if (!f.reportMemberCount) return null;
+	return { level: CROWD[f.reportCrowdLevel] || null, members: f.reportMemberCount, wait: f.reportWaitMinutes, yes: f.reportSeatYes || 0, no: f.reportSeatNo || 0, last: f.reportLastTime };
+}
+
 function toPlace(f) {
 	const open = f.operationStatus === 'OPEN' ? true : f.operationStatus === 'CLOSED' ? false : null;
 	const base = {
 		facilityId: f.facilityId, name: safe(f.facilityName), addr: safe(f.address), tel: safe(f.phone),
-		hours: safe(f.operationHours) || '정보 없음', lat: f.latitude, lng: f.longitude
+		hours: safe(f.operationHours) || '정보 없음', lat: f.latitude, lng: f.longitude,
+		report: reportOf(f)
 	};
 	if (f.facilityType === 'PARKING') {
 		let mode = 'none';
@@ -68,7 +75,7 @@ function toPlace(f) {
 			mode, free: f.parkingFreeSpaces, has: f.parkingSpaceAvailable === 'Y',
 			fee: fee || '정보 없음',
 			attr: { free: flag(f.freeFlag), large: flag(f.largeCarFlag), now: open },
-			crowd: CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel] } : null
+			crowd: CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel] } : null	// 업체 현황으로 산정한 값. 회원 제보와 섞지 않는다 (F-11-01)
 		});
 	}
 	const services = (f.restaurantServices || '').split(',');	// 식당이 고른 서비스 이름
@@ -76,7 +83,6 @@ function toPlace(f) {
 	return Object.assign(base, {
 		id: 'R-' + f.facilityId, cat: '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
 		attr: { open, group: has('단체석'), room: has('개별 룸'), baby: has('유아용 의자'), stroller: has('유모차'), pet: has('반려동물') },
-		crowd: CROWD[f.restaurantCrowdLevel] ? { level: CROWD[f.restaurantCrowdLevel] } : null,
 		menu: [], news: []
 	});
 }
@@ -163,7 +169,7 @@ function renderList() {
 				<div class="body">
 					<div class="name"><span>${p.name}</span><span class="badge food">${p.cat}</span></div>
 					<div class="line">${p.rate != null ? `<span class="star">★</span> ${p.rate} (${p.review.toLocaleString()})` : '리뷰 없음'}</div>
-					<div class="line">${openText(p)}${p.crowd ? ` · 혼잡도 ${p.crowd.level}` : ''}</div>
+					<div class="line">${openText(p)}${p.report && p.report.level ? ` · 혼잡도 ${p.report.level} (회원 제보)` : ''}</div>
 					${chips ? `<div class="chips">${chips}</div>` : ''}
 				</div>
 			</li>`;
@@ -176,6 +182,7 @@ function renderList() {
 				<div class="name"><span>${p.name}</span><span class="badge park">${p.type}</span></div>
 				<div class="line">${availHtml(p)}</div>
 				<div class="line">${p.hours}${near.includes(p.id) ? ' · <span class="near-mark">식당 반경 안</span>' : ''}</div>
+				${p.report && p.report.level ? `<div class="line">혼잡도 ${p.report.level} (회원 제보)</div>` : ''}
 				${chips ? `<div class="chips">${chips}</div>` : ''}
 			</div>
 		</li>`;
@@ -223,7 +230,8 @@ function renderMap() {
 		pin.overlay.setZIndex(state.selected === p.id ? 5 : 1);
 		if (kind === 'food') {
 			pin.el.className = `mk food ${on} ${dim}`;
-			pin.el.innerHTML = `<div class="pin"><i>${p.emoji}</i>${p.name}</div>`;
+			pin.el.innerHTML = `<div class="pin"><i>${p.emoji}</i>${p.name}${p.report && p.report.level ? ` · ${p.report.level}` : ''}</div>`;
+			pin.el.title = p.report && p.report.level ? `회원 제보 기준 혼잡도 ${p.report.level}` : '';
 		} else {
 			pin.el.className = `mk park ${hasLive(p) ? '' : 'none'} ${near.includes(p.id) ? 'near' : ''} ${on} ${dim}`;
 			pin.el.innerHTML = `<div class="pin"><i>P</i>${pinText(p)}</div>`;
@@ -265,6 +273,57 @@ function fitMap() {
 /* ---------- 상세 ---------- */
 function tabs(names) {
 	return `<div class="d-tabs">${names.map((n, i) => `<button type="button" class="${i === state.tab ? 'on' : ''}" data-tab="${i}">${n}</button>`).join('')}</div>`;
+}
+
+/* ---------- 제보 혼잡도 (F-11-01, F-21-01) ---------- */
+let crowdFailed = false;	// 마지막으로 다시 읽기에 실패했는지
+let crowdReadAt = '';		// 마지막으로 읽은 시각
+
+// 다시 읽지 못했으면 마지막 값이 지금 값처럼 보이지 않게 시각과 함께 알린다
+function crowdStale() {
+	return crowdFailed ? `<p class="notice">최신 정보를 불러오지 못했어요. ${crowdReadAt} 기준이에요.</p>` : '';
+}
+
+function reportBox(p) {
+	const r = p.report;
+	if (!r) return `<div class="box"><div class="head"><span>회원 제보 기준</span></div><span class="sub">정보 없음 · 최근 20분 제보가 없어요</span></div>${crowdStale()}`;
+	const lines = [];
+	if (r.wait != null) lines.push(`대기 약 ${r.wait}분`);
+	if (r.yes || r.no) lines.push(`빈자리 있음 ${r.yes}명 · 없음 ${r.no}명`);
+	return `
+	<div class="box">
+		<div class="head"><span>회원 제보 기준 · 최근 20분</span><span>${r.members}명</span></div>
+		${r.level ? crowdBadge(r.level) : ''}
+		${lines.map(l => `<div class="sub" style="margin-top:4px;">${l}</div>`).join('')}
+		<div class="sub" style="margin-top:4px;">마지막 제보 ${esc(r.last.slice(5))}</div>
+	</div>${crowdStale()}`;
+}
+
+// 새 제보가 없어도 다시 읽어 20분이 지난 제보가 빠지게 한다
+function refreshCrowd() {
+	return fetch(AUTH.path + '/map/facilities')
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(list => {
+			list.forEach(f => {
+				const p = all().find(x => x.facilityId === f.facilityId);
+				if (!p) return;
+				const fresh = toPlace(f);
+				p.report = fresh.report;
+				p.crowd = fresh.crowd;
+			});
+			crowdFailed = false;
+			crowdReadAt = nowTime();
+		})
+		.catch(() => { crowdFailed = true; })
+		.then(() => {
+			renderList();
+			renderMap();
+			const p = byId(state.selected);
+			if (p && state.tab === (isFood(p) ? 0 : 2)) renderDetail();	// 혼잡도가 보이는 탭만 다시 그린다
+		});
 }
 
 function renderDetail() {
@@ -313,9 +372,7 @@ function foodDetail(f) {
 	if (state.tab === 0) {
 		body = `
 		<div class="sec-title">혼잡도 <span class="sub">최근 20분 회원 제보</span></div>
-		${f.crowd
-			? `<div class="box"><div class="head"><span>회원 제보</span></div>${crowdBadge(f.crowd.level)}</div>`
-			: `<div class="box"><div class="head"><span>회원 제보</span></div><span class="sub">정보 없음 · 최근 20분 제보가 없어요</span></div>`}
+		${reportBox(f)}
 		<div class="sec-title">기본정보</div>
 		<table class="info-tbl">
 			<tr><th>주소</th><td>${f.addr || '정보 없음'}</td></tr>
@@ -386,10 +443,12 @@ function parkDetail(p) {
 	}
 	if (state.tab === 1) body = liveBlock(p);
 	if (state.tab === 2) {
+		// 업체 현황과 회원 제보는 서로 채우지 않는다. 둘 다 없을 때만 정보 없음 하나를 보여 준다 (F-11-01)
+		const company = p.crowd ? `<div class="box"><div class="head"><span>업체 현황 기준</span></div>${crowdBadge(p.crowd.level)}</div>` : '';
 		body = `
-		<div class="box"><div class="head"><span>혼잡도</span></div>
-			${p.crowd ? crowdBadge(p.crowd.level) : '<span class="sub">정보 없음</span>'}</div>
-		<p class="notice">혼잡도는 주차장 점유율로 계산해요.</p>`;
+		${company}
+		${company && !p.report ? crowdStale() : reportBox(p)}
+		<p class="notice">업체 현황은 주차장 점유율로, 회원 제보는 최근 20분 제보로 따로 보여 줘요.</p>`;
 	}
 	if (state.tab === 3) body = nearList(p, FOODS, '식당');
 
@@ -690,7 +749,11 @@ function sendMine(text, report) {
 		.then(res => res.json().then(data => {
 			if (!res.ok) throw new Error(data.message || '');
 			receiveMessage(data);
-			if (report) fetchReportSummary();
+			if (report) {
+				fetchReportSummary();
+				refreshCrowd();
+				if (data.reportNotice) alert(data.reportNotice);	// 10분이 지나지 않은 항목은 제보로 인정되지 않았다고 알린다 (F-13-01)
+			}
 		}))
 		.catch((err) => {
 			if (pendingMessages.get(requestKey) === el) {
@@ -876,6 +939,8 @@ fetch(AUTH.path + '/map/facilities')
 		const places = list.map(toPlace);
 		FOODS = places.filter(isFood);
 		PARKS = places.filter(p => !isFood(p));
+		crowdReadAt = nowTime();
+		setInterval(refreshCrowd, 60000);
 		fitMap();
 		if (startPlace && byId(startPlace)) {
 			select(startPlace);
