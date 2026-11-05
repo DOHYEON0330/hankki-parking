@@ -65,9 +65,10 @@ public class AdminPointController {
         model.addAttribute("cancellationConfigured",service.isCancellationConfigured());model.addAttribute("rewardTransactionType",service.getRewardTransactionType());
     }
     @PostMapping("/transactions/{id:[0-9]+}/cancel")
-    public String cancel(@PathVariable long id,@RequestParam String reason,@RequestParam String revision,HttpServletRequest request,RedirectAttributes redirect) {
+    public String cancel(@PathVariable long id,@RequestParam String reason,@RequestParam String revision,@RequestParam(required=false) Long memberId,HttpServletRequest request,RedirectAttributes redirect) {
         service.cancel(AdminServiceNoticeController.actor(request),id,reason,revision);
-        redirect.addFlashAttribute("successMessage","지급 취소 내역을 확인했습니다. 원지급과 취소 기록은 보존됩니다.");return "redirect:/admin/points";
+        redirect.addFlashAttribute("successMessage","지급 취소 내역을 확인했습니다. 원지급과 취소 기록은 보존됩니다.");
+        return memberId==null ? "redirect:/admin/points" : "redirect:/admin/points/members/"+memberId;
     }
     @PostMapping("/adjustments")
     public void adjustment(HttpServletRequest request) { service.rejectManualAdjustment(AdminServiceNoticeController.actor(request)); }

@@ -162,6 +162,10 @@
     sync();
   });
 
+  // 목록 행을 고르면 아래에 열린 상세로 이동한다
+  var selectedDetail = document.querySelector('[data-selected-detail]');
+  if (selectedDetail && /[?&]selectedId=/.test(location.search)) selectedDetail.scrollIntoView({ block: 'start' });
+
   document.querySelectorAll('tr[data-row-url]').forEach(function (row) {
     row.addEventListener('click', function (event) {
       if (event.target.closest('a,button,input,select,textarea')) return;

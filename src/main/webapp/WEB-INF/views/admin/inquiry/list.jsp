@@ -6,7 +6,7 @@
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ff0fcf157c06'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>">
 </script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -84,7 +84,7 @@
 <div class="list-foot"><span>총 <fmt:formatNumber value="${total}"/>건</span><c:set var="paginationUrl" value="/admin/suggestions"/><%@ include file="/WEB-INF/views/admin/inc/pagination.jsp" %>
 </div>
 </div>
-<aside aria-label="건의 상세 및 답변"><c:choose><c:when test="${not empty inquiry}"><%@ include file="fragment/detail.jsp" %>
+<aside aria-label="건의 상세 및 답변" data-selected-detail><c:choose><c:when test="${not empty inquiry}"><%@ include file="fragment/detail.jsp" %>
 </c:when><c:otherwise>
 <div class="card empty">목록에서 건의를 선택해 주세요.</div></c:otherwise></c:choose>
 </aside>
