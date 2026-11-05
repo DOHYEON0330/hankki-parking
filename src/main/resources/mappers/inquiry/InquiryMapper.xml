@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.inquiry.mapper.InquiryMapper">
+  <select id="nextReplyId" resultType="long">SELECT SEQ_SUGGESTION_REPLY.NEXTVAL FROM DUAL</select>
+  <resultMap id="inquiry" type="com.hankki.app.inquiry.model.InquiryDto" autoMapping="true">
+    <result column="content" property="content" jdbcType="CLOB" javaType="string" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+  </resultMap>
+  <resultMap id="reply" type="com.hankki.app.inquiry.model.SuggestionReplyDto" autoMapping="true">
+    <result column="content" property="content" jdbcType="CLOB" javaType="string" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+  </resultMap>
+  <sql id="answered">EXISTS (SELECT 1 FROM tblSuggestionReply a WHERE a.inquiry_id = i.inquiry_id AND a.usable_flag = 'Y')</sql>
+  <sql id="from">FROM tblInquiry i LEFT JOIN tblMember m ON m.member_id = i.member_id</sql>
+  <sql id="columns">i.*, CASE WHEN <include refid="answered"/> THEN 1 ELSE 0 END answered,
+    CASE WHEN m.member_id IS NULL THEN '작성자 미확인' WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END author</sql>
+  <sql id="filter"><where>i.inquiry_type = #{type}
+    <choose><when test="query.status == 'WAITING'">AND NOT <include refid="answered"/></when><when test="query.status == 'ANSWERED'">AND <include refid="answered"/></when></choose>
+    <if test="query.publicFlag != 'ALL'">AND i.public_flag = #{query.publicFlag}</if>
+    <if test="query.q != ''">AND (INSTR(LOWER(i.title), LOWER(#{query.q})) &gt; 0 OR INSTR(LOWER(i.content), LOWER(#{query.q})) &gt; 0
+      OR (m.withdrawn_flag = 'N' AND INSTR(LOWER(m.nickname), LOWER(#{query.q})) &gt; 0))</if>
+  </where></sql>
+  <select id="count" resultType="long">SELECT COUNT(*) <include refid="from"/> <include refid="filter"/></select>
+  <select id="search" resultMap="inquiry">SELECT * FROM (SELECT x.*, ROWNUM rn_ FROM (
+    SELECT <include refid="columns"/> <include refid="from"/> <include refid="filter"/> ORDER BY i.created_at DESC, i.inquiry_id DESC
+    ) x WHERE ROWNUM &lt;= #{query.end}) WHERE rn_ &gt; #{query.offset}</select>
+  <select id="find" resultMap="inquiry">SELECT <include refid="columns"/> <include refid="from"/> WHERE i.inquiry_id = #{id} AND i.inquiry_type = #{type}</select>
+  <select id="summary" resultType="com.hankki.app.inquiry.model.InquirySummary">
+    SELECT (SELECT COUNT(*) FROM tblInquiry i WHERE i.inquiry_type = #{type} AND i.usable_flag = 'Y' AND NOT <include refid="answered"/>) waiting,
+      (SELECT COUNT(*) FROM tblInquiry i WHERE i.inquiry_type = #{type} AND i.usable_flag = 'Y' AND TO_CHAR(i.created_at, 'YYYY-MM') = TO_CHAR(SYSDATE, 'YYYY-MM')) month_received,
+      (SELECT COUNT(*) FROM tblInquiry i WHERE i.inquiry_type = #{type} AND i.usable_flag = 'Y' AND
+        TO_CHAR((SELECT MIN(a.created_at) FROM tblSuggestionReply a WHERE a.inquiry_id = i.inquiry_id AND a.usable_flag = 'Y'), 'YYYY-MM') = TO_CHAR(SYSDATE, 'YYYY-MM')) month_answered,
+      (SELECT ROUND(AVG(EXTRACT(DAY FROM elapsed)*24 + EXTRACT(HOUR FROM elapsed) + EXTRACT(MINUTE FROM elapsed)/60 + EXTRACT(SECOND FROM elapsed)/3600),1)
+        FROM (SELECT CAST(a.first_reply AS TIMESTAMP)-CAST(i.created_at AS TIMESTAMP) elapsed FROM tblInquiry i
+          JOIN (SELECT inquiry_id, MIN(created_at) first_reply FROM tblSuggestionReply WHERE usable_flag = 'Y' GROUP BY inquiry_id) a ON a.inquiry_id = i.inquiry_id
+          WHERE i.inquiry_type = #{type} AND i.usable_flag = 'Y')) average_hours
+    FROM dual
+  </select>
+  <select id="lock" resultMap="inquiry">SELECT i.* FROM tblInquiry i WHERE i.inquiry_id = #{id} AND i.inquiry_type = #{type} FOR UPDATE WAIT 5</select>
+  <select id="replies" resultMap="reply">SELECT * FROM tblSuggestionReply WHERE inquiry_id = #{id} AND usable_flag = 'Y' ORDER BY created_at, reply_id</select>
+  <insert id="insertReply">INSERT INTO tblSuggestionReply (reply_id, inquiry_id, admin_member_id, content, created_at, usable_flag, created_by)
+    VALUES (#{row.replyId}, #{row.inquiryId}, #{row.adminMemberId}, #{row.content,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}, SYSDATE, 'Y', #{actor})</insert>
+</mapper>

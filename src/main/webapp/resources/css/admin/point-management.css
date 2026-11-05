@@ -1,0 +1,20 @@
+/* Point pages only; desktop reference: hankki-all.html admin/point/*.do. */
+body.sa-app .sa-points .sa-point-policy-picker { display:flex;align-items:center;gap:10px;margin-bottom:24px; }
+body.sa-app .sa-points .sa-point-policy-picker .select { flex:1;min-width:0; }
+body.sa-app .sa-points .sa-point-filter { flex-wrap:wrap;gap:10px; }
+body.sa-app .sa-points .sa-point-filter .input[type=date] { width:145px; }
+body.sa-app .sa-points .sa-point-filter input[type=search] { width:200px; }
+body.sa-app .sa-points .sa-point-filter select { max-width:185px; }
+body.sa-app .sa-points .sa-point-ledger td { overflow-wrap:anywhere; }
+body.sa-app .sa-points .sa-point-ledger small { display:block;font-size:11px;color:var(--text-sub);margin-top:4px; }
+body.sa-app .sa-points .num { text-align:right;font-variant-numeric:tabular-nums; }
+body.sa-app .sa-points .sa-point-increase { color:var(--success); }
+body.sa-app .sa-points .sa-point-decrease { color:var(--danger); }
+body.sa-app .sa-points .sa-point-reason { white-space:pre-wrap;max-width:250px; }
+body.sa-app .sa-points .sa-point-summary { display:flex;flex-wrap:wrap;gap:18px;margin-bottom:20px; }
+body.sa-app .sa-points .dialog-body .textarea { display:block;width:100%;margin-top:8px; }
+body.sa-app .sa-points .stat .value { overflow-wrap:anywhere; }
+body.sa-app .sa-points .tabs a { position:relative;padding:14px 12px 12px;font-size:14px;font-weight:600;color:var(--text-sub); }
+body.sa-app .sa-points .tabs a.active { color:var(--primary); }
+body.sa-app .sa-points .tabs a.active::after { content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--primary);border-radius:2px; }
+body.sa-app .sa-points .pagination { align-items:center;flex-wrap:wrap; }

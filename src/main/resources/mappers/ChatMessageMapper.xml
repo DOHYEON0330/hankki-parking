@@ -87,7 +87,9 @@
               AND r.gps_status = 'VERIFIED'
               AND category.item_code = 'CROWD_LEVEL'
               AND r.text_value IN ('LOW', 'MEDIUM', 'HIGH')
+
               AND r.reported_at &gt;= SYSDATE - (20 / 1440)
+
         ), summary_counts AS (
             SELECT COUNT(*) AS member_count,
                    NVL(SUM(CASE WHEN crowd_level = 'LOW' THEN 1 ELSE 0 END), 0) AS low_count,

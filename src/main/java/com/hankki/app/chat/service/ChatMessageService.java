@@ -77,12 +77,15 @@ public class ChatMessageService {
                     ? "GPS 150m 이내·2분 이내 위치로 자동 인정"
                     : "GPS 위치 또는 시각 미인증";
 
+
             // 한 메시지의 각 선택 항목을 각각 구조화해 저장한다.
             for (ReportValue value : reportValues) {
                 value.reportItemId = chatMessageMapper.findReportItemId(value.itemCode);
                 if (value.reportItemId == null) {
                     throw new IllegalStateException("제보 항목 코드가 DB에 없습니다: " + value.itemCode);
                 }
+
+
             }
         }
 
