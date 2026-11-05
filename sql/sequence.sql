@@ -26,6 +26,9 @@ UPDATE tblAuth SET role_id = 3 WHERE member_id = 1001 AND role_id = 2;
 UPDATE tblAuth SET role_id = 4 WHERE member_id = 81002 AND role_id = 3;
 COMMIT;
 
+-- 그룹톡 메시지는 300자 (F-12-02). 칸을 바이트가 아니라 글자 수로 센다
+ALTER TABLE tblChatMessage MODIFY content VARCHAR2(300 CHAR);
+
 -- 현장 제보 항목 (같은 코드가 이미 있으면 넣지 않는다)
 MERGE INTO tblReportCategory target
 USING (
