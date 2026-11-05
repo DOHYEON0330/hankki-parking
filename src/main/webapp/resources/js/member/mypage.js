@@ -365,15 +365,15 @@ $('#infoForm').addEventListener('reset', () => {
 $('#reviewForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#reviewText').value.trim();
-	if (!state.star) return alert('별점을 1~5점 중에서 골라 주세요.');
-	if (!text) return alert('내용을 입력해 주세요.');
+	if (!state.star) return showNotice('별점을 1~5점 중에서 골라 주세요.');
+	if (!text) return showNotice('내용을 입력해 주세요.');
 	sendForm('/member/mypage/review/edit', { reviewId: state.editId, score: state.star, content: text });
 });
 
 $('#commentForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#commentText').value.trim();
-	if (!text) return alert('내용을 입력해 주세요.');
+	if (!text) return showNotice('내용을 입력해 주세요.');
 	sendForm('/post/comment/edit', { postId: state.editPost, commentId: state.editId, content: text, back: 'mypage' });
 });
 

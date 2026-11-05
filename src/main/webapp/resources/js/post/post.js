@@ -40,9 +40,13 @@ document.addEventListener('keydown', (e) => {
 // 삭제처럼 되돌리기 어려운 요청은 한 번 더 묻기
 document.addEventListener('submit', (e) => {
 	const form = e.target;
-	if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
-		e.preventDefault();
-	}
+	if (!form.dataset.confirm || form.dataset.confirmed === 'true') return;
+	e.preventDefault();
+	const submitter = e.submitter;
+	askConfirm(form.dataset.confirm, () => {
+		form.dataset.confirmed = 'true';
+		form.requestSubmit(submitter || undefined);
+	});
 });
 
 // 본문 글자 수 (게시글 본문 5,000자 이내, F-27-02)

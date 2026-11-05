@@ -752,7 +752,7 @@ function sendMine(text, report) {
 			if (report) {
 				fetchReportSummary();
 				refreshCrowd();
-				if (data.reportNotice) alert(data.reportNotice);	// 10분이 지나지 않은 항목은 제보로 인정되지 않았다고 알린다 (F-13-01)
+				if (data.reportNotice) showNotice(data.reportNotice);	// 10분이 지나지 않은 항목은 제보로 인정되지 않았다고 알린다 (F-13-01)
 			}
 		}))
 		.catch((err) => {
@@ -760,7 +760,7 @@ function sendMine(text, report) {
 				pendingMessages.delete(requestKey);
 				el.outerHTML = msgHtml({ who: AUTH.nick, time: nowTime(), text, mine: true, report: !!report, state: 'fail' });
 			}
-			if (err.message) alert(err.message);
+			if (err.message) showNotice(err.message);
 		});
 }
 
@@ -819,11 +819,11 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-ctab]'))) return setChatTab(el.dataset.ctab);
 	if ((el = t.closest('[data-rp]'))) { state.report[el.dataset.rp] = el.dataset.val; return renderReport(); }
 	if (t.closest('#rpSubmit')) {
-		if (!chatRoom) return alert('이 시설의 그룹톡 방이 아직 없어서 제보할 수 없어요.');	// 고른 값을 지우지 않고 알려 준다
+		if (!chatRoom) return showNotice('이 시설의 그룹톡 방이 아직 없어서 제보할 수 없어요.');	// 고른 값을 지우지 않고 알려 준다
 		const crowd = state.report.crowd;
 		const wait = $('#rpWait') ? $('#rpWait').value.trim() : '';
 		const seat = state.report.seat === '모름' ? null : state.report.seat;	// 모르는 항목은 값을 만들지 않는다 (F-13-01)
-		if (!crowd && !wait && !seat) return alert('아는 항목을 하나 이상 골라 주세요.');
+		if (!crowd && !wait && !seat) return showNotice('아는 항목을 하나 이상 골라 주세요.');
 		const parts = [];
 		if (crowd) parts.push('혼잡도 ' + crowd);
 		if (wait) parts.push('대기 ' + wait + '분');
@@ -883,10 +883,10 @@ $('#reviewForm').addEventListener('submit', (e) => {
 	const content = $('#reviewContent').value.trim();
 	const photo = $('#reviewPhoto').files[0];
 	if (!f || !isFood(f)) return;
-	if (!state.star) return alert('별점을 1~5점 중에서 골라 주세요.');
-	if (!content) return alert('리뷰 내용을 입력해 주세요.');
-	if (photo && photo.type !== 'image/jpeg' && photo.type !== 'image/png') return alert('리뷰 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.');
-	if (photo && photo.size > 2 * 1024 * 1024) return alert('리뷰 사진은 2MB 이하로 선택해 주세요.');
+	if (!state.star) return showNotice('별점을 1~5점 중에서 골라 주세요.');
+	if (!content) return showNotice('리뷰 내용을 입력해 주세요.');
+	if (photo && photo.type !== 'image/jpeg' && photo.type !== 'image/png') return showNotice('리뷰 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.');
+	if (photo && photo.size > 2 * 1024 * 1024) return showNotice('리뷰 사진은 2MB 이하로 선택해 주세요.');
 
 	const data = new FormData();
 	data.append('score', state.star);
@@ -905,9 +905,9 @@ $('#reviewForm').addEventListener('submit', (e) => {
 			f.review = summary.reviewCount;
 			$('#reviewModal').classList.remove('open');
 			renderAll();	// 별점과 리뷰 수, 목록을 저장된 값으로 다시 그린다
-			if (summary.earnedPoint > 0) alert(`리뷰를 등록했어요. ${summary.earnedPoint.toLocaleString()}P를 받았어요.`);
+			if (summary.earnedPoint > 0) showNotice(`리뷰를 등록했어요. ${summary.earnedPoint.toLocaleString()}P를 받았어요.`);
 		})
-		.catch(err => alert(err.message || '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
+		.catch(err => showNotice(err.message || '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
 		.finally(() => { submit.disabled = false; });
 });
 
