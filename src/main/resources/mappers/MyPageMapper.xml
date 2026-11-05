@@ -78,6 +78,7 @@
         ORDER BY a.created_at DESC, a.application_id DESC
     </select>
 
+    <!-- 시설이 십만 건을 넘어 검색어에 맞는 몇 건만 고른 뒤 연결 여부를 읽는다 -->
     <select id="findApplyPlaces" resultType="com.hankki.app.member.model.MemberApplyPlaceDto">
         SELECT f.facility_id AS facilityId, f.facility_type AS facilityType,
                f.facility_name AS facilityName, f.address AS address,
@@ -85,9 +86,19 @@
                    SELECT 1 FROM tblBusinessManager bm
                    WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y'
                ) THEN 1 ELSE 0 END AS linked
-        FROM tblFacility f
-        WHERE f.usable_flag = 'Y'
-          AND f.facility_type IN ('RESTAURANT', 'PARKING')
+        FROM (
+            SELECT f.facility_id
+            FROM tblFacility f
+            WHERE f.usable_flag = 'Y'
+              AND f.facility_type = #{facilityType}
+            <foreach collection="keywordPatterns" item="pattern">
+              AND (UPPER(f.facility_name) LIKE #{pattern} ESCAPE '\'
+                   OR UPPER(f.address) LIKE #{pattern} ESCAPE '\')
+            </foreach>
+            ORDER BY f.facility_name, f.facility_id
+            FETCH FIRST #{fetchSize} ROWS ONLY
+        ) picked
+        JOIN tblFacility f ON f.facility_id = picked.facility_id
         ORDER BY f.facility_name, f.facility_id
     </select>
 

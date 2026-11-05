@@ -1,5 +1,7 @@
 package com.hankki.app.member.controller;
 
+import java.util.List;
+import com.hankki.app.member.model.MemberApplyPlaceDto;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -91,6 +93,13 @@ public class MemberController {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 읽는다
 		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		return ResponseEntity.ok(memberService.findMyPage(memberId));
+	}
+	@GetMapping("/apply-places")							// 업체 신청에서 고를 시설을 찾는다
+	@ResponseBody
+	public ResponseEntity<List<MemberApplyPlaceDto>> applyPlaces(@RequestParam(defaultValue = "food") String kind,
+			@RequestParam(required = false) String keyword, HttpSession session) {
+		if (session.getAttribute(AuthDto.SESSION_MEMBER_ID) == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		return ResponseEntity.ok(memberService.findApplyPlaces(kind, keyword));
 	}
 	@GetMapping("/mypage")		// GET /member/mypage 요청이 오면 아래 메서드를 실행한다
 	public String mypage(@RequestParam(required = false) String tab, HttpSession session, Model model, RedirectAttributes redirect) {

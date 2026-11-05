@@ -1,5 +1,8 @@
 package com.hankki.app.member.service;
 
+import com.hankki.app.facility.service.FacilityService;
+import com.hankki.app.member.model.MemberApplyPlaceDto;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -21,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor	// final 칸을 받는 생성자를 자동으로 만들어 준다
 public class MemberService {
 
+	private static final int APPLY_PLACE_LIMIT = 30;	// 업체 신청에서 한 번에 보여 줄 시설 수
 	private static final Pattern LOGIN_ID = Pattern.compile("^[a-z0-9_]{1,20}$");		// 영문 소문자, 숫자, 밑줄 20자 이내
 	private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 	private static final Pattern PHONE = Pattern.compile("^[0-9-]{9,13}$");
@@ -144,7 +148,6 @@ public class MemberService {
 		page.setPointSummary(myPageMapper.findPointSummary(memberId));
 		page.setPointTransactions(myPageMapper.findPointTransactions(memberId));
 		page.setApplications(myPageMapper.findBusinessApplications(memberId));
-		page.setPlaces(myPageMapper.findApplyPlaces());
 		page.setReviews(myPageMapper.findMyReviews(memberId));
 		page.setPosts(myPageMapper.findMyPosts(memberId));
 		page.setComments(myPageMapper.findMyComments(memberId));
@@ -163,6 +166,11 @@ public class MemberService {
 
 	public boolean deleteReview(Long memberId, Long reviewId) {	// 지우지 못했으면 false를 돌려준다 (F-25-04)
 		return myPageMapper.deleteMyReview(memberId, reviewId) == 1;
+	}
+
+	public List<MemberApplyPlaceDto> findApplyPlaces(String kind, String keyword) {	// 업체 신청에서 고를 시설. 전체를 보내면 화면이 멈춰 몇 건만 보낸다
+		String facilityType = "park".equals(kind) ? "PARKING" : "RESTAURANT";
+		return myPageMapper.findApplyPlaces(facilityType, FacilityService.keywordPatterns(keyword), APPLY_PLACE_LIMIT);
 	}
 
 	public boolean applyBusiness(Long memberId, Long facilityId, String proofNote) {	// 업체 신청을 저장한다. 신청할 수 없으면 false를 돌려준다 (F-03-01)

@@ -33,11 +33,7 @@ public class FacilityService {
 		String text = keyword == null ? "" : keyword.trim();
 		if (partArea || (!hasArea && text.isEmpty())) throw new IllegalArgumentException("지도 영역이나 검색어가 필요해요.");
 		if (hasArea && (swLat.compareTo(neLat) > 0 || swLng.compareTo(neLng) > 0)) throw new IllegalArgumentException("지도 영역이 올바르지 않아요.");
-		if (text.length() > KEYWORD_MAX_LENGTH) text = text.substring(0, KEYWORD_MAX_LENGTH);
-		List<String> patterns = new ArrayList<>();
-		for (String word : text.split("\\s+")) {
-			if (!word.isEmpty() && patterns.size() < KEYWORD_MAX_WORDS) patterns.add("%" + escapeLike(word.toUpperCase()) + "%");
-		}
+		List<String> patterns = keywordPatterns(text);
 
 		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
 		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
@@ -54,7 +50,17 @@ public class FacilityService {
 		return list.size() > MAP_LIMIT ? list.subList(0, MAP_LIMIT) : list;
 	}
 
-	private String escapeLike(String text) {	// 검색어의 %, _를 글자 그대로 찾는다
+	public static List<String> keywordPatterns(String keyword) {	// 검색어를 낱말별 LIKE 값으로 나눈다. 시설을 찾는 화면이 함께 쓴다
+		String text = keyword == null ? "" : keyword.trim();
+		if (text.length() > KEYWORD_MAX_LENGTH) text = text.substring(0, KEYWORD_MAX_LENGTH);
+		List<String> patterns = new ArrayList<>();
+		for (String word : text.split("\\s+")) {
+			if (!word.isEmpty() && patterns.size() < KEYWORD_MAX_WORDS) patterns.add("%" + escapeLike(word.toUpperCase()) + "%");
+		}
+		return patterns;
+	}
+
+	private static String escapeLike(String text) {	// 검색어의 %, _를 글자 그대로 찾는다
 		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
