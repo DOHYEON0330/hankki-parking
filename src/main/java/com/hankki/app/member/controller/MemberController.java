@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -52,8 +53,8 @@ public class MemberController {
 		}
 		try {
 			memberService.join(request, photo);				// 사진과 암호화한 비밀번호를 저장한다
-		} catch (DuplicateKeyException e) {					// 같은 아이디로 동시에 가입해 UNIQUE 제약에 걸린 경우
-			model.addAttribute("joinError", "이미 쓰는 아이디예요.");
+		} catch (DuplicateKeyException e) {					// 같은 아이디나 닉네임으로 동시에 가입해 UNIQUE 제약에 걸린 경우
+			model.addAttribute("joinError", memberService.checkLoginId(request.getLoginId()) != null ? "이미 쓰는 아이디예요." : "이미 쓰는 닉네임이에요.");
 			return "member/join";
 		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
 			model.addAttribute("joinError", e.getMessage());
@@ -71,6 +72,17 @@ public class MemberController {
 		result.put("loginId", id);							// 공백 제거와 소문자 변환을 거친 아이디
 		result.put("available", error == null);
 		result.put("message", error == null ? "쓸 수 있는 아이디예요." : error);
+		return result;
+	}
+	@GetMapping("/check-nickname")							// 닉네임 칸에서 벗어날 때 화면이 부르는 주소
+	@ResponseBody
+	public Map<String, Object> checkNickname(@RequestParam(defaultValue = "") String nickname,
+			@SessionAttribute(name = AuthDto.SESSION_MEMBER_ID, required = false) Long memberId) {	// 로그인한 회원은 내 닉네임을 빼고 센다
+		String error = memberService.checkNickname(nickname.trim(), memberId);
+
+		Map<String, Object> result = new HashMap<>();
+		result.put("available", error == null);
+		result.put("message", error == null ? "쓸 수 있는 닉네임이에요." : error);
 		return result;
 	}
 	@GetMapping("/mypage/data")								// 마이페이지 화면이 부르는 주소
@@ -108,7 +120,7 @@ public class MemberController {
 		MemberDto member = memberService.findById(memberId);
 		if (!isActive(member)) return leftMember(session, redirect);
 
-		String error = memberService.validateUpdate(request);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
+		String error = memberService.validateUpdate(request, memberId);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
 		if (error != null) {
 			redirect.addFlashAttribute("infoError", error);
 			return "redirect:/member/mypage?tab=info";
@@ -116,6 +128,8 @@ public class MemberController {
 		try {
 			if (memberService.updateProfile(member, request, photo) == 0) return leftMember(session, redirect);
 			redirect.addFlashAttribute("flash", "내 정보를 저장했어요.");
+		} catch (DuplicateKeyException e) {						// 같은 닉네임을 동시에 저장해 UNIQUE 제약에 걸린 경우
+			redirect.addFlashAttribute("infoError", "이미 쓰는 닉네임이에요.");
 		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
 			redirect.addFlashAttribute("infoError", e.getMessage());
 		}

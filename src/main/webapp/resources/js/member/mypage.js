@@ -59,6 +59,23 @@ function setTab(tab) {
 /* ---------- 내 정보 ---------- */
 const bytes = (t) => new TextEncoder().encode(t).length;	// DB 칸의 크기는 바이트로 잰다
 
+// 닉네임 칸에서 벗어나면 다른 회원이 쓰는지 알려 준다. 최종 확인은 저장할 때 서버가 한다
+if ($('#infoNick')) {
+	$('#infoNick').addEventListener('change', () => {
+		const nickname = $('#infoNick').value.trim();
+		if (!nickname) return;
+		fetch(`${PATH}/member/check-nickname?nickname=${encodeURIComponent(nickname)}`)
+			.then(res => {
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				return res.json();
+			})
+			.then(data => {
+				if ($('#infoNick').value.trim() === nickname) $('#infoError').textContent = data.available ? '' : data.message;
+			})
+			.catch(() => {});	// 확인하지 못해도 저장할 때 서버가 다시 본다
+	});
+}
+
 function checkInfo() {
 	const nick = $('#infoNick').value.trim();
 	const name = $('#infoName').value.trim();

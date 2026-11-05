@@ -41,6 +41,7 @@
 			<div class="field">
 				<label for="nickname">닉네임 <em>*</em></label>
 				<input type="text" id="nickname" name="nickname" maxlength="20" value="${fn:escapeXml(memberJoinRequest.nickname)}">
+				<p class="help" id="nickMsg"></p>
 			</div>
 			<div class="field">
 				<label for="name">이름 <em>*</em></label>
