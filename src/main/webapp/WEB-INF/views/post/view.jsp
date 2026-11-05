@@ -81,10 +81,10 @@
 								<div class="text"><c:out value="${cmt.content}" /></div>
 								<div class="acts">
 									<c:if test="${canWrite and cmt.depth eq 0}">
-										<button type="button" data-toggle="reply-${cmt.commentId}">답글</button>
+										<button type="button" data-toggle="reply-${cmt.commentId}" aria-expanded="false" aria-controls="reply-${cmt.commentId}">답글</button>
 									</c:if>
 									<c:if test="${myCmt}">
-										<button type="button" data-toggle="edit-${cmt.commentId}">수정</button>
+										<button type="button" data-toggle="edit-${cmt.commentId}" aria-expanded="false" aria-controls="edit-${cmt.commentId}">수정</button>
 										<form method="post" action="${path}/post/comment/delete" data-confirm="댓글을 삭제할까요?">
 											<input type="hidden" name="commentId" value="${cmt.commentId}">
 											<input type="hidden" name="postId" value="${dto.postId}">
@@ -94,19 +94,25 @@
 								</div>
 
 								<c:if test="${myCmt}">
-									<form class="cmt-form hide" id="edit-${cmt.commentId}" method="post" action="${path}/post/comment/edit">
+									<form class="cmt-form cmt-inline hide" id="edit-${cmt.commentId}" method="post" action="${path}/post/comment/edit">
 										<input type="hidden" name="commentId" value="${cmt.commentId}">
 										<input type="hidden" name="postId" value="${dto.postId}">
-										<textarea name="content" maxlength="1000" required><c:out value="${cmt.content}" /></textarea>
-										<button type="submit" class="btn primary sm">저장</button>
+										<textarea name="content" maxlength="1000" aria-label="댓글 수정" required><c:out value="${cmt.content}" /></textarea>
+										<div class="cmt-form-btns">
+											<button type="button" class="btn line sm" data-cancel>취소</button>
+											<button type="submit" class="btn primary sm">저장</button>
+										</div>
 									</form>
 								</c:if>
 								<c:if test="${canWrite and cmt.depth eq 0}">
-									<form class="cmt-form hide" id="reply-${cmt.commentId}" method="post" action="${path}/post/comment/write">
+									<form class="cmt-form cmt-inline hide" id="reply-${cmt.commentId}" method="post" action="${path}/post/comment/write">
 										<input type="hidden" name="postId" value="${dto.postId}">
 										<input type="hidden" name="parentCommentId" value="${cmt.commentId}">
-										<textarea name="content" maxlength="1000" placeholder="답글을 입력하세요" required></textarea>
-										<button type="submit" class="btn primary sm">등록</button>
+										<textarea name="content" maxlength="1000" placeholder="${fn:escapeXml(cmt.nickname)}님에게 답글 남기기" aria-label="답글 입력" required></textarea>
+										<div class="cmt-form-btns">
+											<button type="button" class="btn line sm" data-cancel>취소</button>
+											<button type="submit" class="btn primary sm">답글 등록</button>
+										</div>
 									</form>
 								</c:if>
 							</div>
