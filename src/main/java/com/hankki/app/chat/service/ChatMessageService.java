@@ -1,7 +1,5 @@
 package com.hankki.app.chat.service;
 
-import java.nio.charset.StandardCharsets;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChatMessageService {
     private static final double REPORT_RADIUS_METERS = 150.0;
+    private static final int MAX_CONTENT = 300;	// 그룹톡 메시지 글자 수 (F-12-02)
     private static final long GPS_MAX_AGE_MILLIS = 2 * 60 * 1000L;
     private static final long GPS_FUTURE_TOLERANCE_MILLIS = 30 * 1000L;
 
@@ -66,8 +65,8 @@ public class ChatMessageService {
         if (content.isEmpty()) {
             throw new IllegalArgumentException("메시지 내용을 입력해 주세요.");
         }
-        if (content.getBytes(StandardCharsets.UTF_8).length > 300) {    // DB 칸이 300바이트
-            throw new IllegalArgumentException("메시지가 너무 길어요. 한글은 100자까지 쓸 수 있어요.");
+        if (content.codePointCount(0, content.length()) > MAX_CONTENT) {	// DB 칸도 글자 수로 센다
+            throw new IllegalArgumentException("메시지는 300자까지 쓸 수 있어요.");
         }
 
         String gpsStatus = "NOT_CHECKED";

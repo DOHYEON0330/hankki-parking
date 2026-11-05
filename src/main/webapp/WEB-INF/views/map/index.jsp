@@ -106,12 +106,12 @@
 		<div class="chat-body" id="chatTalk"></div>
 		<div class="chat-body hide" id="chatReport"></div>
 		<form class="chat-input" id="chatForm">
-			<input type="text" id="chatText" maxlength="300" placeholder="메시지 입력 (한글 100자 이내)">
+			<input type="text" id="chatText" maxlength="300" placeholder="메시지 입력 (300자 이내)">
 			<button type="submit">전송</button>
 		</form>
 		<!-- 비회원 · 차단 회원에게는 입력창 대신 안내 (F-12-01) -->
 		<div class="chat-lock hide" id="chatLock"></div>
-		<p class="chat-rule">최근 30일 내역 · 텍스트는 한글 100자까지 · 비회원과 차단 회원은 읽기만 가능</p>
+		<p class="chat-rule">최근 30일 내역 · 텍스트는 300자까지 · 비회원과 차단 회원은 읽기만 가능</p>
 	</aside>
 
 </main>

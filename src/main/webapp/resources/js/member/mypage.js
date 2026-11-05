@@ -19,7 +19,7 @@ const BLOCKED = document.body.dataset.blocked === 'true';	// 차단 회원은 �
 const POINT_NOW = Number(document.body.dataset.point || 0);
 let POINTS = [];
 const KIND = { give: ['지급', 'success'], use: ['사용', 'info'], cancel: ['지급 취소', 'danger'] };
-const POINT_WHY = { REVIEW: '리뷰 작성' };	// 거래의 원인 코드를 화면 이름으로 바꾼다 (F-30-04)
+const POINT_WHY = { REVIEW: '리뷰 작성', REPORT: '현장 제보 인정', REPORT_GPS: 'GPS 통과 추가' };	// 거래의 원인 코드를 화면 이름으로 바꾼다 (F-30-04)
 
 // 업체 신청 대상 시설 (서버에서 읽는다. linked: 이미 다른 계정과 연결된 시설)
 const PLACES = { food: [], park: [] };
