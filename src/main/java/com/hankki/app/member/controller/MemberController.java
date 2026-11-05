@@ -90,6 +90,7 @@ public class MemberController {
 
 		MemberDto member = memberService.findById(memberId);	// 화면에 보여 줄 회원 정보를 읽는다
 		if (!isActive(member)) return leftMember(session, redirect);
+		if ("admin".equals(AuthDto.from(member).getRole())) return "redirect:/admin/dashboard";	// 운영자는 마이페이지를 쓰지 않는다
 
 		model.addAttribute("member", member);
 		return "member/mypage";	// 보여줄 화면 이름을 돌려준다
