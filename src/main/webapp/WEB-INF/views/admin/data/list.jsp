@@ -26,7 +26,7 @@
 			<div class="head">
 				<div>
 					<div class="name">${src.sourceType eq 'RESTAURANT_API' ? '식당 기본정보 API' : src.sourceType eq 'PARKING_API' ? '주차장 기본정보 API' : src.sourceType}</div>
-					<div class="org">공공데이터</div>
+					<div class="org">${src.sourceType eq 'PARKING_API' ? '한국교통안전공단_주차정보 제공 API' : '서울시 일반음식점 인허가 정보'}</div>
 				</div>
 				<span class="badge">${src.facilityCount gt 0 ? '시설 등록됨' : '등록 전'}</span>
 			</div>

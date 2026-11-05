@@ -229,8 +229,8 @@
 				<table class="info">
 					<tr><th>원천</th><td>
 						<c:choose>
-							<c:when test="${dto.apiSourceType eq 'PARKING_API'}">주차장 공공데이터</c:when>
-							<c:when test="${dto.apiSourceType eq 'RESTAURANT_API'}">식당 공공데이터</c:when>
+							<c:when test="${dto.apiSourceType eq 'PARKING_API'}">한국교통안전공단_주차정보 제공 API</c:when>
+							<c:when test="${dto.apiSourceType eq 'RESTAURANT_API'}">서울시 일반음식점 인허가 정보</c:when>
 							<c:otherwise>직접 등록</c:otherwise>
 						</c:choose>
 					</td></tr>
