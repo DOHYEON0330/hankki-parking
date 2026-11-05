@@ -7,7 +7,7 @@
 <head><c:set var="activeMenu" value="member"/><c:set var="pageTitle" value="회원 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=34122b787c01'/>"></script>
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=ff0fcf157c06'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -110,7 +110,7 @@
 				<c:forEach items="${list}" var="dto">
 					<c:url var="viewUrl" value="/admin/member/view"><c:param name="memberId" value="${dto.memberId}"/></c:url>
 					<tr>
-						<td class="check"><input type="checkbox" name="memberIds" value="${dto.memberId}" form="member-batch" aria-label="선택"></td>
+						<td class="check"><input type="checkbox" name="memberIds" value="${dto.memberId}" form="member-batch" aria-label="선택" ${dto.roleId eq 4 ? 'disabled title="서비스 관리자는 차단할 수 없습니다"' : ''}></td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.loginId}"/></a></td>
 						<td><c:out value="${dto.memberName}"/></td>
 						<td><c:out value="${dto.email}"/></td>
@@ -146,7 +146,7 @@
 		<form id="member-batch" class="btn-group" method="post" action="<c:url value='/admin/member/unblock-batch'/>">
 			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
 			<button type="button" class="btn sm danger" data-modal="member-batch-modal" data-batch-action disabled>선택 회원 차단</button>
-			<button type="submit" class="btn sm" data-batch-action disabled onclick="return confirm('선택한 회원의 차단을 해제할까요?');">선택 회원 차단 해제</button>
+			<button type="submit" class="btn sm" data-batch-action disabled data-confirm="선택한 회원의 차단을 해제할까요?">선택 회원 차단 해제</button>
 			<div class="modal" id="member-batch-modal" aria-hidden="true">
 				<div class="dialog">
 					<div class="dialog-head">

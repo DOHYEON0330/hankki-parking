@@ -106,6 +106,7 @@
     			updated_by = #{adminMemberId, jdbcType=NUMERIC}
     		WHERE member_id = #{memberId}
     			AND blocked_flag = 'N'
+    			AND NOT EXISTS (SELECT 1 FROM tblAuth a WHERE a.member_id = #{memberId} AND a.role_id = 4)
     			AND withdrawn_flag= 'N'
     </update>
 

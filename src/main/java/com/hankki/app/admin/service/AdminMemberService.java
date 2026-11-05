@@ -11,6 +11,7 @@ import com.hankki.app.admin.model.AdminMemberBlockRequest;
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
 import com.hankki.app.admin.model.AdminMemberStatsDto;
+import com.hankki.app.admin.support.AdminRoles;
 
 import lombok.RequiredArgsConstructor;
 
@@ -70,6 +71,11 @@ public class AdminMemberService {
 			throw new IllegalArgumentException("본인 계정은 차단할 수 없습니다.");
 		}
 
+		AdminMemberDto target = aMapper.findById(request.getMemberId());
+		if (isServiceAdmin(target)) {
+			throw new IllegalArgumentException("서비스 관리자는 차단할 수 없습니다.");
+		}
+
 		request.setBlockReason(reason.trim());
 		
 		return aMapper.block(request) == 1;
@@ -89,7 +95,7 @@ public class AdminMemberService {
 
 		int changed = 0;
 		for (Long memberId : memberIds) {
-			if (memberId.equals(adminMemberId)) {
+			if (memberId.equals(adminMemberId) || isServiceAdmin(aMapper.findById(memberId))) {
 				continue;
 			}
 			AdminMemberBlockRequest request = new AdminMemberBlockRequest();
@@ -119,6 +125,11 @@ public class AdminMemberService {
 			}
 		}
 		return changed;
+	}
+
+	private boolean isServiceAdmin(AdminMemberDto member) {
+
+		return member != null && member.getRoleId() != null && member.getRoleId() == AdminRoles.SERVICE_ADMIN;
 	}
 
 	private void checkBatch(List<Long> memberIds) {

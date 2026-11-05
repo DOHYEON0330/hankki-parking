@@ -80,6 +80,16 @@ class AdminFacilityEditAndBatchTest {
         assertEquals(1, members.unblockBatch(List.of(1L, 2L), 1L));
         assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
     }
+    @Test void serviceAdminCannotBeBlocked() {
+        fixture.jdbc.update("UPDATE tblAuth SET role_id=4 WHERE member_id=2");
+        com.hankki.app.admin.model.AdminMemberBlockRequest request = new com.hankki.app.admin.model.AdminMemberBlockRequest();
+        request.setMemberId(2L);
+        request.setBlockReason("광고");
+        request.setAdminMemberId(1L);
+        assertThrows(IllegalArgumentException.class, () -> members.block(request));
+        assertEquals(0, members.blockBatch(List.of(1L, 2L), "광고", 1L));
+        assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
+    }
     @Test void memberBatchNeedsReason() {
         assertThrows(IllegalArgumentException.class, () -> members.blockBatch(List.of(2L), " ", 1L));
         assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
