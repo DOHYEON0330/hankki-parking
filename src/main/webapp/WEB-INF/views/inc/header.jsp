@@ -24,15 +24,48 @@
 				<a href="${path}/member/mypage?tab=apply" class="util-link">업체 신청</a>
 			</c:if>
 			<c:choose>
+				<%-- 로그인 계정은 시안과 같은 드롭다운. 운영자는 마이페이지가 없어 로그아웃만 둔다 --%>
 				<c:when test="${not empty sessionScope.auth}">
-					<span class="user">
-						<span class="avatar"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
-						<c:out value="${sessionScope.auth.nickname}" />
-					</span>
-					<c:if test="${sessionScope.auth.role eq 'admin'}">
+					<c:set var="authRole" value="${sessionScope.auth.role}" />
+					<div class="user-menu" id="user-menu">
+						<button type="button" class="user-btn" id="user-menu-toggle" aria-label="계정 메뉴" aria-expanded="false" aria-controls="user-menu-panel">
+							<span class="avatar"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
+							<span class="nick"><c:out value="${sessionScope.auth.nickname}" /></span>
+							<span class="caret" aria-hidden="true"></span>
+						</button>
+						<div class="user-drop" id="user-menu-panel" role="region" aria-label="계정" hidden>
+							<div class="ud-head">
+								<span class="avatar"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
+								<div>
+									<b><c:out value="${sessionScope.auth.nickname}" /></b>
+									<span>
+										<c:choose>
+											<c:when test="${authRole eq 'admin'}">서비스 관리자</c:when>
+											<c:when test="${authRole eq 'food'}">음식점 업체</c:when>
+											<c:when test="${authRole eq 'park'}">주차장 업체</c:when>
+											<c:otherwise>일반 회원</c:otherwise>
+										</c:choose>
+									</span>
+								</div>
+							</div>
+							<c:if test="${authRole ne 'admin'}">
+								<a href="${path}/member/mypage?tab=info">내 정보</a>
+								<a href="${path}/member/mypage?tab=activity">내 활동</a>
+								<a href="${path}/member/mypage?tab=point">내 포인트</a>
+								<c:if test="${authRole eq 'member'}">
+									<a href="${path}/member/mypage?tab=apply">업체 신청</a>
+								</c:if>
+								<a href="${path}/member/mypage?tab=withdraw">회원탈퇴</a>
+							</c:if>
+							<form method="post" action="${path}/auth/logout">
+								<button type="submit" class="ud-logout">로그아웃</button>
+							</form>
+						</div>
+					</div>
+					<c:if test="${authRole eq 'admin'}">
 						<a href="${path}/admin/dashboard" class="btn line sm">관리자 화면</a>
 					</c:if>
-					<a href="${path}/member/mypage" class="btn line sm ${menu eq 'mypage' ? 'on' : ''}">마이페이지</a>
+					<script src="${path}/resources/js/common/user-menu.js?v=${ver}"></script>
 				</c:when>
 				<c:otherwise>
 					<a href="${path}/auth/login" class="btn line sm">로그인</a>
