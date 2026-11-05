@@ -57,6 +57,26 @@ if ($('#joinForm')) {
 		}
 	});
 
+	// 닉네임 칸에서 벗어나면 다른 회원이 쓰는지 알려 준다. 최종 확인은 저장할 때 서버가 한다
+	$('#nickname').addEventListener('change', () => {
+		const nickname = $('#nickname').value.trim();
+		const msg = $('#nickMsg');
+		msg.textContent = '';
+		msg.className = 'help';
+		if (!nickname) return;
+		fetch($('#joinForm').getAttribute('action').replace(/\/join$/, '/check-nickname') + '?nickname=' + encodeURIComponent(nickname))
+			.then(res => {
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				return res.json();
+			})
+			.then(data => {
+				if ($('#nickname').value.trim() !== nickname) return;	// 그사이 또 고쳤으면 그리지 않는다
+				msg.textContent = data.message;
+				msg.className = 'help ' + (data.available ? 'ok' : 'bad');
+			})
+			.catch(() => {});	// 확인하지 못해도 저장할 때 서버가 다시 본다
+	});
+
 	// 프로필 사진 미리보기
 	$('#photo').addEventListener('change', (e) => {
 		const file = e.target.files[0];

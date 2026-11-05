@@ -21,6 +21,10 @@ CREATE SEQUENCE seq_review_photo START WITH 100001 INCREMENT BY 1 NOCACHE;
 ALTER TABLE tblMember ADD CONSTRAINT uq_login_id UNIQUE (login_id);
 ALTER TABLE tblAuth ADD CONSTRAINT uq_auth_member_id UNIQUE (member_id);
 
+-- 지금 쓰는 회원끼리는 닉네임이 겹치지 않게 한다. 탈퇴한 회원은 빼고, 대소문자는 구분하지 않는다
+-- 이미 같은 닉네임이 있으면 실패하니 먼저 정리한다
+CREATE UNIQUE INDEX uq_member_nickname ON tblMember (CASE WHEN withdrawn_flag = 'N' AND usable_flag = 'Y' THEN LOWER(nickname) END);
+
 -- 임시 계정의 역할 번호 (2 음식점 업체, 3 주차장 업체, 4 서비스 관리자)
 UPDATE tblAuth SET role_id = 3 WHERE member_id = 1001 AND role_id = 2;
 UPDATE tblAuth SET role_id = 4 WHERE member_id = 81002 AND role_id = 3;
