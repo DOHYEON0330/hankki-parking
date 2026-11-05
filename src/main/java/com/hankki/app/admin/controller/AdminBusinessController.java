@@ -38,6 +38,10 @@ public class AdminBusinessController {
 		List<AdminBusinessApplicationDto> list = businessService.findList(search);
 		
 		model.addAttribute("list", list);
+
+		long total = businessService.countList(search);
+		model.addAttribute("total", total);
+		model.addAttribute("totalPages", search.totalPages(total));
 		model.addAttribute("stats", businessService.findStats());
 
 		return "admin/business/application-list";

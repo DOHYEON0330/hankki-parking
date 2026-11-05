@@ -6,8 +6,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@ToString
-public class AdminBusinessSearchRequest {
+@ToString(callSuper = true)
+public class AdminBusinessSearchRequest extends AdminListQuery {	// page · size는 AdminListQuery가 가진다
 
 	private String keyword;
 	private String status;
