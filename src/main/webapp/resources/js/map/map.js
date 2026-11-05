@@ -208,16 +208,32 @@ const pins = new Map();	// 시설 id → 지도 위 마커
 let radiusCircle = null;
 const latLngOf = (p) => new kakao.maps.LatLng(p.lat, p.lng);
 
+// 목록은 서버가 보낸 만큼(종류별 200곳) 보여 주고, 지도에는 겹치지 않게 앞쪽 몇 곳만 찍는다.
+// 서버가 리뷰 · 서비스 · 제보가 있는 곳을 먼저 보내므로 앞쪽일수록 볼 만한 곳이다
+const MAP_PIN_LIMIT = 40;	// 종류별로 지도에 찍는 마커 수
+// 로고(images/logo/logo-mark.svg)의 포크와 P 모양을 그대로 쓴다
+const FORK_ICON = '<svg viewBox="5 5.5 11 21" width="9" height="17" aria-hidden="true"><path d="M7.5 7.5v4.2a3 3 0 0 0 6 0V7.5M10.5 7.5v5.6M10.5 14.7v9.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const P_ICON = '<svg viewBox="15.5 5.5 12.5 21" width="10" height="17" aria-hidden="true"><path d="M17.5 24.5v-17h4.3a4.4 4.4 0 0 1 0 8.8h-4.3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// 목록에 보이는 곳(필터 통과)을 먼저, 그다음 나머지에서 정해진 수만 고른다. 고른 시설과 그룹톡 시설은 늘 찍는다
+function pinPick(list, visible) {
+	const must = (p) => p.id === state.selected || p.id === state.chatFor;
+	const ordered = list.filter(p => visible.has(p.id)).concat(list.filter(p => !visible.has(p.id)));
+	const picked = ordered.filter(p => !must(p)).slice(0, MAP_PIN_LIMIT);
+	return picked.concat(list.filter(must));
+}
+
 function renderMap() {
 	if (!kmap) return;
 	const visible = currentList().map(p => p.id);
+	const visibleSet = new Set(visible);
 	const near = nearParkIds();
-	const items = [];
-	if (state.show !== 'park') FOODS.forEach(f => items.push(f));
-	if (state.show !== 'food') PARKS.forEach(p => items.push(p));
 	// 남겨 둔 식당은 마커를 만들지 않는다. 주차장은 반경 표시에 필요해 그린다
 	const kept = (p) => !p.extra || !isFood(p) || p.id === state.selected || p.id === state.chatFor;
-	const placed = items.filter(p => p.lat != null && p.lng != null && kept(p));
+	const usable = (list) => list.filter(p => p.lat != null && p.lng != null && kept(p));
+	const placed = [];
+	if (state.show !== 'park') placed.push(...pinPick(usable(FOODS), visibleSet));
+	if (state.show !== 'food') placed.push(...pinPick(usable(PARKS), visibleSet));
 	// 새로 고른 마커만 한 번 튐
 	const pop = state.selected !== motion.pinId;
 	motion.pinId = state.selected;
@@ -238,13 +254,14 @@ function renderMap() {
 		const dim = kind === state.mode && !visible.includes(p.id) && state.selected !== p.id ? 'dim' : '';
 		const on = state.selected === p.id ? (pop ? 'on pop' : 'on') : '';
 		pin.overlay.setZIndex(state.selected === p.id ? 5 : 1);
+		// 아이콘 아래에 이름을 적는다. 혼잡도와 빈자리는 이름 뒤에 작게
 		if (kind === 'food') {
 			pin.el.className = `mk food ${on} ${dim}`;
-			pin.el.innerHTML = `<div class="pin"><i>${p.emoji}</i>${p.name}${p.report && p.report.level ? ` · ${p.report.level}` : ''}</div>`;
+			pin.el.innerHTML = `<div class="ic">${FORK_ICON}</div><div class="nm">${p.name}${p.report && p.report.level ? `<em>${p.report.level}</em>` : ''}</div>`;
 			pin.el.title = p.report && p.report.level ? `회원 제보 기준 혼잡도 ${p.report.level}` : '';
 		} else {
 			pin.el.className = `mk park ${hasLive(p) ? '' : 'none'} ${near.includes(p.id) ? 'near' : ''} ${on} ${dim}`;
-			pin.el.innerHTML = `<div class="pin"><i>P</i>${pinText(p)}</div>`;
+			pin.el.innerHTML = `<div class="ic">${P_ICON}</div><div class="nm">${p.name}${hasLive(p) ? `<em>${pinText(p)}</em>` : ''}</div>`;
 		}
 	});
 

@@ -72,16 +72,20 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 
 .radius { position: absolute; border-radius: 50%; background: rgba(47, 111, 237, .07); border: 1.5px dashed rgba(47, 111, 237, .5); transform: translate(-50%, -50%); transition: all .25s; pointer-events: none; }
 
-.mk { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; }
-.mk .pin { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; border-radius: 16px; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow-float); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.mk .pin i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 12px; }
-.mk.food .pin i { background: var(--food); }
-.mk.park .pin i { background: var(--park); }
-.mk.park.none .pin i { background: #a3aab6; }
-.mk::after { content: ""; width: 0; height: 0; border: 5px solid transparent; border-top-color: #fff; }
-.mk.near .pin { border-color: var(--park); box-shadow: 0 0 0 3px var(--park-soft), var(--shadow-float); }
+/* 지도 마커: 로고 마크(images/logo/logo-mark.svg)의 두 색 · 모양을 나눠 쓴 아이콘에 식당은 포크, 주차장은 P만 남기고
+   아래에 이름을 적는다. 아이콘 26px + 꼬리 5px = 31px 위로 올려, 꼬리 끝이 시설 좌표에 닿게 한다 */
+.mk { --mk-bg: #f0742a; --mk-tail: #f0742a; position: absolute; transform: translate(-50%, -31px); display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; }
+/* 식당은 로고의 주황, 주차장은 로고의 파랑. 현황 정보가 없는 주차장은 회색으로 구분한다 */
+.mk.park { --mk-bg: #2f6fed; --mk-tail: #2f6fed; }
+.mk.park.none { --mk-bg: #a3aab6; --mk-tail: #a3aab6; }
+.mk .ic { position: relative; width: 26px; height: 26px; box-sizing: border-box; border-radius: 8px; border: 2px solid #fff; background: var(--mk-bg); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; line-height: 1; box-shadow: 0 1px 4px rgba(16, 24, 40, .3); }
+.mk .ic::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--mk-tail); }
+.mk .nm { margin-top: 7px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--text); text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px #fff; }
+.mk .nm em { margin-left: 3px; font-style: normal; font-weight: 600; color: var(--text-sub); }
+.mk.near .ic { box-shadow: 0 0 0 3px var(--park-soft), 0 1px 4px rgba(16, 24, 40, .3); }
 .mk.on { z-index: 5; }
-.mk.on .pin { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-float); }
+.mk.on .ic { transform: scale(1.25); box-shadow: 0 0 0 3px var(--primary-soft), 0 2px 6px rgba(16, 24, 40, .35); }
+.mk.on .nm { margin-top: 10px; color: var(--primary); }
 .mk.dim { opacity: .35; }
 
 .map-top { position: absolute; top: 14px; left: 14px; right: 70px; display: flex; gap: 8px; align-items: center; z-index: 6; }
@@ -98,8 +102,10 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .legend div { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
 .legend div:last-child { margin-bottom: 0; }
 .mk-dot { width: 10px; height: 10px; border-radius: 50%; }
-.mk-dot.food { background: var(--food); }
-.mk-dot.park { background: var(--park); }
+/* 범례의 작은 마커: 지도 마커와 같은 색 · 모양 */
+.mk-dot.food, .mk-dot.park, .mk-dot.none { width: 14px; height: 14px; border-radius: 4px; display: grid; place-items: center; }
+.mk-dot.food { background: #f0742a; }
+.mk-dot.park { background: #2f6fed; }
 .mk-dot.none { background: #a3aab6; }
 .mk-dot.near { background: #fff; border: 2px solid var(--park); }
 
@@ -257,9 +263,10 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 
 /* 지도 마커: 올리면 살짝 뜨고, 새로 고른 마커는 한 번 튐 */
 .mk { transition: opacity .2s; }
-.mk .pin { transition: border-color .15s, box-shadow .15s, transform .15s; }
-.mk:hover .pin { transform: translateY(-2px); }
-.mk.pop .pin { animation: pin-pop .35s cubic-bezier(.2, .8, .2, 1); }
+.mk .ic { transition: box-shadow .15s, transform .15s, translate .15s; }
+.mk:hover .ic { translate: 0 -2px; }
+.mk.pop .ic { animation: ic-pop .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ic-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.4); } 100% { transform: scale(1.25); } }
 
 /* 그룹톡: 새 메시지와 탭 내용이 부드럽게 나타남 */
 .msg.new { animation: fade-up .25s ease both; }
