@@ -14,4 +14,5 @@ public class ChatMessageRequest {
     private String requestKey;
     private Double latitude;
     private Double longitude;
+    private Long gpsTimestamp;    // 브라우저 GPS 측정 시각(epoch milliseconds)
 }

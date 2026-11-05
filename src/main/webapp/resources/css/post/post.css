@@ -41,7 +41,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .post-head { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 .post-head h1 { margin-top: 8px; font-size: 21px; letter-spacing: -.02em; word-break: break-all; }
 .post-head .meta { margin-top: 6px; font-size: 13px; color: var(--text-sub); }
-.post-body { padding: 18px 0; line-height: 1.75; white-space: pre-line; word-break: break-all; }
+.post-body { margin: 18px 0 22px; padding: 24px 22px; border: 1px solid #eef1f5; border-radius: 12px; background: #fafbfc; color: #354257; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-all; }
 .post-acts { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
 .post-acts .right { display: flex; gap: 8px; }
 .answer-box { padding: 14px 16px; border-radius: 10px; background: var(--primary-soft); white-space: pre-line; }

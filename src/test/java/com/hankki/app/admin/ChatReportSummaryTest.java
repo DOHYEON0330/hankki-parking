@@ -5,7 +5,7 @@ import com.hankki.app.chat.model.ChatReportSummaryDto;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 최근 20분 혼잡도 집계 SQL. 회원별 최신 제보만 세고 코드 값이 아닌 제보는 빼는지 H2에서 확인한다. */
+/** 최근 20분 혼잡도 집계와 10분 제보 제한 SQL. GPS 인증·자동 인정된 제보 중 회원별 최신 건만 세는지 H2에서 확인한다. */
 class ChatReportSummaryTest {
     AdminDatabaseIntegrationTest fixture;
     ChatMessageMapper mapper;
@@ -42,8 +42,24 @@ class ChatReportSummaryTest {
         assertEquals(0, mapper.findRecentReportSummary(1L).getMemberCount());
     }
 
+    @Test void ignoresReportsWithoutGpsApproval() {
+        report(1, 1, "HIGH", 1, "PENDING", "NOT_VERIFIED");
+        assertEquals(0, mapper.findRecentReportSummary(1L).getMemberCount());
+    }
+
+    @Test void limitsSameFacilityReportsForTenMinutes() {
+        report(1, 1, "HIGH", 9);
+        report(2, 2, "HIGH", 11);
+        assertEquals(1, mapper.hasRecentFacilityReport(1L, 1L));
+        assertEquals(0, mapper.hasRecentFacilityReport(2L, 1L));
+    }
+
     private void report(long id, long member, String value, int minutesAgo) {
+        report(id, member, value, minutesAgo, "APPROVED", "VERIFIED");
+    }
+
+    private void report(long id, long member, String value, int minutesAgo, String checkStatus, String gpsStatus) {
         fixture.jdbc.update("INSERT INTO tblChatMessage(message_id,room_id,member_id,message_type,content,request_key,sent_at) VALUES (?,1,?,'REPORT','제보',?,SYSDATE-(?/1440.0))", id, member, "key" + id, minutesAgo);
-        fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,message_id,report_item_id,report_source,text_value,reported_at) VALUES (?,1,?,1,'CHAT',?,SYSDATE)", id, id, value);
+        fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,message_id,report_item_id,report_source,text_value,reported_at,check_status,gps_status) VALUES (?,1,?,1,'CHAT',?,SYSDATE-(?/1440.0),?,?)", id, id, value, minutesAgo, checkStatus, gpsStatus);
     }
 }

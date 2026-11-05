@@ -738,7 +738,7 @@ document.addEventListener('click', (e) => {
 		};
 		// 위치는 서버 판정에만 쓰고 저장하지 않는다. 위치를 못 받아도 제보는 보낸다 (F-16-01)
 		const send = (pos) => {
-			if (pos) Object.assign(report, { latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+			if (pos) Object.assign(report, { latitude: pos.coords.latitude, longitude: pos.coords.longitude, gpsTimestamp: pos.timestamp });
 			setChatTab('talk');
 			sendMine(parts.join(' · '), report);
 			state.report = {};

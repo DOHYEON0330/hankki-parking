@@ -21,6 +21,7 @@ import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatMessageRequest;
 import com.hankki.app.chat.model.ChatReportSummaryDto;
 import com.hankki.app.chat.model.ChatRoomDto;
+import com.hankki.app.chat.service.ReportCooldownException;
 import com.hankki.app.chat.service.ChatMessageService;
 import com.hankki.app.chat.service.ChatRoomService;
 
@@ -65,6 +66,8 @@ public class ChatRoomController {
 		if (memberId == null) return failure(HttpStatus.UNAUTHORIZED, "로그인 후 이용해 주세요.");
 		try {
 			return ResponseEntity.status(HttpStatus.CREATED).body(chatMessageService.sendMessage(roomId, request, memberId));
+        } catch (ReportCooldownException e) {
+            return failure(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
 		} catch (IllegalArgumentException e) {
 			return failure(HttpStatus.BAD_REQUEST, e.getMessage());
 		} catch (IllegalStateException e) {

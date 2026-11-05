@@ -3,6 +3,7 @@ package com.hankki.app.chat.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.hankki.app.chat.mapper.ChatMessageMapper;
 import com.hankki.app.chat.mapper.ChatRoomMapper;
@@ -18,7 +19,18 @@ public class ChatRoomService {
     private final ChatRoomMapper chatRoomMapper;
     private final ChatMessageMapper chatMessageMapper;
 
+    @Transactional(rollbackFor = Exception.class)
     public ChatRoomDto findRoomByFacility(Long facilityId) {
+        ChatRoomDto room = chatRoomMapper.findRoomByFacilityId(facilityId);
+        if (room != null) return room;
+
+        // 먼저 시설 행을 잠그고 재조회해 최초 진입에서도 시설별 방을 한 개만 만든다.
+        if (chatRoomMapper.lockFacilityForRoomCreation(facilityId) == null) return null;
+        room = chatRoomMapper.findRoomByFacilityId(facilityId);
+        if (room != null) return room;
+
+        Long roomId = chatRoomMapper.nextRoomId();
+        if (roomId == null || chatRoomMapper.insertRoom(roomId, facilityId) != 1) return null;
         return chatRoomMapper.findRoomByFacilityId(facilityId);
     }
 
