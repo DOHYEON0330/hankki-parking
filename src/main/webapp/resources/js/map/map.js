@@ -1,5 +1,5 @@
 /* ==========================================================
-   한끼주차 - 사용자 메인 (시설과 그룹톡은 서버 값, 리뷰 작성은 아직 시연)
+   한끼주차 - 사용자 메인 (시설, 그룹톡, 리뷰는 서버 값)
    순서도 기준: 맛집찾기 · 주차장찾기 · 상세 · 그룹톡(자유 채팅 · 현장 제보)
    ========================================================== */
 
@@ -276,6 +276,35 @@ function renderDetail() {
 	$('#detail').classList.toggle('enter', enter);
 	if (!p) return $('#detail').innerHTML = '';
 	$('#detail').innerHTML = close + (isFood(p) ? foodDetail(p) : parkDetail(p));
+	if (isFood(p) && state.tab === 1) fetchReviews(p);
+}
+
+/* ---------- 리뷰 (F-25-01) ---------- */
+function reviewHtml(r) {
+	const date = r.updatedAt ? `${r.createdAt} 작성 · ${r.updatedAt} 수정` : r.createdAt;
+	return `
+	<div class="review">
+		<div class="who"><b>${esc(r.nickname)}</b><span>${date}</span></div>
+		<div class="star">${'★'.repeat(r.score)}${'☆'.repeat(5 - r.score)}</div>
+		<p>${esc(r.content)}</p>
+		${r.photoPath ? `<img class="review-photo" src="${AUTH.path}${esc(r.photoPath)}" alt="리뷰 사진">` : ''}
+		${r.mine ? `<a class="mine" href="${AUTH.path}/member/mypage?tab=activity&act=review">내 활동에서 수정 · 삭제</a>` : ''}
+	</div>`;
+}
+
+function fetchReviews(f) {
+	const same = () => state.selected === f.id && state.tab === 1 && $('#reviewList');	// 그사이 다른 식당이나 탭으로 옮겼으면 그리지 않는다
+	fetch(`${AUTH.path}/review/api/facilities/${f.facilityId}`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(list => {
+			if (same()) $('#reviewList').innerHTML = list.length ? list.map(reviewHtml).join('') : '<div class="empty">리뷰 없음</div>';
+		})
+		.catch(() => {
+			if (same()) $('#reviewList').innerHTML = '<div class="empty">리뷰를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+		});
 }
 
 function foodDetail(f) {
@@ -300,7 +329,7 @@ function foodDetail(f) {
 		body = (canWrite()
 			? `<div class="sec-title">리뷰 <button type="button" class="btn primary sm" data-open="reviewModal">리뷰 작성</button></div>`
 			: `<div class="sec-title">리뷰</div><div class="write-lock">${lockHtml('리뷰를', '/map?place=' + f.id)}</div>`) +
-			(f.review ? `<div class="empty">리뷰 ${f.review.toLocaleString()}건이 있어요.<br>목록은 리뷰 기능을 연결할 때 보여 드려요.</div>` : '<div class="empty">리뷰 없음</div>');
+			'<div id="reviewList"><div class="empty">리뷰를 불러오는 중이에요.</div></div>';
 	}
 	if (state.tab === 2) {
 		body = f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${m[0]}</b><span>${m[2] || ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
@@ -776,7 +805,7 @@ document.addEventListener('click', (e) => {
 	if (t.closest('#areaSearch')) { if (kmap) state.area = kmap.getBounds(); return renderAll(); }
 	if (t.closest('#detailClose')) { state.selected = null; return renderAll(); }
 	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
-	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); return $('#' + el.dataset.open).classList.add('open'); }
+	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); $('#reviewForm').reset(); return $('#' + el.dataset.open).classList.add('open'); }
 	if ((el = t.closest('[data-star]'))) { state.star = +el.dataset.star; return renderStars(); }
 	if (t.closest('[data-close]') || t.classList.contains('modal')) document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
 });
@@ -787,8 +816,35 @@ function renderStars() {
 
 $('#reviewForm').addEventListener('submit', (e) => {
 	e.preventDefault();
+	const f = byId(state.selected);
+	const content = $('#reviewContent').value.trim();
+	const photo = $('#reviewPhoto').files[0];
+	if (!f || !isFood(f)) return;
 	if (!state.star) return alert('별점을 1~5점 중에서 골라 주세요.');
-	$('#reviewModal').classList.remove('open');
+	if (!content) return alert('리뷰 내용을 입력해 주세요.');
+	if (photo && photo.type !== 'image/jpeg' && photo.type !== 'image/png') return alert('리뷰 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.');
+	if (photo && photo.size > 2 * 1024 * 1024) return alert('리뷰 사진은 2MB 이하로 선택해 주세요.');
+
+	const data = new FormData();
+	data.append('score', state.star);
+	data.append('content', content);
+	if (photo) data.append('photo', photo);
+
+	const submit = $('#reviewForm button[type=submit]');
+	submit.disabled = true;	// 두 번 눌러도 한 번만 보낸다
+	fetch(`${AUTH.path}/review/api/facilities/${f.facilityId}`, { method: 'POST', body: data })
+		.then(res => res.json().catch(() => ({})).then(d => {
+			if (!res.ok) throw new Error(d.message || '');
+			return d;
+		}))
+		.then(summary => {
+			f.rate = summary.averageRating;
+			f.review = summary.reviewCount;
+			$('#reviewModal').classList.remove('open');
+			renderAll();	// 별점과 리뷰 수, 목록을 저장된 값으로 다시 그린다
+		})
+		.catch(err => alert(err.message || '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
+		.finally(() => { submit.disabled = false; });
 });
 
 $('#chatForm').addEventListener('submit', (e) => {
