@@ -27,17 +27,19 @@
 				<%-- 로그인 계정은 시안과 같은 드롭다운. 운영자는 마이페이지가 없어 로그아웃만 둔다 --%>
 				<c:when test="${not empty sessionScope.auth}">
 					<c:set var="authRole" value="${sessionScope.auth.role}" />
+					<%-- 운영자는 닉네임 대신 서비스 관리자 화면과 같은 이름을 쓴다 --%>
+					<c:set var="accountName" value="${authRole eq 'admin' ? '관리자' : sessionScope.auth.nickname}" />
 					<div class="user-menu" id="user-menu">
 						<button type="button" class="user-btn" id="user-menu-toggle" aria-label="계정 메뉴" aria-expanded="false" aria-controls="user-menu-panel">
-							<span class="avatar"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
-							<span class="nick"><c:out value="${sessionScope.auth.nickname}" /></span>
+							<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /></span>
+							<span class="nick"><c:out value="${accountName}" /></span>
 							<span class="caret" aria-hidden="true"></span>
 						</button>
 						<div class="user-drop" id="user-menu-panel" role="region" aria-label="계정" hidden>
 							<div class="ud-head">
-								<span class="avatar"><c:out value="${fn:substring(sessionScope.auth.nickname, 0, 1)}" /></span>
+								<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /></span>
 								<div>
-									<b><c:out value="${sessionScope.auth.nickname}" /></b>
+									<b><c:out value="${accountName}" /></b>
 									<span>
 										<c:choose>
 											<c:when test="${authRole eq 'admin'}">서비스 관리자</c:when>
