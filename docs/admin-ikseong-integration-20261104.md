@@ -99,3 +99,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps
 ## 회원가입 500 수정
 
 `web.xml`의 multipart 임시 경로 `C:/code/spring/temp`가 없는 PC에서는 파일 폼 요청이 500이 됐다. 고정 경로를 빼서 Tomcat 임시 폴더를 쓰게 했다.
+
+## 2026-11-04 인수 후 정정 및 동시 승인 수정
+
+이전의 seq_business_manager 미존재 추정은 정정한다. 실제 user_sequences에서 seq_business_manager와 seq_business_application을 포함한 기존 시퀀스 7개가 확인됐다. 기존 SQL 검사 17004/insertManager 오류는 Mapper 인자 타입을 잘못 제공한 도구 문제였으며, b3df995에서 고친 뒤 SELECT137/PARSE73/FAIL0이다. 시퀀스나 제약을 변경하지 않았다.
+
+업체 권한 승인·회수는 시설→회원→신청 잠금과 대기 후 재조회로 동시 승인 오류를 보완했다. H2 경합 6개를 포함한 Maven147/JSP61 PASS다. 실제 Oracle 다중 연결 쓰기는 이번 NOT TESTED이며 이전 Mapper 롤백 30건을 새 서비스의 동시성 검증으로 간주하지 않는다. [최신 전체 결과](admin-business-concurrency-20261104.md)를 따른다.

@@ -31,12 +31,24 @@
 			) THEN 'ANSWERED' ELSE 'WAITING' END AS answerStatus
 	</sql>
 
+	<select id="countInquiries" resultType="long">
+		SELECT COUNT(*) FROM tblInquiry WHERE usable_flag = 'Y'
+	</select>
+
 	<select id="findInquiries" resultType="com.hankki.app.inquiry.model.UserInquiryDto">
-		<include refid="inquiryColumns" />
-		FROM tblInquiry i
-		LEFT JOIN tblMember m ON m.member_id = i.member_id
-		WHERE i.usable_flag = 'Y'
-		ORDER BY i.created_at DESC, i.inquiry_id DESC
+		SELECT *
+		FROM (
+			SELECT listed.*, ROWNUM AS row_no
+			FROM (
+				<include refid="inquiryColumns" />
+				FROM tblInquiry i
+				LEFT JOIN tblMember m ON m.member_id = i.member_id
+				WHERE i.usable_flag = 'Y'
+				ORDER BY i.created_at DESC, i.inquiry_id DESC
+			) listed
+			WHERE ROWNUM &lt;= #{endRow}
+		)
+		WHERE row_no &gt;= #{startRow}
 	</select>
 
 	<select id="findInquiry" resultType="com.hankki.app.inquiry.model.UserInquiryDto">

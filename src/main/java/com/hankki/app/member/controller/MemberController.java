@@ -1,5 +1,7 @@
 package com.hankki.app.member.controller;
 
+import java.util.List;
+import com.hankki.app.member.model.MemberApplyPlaceDto;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -52,10 +55,10 @@ public class MemberController {
 		}
 		try {
 			memberService.join(request, photo);				// 사진과 암호화한 비밀번호를 저장한다
-		} catch (DuplicateKeyException e) {					// 같은 아이디로 동시에 가입해 UNIQUE 제약에 걸린 경우
-			model.addAttribute("joinError", "이미 쓰는 아이디예요.");
+		} catch (DuplicateKeyException e) {					// 같은 아이디나 닉네임으로 동시에 가입해 UNIQUE 제약에 걸린 경우
+			model.addAttribute("joinError", memberService.checkLoginId(request.getLoginId()) != null ? "이미 쓰는 아이디예요." : "이미 쓰는 닉네임이에요.");
 			return "member/join";
-		} catch (IllegalArgumentException e) {				// 사진 형식이나 크기가 맞지 않는 경우
+		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
 			model.addAttribute("joinError", e.getMessage());
 			return "member/join";
 		}
@@ -73,16 +76,30 @@ public class MemberController {
 		result.put("message", error == null ? "쓸 수 있는 아이디예요." : error);
 		return result;
 	}
+	@GetMapping("/check-nickname")							// 닉네임 칸에서 벗어날 때 화면이 부르는 주소
+	@ResponseBody
+	public Map<String, Object> checkNickname(@RequestParam(defaultValue = "") String nickname,
+			@SessionAttribute(name = AuthDto.SESSION_MEMBER_ID, required = false) Long memberId) {	// 로그인한 회원은 내 닉네임을 빼고 센다
+		String error = memberService.checkNickname(nickname.trim(), memberId);
+
+		Map<String, Object> result = new HashMap<>();
+		result.put("available", error == null);
+		result.put("message", error == null ? "쓸 수 있는 닉네임이에요." : error);
+		return result;
+	}
 	@GetMapping("/mypage/data")								// 마이페이지 화면이 부르는 주소
 	@ResponseBody
 	public ResponseEntity<MyPageDto> mypageData(HttpSession session) {
 		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);	// 요청 값이 아니라 세션의 회원 번호로만 읽는다
 		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		if (!isActive(memberService.findById(memberId))) {		// 다른 브라우저에서 탈퇴한 세션은 끝낸다
-			session.invalidate();
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
 		return ResponseEntity.ok(memberService.findMyPage(memberId));
+	}
+	@GetMapping("/apply-places")							// 업체 신청에서 고를 시설을 찾는다
+	@ResponseBody
+	public ResponseEntity<List<MemberApplyPlaceDto>> applyPlaces(@RequestParam(defaultValue = "food") String kind,
+			@RequestParam(required = false) String keyword, HttpSession session) {
+		if (session.getAttribute(AuthDto.SESSION_MEMBER_ID) == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		return ResponseEntity.ok(memberService.findApplyPlaces(kind, keyword));
 	}
 	@GetMapping("/mypage")		// GET /member/mypage 요청이 오면 아래 메서드를 실행한다
 	public String mypage(@RequestParam(required = false) String tab, HttpSession session, Model model, RedirectAttributes redirect) {
@@ -92,10 +109,10 @@ public class MemberController {
 			return "redirect:/auth/login";
 		}
 
-		MemberDto member = memberService.findById(memberId);	// 세션 값만 믿지 않고 현재 상태를 다시 읽는다
+		MemberDto member = memberService.findById(memberId);	// 화면에 보여 줄 회원 정보를 읽는다
 		if (!isActive(member)) return leftMember(session, redirect);
+		if ("admin".equals(AuthDto.from(member).getRole())) return "redirect:/admin/dashboard";	// 운영자는 마이페이지를 쓰지 않는다
 
-		session.setAttribute(AuthDto.SESSION_AUTH, AuthDto.from(member));
 		model.addAttribute("member", member);
 		return "member/mypage";	// 보여줄 화면 이름을 돌려준다
 	}
@@ -112,7 +129,7 @@ public class MemberController {
 		MemberDto member = memberService.findById(memberId);
 		if (!isActive(member)) return leftMember(session, redirect);
 
-		String error = memberService.validateUpdate(request);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
+		String error = memberService.validateUpdate(request, memberId);	// 화면을 거치지 않은 요청도 서버에서 다시 확인한다
 		if (error != null) {
 			redirect.addFlashAttribute("infoError", error);
 			return "redirect:/member/mypage?tab=info";
@@ -120,6 +137,8 @@ public class MemberController {
 		try {
 			if (memberService.updateProfile(member, request, photo) == 0) return leftMember(session, redirect);
 			redirect.addFlashAttribute("flash", "내 정보를 저장했어요.");
+		} catch (DuplicateKeyException e) {						// 같은 닉네임을 동시에 저장해 UNIQUE 제약에 걸린 경우
+			redirect.addFlashAttribute("infoError", "이미 쓰는 닉네임이에요.");
 		} catch (IllegalArgumentException | IllegalStateException e) {	// 사진 형식이나 크기가 맞지 않거나 저장하지 못한 경우
 			redirect.addFlashAttribute("infoError", e.getMessage());
 		}
@@ -133,7 +152,6 @@ public class MemberController {
 			redirect.addAttribute("back", "/member/mypage?tab=apply");
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		try {
 			boolean saved = memberService.applyBusiness(memberId, facilityId, proofNote);
@@ -151,7 +169,6 @@ public class MemberController {
 			redirect.addAttribute("back", ACTIVITY_REVIEW);
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		try {
 			boolean saved = memberService.updateReview(memberId, reviewId, score, content);
@@ -168,7 +185,6 @@ public class MemberController {
 			redirect.addAttribute("back", ACTIVITY_REVIEW);
 			return "redirect:/auth/login";
 		}
-		if (!isActive(memberService.findById(memberId))) return leftMember(session, redirect);
 
 		boolean deleted = memberService.deleteReview(memberId, reviewId);
 		redirect.addFlashAttribute("flash", deleted ? "리뷰를 삭제했어요." : "삭제할 수 없는 리뷰예요.");

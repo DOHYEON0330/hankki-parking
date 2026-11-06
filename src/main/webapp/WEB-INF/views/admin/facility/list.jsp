@@ -7,12 +7,12 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="facility"/><c:set var="pageTitle" value="시설 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
-<main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %>
+<main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %><c:if test="${not empty message}"><div class="sa-alert sa-alert-info" role="status"><c:out value="${message}"/></div></c:if>
 
 <div class="page-head">
 	<div>
@@ -22,10 +22,10 @@
 </div>
 
 <div class="stats">
-	<div class="stat"><div class="label">맛집 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.restaurantUsable ? 0 : stats.restaurantUsable}"/><small>/ <fmt:formatNumber value="${empty stats.restaurantTotal ? 0 : stats.restaurantTotal}"/></small></div></div>
-	<div class="stat"><div class="label">주차장 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.parkingUsable ? 0 : stats.parkingUsable}"/><small>/ <fmt:formatNumber value="${empty stats.parkingTotal ? 0 : stats.parkingTotal}"/></small></div></div>
-	<div class="stat"><div class="label">담당 업체 연결 시설</div><div class="value"><fmt:formatNumber value="${empty stats.linkedCount ? 0 : stats.linkedCount}"/><small>곳</small></div></div>
-	<div class="stat alert"><div class="label">운영 확인 필요</div><div class="value"><fmt:formatNumber value="${empty stats.checkCount ? 0 : stats.checkCount}"/><small>건</small></div></div>
+	<a class="stat" href="<c:url value='/admin/facility/list'/>"><div class="label">맛집 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.restaurantUsable ? 0 : stats.restaurantUsable}"/><small>/ <fmt:formatNumber value="${empty stats.restaurantTotal ? 0 : stats.restaurantTotal}"/></small></div></a>
+	<a class="stat" href="<c:url value='/admin/facility/list?facilityType=PARKING'/>"><div class="label">주차장 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.parkingUsable ? 0 : stats.parkingUsable}"/><small>/ <fmt:formatNumber value="${empty stats.parkingTotal ? 0 : stats.parkingTotal}"/></small></div></a>
+	<a class="stat" href="<c:url value='/admin/business/manager/list?status=active'/>"><div class="label">담당 업체 연결 시설</div><div class="value"><fmt:formatNumber value="${empty stats.linkedCount ? 0 : stats.linkedCount}"/><small>곳</small></div></a>
+	<a class="stat alert" href="<c:url value='/admin/facility/list?dataStatus=check'/>"><div class="label">운영 확인 필요</div><div class="value"><fmt:formatNumber value="${empty stats.checkCount ? 0 : stats.checkCount}"/><small>건</small></div></a>
 </div>
 
 <div class="card">
@@ -96,7 +96,7 @@
 		<table class="tbl">
 			<thead>
 				<tr>
-					<th class="check"><input type="checkbox" disabled aria-label="전체 선택 (일괄 처리 연동 대기)"></th>
+					<th class="check"><input type="checkbox" data-batch-all="facility-batch" aria-label="전체 선택"></th>
 					<th>ID</th>
 					<th>${isPark ? '주차장명' : '상호명'}</th>
 					<th>주소</th>
@@ -124,7 +124,7 @@
 				<c:forEach items="${list}" var="dto">
 					<c:url var="viewUrl" value="/admin/facility/view"><c:param name="facilityId" value="${dto.facilityId}"/></c:url>
 					<tr>
-						<td class="check"><input type="checkbox" disabled aria-label="선택 (일괄 처리 연동 대기)"></td>
+						<td class="check"><input type="checkbox" name="facilityIds" value="${dto.facilityId}" form="facility-batch" aria-label="선택"></td>
 						<td>${dto.facilityId}</td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.facilityName}"/></a></td>
 						<td><c:out value="${dto.address}" default="-"/></td>
@@ -182,10 +182,12 @@
 		</table>
 	</div>
 	<div class="list-foot">
-		<div class="btn-group">
-			<button type="button" class="btn sm" disabled title="일괄 처리 연동 대기">선택 사용</button>
-			<button type="button" class="btn sm danger" disabled title="일괄 처리 연동 대기">선택 미사용</button>
-		</div>
+		<form id="facility-batch" class="btn-group" method="post" action="<c:url value='/admin/facility/usable-batch'/>">
+			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+			<input type="hidden" name="facilityType" value="${isPark ? 'PARKING' : 'RESTAURANT'}">
+			<button type="submit" class="btn sm" name="usableFlag" value="Y" data-batch-action disabled>선택 사용</button>
+			<button type="submit" class="btn sm danger" name="usableFlag" value="N" data-batch-action disabled data-confirm="선택한 시설을 서비스에서 숨길까요?">선택 미사용</button>
+		</form>
 		<c:set var="paginationUrl" value="/admin/facility/list"/><%@ include file="/WEB-INF/views/admin/inc/list-pagination.jsp" %>
 	</div>
 </div>

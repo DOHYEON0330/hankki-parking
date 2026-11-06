@@ -61,13 +61,19 @@ input, textarea, select { font: inherit; color: inherit; }
 .cmt .who span { font-size: 12px; color: var(--text-weak); }
 .cmt .text { margin-top: 4px; white-space: pre-line; word-break: break-all; }
 .cmt .text.deleted { color: var(--text-weak); }
-.cmt .acts { display: flex; gap: 12px; margin-top: 6px; }
+.cmt .acts { display: flex; gap: 4px; margin: 6px 0 0 -6px; }
 .cmt .acts form { display: inline; }
-.cmt .acts button { font-size: 12px; color: var(--text-sub); }
-.cmt .acts button:hover { color: var(--primary); }
+.cmt .acts button { min-height: 28px; padding: 0 6px; border-radius: 6px; font-size: 12px; color: var(--text-sub); transition: background .15s, color .15s; }
+.cmt .acts button:hover { background: var(--bg); color: var(--primary); }
+.cmt .acts button[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.cmt .acts button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .cmt-form { display: flex; gap: 8px; margin-top: 10px; }
 .cmt-form textarea { flex: 1; min-height: 42px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; outline: none; }
 .cmt-form textarea:focus { border-color: var(--primary); }
+.cmt-inline { flex-direction: column; margin-left: 6px; padding: 10px 12px; border-left: 2px solid var(--primary); border-radius: 0 8px 8px 0; background: var(--bg); }
+.cmt-inline textarea { width: 100%; min-height: 64px; background: var(--surface); }
+.cmt-form-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.cmt.reply .cmt-inline { margin-left: 0; }
 .comments .write-lock { margin-top: 12px; }
 
 /* ---------- 글쓰기 ---------- */

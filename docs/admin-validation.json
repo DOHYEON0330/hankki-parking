@@ -1,69 +1,59 @@
 {
-  "date": "2026-11-04",
+  "date": "2026-11-05",
   "timezone": "Asia/Seoul",
   "baseDev": "fa103ca4f9fc993b9cce0d17a971e868cc014bb0",
   "originalBaseDev": "24b09bcd8983d615523ed9fd25eaf51b93fc08f4",
-  "applicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+  "applicationCommit": "b67d59db0a98cc51999def498d784c1dd33f3757",
   "branch": "feature/admin-dohyun",
   "maven": {
     "result": "PASS",
     "java": "11.0.32.1",
     "maven": "3.9.11",
-    "tests": 126,
+    "command": "mvnw.cmd -o -B -Padmin-validation package",
+    "tests": 166,
     "failuresOrErrors": 0,
-    "rerunThisUpdate": true,
-    "command": "mvnw -Padmin-validation test",
     "skipped": 0,
-    "lastVerifiedSourceCommit": "a9811002c862591bfef785fd3c862650b91010b0"
+    "rerunThisUpdate": true
   },
   "oracle": {
     "result": "PASS",
-    "selects": 88,
-    "parseOnly": 27,
-    "sharedDmlExecuted": true,
-    "previousResult": "PASS",
-    "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
-    "rerunThisUpdate": false,
-    "scope": "Historical only:review26 at0422ab2,notice/inquiry17 at9a44dd3,point12/SELECT88/PARSE27/3 sequence IDs atb405949. Current pre-login regression reruns H2/Maven126,JSP38,HTTP89 and JS/assets; no Oracle verification tool/DML/DDL/sequence changes or real login.",
+    "selects": 147,
+    "parseOnly": 87,
+    "failures": 0,
+    "scope": "Read-only transaction; DML, locks and NEXTVAL parsed only",
+    "sharedDmlExecuted": false,
     "sharedDdlExecuted": false,
     "commitExecuted": false,
-    "readOnlySuiteCountsHistorical": true,
-    "readOnlySuiteRerunThisUpdate": false,
-    "lastReadOnlyVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
-    "pointMapperRollbackWriteChecks": 12,
     "sequenceIdsConsumed": 0,
-    "previousSequenceIdsConsumed": 3,
-    "noticeInquiryMapperRollbackWriteChecks": 17,
-    "pointMapperWritesRerunThisUpdate": false,
-    "reviewMapperRollbackWriteChecks": 26,
-    "noticeInquiryMapperWritesRerunThisUpdate": false,
-    "sharedDmlExecutedThisUpdate": false
+    "concurrentWrites": "NOT TESTED THIS UPDATE",
+    "rerunThisUpdate": true
   },
   "http": {
     "result": "PASS",
-    "checks": 89,
+    "checks": 109,
     "failures": 0,
-    "logoutHeaderChecks": 68,
-    "accountMenuChecks": 68,
-    "rerunThisUpdate": true,
-    "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
+    "logoutHeaderChecks": 88,
+    "scope": "Real server anonymous authorization checks and H2 read-only fixture/assets; not authenticated browser actions",
+    "applicationUrl": "http://localhost:8080/hankki",
+    "fixtureUrl": "http://127.0.0.1:8096/admin-fixture",
+    "rerunThisUpdate": true
   },
   "jsp": {
     "result": "PASS",
-    "compiledClasses": 38,
-    "rerunThisUpdate": true,
-    "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
+    "compiledClasses": 62,
+    "errors": 0,
+    "rerunThisUpdate": true
   },
   "productionWarTestArtifacts": [],
-  "productionLogin": "BLOCKED",
-  "oracleWriteEndToEnd": "BLOCKED",
-  "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
+  "productionLogin": "NOT TESTED THIS UPDATE; prior execution retained in dated history",
+  "oracleWriteEndToEnd": "NOT TESTED THIS UPDATE; prior Claude actual/rollback writes are historical",
+  "reviewMutationAndRating": "Existing conditional implementation preserved; do not treat pending local policy values as team-approved defaults",
   "remainingDashboardCharts": "PARTIAL: verified timestamp/receipt/amount/source-link aggregates connected; parking partial expiry, GPS/approval classifications, collection/validation execution history remain BLOCKED",
-  "desktopBrowser": "Historical PASS at664a712:6 menus, compact account dropdown and keyboard interactions. NOT TESTED this update; no UI changes.",
-  "freshWarIndex": "Historical PASS atb405949:index200. Not rerun this update; production source unchanged.",
-  "startupRetry": "Historical b405949 cold-start timeout recovered with readiness/89PASS; no server restart this update.",
-  "javascriptSyntax": "PASS: Node --check admin.js rerun; browser Console NOT TESTED this update",
-  "assetVersionCheck": "PASS: 0 stale JSP asset references",
+  "desktopBrowser": "NOT TESTED THIS UPDATE; prior Claude b67d59d UI observations recorded separately",
+  "freshWarIndex": "NOT TESTED THIS UPDATE; actual auth/login and notice.js return HTTP200",
+  "startupRetry": "NOT APPLICABLE; kept existing 8080 and 8096 servers running",
+  "javascriptSyntax": "PASS 4 changed JS files: common/notice, map/map, member/mypage, post/post",
+  "assetVersionCheck": "PASS: 0 stale admin JSP asset references; rerun 2026-11-05",
   "gitHub": {
     "account": "DOHYEON0330",
     "privateRepositoryAccess": "PASS",
@@ -756,5 +746,159 @@
     "unconfirmedBusinessContractsBlocked": true,
     "logoutNativeDisabled": true,
     "devMerge": "ON HOLD:Open/Draft/unmerged"
+  },
+  "authoritativeReport": "docs/admin-commit-recovery-20261105.md",
+  "businessConcurrency": {
+    "engine": "H2 Oracle mode / Spring transaction / actual MyBatis",
+    "tests": 6,
+    "result": "PASS",
+    "redTestFailuresBeforeFix": 3,
+    "oracleConcurrency": "NOT TESTED"
+  },
+  "productionLogout": "NOT TESTED THIS UPDATE; prior execution retained in dated history",
+  "unconfirmedBusinessContractsBlocked": false,
+  "pr": {
+    "number": 1,
+    "state": "open",
+    "draft": true,
+    "base": "dev",
+    "merged": false,
+    "approval": "Not granted; merge remains on hold"
+  },
+  "remaining": [
+    "Oracle concurrent approval/revocation and rollback through current Service",
+    "Browser Controller/Service business writes",
+    "Actual business-account denial and member activity/review modification UI",
+    "Unconfirmed reply/review/point contracts and cross-producer locking",
+    "New Hyeongjun branch changes require separate comparison and team agreement"
+  ],
+  "priorSummaryBeforeRecovery20261104": {
+    "applicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+    "maven": {
+      "result": "PASS",
+      "java": "11.0.32.1",
+      "maven": "3.9.11",
+      "tests": 126,
+      "failuresOrErrors": 0,
+      "rerunThisUpdate": true,
+      "command": "mvnw -Padmin-validation test",
+      "skipped": 0,
+      "lastVerifiedSourceCommit": "a9811002c862591bfef785fd3c862650b91010b0"
+    },
+    "jsp": {
+      "result": "PASS",
+      "compiledClasses": 38,
+      "rerunThisUpdate": true,
+      "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
+    },
+    "oracle": {
+      "result": "PASS",
+      "selects": 88,
+      "parseOnly": 27,
+      "sharedDmlExecuted": true,
+      "previousResult": "PASS",
+      "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+      "rerunThisUpdate": false,
+      "scope": "Historical only:review26 at0422ab2,notice/inquiry17 at9a44dd3,point12/SELECT88/PARSE27/3 sequence IDs atb405949. Current pre-login regression reruns H2/Maven126,JSP38,HTTP89 and JS/assets; no Oracle verification tool/DML/DDL/sequence changes or real login.",
+      "sharedDdlExecuted": false,
+      "commitExecuted": false,
+      "readOnlySuiteCountsHistorical": true,
+      "readOnlySuiteRerunThisUpdate": false,
+      "lastReadOnlyVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40",
+      "pointMapperRollbackWriteChecks": 12,
+      "sequenceIdsConsumed": 0,
+      "previousSequenceIdsConsumed": 3,
+      "noticeInquiryMapperRollbackWriteChecks": 17,
+      "pointMapperWritesRerunThisUpdate": false,
+      "reviewMapperRollbackWriteChecks": 26,
+      "noticeInquiryMapperWritesRerunThisUpdate": false,
+      "sharedDmlExecutedThisUpdate": false
+    },
+    "http": {
+      "result": "PASS",
+      "checks": 89,
+      "failures": 0,
+      "logoutHeaderChecks": 68,
+      "accountMenuChecks": 68,
+      "rerunThisUpdate": true,
+      "lastVerifiedApplicationCommit": "b40594945390eeaef1880272f02ef8b9ff6d1d40"
+    },
+    "productionLogin": "BLOCKED",
+    "oracleWriteEndToEnd": "BLOCKED"
+  },
+  "historicalSectionsNote": "Other dated/integration/b3df995 sections and previous summaries remain history; current top-level results and authoritativeReport describe 2026-11-05.",
+  "priorSummaryBeforeRecovery20261105": {
+    "date": "2026-11-04",
+    "applicationCommit": "b3df9958bccb4f83e079a066dd440fd9e7b5eabc",
+    "authoritativeReport": "docs/admin-business-concurrency-20261104.md",
+    "maven": {
+      "result": "PASS",
+      "java": "11.0.32.1",
+      "maven": "3.9.11",
+      "command": "mvnw.cmd -B -Padmin-validation package",
+      "tests": 147,
+      "failuresOrErrors": 0,
+      "skipped": 0,
+      "rerunThisUpdate": true
+    },
+    "jsp": {
+      "result": "PASS",
+      "compiledClasses": 61,
+      "errors": 0,
+      "rerunThisUpdate": true
+    },
+    "http": {
+      "result": "PASS",
+      "scope": "Actual normal browser login, six admin menu renderings, header POST logout, subsequent denial; anonymous HTTP checks",
+      "anonymousChecks": 6,
+      "anonymousExpectedStatus": 401,
+      "anonymousPass": 6,
+      "observedBrowserWarnOrError": 0,
+      "configuredApplication": "http://localhost:8080/hankki"
+    },
+    "oracle": {
+      "result": "PASS",
+      "scope": "Read-only SELECT execution and DBMS_SQL.PARSE only; no NEXTVAL or locks executed",
+      "selects": 137,
+      "parseOnly": 73,
+      "failures": 0,
+      "sharedDmlExecuted": false,
+      "sharedDdlExecuted": false,
+      "commitExecuted": false,
+      "sequenceIdsConsumed": 0,
+      "existingSequencesConfirmed": 7,
+      "concurrentWrites": "NOT TESTED"
+    },
+    "productionLogin": "PASS",
+    "productionLogout": "PASS",
+    "oracleWriteEndToEnd": "NOT TESTED THIS UPDATE",
+    "desktopBrowser": "Historical PASS at664a712:6 menus, compact account dropdown and keyboard interactions. NOT TESTED this update; no UI changes.",
+    "javascriptSyntax": "PASS: Node --check admin.js rerun; browser Console NOT TESTED this update",
+    "freshWarIndex": "Historical PASS atb405949:index200. Not rerun this update; production source unchanged.",
+    "startupRetry": "Historical b405949 cold-start timeout recovered with readiness/89PASS; no server restart this update.",
+    "unconfirmedBusinessContractsBlocked": true,
+    "reviewMutationAndRating": "Implemented with explicit contract; default BLOCKED pending request codes/public consumer agreement and actual authentication",
+    "historicalSectionsNote": "Older dated/integration/prelogin sections below remain historical. Current top-level results and authoritativeReport supersede their old latest/blocked-login flags."
+  },
+  "deployedChangedFiles": {
+    "result": "PASS",
+    "count": 5,
+    "serverRestarted": false
+  },
+  "businessContractBoundary": "Code defaults still deny. Existing local Restart explicitly configures reply/review/cancel policies; some values remain pending team confirmation. No settings or business writes changed this update.",
+  "githubCi": {
+    "result": "NOT TESTED",
+    "configuredChecks": 0
+  },
+  "commitRecovery20261105": {
+    "result": "PASS",
+    "sourceAlreadyCommittedAndPushed": true,
+    "sourceCommit": "b67d59db0a98cc51999def498d784c1dd33f3757",
+    "newProductChanges": false,
+    "originalGeneratedFilePreserved": true,
+    "prState": "open",
+    "prDraft": true,
+    "devMerged": false,
+    "sharedDmlOrDdlExecuted": false
   }
 }

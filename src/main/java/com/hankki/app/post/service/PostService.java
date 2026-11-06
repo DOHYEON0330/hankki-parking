@@ -19,7 +19,7 @@ public class PostService {
     public PostService(PostMapper mapper, AdminAuthorization auth) { this.mapper = mapper; this.auth = auth; }
     public AdminPage<PostDto> list(long actor, AdminPageQuery query, boolean comments) {
         auth.requireAdmin(actor);
-        query.normalize(Set.of("ALL", "VISIBLE", "HIDDEN", "INACTIVE"));
+        query.normalize(Set.of("ALL", "ACTIVE", "VISIBLE", "HIDDEN", "INACTIVE"));
         long total = mapper.count(query, comments);
         int pages = query.pages(total); query.setPage(Math.min(query.getPage(), pages));
         return new AdminPage<>(mapper.search(query, comments), total, query.getPage(), pages);

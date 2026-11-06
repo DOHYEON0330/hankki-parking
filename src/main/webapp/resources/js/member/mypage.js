@@ -19,9 +19,13 @@ const BLOCKED = document.body.dataset.blocked === 'true';	// 차단 회원은 �
 const POINT_NOW = Number(document.body.dataset.point || 0);
 let POINTS = [];
 const KIND = { give: ['지급', 'success'], use: ['사용', 'info'], cancel: ['지급 취소', 'danger'] };
+const POINT_WHY = { REVIEW: '리뷰 작성', REPORT: '현장 제보 인정', REPORT_GPS: 'GPS 통과 추가' };	// 거래의 원인 코드를 화면 이름으로 바꾼다 (F-30-04)
 
 // 업체 신청 대상 시설 (서버에서 읽는다. linked: 이미 다른 계정과 연결된 시설)
-const PLACES = { food: [], park: [] };
+let applyPlaces = [];		// 지금 검색어로 찾은 시설
+let applySeq = 0;		// 늦게 온 이전 검색 결과를 버리기 위한 번호
+let applyTimer = null;
+const APPLY_PLACE_LIMIT = 30;	// 서버가 한 번에 보내는 수
 const APPLY_STATE = {
 	none: { badge: ['신청 없음', ''], step: -1, msg: '아직 신청한 업체가 없어요.', locked: false },
 	wait: { badge: ['검토 대기', 'warning'], step: 1, msg: '관리자가 신청을 확인하고 있어요. 검토 중에는 새로 신청할 수 없어요.', locked: true },
@@ -30,12 +34,12 @@ const APPLY_STATE = {
 	revoked: { badge: ['권한 회수', 'danger'], step: 2, msg: '업체 권한이 회수되었어요. 다시 신청할 수 있어요.', locked: false }
 };
 
-const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: null, apply: 'none', history: [], editId: null, star: 0, confirm: null };
+const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: null, pickPlace: null, apply: 'none', history: [], editId: null, star: 0, confirm: null };
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const dot = (d) => d.replace(/-/g, '.');
-const pt = (n) => (n > 0 ? '+' : '') + n.toLocaleString() + 'P';
+const pt = (n) => (n > 0 ? '+' : '') + (n || 0).toLocaleString() + 'P';	// -0이 "-0P"로 보이지 않게 0으로 바꾼다
 const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); };
 const addMonths = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setMonth(t.getMonth() + n); return ymd(t); };
@@ -57,6 +61,23 @@ function setTab(tab) {
 
 /* ---------- 내 정보 ---------- */
 const bytes = (t) => new TextEncoder().encode(t).length;	// DB 칸의 크기는 바이트로 잰다
+
+// 닉네임 칸에서 벗어나면 다른 회원이 쓰는지 알려 준다. 최종 확인은 저장할 때 서버가 한다
+if ($('#infoNick')) {
+	$('#infoNick').addEventListener('change', () => {
+		const nickname = $('#infoNick').value.trim();
+		if (!nickname) return;
+		fetch(`${PATH}/member/check-nickname?nickname=${encodeURIComponent(nickname)}`)
+			.then(res => {
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				return res.json();
+			})
+			.then(data => {
+				if ($('#infoNick').value.trim() === nickname) $('#infoError').textContent = data.available ? '' : data.message;
+			})
+			.catch(() => {});	// 확인하지 못해도 저장할 때 서버가 다시 본다
+	});
+}
 
 function checkInfo() {
 	const nick = $('#infoNick').value.trim();
@@ -211,16 +232,9 @@ function renderApply() {
 	$('#applyForm').classList.toggle('locked', st.locked || blocked || hasRole);
 
 	document.querySelectorAll('#applyKind button').forEach(b => b.classList.toggle('on', b.dataset.kind === state.kind));
-	const q = $('#applySearch').value.trim();
-	const list = PLACES[state.kind].filter(p => !q || p.name.includes(q) || p.addr.includes(q));
-	$('#applyPick').innerHTML = list.length ? list.map(p => `
-		<li class="${p.linked ? 'off' : ''} ${state.pick === p.id ? 'on' : ''}" ${p.linked ? '' : `data-pick="${p.id}"`}>
-			<b>${esc(p.name)}</b>${p.linked ? ' <span class="badge">다른 계정과 연결됨</span>' : ''}
-			<span class="addr">${esc(p.addr)}</span>
-		</li>`).join('') : '<li class="empty">찾는 시설이 없어요.</li>';
-	const picked = PLACES[state.kind].find(p => p.id === state.pick);
-	$('#applyPicked').textContent = picked ? `선택한 시설: ${picked.name}` : '선택한 시설이 없어요.';
-	$('#applyFacilityId').value = picked ? picked.id : '';
+	renderApplyPick();
+	$('#applyPicked').textContent = state.pickPlace ? `선택한 시설: ${state.pickPlace.name}` : '선택한 시설이 없어요.';
+	$('#applyFacilityId').value = state.pickPlace ? state.pickPlace.id : '';
 
 	const hist = state.history;
 	$('#applyHistory').innerHTML = hist.length ? hist.map(h => `
@@ -231,6 +245,34 @@ function renderApply() {
 				${h.note ? `<p class="text">${esc(h.note)}</p>` : ''}
 			</div>
 		</li>`).join('') : '<li class="empty">신청 내역이 없어요.</li>';
+}
+
+function renderApplyPick() {
+	const list = applyPlaces;
+	const more = list.length >= APPLY_PLACE_LIMIT ? '<li class="empty">시설이 더 있어요. 이름이나 주소를 더 입력해 주세요.</li>' : '';
+	$('#applyPick').innerHTML = list.length ? list.map(p => `
+		<li class="${p.linked ? 'off' : ''} ${state.pick === p.id ? 'on' : ''}" ${p.linked ? '' : `data-pick="${p.id}"`}>
+			<b>${esc(p.name)}</b>${p.linked ? ' <span class="badge">다른 계정과 연결됨</span>' : ''}
+			<span class="addr">${esc(p.addr)}</span>
+		</li>`).join('') + more : '<li class="empty">찾는 시설이 없어요.</li>';
+}
+
+function loadApplyPlaces() {	// 지금 종류와 검색어에 맞는 시설을 서버에서 찾는다
+	const seq = ++applySeq;
+	const params = new URLSearchParams({ kind: state.kind, keyword: $('#applySearch').value.trim() });
+	return fetch(`${PATH}/member/apply-places?${params}`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(list => {
+			if (seq !== applySeq) return;
+			applyPlaces = list.map(f => ({ id: String(f.facilityId), name: f.facilityName, addr: f.address || '', linked: f.linked }));
+			renderApplyPick();
+		})
+		.catch(() => {
+			if (seq === applySeq) $('#applyPick').innerHTML = '<li class="empty">시설을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</li>';
+		});
 }
 
 /* ---------- 모달 · 알림 ---------- */
@@ -280,8 +322,8 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('#mpMenu [data-tab]'))) return setTab(el.dataset.tab);
 	if ((el = t.closest('[data-act]'))) { state.act = el.dataset.act; return renderActivity(); }
 	if ((el = t.closest('[data-period]'))) { state.period = el.dataset.period; return renderPoint(); }
-	if ((el = t.closest('[data-kind]'))) { state.kind = el.dataset.kind; state.pick = null; return renderApply(); }
-	if ((el = t.closest('[data-pick]'))) { state.pick = el.dataset.pick; return renderApply(); }
+	if ((el = t.closest('[data-kind]'))) { state.kind = el.dataset.kind; state.pick = null; state.pickPlace = null; applyPlaces = []; renderApply(); return loadApplyPlaces(); }
+	if ((el = t.closest('[data-pick]'))) { state.pick = el.dataset.pick; state.pickPlace = applyPlaces.find(p => p.id === state.pick) || null; return renderApply(); }
 
 	if ((el = t.closest('[data-edit-review]'))) {
 		const r = REVIEWS.find(x => String(x.id) === el.dataset.editReview);
@@ -364,15 +406,15 @@ $('#infoForm').addEventListener('reset', () => {
 $('#reviewForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#reviewText').value.trim();
-	if (!state.star) return alert('별점을 1~5점 중에서 골라 주세요.');
-	if (!text) return alert('내용을 입력해 주세요.');
+	if (!state.star) return showNotice('별점을 1~5점 중에서 골라 주세요.');
+	if (!text) return showNotice('내용을 입력해 주세요.');
 	sendForm('/member/mypage/review/edit', { reviewId: state.editId, score: state.star, content: text });
 });
 
 $('#commentForm').addEventListener('submit', (e) => {
 	e.preventDefault();
 	const text = $('#commentText').value.trim();
-	if (!text) return alert('내용을 입력해 주세요.');
+	if (!text) return showNotice('내용을 입력해 주세요.');
 	sendForm('/post/comment/edit', { postId: state.editPost, commentId: state.editId, content: text, back: 'mypage' });
 });
 
@@ -388,7 +430,10 @@ $('#applyForm').addEventListener('submit', (e) => {
 	}
 });
 
-$('#applySearch').addEventListener('input', renderApply);
+$('#applySearch').addEventListener('input', () => {
+	clearTimeout(applyTimer);
+	applyTimer = setTimeout(loadApplyPlaces, 300);
+});
 $('#applySearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });	// 검색칸의 Enter로 신청되지 않게 한다
 $('#wdAgree').addEventListener('change', (e) => { $('#wdBtn').disabled = !e.target.checked; });
 
@@ -426,7 +471,7 @@ function applyMyPage(data) {
 	POINTS = data.pointTransactions.map(t => ({
 		at: t.processedAt.replace(/\./g, '-'),
 		kind: t.originalTransactionId != null ? 'cancel' : t.pointAmount > 0 ? 'give' : 'use',
-		why: t.rewardType || t.sourceType || t.transactionType || '포인트',
+		why: POINT_WHY[t.rewardType || t.sourceType] || t.rewardType || t.sourceType || t.transactionType || '포인트',
 		target: t.cancelReason || '',
 		amount: t.pointAmount,
 		bal: t.balanceAfter
@@ -440,9 +485,6 @@ function applyMyPage(data) {
 		note: a.reviewNote
 	}));
 	if (state.history.length) state.apply = state.history[0].state;
-	const toPlace = (f) => ({ id: String(f.facilityId), name: f.facilityName, addr: f.address || '', linked: f.linked });
-	PLACES.food = data.places.filter(f => f.facilityType === 'RESTAURANT').map(toPlace);
-	PLACES.park = data.places.filter(f => f.facilityType === 'PARKING').map(toPlace);
 	renderActivity();
 	renderPoint();
 	renderApply();
@@ -455,3 +497,4 @@ fetch(PATH + '/member/mypage/data')
 	})
 	.then(applyMyPage)
 	.catch(() => toast('내 활동과 포인트 정보를 불러오지 못했어요.'));
+loadApplyPlaces();

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.auth.model.AuthDto;
+import com.hankki.app.common.model.PageResult;
 import com.hankki.app.inquiry.model.InquiryWriteRequest;
 import com.hankki.app.inquiry.model.UserInquiryDto;
 import com.hankki.app.inquiry.service.UserInquiryService;
@@ -30,8 +31,10 @@ public class InquiryController {
 	private final MemberService memberService;
 
 	@GetMapping("/list")
-	public String list(Model model) {
-		model.addAttribute("list", userInquiryService.findInquiries());	// 비공개 건의의 제목은 화면에서 가린다
+	public String list(@RequestParam(defaultValue = "1") int page, Model model) {
+		PageResult<UserInquiryDto> result = userInquiryService.findInquiries(page);
+		model.addAttribute("list", result.getList());	// 비공개 건의의 제목은 화면에서 가린다
+		model.addAttribute("pager", result);
 		return "inquiry/list";
 	}
 

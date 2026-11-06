@@ -9,14 +9,14 @@
 </div>
 
 <div class="stats">
-	<div class="stat alert">
+	<a class="stat alert" href="<c:url value='/admin/business/application/list'/>">
 		<div class="label">승인 대기</div>
 		<div class="value"><fmt:formatNumber value="${stats.pendingCount}"/><small>건</small></div>
 		<c:if test="${stats.sameFacilityCount gt 0}"><div class="delta">같은 시설 신청 ${stats.sameFacilityCount}건 포함</div></c:if>
-	</div>
-	<div class="stat"><div class="label">식당 업체</div><div class="value"><fmt:formatNumber value="${stats.restaurantCount}"/><small>개</small></div></div>
-	<div class="stat"><div class="label">주차장 업체</div><div class="value"><fmt:formatNumber value="${stats.parkingCount}"/><small>개</small></div></div>
-	<div class="stat"><div class="label">이번 달 반려 · 회수</div><div class="value">${stats.rejectedCount}<small>/ ${stats.revokedCount}건</small></div></div>
+	</a>
+	<a class="stat" href="<c:url value='/admin/business/manager/list?facilityType=RESTAURANT&status=active'/>"><div class="label">식당 업체</div><div class="value"><fmt:formatNumber value="${stats.restaurantCount}"/><small>개</small></div></a>
+	<a class="stat" href="<c:url value='/admin/business/manager/list?facilityType=PARKING&status=active'/>"><div class="label">주차장 업체</div><div class="value"><fmt:formatNumber value="${stats.parkingCount}"/><small>개</small></div></a>
+	<a class="stat" href="<c:url value='/admin/business/application/list?tab=done&period=month'/>"><div class="label">이번 달 반려 · 회수</div><div class="value">${stats.rejectedCount}<small>/ ${stats.revokedCount}건</small></div></a>
 </div>
 
 <div class="card">

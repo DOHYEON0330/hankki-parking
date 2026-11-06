@@ -55,7 +55,7 @@
 		</where>
 	</sql>
 
-	<!-- 시설 목록: 탭(맛집 · 주차장)별, 최근 수정 순. 시설 수가 많아서 페이지 처리 전까지 100건만 보여 줌 -->
+	<!-- 시설 목록: 탭(맛집 · 주차장)별, 최근 수정 순. 십만 건이 넘어 먼저 페이지의 번호만 고르고, 담당 업체와 리뷰 값은 그 행에서만 읽는다 -->
 	<select id="findList" parameterType="com.hankki.app.admin.model.AdminFacilitySearchRequest" resultType="com.hankki.app.admin.model.AdminFacilityDto">
 		SELECT f.facility_id,
 			f.facility_type,
@@ -116,10 +116,15 @@
 						AND rv.hidden_flag = 'N' AND rv.usable_flag = 'Y') AS review_avg
 				</otherwise>
 			</choose>
-		FROM tblFacility f
-		<include refid="listWhere"/>
+		FROM (
+			SELECT f.facility_id
+			FROM tblFacility f
+			<include refid="listWhere"/>
+			ORDER BY NVL(f.updated_at, f.created_at) DESC, f.facility_id DESC
+			OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+		) page_row
+		INNER JOIN tblFacility f ON f.facility_id = page_row.facility_id
 		ORDER BY NVL(f.updated_at, f.created_at) DESC, f.facility_id DESC
-		OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
 	</select>
 
 	<select id="countList" parameterType="com.hankki.app.admin.model.AdminFacilitySearchRequest" resultType="long">
@@ -129,15 +134,22 @@
 
 	<!-- 위쪽 숫자 카드: 종류별 전체 · 사용, 담당 업체 연결 시설 수 -->
 	<select id="findStats" resultType="com.hankki.app.admin.model.AdminFacilityStatsDto">
-		SELECT SUM(CASE WHEN f.facility_type = 'RESTAURANT' THEN 1 ELSE 0 END) AS restaurant_total,
-			SUM(CASE WHEN f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS restaurant_usable,
-			SUM(CASE WHEN f.facility_type = 'PARKING' THEN 1 ELSE 0 END) AS parking_total,
-			SUM(CASE WHEN f.facility_type = 'PARKING' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS parking_usable,
-			SUM(CASE WHEN EXISTS (SELECT 1 FROM tblBusinessManager bm
-								WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y')
-					THEN 1 ELSE 0 END) AS linked_count,
-			SUM(CASE WHEN f.operation_status &lt;&gt; 'OPEN' THEN 1 ELSE 0 END) AS check_count
-		FROM tblFacility f
+		SELECT total.restaurant_total,
+			total.restaurant_usable,
+			total.parking_total,
+			total.parking_usable,
+			(SELECT COUNT(DISTINCT bm.facility_id)
+			FROM tblBusinessManager bm
+			WHERE bm.usable_flag = 'Y') AS linked_count,	<!-- 시설마다 찾지 않고 담당 업체 쪽에서 한 번에 센다 -->
+			total.check_count
+		FROM (
+			SELECT SUM(CASE WHEN f.facility_type = 'RESTAURANT' THEN 1 ELSE 0 END) AS restaurant_total,
+				SUM(CASE WHEN f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS restaurant_usable,
+				SUM(CASE WHEN f.facility_type = 'PARKING' THEN 1 ELSE 0 END) AS parking_total,
+				SUM(CASE WHEN f.facility_type = 'PARKING' AND f.usable_flag = 'Y' THEN 1 ELSE 0 END) AS parking_usable,
+				SUM(CASE WHEN f.operation_status &lt;&gt; 'OPEN' THEN 1 ELSE 0 END) AS check_count
+			FROM tblFacility f
+		) total
 	</select>
 
 	<!-- 구 선택지: 실제 데이터에 있는 구만 -->
@@ -273,6 +285,29 @@
 				updated_by = #{adminMemberId, jdbcType=NUMERIC}
 			WHERE facility_id = #{facilityId}
 				AND usable_flag &lt;&gt; #{usableFlag}
+	</update>
+
+	<!-- 원천 식별값은 두고 화면에서 고친 값만 바꾼다. 재수집은 기존 자료를 건너뛴다 (F-33-01) -->
+	<update id="updateInfo">
+		UPDATE tblFacility
+			SET facility_name = #{request.facilityName},
+				address = #{request.address, jdbcType=VARCHAR},
+				address_detail = #{request.addressDetail, jdbcType=VARCHAR},
+				phone = #{request.phone, jdbcType=VARCHAR},
+				latitude = #{latitude, jdbcType=NUMERIC},
+				longitude = #{longitude, jdbcType=NUMERIC},
+				updated_at = SYSDATE,
+				updated_by = #{request.adminMemberId, jdbcType=NUMERIC}
+			WHERE facility_id = #{request.facilityId}
+	</update>
+
+	<update id="updateOperation" parameterType="com.hankki.app.admin.model.AdminFacilityOperationRequest">
+		UPDATE tblFacility
+			SET operation_status = #{operationStatus},
+				updated_at = SYSDATE,
+				updated_by = #{adminMemberId, jdbcType=NUMERIC}
+			WHERE facility_id = #{facilityId}
+				AND operation_status &lt;&gt; #{operationStatus}
 	</update>
 
 </mapper>

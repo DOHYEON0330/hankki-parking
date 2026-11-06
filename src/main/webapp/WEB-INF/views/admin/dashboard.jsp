@@ -5,9 +5,9 @@
 <html lang="ko">
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/dashboard-metrics.css?v=4de410ce1d66'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>">
 </script>
 </head>
 <body class="sa-app admin sa-dashboard"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -23,7 +23,7 @@
 </div>
 <div class="stats">
 <a class="stat" href="<c:url value='/admin/member/list'/>">
-<div class="label">전체 회원</div>
+<div class="label">활성 회원</div>
 <div class="value"><fmt:formatNumber value="${stats.members}"/><small>명</small>
 </div>
 <div class="delta up">▲ 오늘 신규 <c:out value="${signups[6].total}"/>명</div>
@@ -57,7 +57,7 @@
 <div class="label">업체 리뷰 요청</div>
 <div class="value"><c:out value="${stats.pendingRequests}"/><small>건</small>
 </div>
-<div class="delta">대기 중인 활성 요청</div></a><a class="stat alert" href="<c:url value='/admin/suggestions'/>">
+<div class="delta">대기 중인 활성 요청</div></a><a class="stat alert" href="<c:url value='/admin/suggestions?status=WAITING'/>">
 <div class="label">미답변 건의</div>
 <div class="value"><c:out value="${stats.waitingSuggestions}" default="—"/><small>건</small>
 </div>

@@ -5,8 +5,8 @@
 <html lang="ko">
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>">
 </script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -19,31 +19,32 @@
 </div>
 </div>
 <div class="stats">
-<div class="stat alert">
+<a class="stat alert" href="<c:url value='/admin/suggestions?status=WAITING'/>">
 <div class="label">미답변</div>
 <div class="value"><fmt:formatNumber value="${summary.waiting}"/><small>건</small>
 </div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/suggestions?period=MONTH_RECEIVED'/>">
 <div class="label">이번 달 접수</div>
 <div class="value"><fmt:formatNumber value="${summary.monthReceived}"/><small>건</small>
 </div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/suggestions?period=MONTH_ANSWERED'/>">
 <div class="label">이번 달 답변 완료</div>
 <div class="value"><fmt:formatNumber value="${summary.monthAnswered}"/><small>건</small>
 </div>
-</div>
-<div class="stat">
+</a>
+<a class="stat" href="<c:url value='/admin/suggestions?status=ANSWERED'/>">
 <div class="label">평균 답변 시간</div>
 <div class="value"><c:out value="${summary.averageHours}" default="—"/><small>시간</small>
 </div>
+</a>
 </div>
-</div>
+<c:if test="${not empty param.period}"><div class="filter-note">${param.period eq 'MONTH_ANSWERED' ? '이번 달 답변 완료' : '이번 달 접수'} 건의만 보는 중이에요. <a class="link" href="<c:url value='/admin/suggestions'/>">전체 보기</a></div></c:if>
 <div class="grid side">
 <div class="card">
 <div class="toolbar">
-<form class="filter" method="get" action="<c:url value='/admin/suggestions'/>"><label class="sa-visually-hidden" for="status">답변 상태</label><select class="select" style="height:32px" name="status" id="status"><option value="ALL">전체 상태</option><option value="WAITING" ${status eq 'WAITING' ? 'selected' : ''}>미답변</option><option value="ANSWERED" ${status eq 'ANSWERED' ? 'selected' : ''}>답변 완료</option></select><label class="sa-visually-hidden" for="publicFlag">공개 범위</label><select class="select" style="height:32px" name="publicFlag" id="publicFlag"><option value="ALL">공개 · 비공개</option><option value="Y" ${publicFlag eq 'Y' ? 'selected' : ''}>공개</option><option value="N" ${publicFlag eq 'N' ? 'selected' : ''}>비공개</option></select><label class="sa-visually-hidden" for="q">검색어</label><input class="input" style="height:32px" type="search" id="q" name="q" maxlength="100" value="<c:out value='${q}'/>" placeholder="제목 · 작성자"><button class="btn sm primary" type="submit">검색</button>
+<form class="filter" method="get" action="<c:url value='/admin/suggestions'/>"><c:if test="${not empty param.period}"><input type="hidden" name="period" value="<c:out value='${param.period}'/>"></c:if><label class="sa-visually-hidden" for="status">답변 상태</label><select class="select" style="height:32px" name="status" id="status"><option value="ALL">전체 상태</option><option value="WAITING" ${status eq 'WAITING' ? 'selected' : ''}>미답변</option><option value="ANSWERED" ${status eq 'ANSWERED' ? 'selected' : ''}>답변 완료</option></select><label class="sa-visually-hidden" for="publicFlag">공개 범위</label><select class="select" style="height:32px" name="publicFlag" id="publicFlag"><option value="ALL">공개 · 비공개</option><option value="Y" ${publicFlag eq 'Y' ? 'selected' : ''}>공개</option><option value="N" ${publicFlag eq 'N' ? 'selected' : ''}>비공개</option></select><label class="sa-visually-hidden" for="q">검색어</label><input class="input" style="height:32px" type="search" id="q" name="q" maxlength="100" value="<c:out value='${q}'/>" placeholder="제목 · 작성자"><button class="btn sm primary" type="submit">검색</button>
 </form>
 </div>
 <div class="table-wrap">
@@ -58,7 +59,7 @@
 <th>작성일</th>
 </tr>
 </thead>
-<tbody><c:forEach var="row" items="${rows}"><c:url var="selectUrl" value="/admin/suggestions"><c:param name="selectedId" value="${row.inquiryId}"/><c:param name="q" value="${q}"/><c:param name="status" value="${status}"/><c:param name="publicFlag" value="${publicFlag}"/><c:param name="page" value="${page}"/></c:url>
+<tbody><c:forEach var="row" items="${rows}"><c:url var="selectUrl" value="/admin/suggestions"><c:param name="selectedId" value="${row.inquiryId}"/><c:param name="q" value="${q}"/><c:param name="status" value="${status}"/><c:param name="publicFlag" value="${publicFlag}"/><c:if test="${not empty param.period}"><c:param name="period" value="${param.period}"/></c:if><c:param name="page" value="${page}"/></c:url>
 <tr class="${row.inquiryId eq selectedId ? 'selected' : ''}" data-row-url="<c:out value='${selectUrl}'/>">
 <td><c:out value="${row.inquiryId}"/>
 </td>
@@ -84,7 +85,7 @@
 <div class="list-foot"><span>총 <fmt:formatNumber value="${total}"/>건</span><c:set var="paginationUrl" value="/admin/suggestions"/><%@ include file="/WEB-INF/views/admin/inc/pagination.jsp" %>
 </div>
 </div>
-<aside aria-label="건의 상세 및 답변"><c:choose><c:when test="${not empty inquiry}"><%@ include file="fragment/detail.jsp" %>
+<aside aria-label="건의 상세 및 답변" data-selected-detail><c:choose><c:when test="${not empty inquiry}"><%@ include file="fragment/detail.jsp" %>
 </c:when><c:otherwise>
 <div class="card empty">목록에서 건의를 선택해 주세요.</div></c:otherwise></c:choose>
 </aside>

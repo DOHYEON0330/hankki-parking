@@ -1,5 +1,25 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
+2026-11-05 최신: 요한 `9decf09` 병합과 지도 영역 조회. Maven 179개, JSP 62개, HTTP 109건, Oracle SELECT154/PARSE88 PASS. 지도는 영역별로 종류당 200곳까지만 읽는다. 쓰기 요청은 같은 출처만 통과한다. 롤백·잠금 수치는 `ce61ef1` 기준: 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
+
+2026-11-05 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+[최신 검증·계약 설정 주의점](admin-commit-recovery-20261105.md)을 먼저 읽는다. 로컬 Restart의 명시적 활성 설정과 서버 코드의 기본 차단을 구분한다. 이 인수에서는 실행 설정·업무 코드·DB를 변경하지 않았다.
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
+2026-11-05 최신: 코드 `c0f5381`. 요한 `aae7d62`, 익성 `43fdc02`, 형준 `49e2921`까지 병합. Maven 153개, JSP 62개, HTTP 109건, Oracle SELECT144/PARSE81, 쓰기 롤백 31건, 잠금 6건 PASS. 공유 DB에 커밋되는 쓰기는 NOT TESTED다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다. 2026-11-05 추가: 사용자 지시로 건의 답변, 리뷰 숨김, 업체 요청, 지급 취소 설정을 `tools/Restart-AdminServer.ps1`에서 켰다. 코드 기본값은 없다. 값의 근거와 팀 확인 대상은 next-steps에 있다. 아래는 이전 기록이다.
+
+2026-11-04 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+
+[최신 수정·검증·남은 작업](admin-business-concurrency-20261104.md)과 [현재 실행 방법](handoff/admin-handoff.md)을 먼저 읽는다. 현재 통합 코드에 로그인/로그아웃이 있으므로 예전 미통합 대기 설명으로 되돌리지 않는다. 실제 서버는 localhost:8080/hankki, 8096은 읽기 전용 H2다. DB 캐시는 저장소 밖 Windows DPAPI이며 다른 PC로 복사하지 않는다. 번호·제약조건·계정을 중복 변경하지 않는다.
+
+## 이전 단계 기록
+
+아래 수치·포트·미통합/로그아웃 비활성 설명은 당시 이력이며 현재 상태는 위 최신 검증을 따른다.
+
 2026-11-04 최신: [익성 브랜치 통합](admin-ikseong-integration-20261104.md) 기준으로 43fdc02를 병합했다. AdminNoticeInterceptor가 /admin/** 전체의 현재 역할을 확인하므로 새 관리자 화면도 _csrf와 역할 검사를 따른다. 세션·권한 기본값 금지와 Draft·dev 병합 보류는 유지한다. Maven138·JSP57·DB 제외 HTTP103 PASS, Oracle·실제 계정은 NOT TESTED다.
 
 2026-11-04 최신: [요한 브랜치 통합](admin-yohan-integration-20261104.md) 기준으로 b1ccf81을 사용자 지시로 병합했고, 공통 처리 검증 후 헤더 로그아웃을 POST /auth/logout에 연결했다(8096 미리보기는 비활성). 아래의 로그아웃 비활성·미병합 기록은 이전 이력이다. 세션·권한 기본값 금지, 관리자 CSRF, 미확정 업무 계약 차단, Draft·dev 병합 보류, 최종 통합 커밋 재확인은 유지한다. Maven131·JSP49·DB 제외 HTTP87 PASS, 실제 계정 로그인·Oracle은 NOT TESTED다.

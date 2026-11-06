@@ -12,6 +12,16 @@
 		)
 	</insert>
 
+	<!-- 탈퇴한 회원은 화면에 '탈퇴 회원'으로 보이므로 그 닉네임은 다시 쓸 수 있다. 대소문자는 구분하지 않는다 -->
+	<select id="countActiveNickname" resultType="int">
+		SELECT COUNT(*)
+		FROM tblMember
+		WHERE LOWER(nickname) = LOWER(#{nickname})
+			AND withdrawn_flag = 'N'
+			AND usable_flag = 'Y'
+			<if test="exceptMemberId != null">AND member_id &lt;&gt; #{exceptMemberId}</if>
+	</select>
+
 	<!-- 탈퇴한 아이디도 다시 쓰지 않으므로 상태와 상관없이 센다 -->
 	<select id="countByLoginId" parameterType="string" resultType="int">
 		SELECT COUNT(*) FROM tblMember WHERE login_id = #{loginId}

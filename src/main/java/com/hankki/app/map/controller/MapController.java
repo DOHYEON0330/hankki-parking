@@ -1,10 +1,15 @@
 package com.hankki.app.map.controller;
 
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.Collections;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.hankki.app.facility.model.FacilityDto;
@@ -28,10 +33,36 @@ public class MapController {
 		return "map/index";
 	}
 
-	@GetMapping("/map/facilities")	// 지도 화면이 부르는 주소. 시설 목록을 JSON으로 돌려준다
+	@GetMapping("/map/facilities")	// 지도 화면이 부르는 주소. 지도 영역이나 검색어에 맞는 시설을 JSON으로 돌려준다
 	@ResponseBody
-	public List<FacilityDto> facilities() {
-		return fService.findFacilities();
+	public ResponseEntity<?> facilities(@RequestParam(required = false) BigDecimal swLat,
+			@RequestParam(required = false) BigDecimal swLng,
+			@RequestParam(required = false) BigDecimal neLat,
+			@RequestParam(required = false) BigDecimal neLng,
+			@RequestParam(required = false) String keyword) {
+		try {
+			return ResponseEntity.ok(fService.findMapFacilities(swLat, swLng, neLat, neLng, keyword));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("message", e.getMessage()));
+		}
+	}
+
+	@GetMapping("/map/facilities/near")	// 고른 시설 주변의 시설을 가까운 순으로 돌려준다
+	@ResponseBody
+	public ResponseEntity<?> nearFacilities(@RequestParam BigDecimal lat, @RequestParam BigDecimal lng,
+			@RequestParam(defaultValue = "500") int radius, @RequestParam(defaultValue = "park") String kind) {
+		try {
+			return ResponseEntity.ok(fService.findNearFacilities(lat, lng, radius, kind));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("message", e.getMessage()));
+		}
+	}
+
+	@GetMapping("/map/facilities/{facilityId}")	// 주소로 바로 연 시설과 지도 밖에서 고른 시설 하나
+	@ResponseBody
+	public ResponseEntity<FacilityDto> facility(@PathVariable Long facilityId) {
+		FacilityDto facility = fService.findMapFacility(facilityId);
+		return facility == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(facility);
 	}
 	
 }

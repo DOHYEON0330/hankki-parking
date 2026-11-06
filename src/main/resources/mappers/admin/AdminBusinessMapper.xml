@@ -2,6 +2,17 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminBusinessMapper">
 
+	<!-- Lock base tables only (Oracle). Flush the earlier routing/eligibility read after waiting. -->
+	<select id="lockFacility" resultType="long" flushCache="true" useCache="false">
+		SELECT facility_id FROM tblFacility WHERE facility_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplicant" resultType="long" flushCache="true" useCache="false">
+		SELECT member_id FROM tblMember WHERE member_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplication" resultType="long" flushCache="true" useCache="false">
+		SELECT application_id FROM tblBusinessApplication WHERE application_id=#{id} FOR UPDATE WAIT 5
+	</select>
+
     <select id="findList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
     	SELECT a.application_id,
        		a.facility_id,
@@ -21,7 +32,27 @@
 	   		a.review_note,
 	        a.revoked_reason,
 	        TO_CHAR(NVL(a.revoked_at, a.reviewed_at), 'YYYY-MM-DD HH24:MI') AS processed_at,
-	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id
+	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id,
+	        f.address,
+	        (SELECT COUNT(*)
+	        FROM tblBusinessApplication a2
+	        WHERE a2.facility_id = a.facility_id
+	        	AND a2.approval_status = 'PENDING'
+	        	AND a2.application_id &lt;&gt; a.application_id) AS same_pending_count
+    	<include refid="listFrom"/>
+    	<choose>
+		    <when test="tab == 'done'">
+		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC NULLS LAST, a.application_id DESC
+		    </when>
+		    <otherwise>
+		        ORDER BY a.created_at DESC, a.application_id DESC
+		    </otherwise>
+		</choose>
+    	OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <!-- 목록과 개수가 같은 조건을 쓴다 -->
+    <sql id="listFrom">
     	FROM tblBusinessApplication a
     		INNER JOIN tblMember m ON a.member_id = m.member_id
     		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
@@ -42,18 +73,18 @@
     		<if test="status != null and status != ''">
     			AND a.approval_status = #{status}
     		</if>
+    		<if test="period == 'month'">
+    			AND ((a.approval_status = 'REJECTED' AND a.reviewed_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD'))
+    				OR (a.approval_status = 'REVOKED' AND a.revoked_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD')))
+    		</if>
     		<if test="placeType != null and placeType != ''">
     			AND a.place_type = #{placeType}
     		</if>
     	</where>
-    	<choose>
-		    <when test="tab == 'done'">
-		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC
-		    </when>
-		    <otherwise>
-		        ORDER BY a.created_at DESC
-		    </otherwise>
-		</choose>
+    </sql>
+
+    <select id="countList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="long">
+    	SELECT COUNT(*) <include refid="listFrom"/>
     </select>
 
     <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
@@ -146,6 +177,9 @@
 	            AND f.facility_type = #{facilityType}
 	        </if>
 	        <choose>
+	            <when test="status == 'active'">
+	                AND bm.usable_flag = 'Y'
+	            </when>
 	            <when test="status == 'normal'">
 	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
 	            </when>

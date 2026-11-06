@@ -14,6 +14,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.admin.model.AdminFacilityDto;
 import com.hankki.app.admin.model.AdminFacilitySearchRequest;
+import com.hankki.app.admin.model.AdminFacilityOperationRequest;
+import com.hankki.app.admin.model.AdminFacilityUpdateRequest;
 import com.hankki.app.admin.model.AdminFacilityUsableRequest;
 import com.hankki.app.admin.service.AdminFacilityService;
 import com.hankki.app.admin.support.AdminSessions;
@@ -86,6 +88,61 @@ public class AdminFacilityController {
 		rttr.addAttribute("facilityId", request.getFacilityId());
 
 		return "redirect:/admin/facility/view";
+	}
+
+	//시설 기본정보 수정 (F-30-01)
+	@PostMapping(value = "/admin/facility/update")
+	public String update(AdminFacilityUpdateRequest request, HttpSession session, RedirectAttributes rttr) {
+
+		request.setAdminMemberId(AdminSessions.memberId(session));
+
+		try {
+			rttr.addFlashAttribute("message", facilityService.updateInfo(request)
+					? "기본정보를 저장했습니다." : "시설을 찾을 수 없습니다.");
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		rttr.addAttribute("facilityId", request.getFacilityId());
+
+		return "redirect:/admin/facility/view";
+	}
+
+	//운영 상태 변경
+	@PostMapping(value = "/admin/facility/operation")
+	public String operation(AdminFacilityOperationRequest request, HttpSession session, RedirectAttributes rttr) {
+
+		request.setAdminMemberId(AdminSessions.memberId(session));
+
+		try {
+			rttr.addFlashAttribute("message", facilityService.updateOperation(request)
+					? "운영 상태를 저장했습니다." : "바뀐 내용이 없습니다. (이미 같은 상태)");
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		rttr.addAttribute("facilityId", request.getFacilityId());
+
+		return "redirect:/admin/facility/view";
+	}
+
+	//선택한 시설의 노출 일괄 변경
+	@PostMapping(value = "/admin/facility/usable-batch")
+	public String usableBatch(@RequestParam(value = "facilityIds", required = false) List<Long> facilityIds,
+			@RequestParam("usableFlag") String usableFlag,
+			@RequestParam(value = "facilityType", required = false) String facilityType,
+			HttpSession session, RedirectAttributes rttr) {
+
+		try {
+			int changed = facilityService.updateUsableBatch(facilityIds, usableFlag, AdminSessions.memberId(session));
+			rttr.addFlashAttribute("message", changed + "건을 변경했습니다.");
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		rttr.addAttribute("facilityType", "PARKING".equals(facilityType) ? "PARKING" : "RESTAURANT");
+
+		return "redirect:/admin/facility/list";
 	}
 
 }

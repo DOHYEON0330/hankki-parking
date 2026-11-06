@@ -63,6 +63,16 @@ try {
     $env:ADMIN_NOTICE_ID_MODE = 'SEQUENCE'
     $env:ADMIN_REPLY_ID_MODE = 'SEQUENCE'
     $env:ADMIN_POINT_TRANSACTION_ID_MODE = 'SEQUENCE'
+    # Values from the function spec (F-29-01, F-30-02, F-31-03) and the DML definition. Review request types follow F-26-05 and the existing CHECK row.
+    $env:ADMIN_SUGGESTION_REPLY_MODE = 'SINGLE_ACTIVE'
+    $env:ADMIN_REVIEW_PUBLIC_READ_MODE = 'VISIBLE_ONLY_DYNAMIC'
+    $env:ADMIN_REVIEW_REQUEST_APPROVED_STATUS = 'APPROVED'
+    $env:ADMIN_REVIEW_REQUEST_REJECTED_STATUS = 'REJECTED'
+    $env:ADMIN_REVIEW_REQUEST_TYPES = 'EDIT,DELETE,CHECK'
+    $env:ADMIN_POINT_CANCELLATION_MODE = 'GRANT_REVERSAL'
+    $env:ADMIN_POINT_REWARD_TRANSACTION_TYPE = 'EARN'
+    $env:ADMIN_POINT_CANCEL_TRANSACTION_TYPE = 'CANCEL'
+    $env:ADMIN_POINT_CANCEL_SOURCE_TYPE = 'ADMIN_CANCEL'
     & '.\tools\Start-AdminServer.ps1' -Stop
     foreach ($i in 1..15) { if (-not (Test-PortInUse $Port)) { break }; Start-Sleep -Seconds 1 }
     & '.\tools\Start-AdminServer.ps1' -Port $Port -NoBuild

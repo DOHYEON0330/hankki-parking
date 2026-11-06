@@ -1,5 +1,22 @@
 # hankki-parking
 
+
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+[최신 인수 검증](docs/admin-commit-recovery-20261105.md) · [실행/인수인계](docs/handoff/admin-handoff.md) · [다음 작업](docs/handoff/next-steps.md).
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
+2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+
+[최신 인수 결과](docs/admin-business-concurrency-20261104.md) · [실행/다른 PC 설정](docs/handoff/admin-handoff.md) · [개발 지침](docs/CLAUDE.md).
+
+## 이전 단계 기록
+
+아래 수치·포트·미통합/로그아웃 비활성 설명은 당시 이력이며 현재 상태는 위 최신 검증을 따른다.
+
 2026-11-04 [익성 브랜치 통합](docs/admin-ikseong-integration-20261104.md): `43fdc02`를 요한 기준 위에 병합하고 회원·업체·시설·데이터 메뉴를 연결했습니다. `/admin/**` 전체에 현재 역할 확인을 적용했습니다. Maven138개·JSP57·DB 제외 HTTP103건 PASS이며 Oracle과 실제 계정은 미검증입니다.
 
 2026-11-04 [요한 브랜치 통합](docs/admin-yohan-integration-20261104.md): `b1ccf81`을 병합하고 헤더 로그아웃을 공통 처리에 연결했습니다. Maven131개·JSP49·DB 제외 HTTP87건 PASS이며 실제 계정 로그인과 Oracle 조회는 미검증입니다. 최종 통합 커밋 확인·Draft·dev 병합 보류를 유지합니다.
@@ -32,3 +49,16 @@ Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·�
 최신 [세션 만료·비공개 건의 검증](docs/admin-session-lifecycle.md)은 관리자 세션 만료의500을401로 처리하고 비공개 건의 관리자 열람을 확인합니다. 해당 세션 검증 시점은 전체113개/HTTP88이며 실제 로그인·쓰기 계약 차단과 Draft·병합보류를 유지합니다.
 
 관리자 헤더의 **관리자 버튼을 누르면 열리는 계정 드롭다운**을 원본 시안 형태로 구현했습니다. 관리자 표시와 로그아웃만 남기고 일반 회원용5항목은 제거했습니다. 로그아웃은 공통 계약 확정 전 비활성입니다. 실제 로그아웃은 공통 계약 확정 후 연결하며 [로그아웃 인수인계](docs/admin-logout-integration.md)를 따릅니다.
+
+
+## 이 브랜치를 받기 전에
+
+`feature/main-member-yohan`을 받기 전에 [PR #2](https://github.com/yohan-02/hankki-parking/pull/2)의 "이 브랜치를 받을 때 볼 것"을 먼저 읽어 주세요. 바뀐 규칙, 합칠 때 충돌하는 파일, 고쳐야 할 테스트가 적혀 있습니다.
+
+## 현장 제보 규칙
+
+- 시설 150m 안에서 보낸 제보에는 GPS 인증 표시를 답니다. 밖이거나 위치를 받지 못하면 표시 없이 제보로 처리합니다. 둘 다 혼잡도 집계에 들어갑니다.
+- 같은 회원이 같은 시설의 같은 항목을 10분 안에 다시 제보하면 메시지는 채팅에 남고, 그 항목만 제보로 인정하지 않습니다.
+- 혼잡도는 최근 20분의 인정 제보를 회원별 최신 하나만 세어 계산합니다.
+- 주차장의 업체 현황과 회원 제보는 섞지 않고 나눠서 보여 줍니다.
+- 포인트는 인정 제보에 지급하고, GPS 인증 제보에는 추가로 지급합니다. 지급량은 tblPointPolicy의 값을 따르고, 정책이 없으면 지급하지 않습니다.

@@ -8,8 +8,8 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="business"/><c:set var="pageTitle" value="업체 신청 상세"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -108,15 +108,15 @@
 					<textarea class="textarea" id="review-note" name="reviewNote" style="min-height:90px;" maxlength="330" required placeholder="승인 · 반려 판단 내용을 기록합니다."></textarea>
 				</div>
 				<div class="form-actions">
-					<button type="submit" class="btn danger" onclick="return confirm('이 신청을 반려할까요?');">반려</button>
+					<button type="submit" class="btn danger" data-confirm="이 신청을 반려할까요?">반려</button>
 					<button type="submit" class="btn primary" formaction="<c:url value='/admin/business/application/approve'/>" formnovalidate
 					        ${empty approveProblems ? '' : 'disabled'}
-					        onclick="return confirm('승인하면 계정에 ${isPark ? '주차장' : '식당'} 업체 역할이 부여되고 대상 시설과 1:1로 연결됩니다. 승인할까요?');">승인</button>
+					        data-confirm="승인하면 계정에 ${isPark ? '주차장' : '식당'} 업체 역할이 부여되고 대상 시설과 1:1로 연결됩니다. 승인할까요?">승인</button>
 				</div>
 			</form>
 		</c:when>
 		<c:when test="${dto.approvalStatus eq 'APPROVED'}">
-			<form class="card-body" method="post" action="<c:url value='/admin/business/application/revoke'/>" onsubmit="return confirm('이 계정의 업체 권한을 회수할까요? 다음 요청부터 업체 기능을 쓸 수 없습니다.');">
+			<form class="card-body" method="post" action="<c:url value='/admin/business/application/revoke'/>" data-confirm="이 계정의 업체 권한을 회수할까요? 다음 요청부터 업체 기능을 쓸 수 없습니다.">
 				<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
 				<input type="hidden" name="applicationId" value="${dto.applicationId}">
 				<table class="info">

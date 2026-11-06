@@ -20,7 +20,15 @@ public class FacilityDto {
     private Long reviewCount;
     private String operationHours;
     private String feeText;
-    private String restaurantCrowdLevel;
+    private String freeFlag;
+    private String largeCarFlag;
+    private String restaurantServices;
+    private String reportCrowdLevel;
+    private Long reportMemberCount;
+    private Long reportWaitMinutes;
+    private Long reportSeatYes;
+    private Long reportSeatNo;
+    private String reportLastTime;
     private String parkingSpaceAvailable;
     private Long parkingFreeSpaces;
     private Long parkingBaseSpaces;

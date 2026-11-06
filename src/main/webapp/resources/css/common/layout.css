@@ -94,9 +94,29 @@ ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
 .gnb-util .util-link:hover { color: var(--primary); }                   /* '업체 신청'에 마우스를 올렸을 때 */
 @media (max-width: 640px) { .gnb-util .util-link { display: none; } }   /* 작은 화면에서는 '업체 신청' 숨김 */
 .gnb-util { display: flex; align-items: center; gap: 12px; flex-shrink: 0; } /* 오른쪽 버튼 묶음 */
-.gnb-util .btn.on { border-color: var(--primary); color: var(--primary); }   /* 마이페이지를 보고 있을 때의 버튼 */
 .user { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-sub); } /* 로그인 후 닉네임 묶음 */
 .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 13px; font-weight: 700; } /* 닉네임 앞 동그라미 */
+
+/* 로그인 계정 드롭다운 (inc/header.jsp). 작은 화면에서도 로그아웃이 보여야 해서 .user를 쓰지 않음 */
+.user-menu { position: relative; }
+.user-btn { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 0; border-radius: 20px; background: transparent; color: var(--text-sub); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.user-btn:hover, .user-menu.open .user-btn { background: var(--bg); }
+.user-btn .caret { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .6; transition: transform .2s; }
+.user-menu.open .user-btn .caret { transform: translateY(1px) rotate(-135deg); }
+.user-drop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 100; width: 220px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .14); }
+.user-drop[hidden] { display: none; }
+.ud-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.ud-head b { display: block; font-size: 14px; color: var(--text); }
+.ud-head div > span { font-size: 12px; color: var(--text-sub); }
+.user-drop a { display: block; padding: 9px 10px; border-radius: 8px; font-size: 14px; color: var(--text); transition: background .12s, color .12s; }
+.user-drop a:hover { background: var(--bg); color: var(--primary); }
+.user-drop a + form { margin-top: 4px; border-top: 1px solid var(--border); }
+.ud-logout { display: block; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-sub); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: background .12s, color .12s; }
+.ud-logout:hover { background: var(--bg); color: var(--danger); }
+@media (max-width: 640px) {
+	.user-btn .nick { display: none; }
+	.gnb-util { position: relative; } .user-menu { position: static; } /* 패널을 오른쪽 버튼 묶음에 맞춰 화면 밖으로 나가지 않게 */
+}
 
 /* ---------- 6. 처리 결과 알림: 저장 후 잠깐 떴다 사라짐 (inc/header.jsp) ---------- */
 .flash { position: fixed; left: 50%; top: calc(var(--gnb-h) + 12px); z-index: 70; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 8px; background: var(--text); color: #fff; font-size: 13px; box-shadow: var(--shadow-float); animation: flash-in .3s ease both, flash-out .4s ease 3.5s forwards; } /* 헤더 아래 가운데에 뜨는 검은 안내 */

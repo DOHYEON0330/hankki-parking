@@ -2,12 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.admin.mapper.AdminDataMapper">
 
-	<!-- 출처 카드: 원천 자료 건수, 시설로 등록된 수, 등록되지 않은 원천 건수 -->
+	<!-- 출처 카드: 원천 자료 건수, 시설로 등록된 수, 마지막 등록 시각, 등록되지 않은 원천 건수 -->
 	<select id="findSources" resultType="com.hankki.app.admin.model.AdminDataSourceDto">
 		SELECT 'RESTAURANT_API' AS source_type,
 			(SELECT COUNT(*) FROM tblRestaurantApi) AS raw_count,
 			(SELECT COUNT(*) FROM tblFacility f
 			WHERE f.api_source_type = 'RESTAURANT_API') AS facility_count,
+			(SELECT TO_CHAR(MAX(f.created_at), 'YYYY-MM-DD HH24:MI') FROM tblFacility f
+			WHERE f.api_source_type = 'RESTAURANT_API') AS last_registered_at,
 			(SELECT COUNT(*) FROM tblRestaurantApi ra
 			WHERE NOT EXISTS (SELECT 1 FROM tblFacility f
 							WHERE f.api_source_type = 'RESTAURANT_API'
@@ -17,6 +19,8 @@
 		SELECT 'PARKING_API',
 			(SELECT COUNT(*) FROM tblParkingApi),
 			(SELECT COUNT(*) FROM tblFacility f
+			WHERE f.api_source_type = 'PARKING_API'),
+			(SELECT TO_CHAR(MAX(f.created_at), 'YYYY-MM-DD HH24:MI') FROM tblFacility f
 			WHERE f.api_source_type = 'PARKING_API'),
 			(SELECT COUNT(*) FROM tblParkingApi pa
 			WHERE NOT EXISTS (SELECT 1 FROM tblFacility f

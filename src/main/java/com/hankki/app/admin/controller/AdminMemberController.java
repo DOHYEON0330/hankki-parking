@@ -95,5 +95,36 @@ public class AdminMemberController {
 		return "redirect:/admin/member/view";
 		
 	}
-	
+
+	//선택한 회원 일괄 차단
+	@PostMapping(value = "/admin/member/block-batch")
+	public String blockBatch(@RequestParam(value = "memberIds", required = false) List<Long> memberIds,
+			@RequestParam(value = "blockReason", required = false) String blockReason,
+			HttpSession session, RedirectAttributes rttr) {
+
+		try {
+			int changed = memberService.blockBatch(memberIds, blockReason, AdminSessions.memberId(session));
+			rttr.addFlashAttribute("message", changed + "명을 차단했습니다.");
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		return "redirect:/admin/member/list";
+	}
+
+	//선택한 회원 일괄 해제
+	@PostMapping(value = "/admin/member/unblock-batch")
+	public String unblockBatch(@RequestParam(value = "memberIds", required = false) List<Long> memberIds,
+			HttpSession session, RedirectAttributes rttr) {
+
+		try {
+			int changed = memberService.unblockBatch(memberIds, AdminSessions.memberId(session));
+			rttr.addFlashAttribute("message", changed + "명의 차단을 해제했습니다.");
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
+		}
+
+		return "redirect:/admin/member/list";
+	}
+
 }

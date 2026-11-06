@@ -6,12 +6,12 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="member"/><c:set var="pageTitle" value="회원 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
-<main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %>
+<main class="sa-main content" id="main-content" tabindex="-1"><%@ include file="/WEB-INF/views/admin/inc/messages.jsp" %><c:if test="${not empty message}"><div class="sa-alert sa-alert-info" role="status"><c:out value="${message}"/></div></c:if>
 
 <div class="page-head">
 	<div>
@@ -21,10 +21,10 @@
 </div>
 
 <div class="stats">
-	<div class="stat"><div class="label">전체 회원</div><div class="value"><fmt:formatNumber value="${stats.totalCount}"/><small>명</small></div></div>
-	<div class="stat"><div class="label">일반 회원</div><div class="value"><fmt:formatNumber value="${stats.generalCount}"/><small>명</small></div></div>
-	<div class="stat"><div class="label">업체 회원</div><div class="value"><fmt:formatNumber value="${stats.businessCount}"/><small>명</small></div></div>
-	<div class="stat alert"><div class="label">차단 중</div><div class="value"><fmt:formatNumber value="${stats.blockedCount}"/><small>명</small></div></div>
+	<a class="stat" href="<c:url value='/admin/member/list'/>"><div class="label">전체 회원</div><div class="value"><fmt:formatNumber value="${stats.totalCount}"/><small>명</small></div></a>
+	<a class="stat" href="<c:url value='/admin/member/list?role=member'/>"><div class="label">일반 회원</div><div class="value"><fmt:formatNumber value="${stats.generalCount}"/><small>명</small></div></a>
+	<a class="stat" href="<c:url value='/admin/member/list?role=business'/>"><div class="label">업체 회원</div><div class="value"><fmt:formatNumber value="${stats.businessCount}"/><small>명</small></div></a>
+	<a class="stat alert" href="<c:url value='/admin/member/list?status=blocked'/>"><div class="label">차단 중</div><div class="value"><fmt:formatNumber value="${stats.blockedCount}"/><small>명</small></div></a>
 </div>
 
 <div class="card">
@@ -35,6 +35,7 @@
 				<select class="select" id="member-role" name="role">
 					<option value="">전체</option>
 					<option value="member" ${search.role eq 'member' ? 'selected' : ''}>일반 회원</option>
+					<option value="business" ${search.role eq 'business' ? 'selected' : ''}>업체 회원 전체</option>
 					<option value="food" ${search.role eq 'food' ? 'selected' : ''}>식당 업체</option>
 					<option value="park" ${search.role eq 'park' ? 'selected' : ''}>주차장 업체</option>
 					<option value="admin" ${search.role eq 'admin' ? 'selected' : ''}>관리자</option>
@@ -93,7 +94,7 @@
 		<table class="tbl">
 			<thead>
 				<tr>
-					<th class="check"><input type="checkbox" disabled aria-label="전체 선택 (일괄 처리 연동 대기)"></th>
+					<th class="check"><input type="checkbox" data-batch-all="member-batch" aria-label="전체 선택"></th>
 					<th>아이디</th>
 					<th>이름</th>
 					<th>이메일</th>
@@ -110,7 +111,7 @@
 				<c:forEach items="${list}" var="dto">
 					<c:url var="viewUrl" value="/admin/member/view"><c:param name="memberId" value="${dto.memberId}"/></c:url>
 					<tr>
-						<td class="check"><input type="checkbox" disabled aria-label="선택 (일괄 처리 연동 대기)"></td>
+						<td class="check"><input type="checkbox" name="memberIds" value="${dto.memberId}" form="member-batch" aria-label="선택" ${dto.roleId eq 4 ? 'disabled title="서비스 관리자는 차단할 수 없습니다"' : ''}></td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.loginId}"/></a></td>
 						<td><c:out value="${dto.memberName}"/></td>
 						<td><c:out value="${dto.email}"/></td>
@@ -143,10 +144,30 @@
 		</table>
 	</div>
 	<div class="list-foot">
-		<div class="btn-group">
-			<button type="button" class="btn sm danger" disabled title="일괄 처리 연동 대기">선택 회원 차단</button>
-			<button type="button" class="btn sm" disabled title="일괄 처리 연동 대기">선택 회원 차단 해제</button>
-		</div>
+		<form id="member-batch" class="btn-group" method="post" action="<c:url value='/admin/member/unblock-batch'/>">
+			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+			<button type="button" class="btn sm danger" data-modal="member-batch-modal" data-batch-action disabled>선택 회원 차단</button>
+			<button type="submit" class="btn sm" data-batch-action disabled data-confirm="선택한 회원의 차단을 해제할까요?">선택 회원 차단 해제</button>
+			<div class="modal" id="member-batch-modal" aria-hidden="true">
+				<div class="dialog">
+					<div class="dialog-head">
+						<h3>선택 회원 차단</h3>
+						<button type="button" class="close" data-close aria-label="닫기">&times;</button>
+					</div>
+					<div class="dialog-body">
+						<div class="form-row">
+							<label for="member-batch-reason">사유</label>
+							<input type="text" class="input" id="member-batch-reason" name="blockReason" maxlength="160" placeholder="예) 광고 게시글 반복">
+						</div>
+						<p class="help">본인 계정과 이미 차단됐거나 탈퇴한 회원은 건너뜁니다.</p>
+					</div>
+					<div class="dialog-foot">
+						<button type="button" class="btn" data-close>닫기</button>
+						<button type="submit" class="btn danger solid" formaction="<c:url value='/admin/member/block-batch'/>">차단</button>
+					</div>
+				</div>
+			</div>
+		</form>
 		<c:set var="paginationUrl" value="/admin/member/list"/><%@ include file="/WEB-INF/views/admin/inc/list-pagination.jsp" %>
 	</div>
 </div>

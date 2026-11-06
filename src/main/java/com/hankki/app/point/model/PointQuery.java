@@ -14,7 +14,7 @@ public class PointQuery extends AdminPageQuery {
     private String tab="transactions", balance="ALL", sourceType="", from="", to="";
     private Long memberId;
     public void normalizePoints() {
-        normalize(Set.of("ALL","CREDIT","DEBIT","CANCELLATION"));
+        normalize(Set.of("ALL","INCREASE","DECREASE","CREDIT","DEBIT","CANCELLATION"));
         if (!Set.of("transactions","members").contains(tab == null ? "" : tab)
             || !Set.of("ALL","POSITIVE","ZERO","NEGATIVE").contains(balance == null ? "" : balance))
             throw new IllegalArgumentException("올바른 포인트 조회 조건을 선택해 주세요.");

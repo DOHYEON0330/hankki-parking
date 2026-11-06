@@ -13,6 +13,7 @@
   <sql id="filter">
     <where>
       <choose>
+        <when test="query.status == 'ACTIVE'">p.usable_flag = 'Y'</when>
         <when test="query.status == 'VISIBLE'">p.usable_flag = 'Y' AND p.hidden_flag = 'N'</when>
         <when test="query.status == 'HIDDEN'">p.usable_flag = 'Y' AND p.hidden_flag = 'Y'</when>
         <when test="query.status == 'INACTIVE'">p.usable_flag = 'N'</when>

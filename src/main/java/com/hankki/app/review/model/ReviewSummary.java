@@ -8,4 +8,9 @@ public class ReviewSummary {
     private long community;
     private long pending;
     private long hidden;
+    private long posts;
+    private long comments;
+    private long hiddenReviews;
+    private long hiddenPosts;
+    private long hiddenComments;
 }

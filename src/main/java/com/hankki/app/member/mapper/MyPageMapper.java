@@ -22,7 +22,8 @@ public interface MyPageMapper {
 	MemberPointSummaryDto findPointSummary(Long memberId);						// 이번 달 포인트 합계
 	List<MemberPointTransactionDto> findPointTransactions(Long memberId);		// 최근 포인트 거래
 	List<MemberBusinessApplicationDto> findBusinessApplications(Long memberId);	// 업체 신청 내역
-	List<MemberApplyPlaceDto> findApplyPlaces();								// 업체 신청에서 고를 수 있는 시설
+	List<MemberApplyPlaceDto> findApplyPlaces(@Param("facilityType") String facilityType,	// 업체 신청에서 고를 수 있는 시설
+			@Param("keywordPatterns") List<String> keywordPatterns, @Param("fetchSize") int fetchSize);
 	Long nextApplicationId();													// 새 업체 신청 번호
 	int insertBusinessApplication(@Param("applicationId") Long applicationId, @Param("memberId") Long memberId,
 									@Param("facilityId") Long facilityId, @Param("proofNote") String proofNote);	// 신청할 수 없으면 0을 돌려준다

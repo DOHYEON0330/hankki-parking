@@ -1,5 +1,8 @@
 package com.hankki.app.member.service;
 
+import com.hankki.app.facility.service.FacilityService;
+import com.hankki.app.member.model.MemberApplyPlaceDto;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -21,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor	// final 칸을 받는 생성자를 자동으로 만들어 준다
 public class MemberService {
 
+	private static final int APPLY_PLACE_LIMIT = 30;	// 업체 신청에서 한 번에 보여 줄 시설 수
 	private static final Pattern LOGIN_ID = Pattern.compile("^[a-z0-9_]{1,20}$");		// 영문 소문자, 숫자, 밑줄 20자 이내
 	private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 	private static final Pattern PHONE = Pattern.compile("^[0-9-]{9,13}$");
@@ -41,6 +45,13 @@ public class MemberService {
 		return null;
 	}
 
+	public String checkNickname(String nickname, Long exceptMemberId) {	// 닉네임을 쓸 수 없으면 안내 문구를, 쓸 수 있으면 null을 돌려준다
+		if (nickname.isEmpty()) return "닉네임을 입력해 주세요.";
+		if (byteLength(nickname) > 50) return "닉네임이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";	// DB 칸이 50바이트
+		if (memberMapper.countActiveNickname(nickname, exceptMemberId) > 0) return "이미 쓰는 닉네임이에요.";
+		return null;
+	}
+
 	public String validateJoin(MemberJoinRequest request) {	// 입력값이 잘못됐으면 안내 문구를, 괜찮으면 null을 돌려준다
 		request.setLoginId(normalizeLoginId(request.getLoginId()));
 		request.setNickname(trim(request.getNickname()));
@@ -55,11 +66,13 @@ public class MemberService {
 		if (byteLength(request.getPassword()) > 72) return "비밀번호는 72바이트까지 쓸 수 있어요.";	// BCrypt가 처리하는 최대 길이
 		String error = checkProfile(request.getNickname(), request.getMemberName(), request.getEmail(), request.getPhone());
 		if (error != null) return error;
+		error = checkNickname(request.getNickname(), null);
+		if (error != null) return error;
 
 		return checkLoginId(request.getLoginId());
 	}
 
-	public String validateUpdate(MemberUpdateRequest request) {	// 입력값이 잘못됐으면 안내 문구를, 괜찮으면 null을 돌려준다
+	public String validateUpdate(MemberUpdateRequest request, Long memberId) {	// 입력값이 잘못됐으면 안내 문구를, 괜찮으면 null을 돌려준다
 		request.setNickname(trim(request.getNickname()));
 		request.setMemberName(trim(request.getMemberName()));
 		request.setEmail(trim(request.getEmail()));
@@ -71,11 +84,12 @@ public class MemberService {
 		}
 		if (!isEmpty(request.getPassword()) && byteLength(request.getPassword()) > 72) return "비밀번호는 72바이트까지 쓸 수 있어요.";
 
-		return checkProfile(request.getNickname(), request.getMemberName(), request.getEmail(), request.getPhone());
+		String error = checkProfile(request.getNickname(), request.getMemberName(), request.getEmail(), request.getPhone());
+		if (error != null) return error;
+		return checkNickname(request.getNickname(), memberId);	// 내 닉네임은 빼고 센다
 	}
 
 	private String checkProfile(String nickname, String memberName, String email, String phone) {	// 가입과 내 정보가 같은 기준으로 검사한다
-		if (byteLength(nickname) > 50) return "닉네임이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";	// DB 칸이 50바이트
 		if (byteLength(memberName) > 50) return "이름이 너무 길어요. 한글은 16자까지 쓸 수 있어요.";
 		if (byteLength(email) > 254 || !EMAIL.matcher(email).matches()) return "이메일 형식을 확인해 주세요.";
 		if (!PHONE.matcher(phone).matches()) return "전화번호 형식을 확인해 주세요.";
@@ -134,7 +148,6 @@ public class MemberService {
 		page.setPointSummary(myPageMapper.findPointSummary(memberId));
 		page.setPointTransactions(myPageMapper.findPointTransactions(memberId));
 		page.setApplications(myPageMapper.findBusinessApplications(memberId));
-		page.setPlaces(myPageMapper.findApplyPlaces());
 		page.setReviews(myPageMapper.findMyReviews(memberId));
 		page.setPosts(myPageMapper.findMyPosts(memberId));
 		page.setComments(myPageMapper.findMyComments(memberId));
@@ -153,6 +166,11 @@ public class MemberService {
 
 	public boolean deleteReview(Long memberId, Long reviewId) {	// 지우지 못했으면 false를 돌려준다 (F-25-04)
 		return myPageMapper.deleteMyReview(memberId, reviewId) == 1;
+	}
+
+	public List<MemberApplyPlaceDto> findApplyPlaces(String kind, String keyword) {	// 업체 신청에서 고를 시설. 전체를 보내면 화면이 멈춰 몇 건만 보낸다
+		String facilityType = "park".equals(kind) ? "PARKING" : "RESTAURANT";
+		return myPageMapper.findApplyPlaces(facilityType, FacilityService.keywordPatterns(keyword), APPLY_PLACE_LIMIT);
 	}
 
 	public boolean applyBusiness(Long memberId, Long facilityId, String proofNote) {	// 업체 신청을 저장한다. 신청할 수 없으면 false를 돌려준다 (F-03-01)

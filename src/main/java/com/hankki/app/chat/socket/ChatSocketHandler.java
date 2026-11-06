@@ -66,7 +66,7 @@ public class ChatSocketHandler extends TextWebSocketHandler {
                     synchronized (session) {
                         session.sendMessage(new TextMessage(payload));
                     }
-                } catch (IOException ex) {
+                } catch (IOException | IllegalStateException ex) {    // 끊어진 연결 때문에 저장된 메시지가 실패로 보이지 않게 한다
                     sessions.remove(session);
                 }
             }

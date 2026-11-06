@@ -1,5 +1,25 @@
 # Claude Code 시작 프롬프트
 
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+```text
+feature/admin-dohyun의 최신 원격과 로컬 변경을 확인하고 docs/CLAUDE.md, docs/admin-commit-recovery-20261105.md, docs/handoff/admin-handoff.md, docs/handoff/next-steps.md를 먼저 읽으세요. 코드 b67d59d의 화면 안 안내·확인창과 기존 통합 기능을 보존하세요. 이번 166테스트/JSP62/HTTP109/Oracle SELECT147·PARSE87과 과거 실제 쓰기 기록을 구분하세요. 기존 로컬 Restart에 팀 확인 대기값이 명시된 사실을 숨기거나 이를 공용 기본값으로 확정하지 마세요. 승인 없이 dev나 다른 팀원 브랜치를 병합하지 말고 PR #1 Draft를 유지하세요.
+```
+
+## 이전 단계 기록 (당시 기준)
+
+아래 날짜별 결과와 미시험/미통합 설명은 과거 상태이며 최신 상태는 위 보고서를 따른다.
+
+2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+
+```text
+현재 원격 feature/admin-dohyun에서 이어받으세요. docs/CLAUDE.md, docs/handoff/admin-handoff.md, docs/admin-business-concurrency-20261104.md, docs/admin-self-review.md를 읽고 실제 Git 상태를 확인하세요. 기준 코드 b3df995의 업체 승인·회수 시설→회원→신청 잠금과 6개 경합 테스트를 보존하세요. 기존 통합 UI·로그인·8080 실행을 재작성하지 마세요. H2 147개/JSP61/Oracle SELECT137·PARSE73과 실제 Oracle 쓰기 미검증을 구분하세요. 확정된 업무만 후속 검증하고 미확정 계약은 차단하세요. 개인 브랜치에서 검증·Commit·Push하며 PR #1 Draft와 dev 병합 보류를 유지하세요. 다른 팀원 최신 변경은 비교만 하고 승인 없이 추가 병합하지 마세요.
+```
+
+## 이전 단계 기록
+
+아래 수치·포트·미통합/로그아웃 비활성 설명은 당시 이력이며 현재 상태는 위 최신 검증을 따른다.
+
 2026-11-04 최신 [로그인 전 6메뉴 회귀](../admin-prelogin-regression-20261104.md)를 먼저 읽는다. 소스a981100에서126개/JSP38/HTTP89·헤더68/JS·자산 PASS를 재확인했고 추가 제품 오류가 재현되지 않아 운영 소스는 변경하지 않았다. 아이디 seed_staff는 사용자 확인 완료로 다시 묻지 않는다. 비밀번호는 기록하지 않고 최종 통합 브랜치/커밋·배포 후 실제 인증을 검증한다. 이전 Oracle 쓰기 이력과 이번 실행을 구분하고 미확정 업무 계약 차단·비활성 로그아웃·Draft·dev 병합 보류를 유지한다.
 
 2026-11-04 로그인/로그아웃 계약은96d8ed6에서 읽어 확인했다. [최종 통합 검증 체크리스트](admin-auth-integration-checklist.md)를 먼저 읽는다. memberId(Long)/role4·GET/POST /auth/logout·토큰없음·세션무효화·/map 이동과 seed_staff 역할/비밀번호 수정 완료 통보를 기록했다. 현재 관리자/dev에는 로그인 코드를 병합하지 않았고 시험 아이디는 seed_staff로 사용자 확인됐고 최종 통합본을 기다린다. 실제 인증/헤더 연결은 아직 검증하지 않았으며 이번 문서 수정으로 아래126개/Oracle26건을 재실행하지 않았다. 관리자 자체 CSRF·미확정 업무 계약·Draft·dev 병합 보류를 유지한다.

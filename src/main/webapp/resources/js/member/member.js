@@ -57,11 +57,37 @@ if ($('#joinForm')) {
 		}
 	});
 
+	// 닉네임 칸에서 벗어나면 다른 회원이 쓰는지 알려 준다. 최종 확인은 저장할 때 서버가 한다
+	$('#nickname').addEventListener('change', () => {
+		const nickname = $('#nickname').value.trim();
+		const msg = $('#nickMsg');
+		msg.textContent = '';
+		msg.className = 'help';
+		if (!nickname) return;
+		fetch($('#joinForm').getAttribute('action').replace(/\/join$/, '/check-nickname') + '?nickname=' + encodeURIComponent(nickname))
+			.then(res => {
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				return res.json();
+			})
+			.then(data => {
+				if ($('#nickname').value.trim() !== nickname) return;	// 그사이 또 고쳤으면 그리지 않는다
+				msg.textContent = data.message;
+				msg.className = 'help ' + (data.available ? 'ok' : 'bad');
+			})
+			.catch(() => {});	// 확인하지 못해도 저장할 때 서버가 다시 본다
+	});
+
 	// 프로필 사진 미리보기
 	$('#photo').addEventListener('change', (e) => {
 		const file = e.target.files[0];
 		const box = $('#photoPreview');
-		if (!file) {
+		// 서버까지 보내지 않고 화면에서 먼저 막는다
+		let err = '';
+		if (file && file.type !== 'image/jpeg' && file.type !== 'image/png') err = '프로필 사진은 JPG 또는 PNG 파일만 등록할 수 있어요.';
+		else if (file && file.size > 2 * 1024 * 1024) err = '프로필 사진은 2MB 이하로 선택해 주세요.';
+		$('#joinError').textContent = err;
+		if (err) e.target.value = '';
+		if (!file || err) {
 			box.style.backgroundImage = '';
 			box.textContent = '+';
 			return;

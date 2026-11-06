@@ -21,7 +21,14 @@ public interface AdminBusinessMapper {
 
 	List<AdminBusinessApplicationDto> findList(AdminBusinessSearchRequest search);
 
+	long countList(AdminBusinessSearchRequest search);
+
 	AdminBusinessApplicationDto findById(Long applicationId);
+
+	// Stable lock order for both approval and revocation: facility -> applicant -> application.
+	Long lockFacility(@Param("id") Long facilityId);
+	Long lockApplicant(@Param("id") Long memberId);
+	Long lockApplication(@Param("id") Long applicationId);
 
 	int reject(AdminBusinessReviewRequest request);
 

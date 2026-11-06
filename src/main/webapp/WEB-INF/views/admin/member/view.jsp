@@ -5,6 +5,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="isBlocked" value="${dto.blockedFlag eq 'Y' and dto.withdrawnFlag ne 'Y'}"/>
 <c:set var="isWithdrawn" value="${dto.withdrawnFlag eq 'Y'}"/>
+<c:set var="isServiceAdmin" value="${dto.roleId eq 4}"/>
 <c:set var="roleName" value="${dto.roleId eq 2 ? '식당 업체' : dto.roleId eq 3 ? '주차장 업체' : dto.roleId eq 4 ? '관리자' : '일반 회원'}"/>
 <c:set var="roleClass" value="${dto.roleId eq 2 ? 'food' : dto.roleId eq 3 ? 'park' : dto.roleId eq 4 ? 'info' : ''}"/>
 <c:set var="stateName" value="${isWithdrawn ? '탈퇴' : isBlocked ? '차단' : '정상'}"/>
@@ -13,8 +14,8 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="member"/><c:set var="pageTitle" value="회원 상세"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
-<script defer src="<c:url value='/resources/js/admin/admin.js?v=ecbaee2447a3'/>"></script>
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
+<script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
 <div class="sa-workspace main"><%@ include file="/WEB-INF/views/admin/inc/header.jsp" %>
@@ -88,8 +89,8 @@
 					</div>
 					<div class="form-actions">
 						<button type="submit" class="btn" formaction="<c:url value='/admin/member/unblock'/>" formnovalidate
-						        ${isBlocked ? '' : 'disabled title="차단 상태가 아닙니다"'} onclick="return confirm('차단을 해제할까요?');">해제</button>
-						<button type="submit" class="btn danger solid" ${isBlocked or isWithdrawn ? 'disabled' : ''} onclick="return confirm('이 회원을 차단할까요?');">차단</button>
+						        ${isBlocked ? '' : 'disabled title="차단 상태가 아닙니다"'} data-confirm="차단을 해제할까요?">해제</button>
+						<button type="submit" class="btn danger solid" ${isBlocked or isWithdrawn or isServiceAdmin ? 'disabled' : ''} data-confirm="이 회원을 차단할까요?">차단</button>
 					</div>
 				</form>
 			</div>

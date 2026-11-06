@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.hankki.app.common.model.PageResult;
 import com.hankki.app.post.mapper.UserPostMapper;
 import com.hankki.app.post.model.PostWriteRequest;
 import com.hankki.app.post.model.UserCommentDto;
@@ -59,8 +60,11 @@ public class UserPostService {	// 이용자 커뮤니티 (관리자 숨김 처�
 		return post.getPostId();
 	}
 
-	public List<UserPostDto> findVisiblePosts(String boardType) {
-		return userPostMapper.findVisiblePosts(postTypeOf(boardType));
+	public PageResult<UserPostDto> findVisiblePosts(String boardType, int page) {	// 목록 한 쪽을 돌려준다 (F-27-01)
+		String postType = postTypeOf(boardType);
+		PageResult<UserPostDto> result = new PageResult<>(page, userPostMapper.countVisiblePosts(postType));
+		result.setList(userPostMapper.findVisiblePosts(postType, result.getStartRow(), result.getEndRow()));
+		return result;
 	}
 
 	public UserPostDto findVisiblePost(Long postId) {

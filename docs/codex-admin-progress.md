@@ -295,3 +295,15 @@
 - 기존126개를 Maven test로 재실행해 실패·오류·skip0, Jasper38개/오류0, 기존Tomcat HTTP89건/실패0·헤더68, Node구문·자산버전0 PASS. 조회/입력 오류/권한·CSRF/세션·revision·중복·트랜잭션 회귀와 관련 Controller/Service/폼·JS를 검토했다. 추가 오류가 재현되지 않아 운영/팀 공통 소스는 변경하지 않았다.
 - 팀 보호7파일·원본HTML해시·기존 tracked target/classes/config/mybatis-config.xml 변경을 보존했다. 기존 서버는 재시작/종료하지 않았고 Oracle 검증 도구/DDL/DML/시퀀스·제약/계정 변경은 실행하지 않았다. 이전 Oracle 리뷰26/공지17/포인트12·전체조회/번호발급은 이번 미재실행 이력이다.
 - 실제 인증/로그아웃·통합6메뉴는BLOCKED, 브라우저 조작/Console·Oracle 전체쓰기/다중세션/commit·다른PC/CI/병합후검증은NOT TESTED다. 미확정 업무 계약·비활성 로그아웃·8096읽기전용·PR #1 Open/Draft·팀승인전dev병합보류를 유지한다. [재현/범위/증거](admin-prelogin-regression-20261104.md).
+
+## 2026-11-04 Claude 중단 작업 인수: b3df995
+
+2026-11-04 최신 인수 검증: 코드 `b3df995`, Claude 인수 기준 `17a017a`. 업체 승인·회수의 공통 행 잠금과 재조회로 동시 승인 오류를 수정했다. Maven **147개**, JSP **61개**, 실제 Oracle **SELECT137/PARSE73** PASS. 이번 Oracle DML·DDL·NEXTVAL은 없고 실제 Oracle 동시 쓰기는 NOT TESTED다. 8080 실제 서버에서 seed_staff 정상 로그인·담당 6메뉴 조회·헤더 POST 로그아웃·재접근 차단을 확인했다. 미확정 업무 계약 차단·Open/Draft·dev 병합 보류를 유지한다.
+
+시설/회원/신청 공통 행 잠금 및 MyBatis 캐시 재조회로 P1 동시 승인 문제를 수정했고, 실제 Mapper 메서드 인자 타입으로 SQL 검사 도구의 17004 오탐을 해결했다. 수정 전 H2 신규 6개 중 3개 실패, 수정 후 6개 전부 PASS다. 기존 생성 파일 변경과 원본 디자인을 보존했다. [변경 파일·6개 테스트·Oracle 경계·후속 우선순위](admin-business-concurrency-20261104.md)를 따른다. 다른 팀원 브랜치나 dev는 수정/추가 병합하지 않았다.
+
+## 2026-11-05 Claude Commit·Push 작업 인수
+
+2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
+
+새 제품 오류는 이번 검증에서 재현되지 않아 기존 사용자 UI 변경을 보존했고 문서만 보완한다. 생성 파일 변경과 기존 서버·공유 시험 데이터를 보존했다. [직접 재실행한 테스트/과거 Claude 실행/로컬 활성 정책의 구분](admin-commit-recovery-20261105.md)을 따른다.

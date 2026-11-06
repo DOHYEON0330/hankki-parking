@@ -67,7 +67,7 @@ try {
     $null=Check-Page $FixtureUrl '/admin/suggestions/1/reply' 405 '' 'POST'
     $null=Check-Page $FixtureUrl '/admin/notices' 405 '' 'POST'
     foreach($path in @('/resources/css/admin/admin.css','/resources/css/admin/admin-reference.css','/resources/images/admin/logo-mark.svg','/resources/js/admin/admin.js')) {$null=Check-Page $FixtureUrl $path 200}
-    foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
+    foreach($path in @('/admin/dashboard','/admin/notices','/admin/community','/admin/reviews/1','/admin/suggestions/1')) {$null=Check-Page $ApplicationUrl $path 401 ''}
     $null=Check-Page $ApplicationUrl '/WEB-INF/classes/com/hankki/app/map/MapController.class' 404
     $null=Check-Page $ApplicationUrl '/index' 200
     $null=Check-Page $ApplicationUrl '/' 200 'class="gnb"'
@@ -79,20 +79,20 @@ try {
     $null=Check-Page $FixtureUrl '/admin/points?tab=tblMember' 400
     $null=Check-Page $FixtureUrl '/admin/points/members/999999' 404
     foreach($path in @('/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {$null=Check-Page $FixtureUrl $path 405 '' 'POST'}
-    foreach($path in @('/admin/points/settings','/admin/points','/admin/points/members/2')) {$null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'}
+    foreach($path in @('/admin/points/settings','/admin/points','/admin/points/members/2')) {$null=Check-Page $ApplicationUrl $path 401 ''}
     $null=Check-Page $FixtureUrl '/resources/css/admin/point-management.css' 200
     $null=Check-Page $FixtureUrl '/admin/reviews/1' 200 '공개 평균 별점'
     $null=Check-Page $FixtureUrl '/admin/reviews/requests/1' 200 '반려 검토'
     foreach($path in @('/admin/reviews/1/visibility','/admin/reviews/requests/1/decision')) {
         $null=Check-Page $FixtureUrl $path 405 '' 'POST'
-        $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
+        $null=Check-Page $ApplicationUrl $path 401 '' 'POST'
     }
     $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=MONTH' 200 '승인 시각 기록'
     $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=WEEK' 200 '월요일 시작'
     $null=Check-Page $FixtureUrl '/admin/dashboard?businessPeriod=DAY' 400
     $null=Check-Page $FixtureUrl '/admin/dashboard' 200 '오늘 양수 변동 합계'
     $null=Check-Page $FixtureUrl '/resources/css/admin/dashboard-metrics.css' 200
-    $null=Check-Page $ApplicationUrl '/admin/dashboard?businessPeriod=WEEK' 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
+    $null=Check-Page $ApplicationUrl '/admin/dashboard?businessPeriod=WEEK' 401 ''
     # Rendered error recovery must stay in the originating menu, including binding/authentication failures.
     foreach($case in @(
         @('/admin/dashboard?businessPeriod=INVALID','서비스 관리자 홈으로'),
@@ -104,19 +104,19 @@ try {
         @('/admin/points/settings?policyId=invalid','포인트 설정으로'),
         @('/admin/points?from=2026-02-30','포인트 관리로')
     )) {$null=Check-Page $FixtureUrl $case[0] 400 $case[1]}
-    $null=Check-Page $ApplicationUrl '/admin/reviews/requests' 503 '업체 요청 목록으로'
+    $null=Check-Page $ApplicationUrl '/admin/reviews/requests' 401 ''
     foreach($path in @('/admin/notices','/admin/notices/1','/admin/notices/1/visibility',
         '/admin/community/posts/1/visibility','/admin/community/comments/1/visibility','/admin/suggestions/1/reply',
         '/admin/points/settings/1','/admin/points/transactions/100/cancel','/admin/points/adjustments')) {
-        $null=Check-Page $ApplicationUrl $path 503 '로그인 세션 연동 계약이 설정되지 않았습니다.' 'POST'
+        $null=Check-Page $ApplicationUrl $path 401 '' 'POST'
     }
     # A private flag restricts ordinary readers, not the authorized service administrator.
     $privateSuggestionPath='/admin/suggestions?selectedId=1&q=&status=ALL&publicFlag=ALL&page=1'
     $null=Check-Page $FixtureUrl $privateSuggestionPath 200 '비공개 원문'
-    $null=Check-Page $ApplicationUrl $privateSuggestionPath 503 '로그인 세션 연동 계약이 설정되지 않았습니다.'
+    $null=Check-Page $ApplicationUrl $privateSuggestionPath 401 ''
     foreach($path in @('/admin/member/list','/admin/member/view?memberId=2','/admin/business/application/list','/admin/business/application/view?applicationId=1','/admin/business/manager/list','/admin/facility/list','/admin/facility/view?facilityId=1','/admin/data/list','/admin/business/manager/view?businessManagerId=1','/admin/facility/list?facilityType=PARKING')) {
         $null=Check-Page $FixtureUrl $path 200 'sa-sidebar'
-        $null=Check-Page $ApplicationUrl $path 503
+        $null=Check-Page $ApplicationUrl $path 401
     }
     $null=Check-Page $FixtureUrl '/resources/css/admin/admin-account.css' 200
     $results | Format-Table -AutoSize

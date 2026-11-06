@@ -3,8 +3,9 @@
 <mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
     <select id="test" resultType="string">select sysdate from dual</select>
 
-    <!-- 지도와 목록에 보여 줄 시설. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다 -->
-    <select id="findFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+    <!-- 지도와 목록에 보여 줄 시설의 값. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다.
+         picked에 고른 시설만 읽는다. 운영시간은 60만 건이 넘어 시설을 고르기 전에 모으면 조회마다 2초가 걸린다 -->
+    <sql id="facilitySelect">
         SELECT facility.facility_id AS facilityId,
                facility.facility_type AS facilityType,
                facility.facility_name AS facilityName,
@@ -18,12 +19,26 @@
                NVL(review_summary.review_count, 0) AS reviewCount,
                facility_hours.operation_hours AS operationHours,
                parking_detail.fee_text AS feeText,
-               restaurant_status.crowd_level AS restaurantCrowdLevel,
+               parking_detail.free_flag AS freeFlag,
+               parking_detail.large_car_flag AS largeCarFlag,
+               restaurant_service.service_names AS restaurantServices,
+               CASE
+                   WHEN report_summary.crowd_score &lt;= 1.66 THEN 'LOW'
+                   WHEN report_summary.crowd_score &lt;= 2.33 THEN 'MEDIUM'
+                   WHEN report_summary.crowd_score IS NOT NULL THEN 'HIGH'
+               END AS reportCrowdLevel,
+               report_summary.member_count AS reportMemberCount,
+               report_summary.wait_minutes AS reportWaitMinutes,
+               report_summary.seat_yes AS reportSeatYes,
+               report_summary.seat_no AS reportSeatNo,
+               report_summary.last_report_time AS reportLastTime,
                parking_status.space_available AS parkingSpaceAvailable,
                parking_status.free_spaces AS parkingFreeSpaces,
                NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parkingBaseSpaces,
                parking_status.crowd_level AS parkingCrowdLevel
         FROM tblFacility facility
+        JOIN picked
+            ON picked.facility_id = facility.facility_id
         LEFT JOIN (
             SELECT facility_id,
                    ROUND(AVG(score), 1) AS average_rating,
@@ -68,6 +83,9 @@
                    END AS operation_hours
             FROM tblFacilityHours
             WHERE usable_flag = 'Y'
+              AND facility_id IN (SELECT facility_id FROM picked)
+              <!-- 시간도 휴무도 없는 행은 빼서 화면에 정보 없음으로 보이게 한다 -->
+              AND (start_time IS NOT NULL OR end_time IS NOT NULL OR all_day_flag = 'Y' OR closed_flag = 'Y')
             GROUP BY facility_id
         ) facility_hours
             ON facility_hours.facility_id = facility.facility_id
@@ -78,21 +96,50 @@
             ON restaurant_detail.facility_id = facility.facility_id
            AND restaurant_detail.usable_flag = 'Y'
         LEFT JOIN (
-            SELECT restaurant_id, crowd_level
+            SELECT sel.restaurant_id,
+                   LISTAGG(svc.service_name, ',') WITHIN GROUP (ORDER BY svc.sort_order, svc.service_id) AS service_names
+            FROM tblRestaurantServiceSelection sel
+            JOIN tblRestaurantService svc
+                ON svc.service_id = sel.service_id
+               AND svc.usable_flag = 'Y'
+            WHERE sel.usable_flag = 'Y'
+            GROUP BY sel.restaurant_id
+        ) restaurant_service
+            ON restaurant_service.restaurant_id = restaurant_detail.restaurant_id
+        <!-- 최근 20분 인정 제보를 항목마다 회원별 최신 하나만 남겨 모은다. 조회할 때마다 시각을 다시 계산한다 (F-20-01, F-21-01) -->
+        LEFT JOIN (
+            SELECT facility_id,
+                   COUNT(DISTINCT member_id) AS member_count,
+                   ROUND(AVG(CASE WHEN item_code = 'CROWD_LEVEL'
+                                  THEN CASE text_value WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'HIGH' THEN 3 END
+                             END), 2) AS crowd_score,
+                   ROUND(AVG(CASE WHEN item_code = 'WAIT_TIME' THEN TO_NUMBER(text_value) END)) AS wait_minutes,
+                   SUM(CASE WHEN item_code = 'PARKING_STATUS' AND text_value = 'YES' THEN 1 ELSE 0 END) AS seat_yes,
+                   SUM(CASE WHEN item_code = 'PARKING_STATUS' AND text_value = 'NO' THEN 1 ELSE 0 END) AS seat_no,
+                   TO_CHAR(MAX(reported_at), 'YYYY-MM-DD HH24:MI') AS last_report_time
             FROM (
-                SELECT restaurant_id,
-                       crowd_level,
+                SELECT r.facility_id, c.item_code, r.text_value, m.member_id, r.reported_at,
                        ROW_NUMBER() OVER (
-                           PARTITION BY restaurant_id
-                           ORDER BY NVL(calculated_at, crowd_last_at) DESC NULLS LAST,
-                                    restaurant_status_id DESC
+                           PARTITION BY r.facility_id, c.item_code, m.member_id
+                           ORDER BY m.sent_at DESC, m.message_id DESC
                        ) AS row_num
-                FROM tblRestaurantStatus
-                WHERE usable_flag = 'Y'
+                FROM tblMemberReport r
+                JOIN tblChatMessage m
+                    ON m.message_id = r.message_id
+                   AND m.hidden_flag = 'N'
+                   AND m.usable_flag = 'Y'
+                JOIN tblReportCategory c
+                    ON c.report_item_id = r.report_item_id
+                WHERE r.report_source = 'CHAT'
+                  AND r.usable_flag = 'Y'
+                  AND r.check_status = 'APPROVED'
+                  AND r.reported_at &gt;= SYSDATE - (20 / 1440)
+                  AND c.item_code IN ('CROWD_LEVEL', 'WAIT_TIME', 'PARKING_STATUS')
             )
             WHERE row_num = 1
-        ) restaurant_status
-            ON restaurant_status.restaurant_id = restaurant_detail.restaurant_id
+            GROUP BY facility_id
+        ) report_summary
+            ON report_summary.facility_id = facility.facility_id
         LEFT JOIN (
             SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level
             FROM (
@@ -115,6 +162,97 @@
         ) parking_status
             ON parking_status.parking_id = parking_detail.parking_id
         WHERE facility.usable_flag = 'Y'
-        ORDER BY facility.facility_id
+          AND facility.operation_status &lt;&gt; 'CLOSED'
+    </sql>
+
+    <!-- 시설이 십만 건을 넘어 지도 영역이나 검색어로 나눠 읽는다. 리뷰, 서비스, 제보가 있는 시설을 먼저 두어
+         화면 필터가 이 값을 놓치지 않게 하고, 나머지는 번호를 섞어 한쪽에 몰리지 않게 고른다. 뒤에 더 있는지는 한 건 더 읽어 안다 -->
+    <select id="findMapFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT facility_id, pick_order
+            FROM (
+                SELECT f.facility_id,
+                       ROW_NUMBER() OVER (
+                           ORDER BY CASE WHEN rich.facility_id IS NULL THEN 1 ELSE 0 END,
+                                    MOD(f.facility_id * 7919, 10007),
+                                    f.facility_id
+                       ) AS pick_order
+                FROM tblFacility f
+                LEFT JOIN (
+                    SELECT facility_id FROM tblReview
+                    WHERE usable_flag = 'Y' AND hidden_flag = 'N'
+                    UNION
+                    SELECT detail.facility_id
+                    FROM tblRestaurantServiceSelection sel
+                    JOIN tblRestaurantDetail detail ON detail.restaurant_id = sel.restaurant_id
+                    WHERE sel.usable_flag = 'Y'
+                    UNION
+                    SELECT facility_id FROM tblMemberReport
+                    WHERE report_source = 'CHAT'
+                      AND usable_flag = 'Y'
+                      AND check_status = 'APPROVED'
+                      AND reported_at &gt;= SYSDATE - (20 / 1440)
+                ) rich
+                    ON rich.facility_id = f.facility_id
+                WHERE f.usable_flag = 'Y'
+                  AND f.operation_status &lt;&gt; 'CLOSED'
+                  AND f.facility_type = #{facilityType}
+                <if test="swLat != null">
+                  AND f.latitude BETWEEN #{swLat} AND #{neLat}
+                  AND f.longitude BETWEEN #{swLng} AND #{neLng}
+                </if>
+                <!-- 띄어 쓴 낱말은 이름이나 주소에 모두 있어야 한다. "강남구 치킨"은 주소와 이름에서 함께 찾는다 -->
+                <foreach collection="keywordPatterns" item="pattern">
+                  AND (UPPER(f.facility_name) LIKE #{pattern} ESCAPE '\'
+                       OR UPPER(f.address) LIKE #{pattern} ESCAPE '\')
+                </foreach>
+            )
+            WHERE pick_order &lt;= #{fetchSize}
+        )
+        <include refid="facilitySelect" />
+        ORDER BY picked.pick_order
+    </select>
+
+    <!-- 고른 시설 주변의 시설. 원 안의 시설만 거리순으로 고른다. 0.0089도는 약 1km이고 이보다 넓게는 묻지 않는다 -->
+    <sql id="nearWhere">
+        WHERE f.usable_flag = 'Y'
+          AND f.operation_status &lt;&gt; 'CLOSED'
+          AND f.facility_type = #{facilityType}
+          AND f.latitude BETWEEN #{lat} - 0.0091 AND #{lat} + 0.0091
+          AND f.longitude BETWEEN #{lng} - 0.0115 AND #{lng} + 0.0115
+          AND <include refid="nearDistance" /> &lt;= #{radius} * #{radius}
+    </sql>
+    <sql id="nearDistance">
+        (POWER((f.latitude - #{lat}) * 111195, 2) + POWER((f.longitude - #{lng}) * #{lngMeters}, 2))
+    </sql>
+
+    <select id="findNearFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT facility_id, pick_order
+            FROM (
+                SELECT f.facility_id,
+                       ROW_NUMBER() OVER (ORDER BY <include refid="nearDistance" />, f.facility_id) AS pick_order
+                FROM tblFacility f
+                <include refid="nearWhere" />
+            )
+            WHERE pick_order &lt;= #{fetchSize}
+        )
+        <include refid="facilitySelect" />
+        ORDER BY picked.pick_order
+    </select>
+
+    <select id="countNearFacilities" resultType="int">
+        SELECT COUNT(*)
+        FROM tblFacility f
+        <include refid="nearWhere" />
+    </select>
+
+    <!-- 주소로 바로 연 시설과 지도 밖에서 고른 시설. 좌표가 없어도 읽는다 -->
+    <select id="findMapFacility" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT f.facility_id FROM tblFacility f WHERE f.facility_id = #{facilityId}
+        )
+        <include refid="facilitySelect" />
+          AND facility.facility_id = #{facilityId}
     </select>
 </mapper>
