@@ -1,5 +1,6 @@
 # hankki-parking
 
+
 2026-11-05 최신 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
 
 [최신 인수 검증](docs/admin-commit-recovery-20261105.md) · [실행/인수인계](docs/handoff/admin-handoff.md) · [다음 작업](docs/handoff/next-steps.md).
@@ -48,6 +49,7 @@ Java 11에서 `mvnw -Padmin-validation package`로 검증합니다. 로그인·�
 최신 [세션 만료·비공개 건의 검증](docs/admin-session-lifecycle.md)은 관리자 세션 만료의500을401로 처리하고 비공개 건의 관리자 열람을 확인합니다. 해당 세션 검증 시점은 전체113개/HTTP88이며 실제 로그인·쓰기 계약 차단과 Draft·병합보류를 유지합니다.
 
 관리자 헤더의 **관리자 버튼을 누르면 열리는 계정 드롭다운**을 원본 시안 형태로 구현했습니다. 관리자 표시와 로그아웃만 남기고 일반 회원용5항목은 제거했습니다. 로그아웃은 공통 계약 확정 전 비활성입니다. 실제 로그아웃은 공통 계약 확정 후 연결하며 [로그아웃 인수인계](docs/admin-logout-integration.md)를 따릅니다.
+
 
 ## 이 브랜치를 받기 전에
 

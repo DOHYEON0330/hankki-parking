@@ -37,7 +37,7 @@ function lockHtml(what, back) {
 
 // 두 시설 사이 직선거리(m). 좌표가 없으면 반경 계산에서 빠진다
 function gap(a, b) {
-	if (a.lat == null || b.lat == null) return Infinity;
+	if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return Infinity;
 	const rad = (d) => d * Math.PI / 180;
 	const dLat = rad(b.lat - a.lat);
 	const dLng = rad(b.lng - a.lng);
@@ -233,12 +233,16 @@ function renderMap() {
 	const visible = currentList().map(p => p.id);
 	const visibleSet = new Set(visible);
 	const near = nearParkIds();
+	const selectedFacility = byId(state.selected);
 	// 남겨 둔 식당은 마커를 만들지 않는다. 주차장은 반경 표시에 필요해 그린다
 	const kept = (p) => !p.extra || !isFood(p) || p.id === state.selected || p.id === state.chatFor;
 	const usable = (list) => list.filter(p => p.lat != null && p.lng != null && kept(p));
+	const inRadius = (list) => selectedFacility && selectedFacility.lat != null && selectedFacility.lng != null
+		? list.filter(p => p.id === selectedFacility.id || gap(p, selectedFacility) <= state.radius)
+		: list;
 	const placed = [];
-	if (state.show !== 'park') placed.push(...pinPick(usable(FOODS), visibleSet));
-	if (state.show !== 'food') placed.push(...pinPick(usable(PARKS), visibleSet));
+	if (state.show !== 'park') placed.push(...pinPick(inRadius(usable(FOODS)), visibleSet));
+	if (state.show !== 'food') placed.push(...pinPick(inRadius(usable(PARKS)), visibleSet));
 	// 새로 고른 마커만 한 번 튐
 	const pop = state.selected !== motion.pinId;
 	motion.pinId = state.selected;
@@ -270,12 +274,10 @@ function renderMap() {
 		}
 	});
 
-	// 반경 원은 식당을 골랐을 때만
-	const sel = byId(state.selected);
 	if (radiusCircle) { radiusCircle.setMap(null); radiusCircle = null; }
-	if (sel && isFood(sel) && sel.lat != null) {
+	if (selectedFacility && selectedFacility.lat != null && selectedFacility.lng != null) {
 		radiusCircle = new kakao.maps.Circle({
-			center: latLngOf(sel), radius: state.radius, map: kmap,
+			center: latLngOf(selectedFacility), radius: state.radius, map: kmap,
 			strokeWeight: 1.5, strokeColor: '#2f6fed', strokeOpacity: .5, strokeStyle: 'dashed',
 			fillColor: '#2f6fed', fillOpacity: .07
 		});

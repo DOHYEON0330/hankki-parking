@@ -73,8 +73,11 @@ local.properties
 .sts4-cache/
 
 # End of https://www.toptal.com/developers/gitignore/api/eclipse
+
 # Local admin validation artifacts and environment secrets
 target-admin/
 .env
 *.local.properties
 target/
+src/main/resources/db.properties
+
