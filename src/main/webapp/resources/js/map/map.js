@@ -1121,6 +1121,7 @@ $('#chatForm').addEventListener('submit', (e) => {
 $('#filterRow').addEventListener('scroll', updateFilterNav);
 window.addEventListener('resize', () => { updateFilterNav(); relayoutMap(); });
 $('#searchInput').addEventListener('input', () => {
+	$('#areaSearch').hidden = !keyword();	// 검색어가 있을 때만 '이 지역에서 검색'을 보인다
 	clearTimeout(searchTimer);
 	searchTimer = setTimeout(() => {
 		if (!keyword()) state.area = null;
