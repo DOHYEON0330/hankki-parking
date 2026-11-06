@@ -219,7 +219,7 @@ const P_ICON = '<svg viewBox="15.5 5.5 12.5 21" width="10" height="17" aria-hidd
 function pinPick(list, visible) {
 	const must = (p) => p.id === state.selected || p.id === state.chatFor;
 	// 고른 시설의 주변 장소를 가까운 순으로 먼저, 그다음 목록에 보이는 곳
-	const nearIds = state.near ? state.near.ids : [];
+	const nearIds = state.near && state.near.baseId === state.selected ? state.near.ids : [];	// 상세를 닫으면 주변 장소를 앞세우지 않는다
 	const rank = new Map(nearIds.map((id, i) => [id, i]));
 	const nearby = nearIds.map(id => list.find(p => p.id === id)).filter(Boolean);
 	const rest = list.filter(p => !rank.has(p.id));
