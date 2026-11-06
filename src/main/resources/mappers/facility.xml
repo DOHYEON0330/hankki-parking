@@ -164,9 +164,6 @@
     <select id="findMapFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
         <include refid="facilitySelect" />
           AND facility.facility_type = #{facilityType}
-          <!-- 좌표가 없으면 지도에 찍을 수 없어 검색 결과에도 넣지 않는다 -->
-          AND facility.latitude IS NOT NULL
-          AND facility.longitude IS NOT NULL
         <if test="swLat != null">
           AND facility.latitude BETWEEN #{swLat} AND #{neLat}
           AND facility.longitude BETWEEN #{swLng} AND #{neLng}
