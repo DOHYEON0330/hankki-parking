@@ -219,7 +219,7 @@ const P_ICON = '<svg viewBox="15.5 5.5 12.5 21" width="10" height="17" aria-hidd
 function pinPick(list, visible) {
 	const must = (p) => p.id === state.selected || p.id === state.chatFor;
 	// 고른 시설의 주변 장소를 가까운 순으로 먼저, 그다음 목록에 보이는 곳
-	const nearIds = state.near ? state.near.ids : [];
+	const nearIds = state.near && state.near.baseId === state.selected ? state.near.ids : [];
 	const rank = new Map(nearIds.map((id, i) => [id, i]));
 	const nearby = nearIds.map(id => list.find(p => p.id === id)).filter(Boolean);
 	const rest = list.filter(p => !rank.has(p.id));
@@ -1085,7 +1085,7 @@ document.addEventListener('click', (e) => {
 		return;
 	}
 	if (t.closest('#areaSearch')) { state.area = kmap && keyword() ? kmap.getBounds() : null; return reloadPlaces(); }
-	if (t.closest('#detailClose')) { state.selected = null; return renderAll(); }
+	if (t.closest('#detailClose')) { state.selected = null; state.near = null; nearSeq++; return renderAll(); }
 	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
 	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); $('#reviewForm').reset(); return $('#' + el.dataset.open).classList.add('open'); }
 	if ((el = t.closest('[data-star]'))) { state.star = +el.dataset.star; return renderStars(); }
