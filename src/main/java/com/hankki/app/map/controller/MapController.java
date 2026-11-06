@@ -47,6 +47,17 @@ public class MapController {
 		}
 	}
 
+	@GetMapping("/map/facilities/near")	// 고른 시설 주변의 시설을 가까운 순으로 돌려준다
+	@ResponseBody
+	public ResponseEntity<?> nearFacilities(@RequestParam BigDecimal lat, @RequestParam BigDecimal lng,
+			@RequestParam(defaultValue = "500") int radius, @RequestParam(defaultValue = "park") String kind) {
+		try {
+			return ResponseEntity.ok(fService.findNearFacilities(lat, lng, radius, kind));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("message", e.getMessage()));
+		}
+	}
+
 	@GetMapping("/map/facilities/{facilityId}")	// 주소로 바로 연 시설과 지도 밖에서 고른 시설 하나
 	@ResponseBody
 	public ResponseEntity<FacilityDto> facility(@PathVariable Long facilityId) {

@@ -136,8 +136,8 @@ function currentList() {
 // 선택한 식당 반경 안 주차장 (F-06-02)
 function nearParkIds() {
 	const sel = byId(state.selected);
-	if (!sel || !isFood(sel)) return [];
-	return PARKS.filter(p => gap(p, sel) <= state.radius).map(p => p.id);
+	if (!sel || !isFood(sel) || !state.near || state.near.baseId !== sel.id) return [];
+	return state.near.ids;
 }
 
 // 화면 움직임: 내용이 바뀔 때만 한 번 (같은 내용을 다시 그릴 때는 움직이지 않음)
@@ -218,7 +218,12 @@ const P_ICON = '<svg viewBox="15.5 5.5 12.5 21" width="10" height="17" aria-hidd
 // 목록에 보이는 곳(필터 통과)을 먼저, 그다음 나머지에서 정해진 수만 고른다. 고른 시설과 그룹톡 시설은 늘 찍는다
 function pinPick(list, visible) {
 	const must = (p) => p.id === state.selected || p.id === state.chatFor;
-	const ordered = list.filter(p => visible.has(p.id)).concat(list.filter(p => !visible.has(p.id)));
+	// 고른 시설의 주변 장소를 가까운 순으로 먼저, 그다음 목록에 보이는 곳
+	const nearIds = state.near ? state.near.ids : [];
+	const rank = new Map(nearIds.map((id, i) => [id, i]));
+	const nearby = nearIds.map(id => list.find(p => p.id === id)).filter(Boolean);
+	const rest = list.filter(p => !rank.has(p.id));
+	const ordered = nearby.concat(rest.filter(p => visible.has(p.id)), rest.filter(p => !visible.has(p.id)));
 	const picked = ordered.filter(p => !must(p)).slice(0, MAP_PIN_LIMIT);
 	return picked.concat(list.filter(must));
 }
@@ -328,8 +333,9 @@ function reportBox(p) {
 
 /* ---------- 시설 읽기 ---------- */
 const SEOUL_AREA = { swLat: 37.42, swLng: 126.76, neLat: 37.7, neLng: 127.18 };	// 카카오 지도를 읽지 못했을 때 쓰는 영역
-const NEAR_RANGE = 1000;	// 주변 장소 반경 버튼의 가장 큰 값(m)
+const NEAR_LIST_LIMIT = 20;	// 주변 탭에 보여 줄 수
 let loadSeq = 0;		// 늦게 온 이전 응답을 버리기 위한 번호
+let nearSeq = 0;		// 늦게 온 이전 주변 장소를 버리기 위한 번호
 let lastQuery = '';		// 마지막으로 읽은 조건. 지도 크기만 다시 맞출 때 같은 조건을 또 읽지 않는다
 let ignoreIdleUntil = 0;	// 시설을 골라 지도가 옮겨 가는 동안에는 목록을 바꾸지 않는다
 let idleTimer = null;
@@ -376,8 +382,8 @@ function applyPlaces(page) {
 	const fresh = page.facilities.map(toPlace);
 	const ids = new Set(fresh.map(p => p.id));
 	const sel = byId(state.selected);
-	const near = (p) => sel && isFood(p) !== isFood(sel) && gap(p, sel) <= NEAR_RANGE;
-	const kept = all().filter(p => !ids.has(p.id) && (p.id === state.selected || p.id === state.chatFor || near(p)));
+	const nearIds = new Set(state.near ? state.near.ids : []);
+	const kept = all().filter(p => !ids.has(p.id) && (p.id === state.selected || p.id === state.chatFor || nearIds.has(p.id)));
 	kept.forEach(p => { p.extra = true; });
 	setPlaces(fresh.concat(kept));
 	state.more = { food: page.moreFoods, park: page.moreParks };
@@ -410,22 +416,32 @@ function refreshKept() {
 	})));
 }
 
-// 고른 시설의 주변 장소는 지도 영역과 상관없이 반경까지 읽는다 (F-06-02)
+// 고른 시설의 주변 장소는 지도 영역과 상관없이 서버에서 가까운 순으로 읽는다 (F-06-02)
 function loadNear(p) {
+	state.near = null;
 	if (p.lat == null) return;
-	const dLat = NEAR_RANGE / 111000;
-	const dLng = dLat / Math.cos(p.lat * Math.PI / 180);
-	const query = new URLSearchParams({ swLat: p.lat - dLat, swLng: p.lng - dLng, neLat: p.lat + dLat, neLng: p.lng + dLng }).toString();
-	fetchPage(query)
+	const query = new URLSearchParams({ lat: p.lat, lng: p.lng, radius: state.radius, kind: isFood(p) ? 'park' : 'food' });
+	const seq = ++nearSeq;
+	fetch(`${AUTH.path}/map/facilities/near?${query}`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
 		.then(page => {
-			if (state.selected !== p.id) return;
+			if (seq !== nearSeq || state.selected !== p.id) return;
+			const places = page.facilities.map(toPlace);
 			const ids = new Set(all().map(x => x.id));
-			const added = page.facilities.map(toPlace).filter(x => !ids.has(x.id));
+			const added = places.filter(x => !ids.has(x.id));
 			added.forEach(x => { x.extra = true; });
 			setPlaces(all().concat(added));
+			state.near = { baseId: p.id, ids: places.map(x => x.id), total: page.total };
 			renderPlaces();
+			const btn = $('#nearBtn');
+			if (btn) btn.textContent = `주변 주차장 ${page.total.toLocaleString()}곳`;
 		})
-		.catch(() => {});	// 주변 장소는 읽어 둔 값으로 보여 준다
+		.catch(() => {
+			if (seq === nearSeq && state.selected === p.id && (isFood(p) ? state.tab === 5 : state.tab === 3)) renderDetail();
+		});
 }
 
 // 새 제보가 없어도 다시 읽어 20분이 지난 제보가 빠지게 한다
@@ -584,7 +600,7 @@ function foodDetail(f) {
 	if (state.tab === 4) {
 		body = f.news.length ? f.news.map(n => `<div class="news"><b>${n[0]}</b><span>${n[1]} · 업체 등록</span></div>`).join('') : '<div class="empty">등록된 소식이 없어요</div>';
 	}
-	if (state.tab === 5) body = nearList(f, PARKS, '주차장');
+	if (state.tab === 5) body = nearList(f, '주차장');
 
 	return `
 	<div class="d-photo thumb food">${f.emoji}</div>
@@ -594,7 +610,7 @@ function foodDetail(f) {
 		${noPinNote(f)}
 	</div>
 	<div class="d-actions">
-		<button type="button" class="btn line sm" data-tab="5">주변 주차장${f.lat != null ? ` ${nearParkIds().length}곳` : ''}</button>
+		<button type="button" class="btn line sm" data-tab="5" id="nearBtn">주변 주차장${state.near && state.near.baseId === f.id ? ` ${state.near.total.toLocaleString()}곳` : ''}</button>
 		<button type="button" class="btn primary sm" data-chat="${f.id}">그룹톡</button>
 	</div>
 	${tabs(names)}
@@ -604,11 +620,13 @@ function foodDetail(f) {
 // 좌표가 없는 시설은 마커와 주변 장소를 보여 줄 수 없어 상세에서 알린다
 const noPinNote = (p) => p.lat == null ? '<p class="notice no-pin">지도 위치 정보가 없어 지도에 표시되지 않아요. 주소를 참고해 주세요.</p>' : '';
 
-function nearList(base, pool, label) {
+function nearList(base, label) {
 	if (base.lat == null) return '<div class="empty">지도 위치 정보가 없어 주변 장소를 찾을 수 없어요</div>';
-	const list = pool.map(p => ({ p, d: gap(p, base) })).filter(o => o.d <= state.radius).sort((a, b) => a.d - b.d);
+	if (!state.near || state.near.baseId !== base.id) return '<div class="empty">주변 장소를 찾는 중이에요.</div>';
+	const list = state.near.ids.map(byId).filter(Boolean).slice(0, NEAR_LIST_LIMIT).map(p => ({ p, d: gap(p, base) }));
 	if (!list.length) return `<div class="empty">반경 ${km(state.radius)} 안에 ${label}이 없어요</div>`;
-	return `<div class="sec-title">주변 ${label} <span class="sub">반경 ${km(state.radius)} · 직선거리 순</span></div>` +
+	const shown = state.near.total > list.length ? ` · 전체 ${state.near.total.toLocaleString()}곳 중 가까운 ${list.length}곳` : '';
+	return `<div class="sec-title">주변 ${label} <span class="sub">반경 ${km(state.radius)} · 직선거리 순${shown}</span></div>` +
 		list.map(({ p, d }) => `
 		<div class="near-item" data-go="${p.id}">
 			<div class="thumb ${isFood(p) ? 'food' : 'park'}">${isFood(p) ? p.emoji : 'P'}</div>
@@ -642,7 +660,7 @@ function parkDetail(p) {
 		${company && !p.report ? crowdStale() : reportBox(p)}
 		<p class="notice">업체 현황은 주차장 점유율로, 회원 제보는 최근 20분 제보로 따로 보여 줘요.</p>`;
 	}
-	if (state.tab === 3) body = nearList(p, FOODS, '식당');
+	if (state.tab === 3) body = nearList(p, '식당');
 
 	return `
 	<div class="d-photo thumb park">P</div>
@@ -1056,6 +1074,8 @@ document.addEventListener('click', (e) => {
 	if ((el = t.closest('[data-r]'))) {
 		state.radius = +el.dataset.r;
 		document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b === el));
+		const picked = byId(state.selected);
+		if (picked) loadNear(picked);
 		return renderAll();
 	}
 	if ((el = t.closest('[data-zoom]'))) {

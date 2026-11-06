@@ -213,6 +213,40 @@
         ORDER BY picked.pick_order
     </select>
 
+    <!-- 고른 시설 주변의 시설. 원 안의 시설만 거리순으로 고른다. 0.0089도는 약 1km이고 이보다 넓게는 묻지 않는다 -->
+    <sql id="nearWhere">
+        WHERE f.usable_flag = 'Y'
+          AND f.operation_status &lt;&gt; 'CLOSED'
+          AND f.facility_type = #{facilityType}
+          AND f.latitude BETWEEN #{lat} - 0.0091 AND #{lat} + 0.0091
+          AND f.longitude BETWEEN #{lng} - 0.0115 AND #{lng} + 0.0115
+          AND <include refid="nearDistance" /> &lt;= #{radius} * #{radius}
+    </sql>
+    <sql id="nearDistance">
+        (POWER((f.latitude - #{lat}) * 111195, 2) + POWER((f.longitude - #{lng}) * #{lngMeters}, 2))
+    </sql>
+
+    <select id="findNearFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT facility_id, pick_order
+            FROM (
+                SELECT f.facility_id,
+                       ROW_NUMBER() OVER (ORDER BY <include refid="nearDistance" />, f.facility_id) AS pick_order
+                FROM tblFacility f
+                <include refid="nearWhere" />
+            )
+            WHERE pick_order &lt;= #{fetchSize}
+        )
+        <include refid="facilitySelect" />
+        ORDER BY picked.pick_order
+    </select>
+
+    <select id="countNearFacilities" resultType="int">
+        SELECT COUNT(*)
+        FROM tblFacility f
+        <include refid="nearWhere" />
+    </select>
+
     <!-- 주소로 바로 연 시설과 지도 밖에서 고른 시설. 좌표가 없어도 읽는다 -->
     <select id="findMapFacility" resultType="com.hankki.app.facility.model.FacilityDto">
         WITH picked AS (

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.hankki.app.facility.mapper.FacilityMapper;
 import com.hankki.app.facility.model.FacilityDto;
 import com.hankki.app.facility.model.MapFacilityPageDto;
+import com.hankki.app.facility.model.NearFacilityPageDto;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 public class FacilityService {
 
 	private static final int MAP_LIMIT = 200;	// 종류별로 한 번에 보내는 수. 마커가 화면 요소라 이보다 많으면 지도가 느려진다
+	private static final int NEAR_LIMIT = 40;	// 지도 마커 수와 같다. 주변 탭은 이 중 앞쪽만 보여 준다
+	private static final int NEAR_MAX_RADIUS = 1000;
 	private static final int KEYWORD_MAX_LENGTH = 50;
 	private static final int KEYWORD_MAX_WORDS = 5;
 
@@ -40,6 +43,14 @@ public class FacilityService {
 		List<FacilityDto> facilities = new ArrayList<>(firstOf(foods));
 		facilities.addAll(firstOf(parks));
 		return new MapFacilityPageDto(facilities, foods.size() > MAP_LIMIT, parks.size() > MAP_LIMIT);
+	}
+
+	public NearFacilityPageDto findNearFacilities(BigDecimal lat, BigDecimal lng, int radius, String kind) {	// 고른 시설 반경 안의 시설을 가까운 순으로
+		if (lat == null || lng == null || radius < 1 || radius > NEAR_MAX_RADIUS) throw new IllegalArgumentException("주변 장소를 찾을 위치가 올바르지 않아요.");
+		String facilityType = "food".equals(kind) ? "RESTAURANT" : "PARKING";
+		BigDecimal lngMeters = BigDecimal.valueOf(111195 * Math.cos(Math.toRadians(lat.doubleValue())));	// 위도에 따라 경도 1도의 길이가 달라진다
+		return new NearFacilityPageDto(fMapper.findNearFacilities(facilityType, lat, lng, lngMeters, radius, NEAR_LIMIT),
+				fMapper.countNearFacilities(facilityType, lat, lng, lngMeters, radius));
 	}
 
 	public FacilityDto findMapFacility(Long facilityId) {	// 주소로 바로 연 시설과 지도 밖에서 고른 시설

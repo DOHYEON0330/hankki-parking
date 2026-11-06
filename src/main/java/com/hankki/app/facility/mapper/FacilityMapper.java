@@ -15,6 +15,10 @@ public interface FacilityMapper {
 			@Param("swLat") BigDecimal swLat, @Param("swLng") BigDecimal swLng,
 			@Param("neLat") BigDecimal neLat, @Param("neLng") BigDecimal neLng,
 			@Param("keywordPatterns") List<String> keywordPatterns, @Param("fetchSize") int fetchSize);
+	List<FacilityDto> findNearFacilities(@Param("facilityType") String facilityType, @Param("lat") BigDecimal lat, @Param("lng") BigDecimal lng,
+			@Param("lngMeters") BigDecimal lngMeters, @Param("radius") int radius, @Param("fetchSize") int fetchSize);	// 고른 시설에서 가까운 순
+	int countNearFacilities(@Param("facilityType") String facilityType, @Param("lat") BigDecimal lat, @Param("lng") BigDecimal lng,
+			@Param("lngMeters") BigDecimal lngMeters, @Param("radius") int radius);
 	FacilityDto findMapFacility(@Param("facilityId") Long facilityId);	// 없거나 쓰지 않는 시설이면 null을 돌려준다
 
 }

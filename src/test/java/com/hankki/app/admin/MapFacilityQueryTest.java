@@ -100,6 +100,21 @@ class MapFacilityQueryTest {
         assertEquals("월 09:00~18:00", service.findMapFacility(78002L).getOperationHours());
     }
 
+    @Test void nearbyPlacesComeNearestFirstWithTheRealTotal() {
+        BigDecimal lat = new BigDecimal("37.5500000"), lng = new BigDecimal("127.0500000");
+        for (int i = 1; i <= 45; i++) facility(79000 + i, "PARKING", "주변 주차장 " + i, "서울", "37.55" + String.format("%03d", 45 - i), "127.05");	// 번호가 클수록 가깝다
+        facility(79100, "PARKING", "반경 밖 주차장", "서울", "37.5600", "127.05");
+        facility(79101, "RESTAURANT", "주변 식당", "서울", "37.5501", "127.05");
+
+        var page = service.findNearFacilities(lat, lng, 500, "park");
+        assertEquals(45, page.getTotal());
+        assertEquals(40, page.getFacilities().size());
+        assertEquals(79045L, page.getFacilities().get(0).getFacilityId());
+        assertFalse(ids(new MapFacilityPageDto(page.getFacilities(), false, false)).contains(79100L));
+        assertEquals(List.of(79101L), service.findNearFacilities(lat, lng, 500, "food").getFacilities().stream().map(FacilityDto::getFacilityId).collect(Collectors.toList()));
+        assertThrows(IllegalArgumentException.class, () -> service.findNearFacilities(lat, lng, 5000, "park"));
+    }
+
     @Test void rejectsRequestsThatWouldReadEverything() {
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(null, null, null, null, "  "));
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(SW_LAT, null, null, null, null));
