@@ -64,7 +64,8 @@
 					<button type="button" data-show="food">맛집</button>
 					<button type="button" data-show="park">주차장</button>
 				</div>
-				<button type="button" class="area-btn" id="areaSearch">↻ 이 지역에서 검색</button>
+				<%-- 검색어가 있을 때만 보인다. 검색어 없이 지도를 옮기면 그 지역을 자동으로 다시 읽는다 (map.js) --%>
+				<button type="button" class="area-btn" id="areaSearch" hidden>↻ 이 지역에서 검색</button>
 			</div>
 
 			<div class="map-tools">
