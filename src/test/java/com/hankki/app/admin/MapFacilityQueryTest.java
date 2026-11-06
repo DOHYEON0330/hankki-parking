@@ -90,6 +90,16 @@ class MapFacilityQueryTest {
         assertEquals(List.of(75001L), ids(service.findMapFacilities(null, null, null, null, "100%")));
     }
 
+    @Test void emptyHoursAreNotShownButRealHoursAre() {
+        facility(78001, "PARKING", "시간 없는 주차장", "서울", "37.55", "127.05");
+        facility(78002, "PARKING", "시간 있는 주차장", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblFacilityHours(hours_id,facility_id,day_type) VALUES (78101,78001,'MON')");
+        fixture.jdbc.update("INSERT INTO tblFacilityHours(hours_id,facility_id,day_type,start_time,end_time) VALUES (78102,78002,'MON','09:00','18:00')");
+
+        assertNull(service.findMapFacility(78001L).getOperationHours());
+        assertEquals("월 09:00~18:00", service.findMapFacility(78002L).getOperationHours());
+    }
+
     @Test void rejectsRequestsThatWouldReadEverything() {
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(null, null, null, null, "  "));
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(SW_LAT, null, null, null, null));

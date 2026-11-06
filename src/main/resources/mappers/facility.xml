@@ -3,7 +3,8 @@
 <mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
     <select id="test" resultType="string">select sysdate from dual</select>
 
-    <!-- 지도와 목록에 보여 줄 시설의 값. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다 -->
+    <!-- 지도와 목록에 보여 줄 시설의 값. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다.
+         picked에 고른 시설만 읽는다. 운영시간은 60만 건이 넘어 시설을 고르기 전에 모으면 조회마다 2초가 걸린다 -->
     <sql id="facilitySelect">
         SELECT facility.facility_id AS facilityId,
                facility.facility_type AS facilityType,
@@ -36,6 +37,8 @@
                NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parkingBaseSpaces,
                parking_status.crowd_level AS parkingCrowdLevel
         FROM tblFacility facility
+        JOIN picked
+            ON picked.facility_id = facility.facility_id
         LEFT JOIN (
             SELECT facility_id,
                    ROUND(AVG(score), 1) AS average_rating,
@@ -80,6 +83,9 @@
                    END AS operation_hours
             FROM tblFacilityHours
             WHERE usable_flag = 'Y'
+              AND facility_id IN (SELECT facility_id FROM picked)
+              <!-- 시간도 휴무도 없는 행은 빼서 화면에 정보 없음으로 보이게 한다 -->
+              AND (start_time IS NOT NULL OR end_time IS NOT NULL OR all_day_flag = 'Y' OR closed_flag = 'Y')
             GROUP BY facility_id
         ) facility_hours
             ON facility_hours.facility_id = facility.facility_id
@@ -162,30 +168,56 @@
     <!-- 시설이 십만 건을 넘어 지도 영역이나 검색어로 나눠 읽는다. 리뷰, 서비스, 제보가 있는 시설을 먼저 두어
          화면 필터가 이 값을 놓치지 않게 하고, 나머지는 번호를 섞어 한쪽에 몰리지 않게 고른다. 뒤에 더 있는지는 한 건 더 읽어 안다 -->
     <select id="findMapFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT facility_id, pick_order
+            FROM (
+                SELECT f.facility_id,
+                       ROW_NUMBER() OVER (
+                           ORDER BY CASE WHEN rich.facility_id IS NULL THEN 1 ELSE 0 END,
+                                    MOD(f.facility_id * 7919, 10007),
+                                    f.facility_id
+                       ) AS pick_order
+                FROM tblFacility f
+                LEFT JOIN (
+                    SELECT facility_id FROM tblReview
+                    WHERE usable_flag = 'Y' AND hidden_flag = 'N'
+                    UNION
+                    SELECT detail.facility_id
+                    FROM tblRestaurantServiceSelection sel
+                    JOIN tblRestaurantDetail detail ON detail.restaurant_id = sel.restaurant_id
+                    WHERE sel.usable_flag = 'Y'
+                    UNION
+                    SELECT facility_id FROM tblMemberReport
+                    WHERE report_source = 'CHAT'
+                      AND usable_flag = 'Y'
+                      AND check_status = 'APPROVED'
+                      AND reported_at &gt;= SYSDATE - (20 / 1440)
+                ) rich
+                    ON rich.facility_id = f.facility_id
+                WHERE f.usable_flag = 'Y'
+                  AND f.operation_status &lt;&gt; 'CLOSED'
+                  AND f.facility_type = #{facilityType}
+                <if test="swLat != null">
+                  AND f.latitude BETWEEN #{swLat} AND #{neLat}
+                  AND f.longitude BETWEEN #{swLng} AND #{neLng}
+                </if>
+                <!-- 띄어 쓴 낱말은 이름이나 주소에 모두 있어야 한다. "강남구 치킨"은 주소와 이름에서 함께 찾는다 -->
+                <foreach collection="keywordPatterns" item="pattern">
+                  AND (UPPER(f.facility_name) LIKE #{pattern} ESCAPE '\'
+                       OR UPPER(f.address) LIKE #{pattern} ESCAPE '\')
+                </foreach>
+            )
+            WHERE pick_order &lt;= #{fetchSize}
+        )
         <include refid="facilitySelect" />
-          AND facility.facility_type = #{facilityType}
-        <if test="swLat != null">
-          AND facility.latitude BETWEEN #{swLat} AND #{neLat}
-          AND facility.longitude BETWEEN #{swLng} AND #{neLng}
-        </if>
-        <!-- 띄어 쓴 낱말은 이름이나 주소에 모두 있어야 한다. "강남구 치킨"은 주소와 이름에서 함께 찾는다 -->
-        <foreach collection="keywordPatterns" item="pattern">
-          AND (UPPER(facility.facility_name) LIKE #{pattern} ESCAPE '\'
-               OR UPPER(facility.address) LIKE #{pattern} ESCAPE '\')
-        </foreach>
-        ORDER BY CASE
-                     WHEN review_summary.review_count &gt; 0
-                       OR restaurant_service.service_names IS NOT NULL
-                       OR report_summary.member_count &gt; 0
-                     THEN 0 ELSE 1
-                 END,
-                 MOD(facility.facility_id * 7919, 10007),
-                 facility.facility_id
-        FETCH FIRST #{fetchSize} ROWS ONLY
+        ORDER BY picked.pick_order
     </select>
 
     <!-- 주소로 바로 연 시설과 지도 밖에서 고른 시설. 좌표가 없어도 읽는다 -->
     <select id="findMapFacility" resultType="com.hankki.app.facility.model.FacilityDto">
+        WITH picked AS (
+            SELECT f.facility_id FROM tblFacility f WHERE f.facility_id = #{facilityId}
+        )
         <include refid="facilitySelect" />
           AND facility.facility_id = #{facilityId}
     </select>
