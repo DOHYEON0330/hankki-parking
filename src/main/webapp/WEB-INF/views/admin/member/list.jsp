@@ -6,7 +6,7 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="member"/><c:set var="pageTitle" value="회원 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -21,10 +21,10 @@
 </div>
 
 <div class="stats">
-	<div class="stat"><div class="label">전체 회원</div><div class="value"><fmt:formatNumber value="${stats.totalCount}"/><small>명</small></div></div>
-	<div class="stat"><div class="label">일반 회원</div><div class="value"><fmt:formatNumber value="${stats.generalCount}"/><small>명</small></div></div>
-	<div class="stat"><div class="label">업체 회원</div><div class="value"><fmt:formatNumber value="${stats.businessCount}"/><small>명</small></div></div>
-	<div class="stat alert"><div class="label">차단 중</div><div class="value"><fmt:formatNumber value="${stats.blockedCount}"/><small>명</small></div></div>
+	<a class="stat" href="<c:url value='/admin/member/list'/>"><div class="label">전체 회원</div><div class="value"><fmt:formatNumber value="${stats.totalCount}"/><small>명</small></div></a>
+	<a class="stat" href="<c:url value='/admin/member/list?role=member'/>"><div class="label">일반 회원</div><div class="value"><fmt:formatNumber value="${stats.generalCount}"/><small>명</small></div></a>
+	<a class="stat" href="<c:url value='/admin/member/list?role=business'/>"><div class="label">업체 회원</div><div class="value"><fmt:formatNumber value="${stats.businessCount}"/><small>명</small></div></a>
+	<a class="stat alert" href="<c:url value='/admin/member/list?status=blocked'/>"><div class="label">차단 중</div><div class="value"><fmt:formatNumber value="${stats.blockedCount}"/><small>명</small></div></a>
 </div>
 
 <div class="card">
@@ -35,6 +35,7 @@
 				<select class="select" id="member-role" name="role">
 					<option value="">전체</option>
 					<option value="member" ${search.role eq 'member' ? 'selected' : ''}>일반 회원</option>
+					<option value="business" ${search.role eq 'business' ? 'selected' : ''}>업체 회원 전체</option>
 					<option value="food" ${search.role eq 'food' ? 'selected' : ''}>식당 업체</option>
 					<option value="park" ${search.role eq 'park' ? 'selected' : ''}>주차장 업체</option>
 					<option value="admin" ${search.role eq 'admin' ? 'selected' : ''}>관리자</option>

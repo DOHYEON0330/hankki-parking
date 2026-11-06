@@ -13,5 +13,6 @@ public class AdminBusinessSearchRequest extends AdminListQuery {	// page · size
 	private String status;
 	private String placeType;
 	private String tab;
+	private String period;	//month: 이번 달 반려 · 회수만 본다
 	
 }

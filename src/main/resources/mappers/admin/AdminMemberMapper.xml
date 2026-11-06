@@ -19,11 +19,12 @@
   			</if>
   			<choose>
   				<when test="status == 'normal'">AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'</when>
-  				<when test="status == 'blocked'">AND m.blocked_flag = 'Y'</when>
+  				<when test="status == 'blocked'">AND m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N'</when>
   				<when test="status == 'withdrawn'">AND m.withdrawn_flag = 'Y'</when>
   			</choose>
   			<choose>
   				<when test="role == 'member'">AND a.role_id IS NULL</when>
+  				<when test="role == 'business'">AND a.role_id IN (2, 3)</when>
   				<when test="role == 'food'">AND a.role_id = 2</when>
   				<when test="role == 'park'">AND a.role_id = 3</when>
   				<when test="role == 'admin'">AND a.role_id = 4</when>

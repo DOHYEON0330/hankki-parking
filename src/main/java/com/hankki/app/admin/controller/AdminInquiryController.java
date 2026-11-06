@@ -12,7 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminInquiryController {
     private final InquiryService service;
     public AdminInquiryController(InquiryService service) { this.service = service; }
-    @InitBinder("query") public void bind(WebDataBinder binder) { binder.setAllowedFields("q", "status", "page", "publicFlag"); }
+    @InitBinder("query") public void bind(WebDataBinder binder) { binder.setAllowedFields("q", "status", "page", "publicFlag", "period"); }
     private static void common(Model model) {
         AdminServiceNoticeController.common(model, "건의 관리"); model.addAttribute("activeMenu", "suggestions");
     }

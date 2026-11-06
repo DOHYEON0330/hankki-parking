@@ -303,6 +303,41 @@ body.sa-app .stat {
 	box-shadow: var(--shadow);
 }
 
+/* 상단 숫자 상자를 누르면 그 자료로 이동한다 */
+body.sa-app a.stat {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+body.sa-app a.stat:hover {
+	border-color: var(--primary);
+}
+
+body.sa-app a.stat:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+
+body.sa-app .stat .delta a {
+	color: var(--primary);
+	font-weight: 600;
+}
+
+body.sa-app .stat .delta a:hover {
+	text-decoration: underline;
+}
+
+body.sa-app .filter-note {
+	margin-bottom: 12px;
+	padding: 10px 14px;
+	border-radius: 8px;
+	background: var(--bg);
+	font-size: 13px;
+	color: var(--text-sub);
+}
+
 body.sa-app .stat .label {
 	font-size: 12.5px;
 	color: var(--text-sub);

@@ -15,6 +15,8 @@
   <sql id="filter"><where>i.inquiry_type = #{type} AND i.usable_flag = 'Y'
     <choose><when test="query.status == 'WAITING'">AND NOT <include refid="answered"/></when><when test="query.status == 'ANSWERED'">AND <include refid="answered"/></when></choose>
     <if test="query.publicFlag != 'ALL'">AND i.public_flag = #{query.publicFlag}</if>
+    <if test="query.period == 'MONTH_RECEIVED'">AND TO_CHAR(i.created_at, 'YYYY-MM') = TO_CHAR(SYSDATE, 'YYYY-MM')</if>
+    <if test="query.period == 'MONTH_ANSWERED'">AND TO_CHAR((SELECT MIN(a.created_at) FROM tblSuggestionReply a WHERE a.inquiry_id = i.inquiry_id AND a.usable_flag = 'Y'), 'YYYY-MM') = TO_CHAR(SYSDATE, 'YYYY-MM')</if>
     <if test="query.q != ''">AND (INSTR(LOWER(i.title), LOWER(#{query.q})) &gt; 0 OR INSTR(LOWER(i.content), LOWER(#{query.q})) &gt; 0
       OR (m.withdrawn_flag = 'N' AND INSTR(LOWER(m.nickname), LOWER(#{query.q})) &gt; 0))</if>
   </where></sql>

@@ -12,6 +12,7 @@ public class AdminPageQuery {
     private int page = 1;
     private String publicFlag = "ALL";
     private Long postId;
+    private String period = "";	// 건의 목록의 이번 달 범위. 상단 숫자와 같은 조건으로 본다
     public void normalize(Set<String> statuses) {
         q = q == null ? "" : q.strip();
         status = status == null || status.isEmpty() ? "ALL" : status;

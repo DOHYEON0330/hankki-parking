@@ -5,7 +5,7 @@
 <html lang="ko">
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>">
 </script>
 </head>
@@ -20,7 +20,7 @@
 </div><%@ include file="/WEB-INF/views/admin/content/fragment/review-summary.jsp" %>
 <div class="card"><c:set var="reviewTab" value="${kind}"/><%@ include file="/WEB-INF/views/admin/inc/content-tabs.jsp" %>
 <div class="toolbar">
-<form class="filter" method="get" action="<c:url value='/admin/community'/>"><input type="hidden" name="kind" value="${kind}"><c:if test="${not empty postId}"><input type="hidden" name="postId" value="${postId}"></c:if><label class="sa-visually-hidden" for="status">공개 상태</label><select class="select" style="height:32px" name="status" id="status"><option value="ALL">전체 상태</option><option value="VISIBLE" ${status eq 'VISIBLE' ? 'selected' : ''}>노출</option><option value="HIDDEN" ${status eq 'HIDDEN' ? 'selected' : ''}>숨김</option><option value="INACTIVE" ${status eq 'INACTIVE' ? 'selected' : ''}>사용 중지</option></select><label class="sa-visually-hidden" for="q">검색어</label><input class="input" style="height:32px" type="search" id="q" name="q" maxlength="100" value="<c:out value='${q}'/>" placeholder="제목 · 작성자 · 내용"><button class="btn sm primary" type="submit">검색</button>
+<form class="filter" method="get" action="<c:url value='/admin/community'/>"><input type="hidden" name="kind" value="${kind}"><c:if test="${not empty postId}"><input type="hidden" name="postId" value="${postId}"></c:if><label class="sa-visually-hidden" for="status">공개 상태</label><select class="select" style="height:32px" name="status" id="status"><option value="ALL">전체 상태</option><option value="ACTIVE" ${status eq 'ACTIVE' ? 'selected' : ''}>사용 중</option><option value="VISIBLE" ${status eq 'VISIBLE' ? 'selected' : ''}>노출</option><option value="HIDDEN" ${status eq 'HIDDEN' ? 'selected' : ''}>숨김</option><option value="INACTIVE" ${status eq 'INACTIVE' ? 'selected' : ''}>사용 중지</option></select><label class="sa-visually-hidden" for="q">검색어</label><input class="input" style="height:32px" type="search" id="q" name="q" maxlength="100" value="<c:out value='${q}'/>" placeholder="제목 · 작성자 · 내용"><button class="btn sm primary" type="submit">검색</button>
 </form>
 </div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="콘텐츠 목록">

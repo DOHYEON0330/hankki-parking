@@ -49,6 +49,8 @@
       <if test="query.from != ''">AND t.processed_at&gt;=#{query.fromDate,jdbcType=DATE}</if>
       <if test="query.to != ''">AND t.processed_at&lt;#{query.toExclusive,jdbcType=DATE}</if>
       <choose>
+        <when test="query.status == 'INCREASE'">AND t.point_amount&gt;0</when>
+        <when test="query.status == 'DECREASE'">AND t.point_amount&lt;0</when>
         <when test="query.status == 'CREDIT'">AND t.point_amount&gt;0 AND t.original_transaction_id IS NULL</when>
         <when test="query.status == 'DEBIT'">AND t.point_amount&lt;0 AND t.original_transaction_id IS NULL</when>
         <when test="query.status == 'CANCELLATION'">AND t.original_transaction_id IS NOT NULL</when>

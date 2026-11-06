@@ -4,6 +4,11 @@
   <select id="summary" resultType="com.hankki.app.review.model.ReviewSummary">
     SELECT (SELECT COUNT(*) FROM tblReview) total,
       ((SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y') + (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y')) community,
+      (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y') posts,
+      (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y') comments,
+      (SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_reviews,
+      (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_posts,
+      (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_comments,
       (SELECT COUNT(*) FROM tblReviewActionRequest WHERE usable_flag = 'Y' AND process_status = 'PENDING') pending,
       ((SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'Y')
        + (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'Y')

@@ -40,6 +40,9 @@ public class InquiryService {
         authorize(actor); query.normalize(Set.of("ALL", "WAITING", "ANSWERED"));
         if (!Set.of("ALL", "Y", "N").contains(query.getPublicFlag() == null ? "" : query.getPublicFlag()))
             throw new IllegalArgumentException("올바른 공개 범위를 선택해 주세요.");
+        if (query.getPeriod() == null) query.setPeriod("");
+        if (!Set.of("", "MONTH_RECEIVED", "MONTH_ANSWERED").contains(query.getPeriod()))
+            throw new IllegalArgumentException("올바른 기간을 선택해 주세요.");
         long total = mapper.count(query, type); int pages = query.pages(total); query.setPage(Math.min(query.getPage(), pages));
         return new AdminPage<>(mapper.search(query, type), total, query.getPage(), pages);
     }

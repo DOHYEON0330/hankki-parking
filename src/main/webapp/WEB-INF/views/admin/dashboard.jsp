@@ -5,7 +5,7 @@
 <html lang="ko">
 <head><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/dashboard-metrics.css?v=4de410ce1d66'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>">
 </script>
@@ -57,7 +57,7 @@
 <div class="label">업체 리뷰 요청</div>
 <div class="value"><c:out value="${stats.pendingRequests}"/><small>건</small>
 </div>
-<div class="delta">대기 중인 활성 요청</div></a><a class="stat alert" href="<c:url value='/admin/suggestions'/>">
+<div class="delta">대기 중인 활성 요청</div></a><a class="stat alert" href="<c:url value='/admin/suggestions?status=WAITING'/>">
 <div class="label">미답변 건의</div>
 <div class="value"><c:out value="${stats.waitingSuggestions}" default="—"/><small>건</small>
 </div>

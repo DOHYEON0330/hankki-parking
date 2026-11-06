@@ -73,6 +73,10 @@
     		<if test="status != null and status != ''">
     			AND a.approval_status = #{status}
     		</if>
+    		<if test="period == 'month'">
+    			AND ((a.approval_status = 'REJECTED' AND a.reviewed_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD'))
+    				OR (a.approval_status = 'REVOKED' AND a.revoked_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD')))
+    		</if>
     		<if test="placeType != null and placeType != ''">
     			AND a.place_type = #{placeType}
     		</if>
@@ -173,6 +177,9 @@
 	            AND f.facility_type = #{facilityType}
 	        </if>
 	        <choose>
+	            <when test="status == 'active'">
+	                AND bm.usable_flag = 'Y'
+	            </when>
 	            <when test="status == 'normal'">
 	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
 	            </when>

@@ -7,7 +7,7 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="facility"/><c:set var="pageTitle" value="시설 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -22,10 +22,10 @@
 </div>
 
 <div class="stats">
-	<div class="stat"><div class="label">맛집 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.restaurantUsable ? 0 : stats.restaurantUsable}"/><small>/ <fmt:formatNumber value="${empty stats.restaurantTotal ? 0 : stats.restaurantTotal}"/></small></div></div>
-	<div class="stat"><div class="label">주차장 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.parkingUsable ? 0 : stats.parkingUsable}"/><small>/ <fmt:formatNumber value="${empty stats.parkingTotal ? 0 : stats.parkingTotal}"/></small></div></div>
-	<div class="stat"><div class="label">담당 업체 연결 시설</div><div class="value"><fmt:formatNumber value="${empty stats.linkedCount ? 0 : stats.linkedCount}"/><small>곳</small></div></div>
-	<div class="stat alert"><div class="label">운영 확인 필요</div><div class="value"><fmt:formatNumber value="${empty stats.checkCount ? 0 : stats.checkCount}"/><small>건</small></div></div>
+	<a class="stat" href="<c:url value='/admin/facility/list'/>"><div class="label">맛집 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.restaurantUsable ? 0 : stats.restaurantUsable}"/><small>/ <fmt:formatNumber value="${empty stats.restaurantTotal ? 0 : stats.restaurantTotal}"/></small></div></a>
+	<a class="stat" href="<c:url value='/admin/facility/list?facilityType=PARKING'/>"><div class="label">주차장 (사용 / 전체)</div><div class="value"><fmt:formatNumber value="${empty stats.parkingUsable ? 0 : stats.parkingUsable}"/><small>/ <fmt:formatNumber value="${empty stats.parkingTotal ? 0 : stats.parkingTotal}"/></small></div></a>
+	<a class="stat" href="<c:url value='/admin/business/manager/list?status=active'/>"><div class="label">담당 업체 연결 시설</div><div class="value"><fmt:formatNumber value="${empty stats.linkedCount ? 0 : stats.linkedCount}"/><small>곳</small></div></a>
+	<a class="stat alert" href="<c:url value='/admin/facility/list?dataStatus=check'/>"><div class="label">운영 확인 필요</div><div class="value"><fmt:formatNumber value="${empty stats.checkCount ? 0 : stats.checkCount}"/><small>건</small></div></a>
 </div>
 
 <div class="card">

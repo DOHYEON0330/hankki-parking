@@ -8,7 +8,7 @@
 <html lang="ko">
 <head><c:set var="activeMenu" value="business"/><c:set var="pageTitle" value="업체 신청 관리"/><%@ include file="/WEB-INF/views/admin/inc/head.jsp" %>
 <link rel="stylesheet" href="<c:url value='/resources/css/admin/admin.css?v=5811686d46d7'/>">
-<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=984d78cab113'/>">
+<link rel="stylesheet" href="<c:url value='/resources/css/admin/admin-reference.css?v=776731dba626'/>">
 <script defer src="<c:url value='/resources/js/admin/admin.js?v=6a1e0d6cd0c2'/>"></script>
 </head>
 <body class="sa-app admin"><a class="sa-skip" href="#main-content">본문 바로가기</a><%@ include file="/WEB-INF/views/admin/inc/sidebar.jsp" %>
@@ -17,9 +17,11 @@
 
 <%@ include file="/WEB-INF/views/admin/business/inc/top.jsp" %>
 
+<c:if test="${search.period eq 'month'}"><div class="filter-note">이번 달 반려 · 회수만 보는 중이에요. <a class="link" href="<c:url value='/admin/business/application/list?tab=done'/>">처리 완료 전체 보기</a></div></c:if>
 <div class="toolbar">
 	<form class="filter" method="get" action="<c:url value='/admin/business/application/list'/>">
 		<input type="hidden" name="tab" value="<c:out value='${search.tab}'/>">
+		<c:if test="${not empty search.period}"><input type="hidden" name="period" value="<c:out value='${search.period}'/>"></c:if>
 		<select class="select" style="height:32px;" name="placeType" aria-label="구분">
 			<option value="">전체 구분</option>
 			<option value="RESTAURANT" ${search.placeType eq 'RESTAURANT' ? 'selected' : ''}>식당</option>
