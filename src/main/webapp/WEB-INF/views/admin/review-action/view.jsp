@@ -38,7 +38,7 @@
 </div></c:when><c:otherwise>
 <div class="card empty">업체 요청을 찾을 수 없습니다.</div></c:otherwise></c:choose>
 <c:if test="${not empty actionRequest and actionRequest.state eq 'PENDING' and not empty review}">
-<c:forEach var="mode" items="${['reject','approve']}"><c:set var="approve" value="${mode eq 'approve'}"/>
+<c:forEach var="mode" items="reject,approve"><c:set var="approve" value="${mode eq 'approve'}"/>
 <div class="modal" id="review-request-${mode}" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="review-request-${mode}-title"><div class="dialog">
 <div class="dialog-head"><h3 id="review-request-${mode}-title">업체 요청 ${approve ? '승인' : '반려'}</h3><button class="close" type="button" data-close aria-label="닫기">×</button></div>
 <form method="post" action="<c:url value='/admin/reviews/requests/${actionRequest.id}/decision'/>" data-submit-lock>
