@@ -62,7 +62,8 @@
 		<!-- 3. 요일별로 달라요 모드 패널 -->
 		<fieldset class="hr-mode-panel" id="panelEach" hidden disabled>
 			<legend>요일별 운영시간</legend>
-			<c:forEach var="dayName" items="${['월요일','화요일','수요일','목요일','금요일','토요일','일요일']}" varStatus="status">
+			<%-- STS 검사기가 EL 목록 문법을 오류로 표시해 forTokens로 같은 7개 요일을 돈다 --%>
+			<c:forTokens var="dayName" items="월요일,화요일,수요일,목요일,금요일,토요일,일요일" delims="," varStatus="status">
 				<div class="hr-row">
 					<input type="hidden" name="eachHours[${status.index}].days" value="${status.index}">
 					<div class="hr-lbl"><b>${dayName}</b></div>
@@ -74,7 +75,7 @@
 						<input type="time" name="eachHours[${status.index}].close" value="22:00">
 					</div>
 				</div>
-			</c:forEach>
+			</c:forTokens>
 		</fieldset>
 
 		<div class="card-title">특별 휴무일 관리 <span class="sub">선택</span></div>
