@@ -61,9 +61,6 @@
 						<li class="menu-item">
 							<a href="<c:url value='/business/restaurant/chat/room'/>" class="${bizMenu eq 'chat' ? 'on' : ''}"><img class="menu-icon" src=""><i>💬</i>그룹톡 관리</a>
 						</li>
-						<li class="menu-item">
-							<a href="<c:url value='/business/restaurant/inquiry/list'/>"><img class="menu-icon" src=""><i>✉</i>건의</a>
-						</li>
 					</c:if>
 				</ul>
 			</div>
