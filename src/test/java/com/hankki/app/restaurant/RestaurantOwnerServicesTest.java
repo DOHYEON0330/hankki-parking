@@ -3,6 +3,7 @@ package com.hankki.app.restaurant;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.hankki.app.facility.model.FacilityOpenAt;
 import com.hankki.app.restaurant.mapper.RestaurantInfoMapper;
 import com.hankki.app.restaurant.mapper.RestaurantNewsMapper;
 import com.hankki.app.restaurant.mapper.RestaurantReviewMapper;
@@ -127,6 +129,41 @@ class RestaurantOwnerServicesTest {
 		assertEquals("오늘 휴무", RestaurantHomeService.todayHours(List.of(sun), LocalDate.of(2026, 11, 8)));
 		assertEquals("오늘 운영시간 정보 없음", RestaurantHomeService.todayHours(List.of(sun), LocalDate.of(2026, 11, 9)));
 		assertEquals("오늘 운영시간 정보 없음", RestaurantHomeService.todayHours(List.of(RestaurantHoursDto.empty("MON")), LocalDate.of(2026, 11, 9)), "빈 줄도 같은 안내");
+	}
+
+	private static RestaurantHoursDto row(String day, String start, String end, int offset) {
+		RestaurantHoursDto h = RestaurantHoursDto.empty(day);
+		h.setStartTime(start); h.setEndTime(end); h.setEndDayOffset(offset); h.setClosedFlag("N");
+		return h;
+	}
+
+	private static FacilityOpenAt at(int hour, int minute) {	// 2026-11-09 월요일
+		return new FacilityOpenAt(LocalDateTime.of(2026, 11, 9, hour, minute));
+	}
+
+	@Test void openNowFollowsTheMapRule() {
+		List<RestaurantHoursDto> mon = List.of(row("MON", "11:00", "21:00", 0));
+		assertEquals(Boolean.TRUE, RestaurantHomeService.openNow("OPEN", mon, at(12, 0)));
+		assertEquals(Boolean.FALSE, RestaurantHomeService.openNow("OPEN", mon, at(10, 59)), "오늘 시간이 있으면 영업 전");
+		assertEquals(Boolean.FALSE, RestaurantHomeService.openNow("OPEN", mon, at(21, 0)), "끝 시각은 포함하지 않는다");
+		assertNull(RestaurantHomeService.openNow("UNKNOWN", mon, at(12, 0)), "OPEN이 아니면 영업 정보 없음");
+		assertNull(RestaurantHomeService.openNow("OPEN", List.of(), at(12, 0)), "운영시간이 없으면 영업 정보 없음 (다모토리)");
+		assertNull(RestaurantHomeService.openNow("OPEN", List.of(RestaurantHoursDto.empty("MON")), at(12, 0)), "빈 줄도 정보 없음");
+		assertNull(RestaurantHomeService.openNow("OPEN", List.of(row("TUE", "11:00", "21:00", 0)), at(12, 0)), "다른 요일만 있으면 모른다");
+
+		RestaurantHoursDto closed = RestaurantHoursDto.empty("MON"); closed.setClosedFlag("Y");
+		assertEquals(Boolean.FALSE, RestaurantHomeService.openNow("OPEN", List.of(closed), at(12, 0)), "휴무일은 영업 전");
+		RestaurantHoursDto allDay = RestaurantHoursDto.empty("MON"); allDay.setAllDayFlag("Y");
+		assertEquals(Boolean.TRUE, RestaurantHomeService.openNow("OPEN", List.of(allDay), at(3, 0)));
+	}
+
+	@Test void openNowCarriesOvernightHoursFromYesterday() {
+		List<RestaurantHoursDto> sunNight = List.of(row("SUN", "18:00", "02:00", 1));
+		assertEquals(Boolean.TRUE, RestaurantHomeService.openNow("OPEN", sunNight, at(1, 30)), "일요일 밤 영업이 월요일 새벽까지 이어진다");
+		assertNull(RestaurantHomeService.openNow("OPEN", sunNight, at(2, 0)), "새벽이 끝나면 오늘 줄이 없어 모른다");
+		List<RestaurantHoursDto> monNight = List.of(row("MON", "18:00", "02:00", 1));
+		assertEquals(Boolean.TRUE, RestaurantHomeService.openNow("OPEN", monNight, at(23, 0)));
+		assertEquals(Boolean.FALSE, RestaurantHomeService.openNow("OPEN", monNight, at(1, 0)), "오늘 줄의 새벽은 아직 시작 전");
 	}
 
 	/* ---------- 리뷰 요청 ---------- */

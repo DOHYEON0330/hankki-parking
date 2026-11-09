@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.hankki.app.facility.model.FacilityOpenAt;
 import com.hankki.app.restaurant.model.RestaurantHoursDto;
 import com.hankki.app.restaurant.model.RestaurantOwnerDto;
 import com.hankki.app.restaurant.service.RestaurantHomeService;
@@ -45,6 +46,7 @@ public class RestaurantHomeController extends RestaurantOwnerSupport {	// 내 �
 		model.addAttribute("home", homeService.summary(owner));
 		model.addAttribute("viewPaths", homeService.viewPaths(owner));
 		model.addAttribute("todayHours", RestaurantHomeService.todayHours(hours, LocalDate.now()));
+		model.addAttribute("openNow", RestaurantHomeService.openNow(owner.getOperationStatus(), hours, new FacilityOpenAt()));	// 지도와 같은 기준
 		model.addAttribute("recentReviews", reviewService.reviews(owner, 3));
 		model.addAttribute("todayText", LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy년 M월 d일 EEEE", java.util.Locale.KOREAN)));
 		return "business/restaurant/dashboard";

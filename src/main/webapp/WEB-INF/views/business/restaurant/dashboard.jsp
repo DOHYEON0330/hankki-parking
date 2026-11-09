@@ -44,10 +44,15 @@
 			<div>
 				<div class="rs-hero-name">
 					<c:out value="${fdto.facilityName}" />
+					<%-- 지도와 같은 기준: 운영 상태 OPEN + 오늘 운영시간으로 지금 영업 여부를 본다 --%>
 					<c:choose>
-						<c:when test="${fdto.operationStatus eq 'OPEN'}"><span class="badge success">영업 중</span></c:when>
 						<c:when test="${fdto.operationStatus eq 'CLOSED'}"><span class="badge danger">휴업 · 폐업 (지도에서 숨김)</span></c:when>
-						<c:otherwise><span class="badge">영업 상태 미정</span></c:otherwise>
+						<c:when test="${openNow eq true}"><span class="badge success">영업 중</span></c:when>
+						<c:when test="${openNow eq false}"><span class="badge warning">영업 전</span></c:when>
+						<c:otherwise>
+							<span class="badge">영업 정보 없음</span>
+							<a href="${path}/business/restaurant/info" class="rs-hero-hint"><c:out value="${fdto.operationStatus eq 'OPEN' ? '오늘 운영시간을 입력하면 지도에도 영업 중으로 보여요 →' : '운영 상태를 영업 중으로 바꾸고 운영시간을 입력해 주세요 →'}" /></a>
+						</c:otherwise>
 					</c:choose>
 				</div>
 				<div class="rs-hero-line">

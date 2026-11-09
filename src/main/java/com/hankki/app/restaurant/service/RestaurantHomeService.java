@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.hankki.app.facility.model.FacilityOpenAt;
 import com.hankki.app.restaurant.mapper.RestaurantHomeMapper;
 import com.hankki.app.restaurant.model.RestaurantHomeDto;
 import com.hankki.app.restaurant.model.RestaurantHoursDto;
@@ -41,6 +42,36 @@ public class RestaurantHomeService {	// 내 식당 홈 (F-38): 실제 DB 집계�
 			if (day.equals(row.getDayType())) return "NONE".equals(row.getMode()) ? "오늘 운영시간 정보 없음" : "오늘 " + row.getText();
 		}
 		return "오늘 운영시간 정보 없음";
+	}
+
+	/**
+	 * 지금 영업 중인지. 지도(facility.xml의 openNow · today_known)와 같은 기준이라 두 화면 문구가 같다.
+	 * true 영업 중 · false 영업 전 (오늘 운영시간은 있음) · null 영업 정보 없음 (운영 상태가 OPEN이 아니거나 오늘 줄을 모름)
+	 */
+	public static Boolean openNow(String operationStatus, List<RestaurantHoursDto> hours, FacilityOpenAt at) {
+		if (!"OPEN".equals(operationStatus)) return null;
+		boolean known = false;
+		for (RestaurantHoursDto h : hours) {
+			if (isOpenRow(h, at)) return true;
+			if (at.getToday().equals(h.getDayType())
+					&& ("Y".equals(h.getAllDayFlag()) || "Y".equals(h.getClosedFlag()) || (h.getStartTime() != null && h.getEndTime() != null))) known = true;
+		}
+		return known ? Boolean.FALSE : null;
+	}
+
+	/** SQL openNow를 옮긴 것. 자정을 넘기는 영업은 어제 줄이 이어 주고, HOLIDAY 줄은 쓰지 않는다 */
+	private static boolean isOpenRow(RestaurantHoursDto h, FacilityOpenAt at) {
+		if ("Y".equals(h.getClosedFlag())) return false;
+		String start = h.getStartTime(), end = h.getEndTime(), now = at.getTime();
+		boolean overnight = Integer.valueOf(1).equals(h.getEndDayOffset()) || (start != null && end != null && end.compareTo(start) <= 0);
+		if (at.getToday().equals(h.getDayType())) {
+			if ("Y".equals(h.getAllDayFlag())) return true;
+			return start != null && start.compareTo(now) <= 0 && ((end != null && now.compareTo(end) < 0) || overnight);
+		}
+		if (at.getYesterday().equals(h.getDayType())) {
+			return h.getAllDayFlag() != null && !"Y".equals(h.getAllDayFlag()) && overnight && end != null && now.compareTo(end) < 0;
+		}
+		return false;
 	}
 
 }
