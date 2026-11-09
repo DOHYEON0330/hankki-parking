@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 이용자 지도 식당 상세에 업체가 등록한 메뉴 · 소식을 보여 주기 위한 조회 (읽기 전용) -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantPublicMapper">
+
+	<select id="findRestaurantId" resultType="long">
+		SELECT rd.restaurant_id
+		FROM tblFacility f
+		JOIN tblRestaurantDetail rd ON rd.facility_id = f.facility_id AND rd.usable_flag = 'Y'
+		WHERE f.facility_id = #{facilityId} AND f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y'
+	</select>
+
+</mapper>

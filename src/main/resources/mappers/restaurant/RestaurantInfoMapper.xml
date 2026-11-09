@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 음식점 업체의 식당 정보 관리 (F-33-02). 시설 번호는 세션에서 정한 담당 식당만 쓴다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantInfoMapper">
+
+	<select id="findInfo" resultType="com.hankki.app.restaurant.model.RestaurantInfoDto">
+		SELECT f.facility_name, f.phone, f.address, f.operation_status,
+		       GREATEST(NVL(f.updated_at, f.created_at), NVL(rd.updated_at, NVL(rd.created_at, f.created_at))) AS updated_at,
+		       rd.food_type, rd.intro_text, rd.parking_text
+		FROM tblFacility f
+		LEFT JOIN tblRestaurantDetail rd ON rd.restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND rd.facility_id = f.facility_id
+		WHERE f.facility_id = #{facilityId}
+	</select>
+
+	<!-- 같은 요일에 행이 여럿이면 가장 최근 것. 지도(facility.xml)도 usable_flag = 'Y'인 행을 읽는다 -->
+	<select id="findHours" resultType="com.hankki.app.restaurant.model.RestaurantHoursDto">
+		SELECT day_type, start_time, end_time, end_day_offset, closed_flag, all_day_flag
+		FROM (
+			SELECT h.*, ROW_NUMBER() OVER (PARTITION BY day_type ORDER BY hours_id DESC) rn
+			FROM tblFacilityHours h
+			WHERE facility_id = #{facilityId} AND usable_flag = 'Y'
+		) WHERE rn = 1
+	</select>
+
+	<select id="findServices" resultType="com.hankki.app.restaurant.model.RestaurantServiceDto">
+		SELECT s.service_id, s.service_name,
+		       CASE WHEN sel.service_selection_id IS NULL THEN 0 ELSE 1 END AS selected
+		FROM tblRestaurantService s
+		LEFT JOIN tblRestaurantServiceSelection sel
+		       ON sel.service_id = s.service_id AND sel.restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND sel.usable_flag = 'Y'
+		WHERE s.usable_flag = 'Y'
+		ORDER BY s.sort_order, s.service_id
+	</select>
+
+	<select id="lockFacility" resultType="long">
+		SELECT facility_id FROM tblFacility WHERE facility_id = #{facilityId} AND usable_flag = 'Y' FOR UPDATE WAIT 5
+	</select>
+
+	<update id="updateFacility">
+		UPDATE tblFacility
+		SET facility_name = #{facilityName}, phone = #{phone, jdbcType=VARCHAR}, operation_status = #{operationStatus},
+		    updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE facility_id = #{facilityId} AND usable_flag = 'Y'
+	</update>
+
+	<update id="updateDetail">
+		UPDATE tblRestaurantDetail
+		SET food_type = #{foodType, jdbcType=VARCHAR}, intro_text = #{introText, jdbcType=VARCHAR}, parking_text = #{parkingText, jdbcType=VARCHAR},
+		    updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE restaurant_id = #{restaurantId} AND usable_flag = 'Y'
+	</update>
+
+	<update id="updateHours">
+		UPDATE tblFacilityHours
+		SET start_time = #{row.startTime, jdbcType=VARCHAR}, end_time = #{row.endTime, jdbcType=VARCHAR},
+		    end_day_offset = #{row.endDayOffset}, closed_flag = #{row.closedFlag, jdbcType=CHAR}, all_day_flag = #{row.allDayFlag},
+		    updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE facility_id = #{facilityId} AND day_type = #{row.dayType} AND usable_flag = 'Y'
+	</update>
+
+	<!-- 운영시간 행이 아직 없는 식당. 번호는 공유 DB의 seq_facility_hours -->
+	<insert id="insertHours">
+		INSERT INTO tblFacilityHours (hours_id, facility_id, day_type, start_time, end_time, end_day_offset, closed_flag,
+		                              all_day_flag, created_at, usable_flag, created_by)
+		VALUES (seq_facility_hours.NEXTVAL, #{facilityId}, #{row.dayType}, #{row.startTime, jdbcType=VARCHAR}, #{row.endTime, jdbcType=VARCHAR},
+		        #{row.endDayOffset}, #{row.closedFlag, jdbcType=CHAR}, #{row.allDayFlag}, SYSDATE, 'Y', #{memberId})
+	</insert>
+
+</mapper>

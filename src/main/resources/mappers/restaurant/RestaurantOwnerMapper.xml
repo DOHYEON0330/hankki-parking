@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 음식점 업체 화면 공통: 로그인한 회원이 담당하는 식당 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantOwnerMapper">
+
+	<!-- 역할 2(음식점 업체) · 차단/탈퇴 아님 · 담당 연결 사용 중 · 사용 중인 식당. 한 계정은 한 업체만 연결되지만 혹시 여러 행이면 먼저 연결된 곳 -->
+	<select id="findOwner" resultType="com.hankki.app.restaurant.model.RestaurantOwnerDto">
+		SELECT * FROM (
+			SELECT m.member_id, m.nickname, bm.business_manager_id, f.facility_id, f.facility_type, f.facility_name,
+			       f.address, f.phone, f.operation_status, f.file_path, rd.restaurant_id
+			FROM tblMember m
+			JOIN tblAuth a ON a.member_id = m.member_id AND a.role_id = 2
+			JOIN tblBusinessManager bm ON bm.member_id = m.member_id AND bm.usable_flag = 'Y'
+			JOIN tblFacility f ON f.facility_id = bm.facility_id AND f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y'
+			LEFT JOIN tblRestaurantDetail rd ON rd.facility_id = f.facility_id AND rd.usable_flag = 'Y'
+			WHERE m.member_id = #{memberId}
+			  AND m.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
+			ORDER BY bm.business_manager_id
+		) WHERE ROWNUM = 1
+	</select>
+
+</mapper>

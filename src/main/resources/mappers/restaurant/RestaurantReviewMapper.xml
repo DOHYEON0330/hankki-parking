@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 음식점 업체의 리뷰 보기와 수정 · 삭제 요청 (F-26-05). 업체는 리뷰를 직접 바꾸지 않고 관리자에게 요청만 한다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantReviewMapper">
+
+	<select id="stats" resultType="com.hankki.app.restaurant.model.RestaurantReviewStatsDto">
+		SELECT
+			(SELECT COUNT(*) FROM tblReview WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND hidden_flag = 'N') AS visible_count,
+			(SELECT ROUND(AVG(score), 1) FROM tblReview WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND hidden_flag = 'N') AS avg_score,
+			(SELECT COUNT(*) FROM tblReview WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND created_at >= TRUNC(SYSDATE, 'MM')) AS month_new,
+			(SELECT COUNT(*) FROM tblReview WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND hidden_flag = 'Y') AS hidden_count,
+			(SELECT COUNT(*) FROM tblReviewActionRequest WHERE business_manager_id = #{businessManagerId} AND usable_flag = 'Y' AND process_status = 'PENDING') AS pending,
+			(SELECT COUNT(*) FROM tblReviewActionRequest WHERE business_manager_id = #{businessManagerId} AND usable_flag = 'Y' AND process_status = 'APPROVED') AS approved,
+			(SELECT COUNT(*) FROM tblReviewActionRequest WHERE business_manager_id = #{businessManagerId} AND usable_flag = 'Y' AND process_status = 'REJECTED') AS rejected
+		FROM dual
+	</select>
+
+	<!-- 리뷰마다 내가 보낸 마지막 요청 하나. 리뷰 행마다 하위 질의를 두 번 돌리지 않고 내 요청을 한 번만 모아 붙인다 -->
+	<select id="reviews" resultType="com.hankki.app.restaurant.model.RestaurantReviewDto">
+		SELECT * FROM (
+			SELECT r.review_id, CASE WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname, r.score, DBMS_LOB.SUBSTR(r.content, 1000, 1) AS content, r.hidden_flag, r.created_at,
+			       q.request_status, q.request_type
+			FROM tblReview r
+			JOIN tblMember m ON m.member_id = r.member_id
+			LEFT JOIN (
+				SELECT review_id,
+				       MAX(process_status) KEEP (DENSE_RANK LAST ORDER BY review_request_id) AS request_status,
+				       MAX(request_type) KEEP (DENSE_RANK LAST ORDER BY review_request_id) AS request_type
+				FROM tblReviewActionRequest
+				WHERE business_manager_id = #{businessManagerId} AND usable_flag = 'Y'
+				GROUP BY review_id
+			) q ON q.review_id = r.review_id
+			WHERE r.facility_id = #{facilityId} AND r.usable_flag = 'Y'
+			ORDER BY r.created_at DESC, r.review_id DESC
+		) WHERE ROWNUM &lt;= #{limit}
+	</select>
+
+	<select id="requests" resultType="com.hankki.app.restaurant.model.RestaurantReviewRequestDto">
+		SELECT q.review_request_id, q.review_id, q.request_type, q.reason, q.process_status, q.result_note, q.created_at, q.processed_at,
+		       r.score AS review_score, DBMS_LOB.SUBSTR(r.content, 200, 1) AS review_content
+		FROM tblReviewActionRequest q
+		LEFT JOIN tblReview r ON r.review_id = q.review_id AND r.usable_flag = 'Y'	<!-- 작성자가 지운 리뷰의 내용은 업체에게도 보여 주지 않는다 (F-25-04) -->
+		WHERE q.business_manager_id = #{businessManagerId} AND q.usable_flag = 'Y'
+		ORDER BY q.review_request_id DESC
+	</select>
+
+	<select id="lockReview" resultType="com.hankki.app.restaurant.model.RestaurantReviewDto">
+		SELECT review_id, score, hidden_flag, created_at
+		FROM tblReview
+		WHERE review_id = #{reviewId} AND facility_id = #{facilityId} AND usable_flag = 'Y'
+		FOR UPDATE WAIT 5
+	</select>
+
+	<select id="countPending" resultType="int">
+		SELECT COUNT(*) FROM tblReviewActionRequest
+		WHERE review_id = #{reviewId} AND business_manager_id = #{businessManagerId} AND usable_flag = 'Y' AND process_status = 'PENDING'
+	</select>
+
+	<!-- 번호는 공유 DB의 seq_review_action_req. 관리자 화면(review/ReviewMapper.xml)이 PENDING 요청을 읽어 처리한다 -->
+	<insert id="insertRequest">
+		INSERT INTO tblReviewActionRequest (review_request_id, review_id, business_manager_id, request_type, reason,
+		                                    process_status, created_at, usable_flag, created_by)
+		VALUES (seq_review_action_req.NEXTVAL, #{reviewId}, #{businessManagerId}, #{requestType}, #{reason},
+		        'PENDING', SYSDATE, 'Y', #{memberId})
+	</insert>
+
+</mapper>

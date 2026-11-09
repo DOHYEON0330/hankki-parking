@@ -358,3 +358,32 @@ test('company crowd box shows the server rate and the update time',()=>{
     assert.match(html,/\[보통\]/);
     assert.doesNotMatch(box("{crowd:{level:'보통',rate:null},updated:4}"),/점유율 \d/);
 });
+async function extras(response,selected) {
+    let primary=0,secondary=0;
+    const context=vm.createContext(Object.assign({AUTH:{path:'/hankki'},state:{},renderDetail(){primary++;},renderSecondaryDetail(){secondary++;},fetch(){return response;}},selected));
+    vm.runInContext(source.slice(source.indexOf('function fetchRestaurantExtras'),source.indexOf('/* ---------- 리뷰 (F-25-01)')),context);
+    context.place={id:'R-1',facilityId:1,menu:[],news:[]};
+    vm.runInContext('fetchRestaurantExtras(place)',context);
+    await flush();await flush();await flush();
+    return {place:context.place,primary:()=>primary,secondary:()=>secondary};
+}
+test('restaurant extras redraw the panel that shows them',async()=>{
+    const ok=Promise.resolve({ok:true,json:()=>Promise.resolve({menus:[{name:'국밥',price:9000,description:null}],news:[{title:'휴무',date:'11-09',content:'안내'}]})});
+    const left=await extras(ok,{state:{selected:'R-1',tab:2,secondarySelected:null,secondaryTab:0}});
+    assert.equal(left.place.menu[0][0],'국밥');
+    assert.equal(left.place.news[0][1],'11-09');
+    assert.equal(left.place.extrasFailed,false);
+    assert.equal(left.primary(),1);
+    assert.equal(left.secondary(),0);
+    const right=await extras(ok,{state:{selected:'P-9',tab:0,secondarySelected:'R-1',secondaryTab:4}});
+    assert.equal(right.primary(),0);
+    assert.equal(right.secondary(),1);
+    const moved=await extras(ok,{state:{selected:'R-1',tab:0,secondarySelected:null,secondaryTab:0}});
+    assert.equal(moved.primary(),0);
+});
+test('restaurant extras failure is kept apart from an empty list',async()=>{
+    const failed=await extras(Promise.resolve({ok:false,status:500,json:()=>Promise.resolve({})}),{state:{selected:'R-1',tab:2,secondarySelected:null,secondaryTab:0}});
+    assert.equal(failed.place.extrasFailed,true);
+    assert.equal(failed.place.extrasLoaded,true);
+    assert.equal(failed.primary(),1);
+});

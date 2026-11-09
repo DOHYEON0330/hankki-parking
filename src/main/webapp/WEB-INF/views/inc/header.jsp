@@ -69,6 +69,10 @@
 					<c:if test="${authRole eq 'admin'}">
 						<a href="${path}/admin/dashboard" class="btn line sm">관리자 화면</a>
 					</c:if>
+					<%-- 음식점 업체는 시안처럼 내 식당 바로가기 (주차장 업체 화면은 담당자가 연결) --%>
+					<c:if test="${authRole eq 'food'}">
+						<a href="${path}/business/restaurant/dashboard" class="btn primary sm">내 식당</a>
+					</c:if>
 					<script src="${path}/resources/js/common/user-menu.js?v=${ver}"></script>
 				</c:when>
 				<c:otherwise>

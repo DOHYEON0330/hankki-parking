@@ -606,6 +606,7 @@ function renderDetail() {
 	if (!p) return $('#detail').innerHTML = '';
 	$('#detail').innerHTML = close + (isFood(p) ? foodDetail(p) : parkDetail(p));
 	if (isFood(p) && state.tab === 1) fetchReviews(p);
+	if (isFood(p) && (state.tab === 2 || state.tab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
 	if (!isFood(p) && state.tab === 1) loadParkingDrawing(p, 'primary');
 }
 
@@ -622,7 +623,31 @@ function renderSecondaryDetail() {
 	pane.innerHTML = `<button type="button" class="d-close" id="secondaryDetailClose" title="닫기">×</button>` +
 		(isFood(p) ? foodDetail(p, 'secondary') : parkDetail(p, 'secondary'));
 	if (isFood(p) && state.secondaryTab === 1) fetchReviews(p, 'secondary');
+	if (isFood(p) && (state.secondaryTab === 2 || state.secondaryTab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
 	if (!isFood(p) && state.secondaryTab === 1) loadParkingDrawing(p, 'secondary');
+}
+
+/* ---------- 업체가 등록한 메뉴와 소식 (F-26-01, F-26-02) ---------- */
+function fetchRestaurantExtras(f) {
+	if (f.extrasLoading) return;
+	f.extrasLoading = true;
+	fetch(`${AUTH.path}/map/facilities/${f.facilityId}/restaurant`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(data => {
+			f.menu = (data.menus || []).map(m => [m.name, m.price, m.description]);
+			f.news = (data.news || []).map(n => [n.title, n.date, n.content]);
+			f.extrasFailed = false;
+		})
+		.catch(() => { f.menu = []; f.news = []; f.extrasFailed = true; })	// 등록된 내용이 없는 것과 구분해 안내한다
+		.finally(() => {
+			f.extrasLoading = false;
+			f.extrasLoaded = true;
+			if (state.selected === f.id && (state.tab === 2 || state.tab === 4)) renderDetail();	// 그사이 다른 식당이나 탭으로 옮겼으면 그리지 않는다
+			if (state.secondarySelected === f.id && (state.secondaryTab === 2 || state.secondaryTab === 4)) renderSecondaryDetail();
+		});
 }
 
 /* ---------- 리뷰 (F-25-01) ---------- */
@@ -849,14 +874,18 @@ function foodDetail(f, panel = 'primary') {
 				: `<div class="sec-title">리뷰</div><div class="write-lock">${lockHtml('리뷰를', '/map?place=' + f.id)}</div>`)
 				+ '<div id="reviewList"><div class="empty">리뷰를 불러오는 중이에요.</div></div>';
 	}
-	if (tab === 2) {
-		body = f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${m[0]}</b><span>${m[2] || ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
+	if (tab === 2) {	// 업체가 쓴 글이라 esc로 감싼다
+		body = !f.extrasLoaded ? '<div class="empty">메뉴를 불러오는 중이에요.</div>'
+			: f.extrasFailed ? '<div class="empty">메뉴를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
+			: f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${esc(m[0])}</b><span>${m[2] ? esc(m[2]) : ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
 	}
 	if (tab === 3) {
-		body = f.menu.length ? `<div class="photo-grid">${[1, 2, 3, 4, 5].map(() => `<div class="thumb food">${f.emoji}</div>`).join('')}</div>` : '<div class="empty">등록된 사진이 없어요</div>';
+		body = '<div class="empty">등록된 사진이 없어요</div>';	// 업체 사진 저장 방식이 정해지면 연결한다
 	}
 	if (tab === 4) {
-		body = f.news.length ? f.news.map(n => `<div class="news"><b>${n[0]}</b><span>${n[1]} · 업체 등록</span></div>`).join('') : '<div class="empty">등록된 소식이 없어요</div>';
+		body = !f.extrasLoaded ? '<div class="empty">소식을 불러오는 중이에요.</div>'
+			: f.extrasFailed ? '<div class="empty">소식을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
+			: f.news.length ? f.news.map(n => `<div class="news"><b>${esc(n[0])}</b>${n[2] ? `<p>${esc(n[2])}</p>` : ''}<span>${esc(n[1] || '')} · 업체 등록</span></div>`).join('') : '<div class="empty">등록된 소식이 없어요</div>';
 	}
 	if (tab === 5) body = nearList(f, '주차장', panel);
 

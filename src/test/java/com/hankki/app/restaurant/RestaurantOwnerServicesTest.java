@@ -1,0 +1,214 @@
+package com.hankki.app.restaurant;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.hankki.app.restaurant.mapper.RestaurantInfoMapper;
+import com.hankki.app.restaurant.mapper.RestaurantNewsMapper;
+import com.hankki.app.restaurant.mapper.RestaurantReviewMapper;
+import com.hankki.app.restaurant.model.RestaurantHoursDto;
+import com.hankki.app.restaurant.model.RestaurantInfoDto;
+import com.hankki.app.restaurant.model.RestaurantInfoForm;
+import com.hankki.app.restaurant.model.RestaurantNewsDto;
+import com.hankki.app.restaurant.model.RestaurantNewsForm;
+import com.hankki.app.restaurant.model.RestaurantOwnerDto;
+import com.hankki.app.restaurant.model.RestaurantReviewDto;
+import com.hankki.app.restaurant.model.RestaurantReviewRequestDto;
+import com.hankki.app.restaurant.model.RestaurantReviewStatsDto;
+import com.hankki.app.restaurant.model.RestaurantServiceDto;
+import com.hankki.app.restaurant.service.RestaurantHomeService;
+import com.hankki.app.restaurant.service.RestaurantInfoService;
+import com.hankki.app.restaurant.service.RestaurantNewsService;
+import com.hankki.app.restaurant.service.RestaurantReviewService;
+
+class RestaurantOwnerServicesTest {
+
+	RestaurantOwnerDto owner;
+
+	@BeforeEach void setUp() {
+		owner = new RestaurantOwnerDto();
+		owner.setMemberId(100L); owner.setBusinessManagerId(7L); owner.setFacilityId(5002L); owner.setRestaurantId(7002L);
+	}
+
+	/* ---------- 식당 정보 ---------- */
+
+	static class InfoFake implements RestaurantInfoMapper {
+		List<RestaurantHoursDto> saved = new ArrayList<>();
+		List<String> calls = new ArrayList<>();
+		public RestaurantInfoDto findInfo(Long facilityId, Long restaurantId) { return new RestaurantInfoDto(); }
+		public List<RestaurantHoursDto> findHours(Long facilityId) { return new ArrayList<>(saved); }
+		public List<RestaurantServiceDto> findServices(Long restaurantId) { return List.of(); }
+		public Long lockFacility(Long facilityId) { calls.add("lock"); return facilityId; }
+		public int updateFacility(Long f, String name, String phone, String status, Long m) { calls.add("facility:" + name + ":" + phone + ":" + status); return 1; }
+		public int updateDetail(Long r, String food, String intro, String parking, Long m) { calls.add("detail:" + food); return 1; }
+		public int updateHours(Long f, RestaurantHoursDto row, Long m) { calls.add("update:" + row.getDayType() + ":" + row.getMode()); return 1; }
+		public int insertHours(Long f, RestaurantHoursDto row, Long m) { calls.add("insert:" + row.getDayType() + ":" + row.getMode()); return 1; }
+	}
+
+	static RestaurantInfoForm.Hours hours(String day, String mode, String open, String close) {
+		RestaurantInfoForm.Hours h = new RestaurantInfoForm.Hours();
+		h.setDayType(day); h.setMode(mode); h.setOpen(open); h.setClose(close);
+		return h;
+	}
+
+	static RestaurantInfoForm info(String name, String phone, String status) {
+		RestaurantInfoForm f = new RestaurantInfoForm();
+		f.setFacilityName(name); f.setPhone(phone); f.setOperationStatus(status);
+		return f;
+	}
+
+	@Test void hoursAreFilledInDayOrderAndSavedOnlyWhenMeaningful() {
+		InfoFake fake = new InfoFake();
+		RestaurantHoursDto mon = RestaurantHoursDto.empty("MON"); mon.setStartTime("09:00"); mon.setEndTime("18:00");
+		fake.saved.add(mon);
+		RestaurantInfoService service = new RestaurantInfoService(fake);
+		List<RestaurantHoursDto> rows = service.hours(owner);
+		assertEquals(8, rows.size());
+		assertEquals("MON", rows.get(0).getDayType());
+		assertEquals("HOLIDAY", rows.get(7).getDayType());
+		assertEquals("NONE", rows.get(1).getMode());
+
+		RestaurantInfoForm form = info("  한끼 식당 ", "02-465-0024", "OPEN");
+		form.getHours().add(hours("MON", "OPEN", "11:30", "22:00"));
+		form.getHours().add(hours("TUE", "NONE", "", ""));	// 없던 요일 + 정보 없음 → 새 줄 만들지 않음
+		form.getHours().add(hours("WED", "CLOSED", "", ""));	// 없던 요일 + 휴무 → 새 줄
+		service.save(owner, form);
+		assertEquals(List.of("lock", "facility:한끼 식당:02-465-0024:OPEN", "detail:null", "update:MON:OPEN", "insert:WED:CLOSED"), fake.calls);
+	}
+
+	@Test void hoursConversionHandlesMidnightAllDayAndBadInput() {
+		RestaurantHoursDto night = callHours(hours("FRI", "OPEN", "18:00", "02:00")).get(0);
+		assertEquals(1, night.getEndDayOffset());
+		assertEquals("N", night.getClosedFlag());
+		RestaurantHoursDto allDay = callHours(hours("SAT", "ALLDAY", "", "")).get(0);
+		assertEquals("Y", allDay.getAllDayFlag());
+		assertNull(allDay.getStartTime());
+		assertThrows(IllegalArgumentException.class, () -> callHours(hours("MON", "OPEN", "09:00", "")));
+		assertThrows(IllegalArgumentException.class, () -> callHours(hours("MON", "OPEN", "25:00", "26:00")));
+		assertThrows(IllegalArgumentException.class, () -> callHours(hours("MON", "OPEN", "09:00", "09:00")));
+		assertThrows(IllegalArgumentException.class, () -> callHours(hours("XYZ", "CLOSED", "", "")));
+		assertThrows(IllegalArgumentException.class, () -> callHours(hours("MON", "CLOSED", "", ""), hours("MON", "OPEN", "09:00", "10:00")));
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<RestaurantHoursDto> callHours(RestaurantInfoForm.Hours... rows) {	// 서비스 안의 요일 변환(hoursOf)만 시험
+		try {
+			java.lang.reflect.Method m = RestaurantInfoService.class.getDeclaredMethod("hoursOf", List.class);
+			m.setAccessible(true);
+			return (List<RestaurantHoursDto>) m.invoke(null, List.of(rows));
+		} catch (java.lang.reflect.InvocationTargetException e) {
+			if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
+			throw new IllegalStateException(e);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	@Test void infoRejectsBadValuesBeforeLocking() {
+		InfoFake fake = new InfoFake();
+		RestaurantInfoService service = new RestaurantInfoService(fake);
+		assertThrows(IllegalArgumentException.class, () -> service.save(owner, info(" ", null, "OPEN")));
+		assertThrows(IllegalArgumentException.class, () -> service.save(owner, info("a", "전화번호", "OPEN")));
+		assertThrows(IllegalArgumentException.class, () -> service.save(owner, info("a", null, "DELETED")));
+		RestaurantInfoForm longIntro = info("a", null, "OPEN"); longIntro.setIntroText("가".repeat(334));
+		assertThrows(IllegalArgumentException.class, () -> service.save(owner, longIntro));
+		assertTrue(fake.calls.isEmpty(), "검증에 실패하면 DB를 잠그지도 않는다");
+	}
+
+	@Test void todayHoursUsesTheWeekday() {
+		RestaurantHoursDto sun = RestaurantHoursDto.empty("SUN"); sun.setClosedFlag("Y");
+		assertEquals("오늘 휴무", RestaurantHomeService.todayHours(List.of(sun), LocalDate.of(2026, 11, 8)));
+		assertEquals("오늘 운영시간 정보 없음", RestaurantHomeService.todayHours(List.of(sun), LocalDate.of(2026, 11, 9)));
+		assertEquals("오늘 운영시간 정보 없음", RestaurantHomeService.todayHours(List.of(RestaurantHoursDto.empty("MON")), LocalDate.of(2026, 11, 9)), "빈 줄도 같은 안내");
+	}
+
+	/* ---------- 리뷰 요청 ---------- */
+
+	static class ReviewFake implements RestaurantReviewMapper {
+		RestaurantReviewDto locked;
+		int pending;
+		List<String> inserted = new ArrayList<>();
+		public RestaurantReviewStatsDto stats(Long f, Long b) { return new RestaurantReviewStatsDto(); }
+		public List<RestaurantReviewDto> reviews(Long f, Long b, int limit) { return List.of(); }
+		public List<RestaurantReviewRequestDto> requests(Long b) { return List.of(); }
+		public RestaurantReviewDto lockReview(Long facilityId, Long reviewId) { return facilityId == 5002L ? locked : null; }
+		public int countPending(Long reviewId, Long b) { return pending; }
+		public int insertRequest(Long reviewId, Long b, String type, String reason, Long memberId) { inserted.add(type + ":" + b + ":" + reason); return 1; }
+	}
+
+	@Test void reviewRequestRules() {
+		ReviewFake fake = new ReviewFake();
+		RestaurantReviewService service = new RestaurantReviewService(fake);
+		RestaurantReviewDto review = new RestaurantReviewDto(); review.setReviewId(1L); review.setHiddenFlag("N");
+		fake.locked = review;
+
+		service.request(owner, 1L, "DELETE", "  광고 리뷰입니다  ");
+		assertEquals(List.of("DELETE:7:광고 리뷰입니다"), fake.inserted);
+
+		assertThrows(IllegalArgumentException.class, () -> service.request(owner, 1L, "HIDE", "광고 리뷰입니다"));
+		assertThrows(IllegalArgumentException.class, () -> service.request(owner, 1L, "EDIT", "짧음"));
+		fake.pending = 1;
+		assertThrows(IllegalStateException.class, () -> service.request(owner, 1L, "EDIT", "사실과 다른 내용"), "검토 중이면 다시 못 보낸다");
+		fake.pending = 0;
+		review.setHiddenFlag("Y");
+		assertThrows(IllegalStateException.class, () -> service.request(owner, 1L, "EDIT", "사실과 다른 내용"), "이미 숨긴 리뷰");
+		RestaurantOwnerDto other = new RestaurantOwnerDto(); other.setFacilityId(9L); other.setBusinessManagerId(8L);
+		assertThrows(IllegalStateException.class, () -> service.request(other, 1L, "EDIT", "사실과 다른 내용"), "다른 식당 리뷰");
+		assertEquals(1, fake.inserted.size());
+	}
+
+	/* ---------- 소식 ---------- */
+
+	static class NewsFake implements RestaurantNewsMapper {
+		int ready = 1;
+		List<RestaurantNewsDto> inserted = new ArrayList<>();
+		public List<RestaurantNewsDto> findNews(Long r) { return List.of(); }
+		public RestaurantNewsDto findOne(Long r, Long id) { return null; }
+		public int sequenceReady() { return ready; }
+		public int insertNews(RestaurantNewsDto n) { inserted.add(n); return 1; }
+		public int updateNews(RestaurantNewsDto n) { return n.getNewsId() == 1L ? 1 : 0; }
+		public int disableNews(Long r, Long id, Long m) { return id == 1L ? 1 : 0; }
+	}
+
+	static RestaurantNewsForm news(String title, String content) {
+		RestaurantNewsForm f = new RestaurantNewsForm(); f.setTitle(title); f.setContent(content); return f;
+	}
+
+	@Test void newsRules() {
+		NewsFake fake = new NewsFake();
+		RestaurantNewsService service = new RestaurantNewsService(fake);
+		service.create(owner, news(" 신메뉴 ", " 치즈 돈까스 출시 "));
+		assertEquals("신메뉴", fake.inserted.get(0).getTitle());
+		assertEquals(7002L, fake.inserted.get(0).getRestaurantId());
+		assertThrows(IllegalArgumentException.class, () -> service.create(owner, news("", "내용")));
+		assertThrows(IllegalArgumentException.class, () -> service.create(owner, news("제목", "가".repeat(1001))));
+		assertThrows(IllegalStateException.class, () -> service.update(owner, 2L, news("제목", "내용")), "다른 식당 · 삭제된 소식");
+		assertThrows(IllegalStateException.class, () -> service.delete(owner, 2L));
+		fake.ready = 0;
+		IllegalStateException notReady = assertThrows(IllegalStateException.class, () -> service.create(owner, news("제목", "내용")));
+		assertTrue(notReady.getMessage().contains("seq_restaurant_news"));
+		owner.setRestaurantId(null);
+		assertTrue(service.news(owner).isEmpty());
+		assertThrows(IllegalStateException.class, () -> service.update(owner, 1L, news("제목", "내용")));
+	}
+
+	@Test void initialSkipsLeadingSymbols() {
+		RestaurantOwnerDto o = new RestaurantOwnerDto();
+		o.setFacilityName("#다모토리"); assertEquals("다", o.getInitial());
+		o.setFacilityName("  한끼 식당"); assertEquals("한", o.getInitial());
+		o.setFacilityName("★★"); assertEquals("★", o.getInitial());
+		o.setFacilityName(null); assertEquals("", o.getInitial());
+	}
+
+	@Test void requestTypesMatchTheAdminContract() {
+		assertEquals(Map.of("DELETE", "삭제 요청", "EDIT", "수정 요청"), RestaurantReviewService.TYPES);
+		assertNull(RestaurantReviewService.TYPES.get(null), "JSP가 null 키로 읽어도 예외가 나지 않는다");
+	}
+}
