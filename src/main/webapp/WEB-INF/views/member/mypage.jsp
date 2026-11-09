@@ -172,6 +172,7 @@
 						<tbody id="pointRows"></tbody>
 					</table>
 				</div>
+				<div class="card-foot"><span class="help" id="pointStatus" role="status"></span><button type="button" class="btn line sm hide" id="pointMore">더 보기</button></div>
 				<p class="notice">관리자가 지급을 취소하면 잔액이 0보다 작아질 수 있어요. 이후 지급되는 포인트로 다시 채워져요.</p>
 			</div>
 		</div>

@@ -94,6 +94,19 @@ public class MemberController {
 		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		return ResponseEntity.ok(memberService.findMyPage(memberId));
 	}
+	@GetMapping("/mypage/points")
+	@ResponseBody
+	public ResponseEntity<?> pointPage(@RequestParam(defaultValue = "1") int months,
+			@RequestParam(required = false) Long before, HttpSession session) {
+		Long memberId = (Long) session.getAttribute(AuthDto.SESSION_MEMBER_ID);
+		if (memberId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		try {
+			return ResponseEntity.ok(memberService.findPointPage(memberId, months, before));
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+		}
+	}
+
 	@GetMapping("/apply-places")							// 업체 신청에서 고를 시설을 찾는다
 	@ResponseBody
 	public ResponseEntity<List<MemberApplyPlaceDto>> applyPlaces(@RequestParam(defaultValue = "food") String kind,

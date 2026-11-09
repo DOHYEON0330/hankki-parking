@@ -31,13 +31,13 @@
 					<c:set var="accountName" value="${authRole eq 'admin' ? '관리자' : sessionScope.auth.nickname}" />
 					<div class="user-menu" id="user-menu">
 						<button type="button" class="user-btn" id="user-menu-toggle" aria-label="계정 메뉴" aria-expanded="false" aria-controls="user-menu-panel">
-							<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /></span>
+							<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /><c:if test="${not empty sessionScope.auth.profilePath}"><img src="${path}${fn:escapeXml(sessionScope.auth.profilePath)}" alt="" /></c:if></span>
 							<span class="nick"><c:out value="${accountName}" /></span>
 							<span class="caret" aria-hidden="true"></span>
 						</button>
 						<div class="user-drop" id="user-menu-panel" role="region" aria-label="계정" hidden>
 							<div class="ud-head">
-								<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /></span>
+								<span class="avatar"><c:out value="${fn:substring(accountName, 0, 1)}" /><c:if test="${not empty sessionScope.auth.profilePath}"><img src="${path}${fn:escapeXml(sessionScope.auth.profilePath)}" alt="" /></c:if></span>
 								<div>
 									<b><c:out value="${accountName}" /></b>
 									<span>

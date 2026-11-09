@@ -35,7 +35,9 @@
                parking_status.space_available AS parkingSpaceAvailable,
                parking_status.free_spaces AS parkingFreeSpaces,
                NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parkingBaseSpaces,
-               parking_status.crowd_level AS parkingCrowdLevel
+               parking_status.crowd_level AS parkingCrowdLevel,
+               parking_status.status_time AS parkingUpdatedAt,
+               parking_status.valid_until AS parkingValidUntil
         FROM tblFacility facility
         JOIN picked
             ON picked.facility_id = facility.facility_id
@@ -141,7 +143,7 @@
         ) report_summary
             ON report_summary.facility_id = facility.facility_id
         LEFT JOIN (
-            SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level
+            SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level, status_time, valid_until
             FROM (
                 SELECT parking_id,
                        space_available,
@@ -149,6 +151,7 @@
                        base_spaces,
                        crowd_level,
                        valid_until,
+                       NVL(calculated_at, checked_at) AS status_time,
                        ROW_NUMBER() OVER (
                            PARTITION BY parking_id
                            ORDER BY NVL(calculated_at, checked_at) DESC NULLS LAST,
@@ -158,7 +161,6 @@
                 WHERE usable_flag = 'Y'
             )
             WHERE row_num = 1
-              AND (valid_until IS NULL OR valid_until &gt;= SYSDATE)
         ) parking_status
             ON parking_status.parking_id = parking_detail.parking_id
         WHERE facility.usable_flag = 'Y'

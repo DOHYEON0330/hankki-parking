@@ -5,6 +5,12 @@
 	var panel = document.getElementById('user-menu-panel');
 	if (!menu || !toggle || !panel) return;
 
+	// 다른 PC에 사진 파일이 없거나 지워진 경우에는 닉네임 첫 글자를 보여 준다.
+	menu.querySelectorAll('.avatar img').forEach(function (image) {
+		image.addEventListener('error', function () { image.remove(); });
+		if (image.complete && image.naturalWidth === 0) image.remove();
+	});
+
 	function setOpen(open, returnFocus) {
 		panel.hidden = !open;
 		menu.classList.toggle('open', open);

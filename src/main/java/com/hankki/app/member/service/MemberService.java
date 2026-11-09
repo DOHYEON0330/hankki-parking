@@ -9,9 +9,12 @@ import java.util.regex.Pattern;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.hankki.app.member.mapper.MemberMapper;
+import com.hankki.app.member.model.MemberPointPageDto;
+import com.hankki.app.member.model.MemberPointTransactionDto;
 import com.hankki.app.member.mapper.MyPageMapper;
 import com.hankki.app.member.model.MemberDto;
 import com.hankki.app.member.model.MemberJoinRequest;
@@ -155,6 +158,17 @@ public class MemberService {
 		return page;
 	}
 
+	public MemberPointPageDto findPointPage(Long memberId, int months, Long beforeId) {
+		if (memberId == null || memberId < 1 || (months != 0 && months != 1 && months != 3) || (beforeId != null && beforeId < 1)) {
+			throw new IllegalArgumentException("포인트 조회 조건을 확인해 주세요.");
+		}
+		java.sql.Date from = months == 0 ? null : java.sql.Date.valueOf(java.time.LocalDate.now().minusMonths(months));
+		List<MemberPointTransactionDto> rows = myPageMapper.findPointTransactionPage(memberId, from, beforeId, 31);
+		boolean more = rows.size() > 30;
+		List<MemberPointTransactionDto> page = more ? rows.subList(0, 30) : rows;
+		return new MemberPointPageDto(page, more, more ? page.get(page.size() - 1).getTransactionId() : null);
+	}
+
 	public boolean updateReview(Long memberId, Long reviewId, Integer score, String content) {	// 고치지 못했으면 false를 돌려준다 (F-25-03)
 		String text = trim(content);
 		if (score == null || score < 1 || score > 5) throw new IllegalArgumentException("별점을 1~5점 중에서 골라 주세요.");
@@ -173,12 +187,14 @@ public class MemberService {
 		return myPageMapper.findApplyPlaces(facilityType, FacilityService.keywordPatterns(keyword), APPLY_PLACE_LIMIT);
 	}
 
+	@Transactional(rollbackFor = Exception.class)
 	public boolean applyBusiness(Long memberId, Long facilityId, String proofNote) {	// 업체 신청을 저장한다. 신청할 수 없으면 false를 돌려준다 (F-03-01)
 		String proof = trim(proofNote);
 		if (facilityId == null) throw new IllegalArgumentException("신청할 시설을 골라 주세요.");
 		if (proof.isEmpty()) throw new IllegalArgumentException("증빙 내용을 입력해 주세요.");
 		if (byteLength(proof) > 1000) throw new IllegalArgumentException("증빙 내용이 너무 길어요. 한글은 333자까지 쓸 수 있어요.");	// DB 칸이 1,000바이트
 
+		if (myPageMapper.lockApplicant(memberId) == null) return false;
 		return myPageMapper.insertBusinessApplication(myPageMapper.nextApplicationId(), memberId, facilityId, proof) == 1;
 	}
 
@@ -194,7 +210,7 @@ public class MemberService {
 	}
 
 	private String trim(String value) {
-		return value == null ? "" : value.trim();
+		return value == null ? "" : value.replace("\r\n", "\n").replace('\r', '\n').trim();
 	}
 
 	private boolean isEmpty(String value) {

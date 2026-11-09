@@ -1,5 +1,7 @@
 package com.hankki.app.common.service;
 
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,12 +9,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
+import java.util.Collections;
+import java.util.Iterator;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.drew.imaging.jpeg.JpegMetadataReader;
+import com.drew.imaging.jpeg.JpegProcessingException;
+import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifIFD0Directory;
+import com.drew.metadata.exif.ExifReader;
 
 public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 공통 처리. 프로필 사진과 리뷰 사진이 함께 쓴다
     private static final long MAX_BYTES = 2 * 1024 * 1024;
@@ -48,16 +60,7 @@ public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 
         }
 
         try {
-            BufferedImage decoded;
-            try (InputStream input = image.getInputStream()) {
-                decoded = ImageIO.read(input);
-            }
-            if (decoded == null) {
-                throw new IllegalArgumentException("정상적인 이미지 파일을 선택해 주세요.");
-            }
-            if (decoded.getWidth() > 5000 || decoded.getHeight() > 5000) {
-                throw new IllegalArgumentException("가로·세로 5000px 이하의 사진을 선택해 주세요.");
-            }
+            BufferedImage decoded = readImage(image);
             Files.createDirectories(uploadDirectory);
             if (!ImageIO.write(decoded, extension.substring(1), destination.toFile())) {
                 Files.deleteIfExists(destination);	// 변환하지 못하면 빈 파일이 남지 않게 지운다
@@ -69,6 +72,70 @@ public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 
             try { Files.deleteIfExists(destination); } catch (IOException ignored) { }
             throw new IllegalStateException(label + "을 저장하지 못했습니다.", ex);
         }
+    }
+
+
+    private BufferedImage readImage(MultipartFile image) throws IOException {
+        try (InputStream input = image.getInputStream();
+                ImageInputStream stream = ImageIO.createImageInputStream(input)) {
+            if (stream == null) throw new IllegalArgumentException("정상적인 이미지 파일을 선택해 주세요.");
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) throw new IllegalArgumentException("정상적인 이미지 파일을 선택해 주세요.");
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(stream, true, true);
+                String format = reader.getFormatName();
+                if (!"JPEG".equalsIgnoreCase(format) && !"PNG".equalsIgnoreCase(format)) {
+                    throw new IllegalArgumentException(label + "은 JPG 또는 PNG 파일만 등록할 수 있습니다.");
+                }
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width < 1 || height < 1 || width > 5000 || height > 5000) {
+                    throw new IllegalArgumentException("가로와 세로 5000px 이하의 사진을 선택해 주세요.");
+                }
+                int orientation = "JPEG".equalsIgnoreCase(format) ? readOrientation(image) : 1;
+                return orientImage(reader.read(0), orientation);
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    private int readOrientation(MultipartFile image) throws IOException {
+        try (InputStream input = image.getInputStream()) {
+            Metadata metadata = JpegMetadataReader.readMetadata(input, Collections.singletonList(new ExifReader()));
+            ExifIFD0Directory directory = metadata.getFirstDirectoryOfType(ExifIFD0Directory.class);
+            Integer orientation = directory == null ? null : directory.getInteger(ExifIFD0Directory.TAG_ORIENTATION);
+            return orientation != null && orientation >= 1 && orientation <= 8 ? orientation : 1;
+        } catch (JpegProcessingException invalidMetadata) {
+            return 1; // 촬영 방향을 읽지 못하면 원래 방향을 유지한다.
+        }
+    }
+
+    private BufferedImage orientImage(BufferedImage image, int orientation) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        AffineTransform transform = new AffineTransform();
+        switch (orientation) {
+            case 2: transform.setTransform(-1, 0, 0, 1, width, 0); break; // 좌우 반전
+            case 3: transform.setTransform(-1, 0, 0, -1, width, height); break; // 180도
+            case 4: transform.setTransform(1, 0, 0, -1, 0, height); break; // 상하 반전
+            case 5: transform.setTransform(0, 1, 1, 0, 0, 0); break; // 대각선 반전
+            case 6: transform.setTransform(0, 1, -1, 0, height, 0); break; // 시계 방향 90도
+            case 7: transform.setTransform(0, -1, -1, 0, height, width); break; // 반대 대각선 반전
+            case 8: transform.setTransform(0, -1, 1, 0, 0, width); break; // 반시계 방향 90도
+            default: return image;
+        }
+        BufferedImage oriented = new BufferedImage(orientation >= 5 ? height : width,
+                orientation >= 5 ? width : height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = oriented.createGraphics();
+        try {
+            graphics.drawImage(image, transform, null);
+        } finally {
+            graphics.dispose();
+            image.flush();
+        }
+        return oriented;
     }
 
     public Resource load(String fileName) {

@@ -45,6 +45,13 @@ public class ChatRoomService {
         return chatMessageMapper.findRecentMessages(roomId);
     }
 
+    public List<ChatMessageDto> findEarlierMessages(Long roomId, Long beforeId) {
+        if (chatRoomMapper.findRoomById(roomId) == null) {
+            throw new IllegalArgumentException("채팅방을 찾을 수 없습니다.");
+        }
+        return chatMessageMapper.findEarlierMessages(roomId, beforeId);
+    }
+
     public ChatReportSummaryDto findRecentReportSummary(Long roomId) {
         if (chatRoomMapper.findRoomById(roomId) == null) {
             throw new IllegalArgumentException("채팅방을 찾을 수 없습니다.");

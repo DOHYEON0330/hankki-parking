@@ -44,6 +44,29 @@
           AND r.reported_at &gt; SYSDATE - (10 / 1440.0)
     </select>
 
+    <select id="findEarlierMessages" resultMap="chatMessageMap">
+        SELECT message_id, room_id, member_id, nickname, message_type,
+               content, request_key, sent_time, gps_status
+        FROM (
+            SELECT m.message_id, m.room_id, m.member_id,
+                   CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
+                   m.message_type, m.content, m.request_key,
+                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time, m.gps_status
+            FROM tblChatMessage m
+            JOIN tblMember mb ON mb.member_id = m.member_id
+            WHERE m.room_id = #{roomId}
+              AND m.sent_at &gt;= SYSDATE - 30
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+              AND (m.sent_at &lt; (SELECT sent_at FROM tblChatMessage WHERE message_id = #{beforeId} AND room_id = #{roomId})
+                   OR (m.sent_at = (SELECT sent_at FROM tblChatMessage WHERE message_id = #{beforeId} AND room_id = #{roomId})
+                       AND m.message_id &lt; #{beforeId}))
+            ORDER BY m.sent_at DESC, m.message_id DESC
+        )
+        WHERE ROWNUM &lt;= 100
+        ORDER BY sent_time, message_id
+    </select>
+
     <select id="findRecentMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
                content, request_key, sent_time, gps_status

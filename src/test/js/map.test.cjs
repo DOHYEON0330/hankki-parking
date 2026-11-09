@@ -1,0 +1,322 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '../../main/webapp/resources/js/map/map.js'), 'utf8');
+const top = source.slice(0, source.indexOf('/* ---------- 지도 ---------- */'));
+const chat = source.slice(source.indexOf('/* ---------- 그룹톡 ---------- */'), source.indexOf('/* ---------- 동작 ---------- */'));
+const clicks = source.slice(source.indexOf("document.addEventListener('click'"), source.indexOf('function renderStars()'));
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+class Classes {
+    constructor() { this.values = new Set(); }
+    add(value) { this.values.add(value); }
+    remove(value) { this.values.delete(value); }
+    contains(value) { return this.values.has(value); }
+    toggle(value, force) {
+        const enabled = force === undefined ? !this.contains(value) : force;
+        if (enabled) this.add(value); else this.remove(value);
+        return enabled;
+    }
+}
+class Element {
+    constructor(id, elements) {
+        this.id = id; this.elements = elements; this.classList = new Classes();
+        this.dataset = {}; this.children = []; this.parent = null; this._html = ''; this.value = ''; this.textContent = '';
+    }
+    set innerHTML(html) {
+        this.children.forEach(child => { child.parent = null; });
+        this.children = []; this._html = html;
+        if (html.startsWith('<div class="msg ')) {
+            const message = new Element('message',this.elements);
+            message.markup = html; message.parent = this; this.children.push(message);
+        }
+        if (this.id === 'chatReport') {
+            const wait = /id="rpWait"[^>]*value="([^"]*)"/.exec(html);
+            if (wait) {
+                const input = new Element('rpWait',this.elements); input.value=wait[1];
+                this.elements.set('#rpWait',input);
+            } else this.elements.delete('#rpWait');
+        }
+    }
+    get innerHTML() { return this._html + this.children.map(child => child.markup || '').join(''); }
+    get firstChild() { return this.children[0]; }
+    get scrollHeight() { return this.children.length * 60; }
+    insertBefore(child, before) {
+        child.remove(); child.parent=this;
+        const index=this.children.indexOf(before);
+        if (index<0) this.children.push(child); else this.children.splice(index,0,child);
+    }
+    appendChild(child) { child.remove(); child.parent=this; this.children.push(child); }
+    remove() {
+        if (!this.parent) return;
+        const index=this.parent.children.indexOf(this);
+        if (index>=0) this.parent.children.splice(index,1);
+        this.parent=null;
+    }
+    replaceWith(child) {
+        if (!this.parent) return;
+        const parent=this.parent, index=parent.children.indexOf(this);
+        child.remove(); parent.children[index]=child; child.parent=parent; this.parent=null;
+    }
+}
+function harness() {
+    const elements=new Map(), listeners={}, requests=[], sockets=[], locations=[], notices=[];
+    const timers=new Map(); let nextTimer=1, nextKey=1;
+    function element(selector) {
+        if (selector==='#rpWait') return elements.get(selector) || null;
+        if (selector==='#chatTabs button.on') return tabs.find(tab=>tab.classList.contains('on'));
+        if (selector==='#chatTalk .empty') {
+            const talk=element('#chatTalk');
+            return talk._html.includes('class="empty"') ? {remove(){talk._html='';}} : null;
+        }
+        if (!elements.has(selector)) elements.set(selector,new Element(selector.replace(/^#/,''),elements));
+        return elements.get(selector);
+    }
+    const tabs=['talk','report'].map(value=>{
+        const tab=new Element(value,elements);tab.dataset.ctab=value;return tab;
+    });
+    tabs[0].classList.add('on');
+    const document={
+        body:{dataset:{path:'/hankki',login:'true',blocked:'false',nick:'회원',memberId:'7'}},
+        querySelector:element,
+        querySelectorAll(selector){ return selector==='#chatTabs button' ? tabs : []; },
+        createElement(){return new Element('wrapper',elements);},
+        addEventListener(type,handler){(listeners[type] ||= []).push(handler);}
+    };
+    const crypto={randomUUID(){return 'request-'+nextKey++;}};
+    class Socket {
+        constructor(url){this.url=url;this.closed=false;sockets.push(this);}
+        close(){this.closed=true;}
+    }
+    const context=vm.createContext({
+        document,window:{crypto},crypto,WebSocket:Socket,
+        location:{protocol:'http:',host:'localhost:8080'},
+        navigator:{geolocation:{getCurrentPosition(success,failure){locations.push({success,failure});}}},
+        setInterval(fn,delay){const id=nextTimer++;timers.set(id,{fn,delay});return id;},
+        clearInterval(id){timers.delete(id);},
+        showNotice(text){notices.push(text);},
+        relayoutMap(){},reloadPlaces(){return Promise.resolve(true);},
+        crowdFailed:false,crowdReadAt:'',
+        fetch(url,options){return new Promise((resolve,reject)=>requests.push({url,options,resolve,reject,done:false}));}
+    });
+    vm.runInContext(top,context);
+    vm.runInContext(chat,context);
+    vm.runInContext(clicks,context);
+    context.fixture=[
+        {facilityId:1,facilityType:'RESTAURANT',facilityName:'A & B',operationStatus:'OPEN'},
+        {facilityId:2,facilityType:'RESTAURANT',facilityName:'두 번째 식당',operationStatus:'OPEN'}
+    ];
+    vm.runInContext('FOODS=fixture.map(toPlace);',context);
+    const evaluate=code=>vm.runInContext(code,context);
+    const reply=(request,data,status=200)=>{
+        assert.ok(request,'expected pending request');request.done=true;
+        request.resolve({ok:status>=200 && status<300,status,json:()=>Promise.resolve(data)});
+    };
+    const pending=url=>requests.findLast(request=>!request.done && request.url===url);
+    const posts=()=>requests.filter(request=>request.options && request.options.method==='POST');
+    const click=(selector,dataset={})=>{
+        const button={dataset};
+        const event={target:{closest:s=>s===selector ? button : null,classList:new Classes()},preventDefault(){}};
+        return listeners.click[0](event);
+    };
+    async function open(id,roomId,messages=[]) {
+        const result=evaluate('openChat('+JSON.stringify(id)+')');
+        reply(pending('/hankki/chat/api/rooms?facilityId='+id.slice(2)),{roomId});
+        await flush();
+        reply(pending('/hankki/chat/api/rooms/'+roomId+'/messages'),messages);
+        await result;await flush();
+    }
+    return {context,element,evaluate,requests,sockets,locations,notices,reply,pending,posts,click,open};
+}
+function message(id,roomId,text='내용',requestKey) {
+    return {messageId:id,roomId,content:text,requestKey,memberId:7,nickname:'회원',
+        sentTime:'2026-11-06T12:00:00',messageType:'CHAT'};
+}
+
+test('rapidly opening the same room keeps one request and one socket',async()=>{
+    const h=harness();
+    const first=h.evaluate("openChat('R-1')");
+    h.evaluate("openChat('R-1')");
+    assert.equal(h.requests.length,1);
+    h.reply(h.pending('/hankki/chat/api/rooms?facilityId=1'),{roomId:101});await flush();
+    h.reply(h.pending('/hankki/chat/api/rooms/101/messages'),[message(1,101),message(2,101)]);
+    await first;
+    h.evaluate("openChat('R-1')");
+    assert.equal(h.sockets.length,1);
+    assert.equal(h.element('#chatTalk').children.length,2);
+});
+
+test('closing a room while it loads does not reopen it',async()=>{
+    const h=harness();const opening=h.evaluate("openChat('R-1')");
+    h.click('#chatClose');
+    h.reply(h.pending('/hankki/chat/api/rooms?facilityId=1'),{roomId:101});await opening;
+    assert.equal(h.sockets.length,0);
+    assert.equal(h.requests.length,1);
+    assert.equal(h.evaluate('state.chatFor'),null);
+});
+
+test('a previous opening cannot replace a newer opening of the same room',async()=>{
+    const h=harness();const old=h.evaluate("openChat('R-1')");
+    h.reply(h.pending('/hankki/chat/api/rooms?facilityId=1'),{roomId:101});await flush();
+    const oldList=h.pending('/hankki/chat/api/rooms/101/messages');
+    h.evaluate("openChat('R-2')");
+    await h.open('R-1',101,[message(2,101,'새 응답')]);
+    h.reply(oldList,[message(1,101,'오래된 응답')]);await old;
+    assert.equal(h.sockets.length,1);
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(h.element('#chatTalk').innerHTML.includes('새 응답'));
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('오래된 응답'));
+});
+
+test('an old send response is not drawn in a different room',async()=>{
+    const h=harness();await h.open('R-1',101);
+    const sending=h.evaluate("sendMine('첫 방 메시지',null)");const request=h.posts()[0];
+    await h.open('R-2',102,[message(2,102,'두 번째 방')]);
+    h.reply(request,message(1,101,'첫 방 메시지',JSON.parse(request.options.body).requestKey));await sending;
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('첫 방 메시지'));
+});
+
+test('late polling is ignored even after returning to the same room',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.evaluate('fetchChatMessages()');const old=h.pending('/hankki/chat/api/rooms/101/messages');
+    h.click('#chatClose');await h.open('R-1',101,[message(2,101,'현재 목록')]);
+    h.reply(old,[message(1,101,'이전 목록')]);await flush();
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('이전 목록'));
+});
+
+test('switching rooms during GPS lookup cancels the old report',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.evaluate("state.report={crowd:'여유'};submitReport();submitReport();");
+    assert.equal(h.locations.length,1);
+    await h.open('R-2',102);
+    h.locations[0].success({coords:{latitude:37.5,longitude:127},timestamp:1});await flush();
+    assert.equal(h.posts().length,0);
+    assert.equal(h.evaluate('state.chatFor'),'R-2');
+});
+
+test('repeated GPS callbacks and clicks produce one report request',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.element('#rpWait').value='15';
+    h.evaluate("state.report.crowd='혼잡';submitReport();submitReport();");
+    h.locations[0].success({coords:{latitude:37.5,longitude:127},timestamp:1});
+    h.locations[0].failure();await flush();
+    assert.equal(h.posts().length,1);
+    const request=h.posts()[0],body=JSON.parse(request.options.body);
+    assert.equal(body.waitMinutes,15);assert.equal(body.crowdLevel,'HIGH');
+    assert.equal(request.url,'/hankki/chat/api/rooms/101/messages');
+    h.reply(request,{...message(1,101,body.content,body.requestKey),messageType:'REPORT'});
+    await flush();assert.equal(h.evaluate('reportSending'),false);
+});
+
+test('selecting crowd level preserves an entered waiting time',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.element('#rpWait').value='17';
+    h.click('[data-rp]',{rp:'crowd',val:'혼잡'});
+    assert.equal(h.element('#rpWait').value,'17');
+    assert.equal(h.evaluate('state.report.wait'),'17');
+});
+
+test('retry preserves the original request key and report payload',async()=>{
+    const h=harness();await h.open('R-1',101);
+    const sending=h.evaluate("sendMine('제보 내용',{crowdLevel:'LOW',waitMinutes:12,latitude:37.5,longitude:127,gpsTimestamp:1})");
+    const first=h.posts()[0];first.done=true;first.reject(new Error('response lost'));await sending;
+    const body=JSON.parse(first.options.body);
+    const retry=h.click('[data-resend]',{resend:body.requestKey});
+    h.click('[data-resend]',{resend:body.requestKey});
+    assert.equal(h.posts().length,2);
+    const second=h.posts()[1];assert.equal(second.options.body,first.options.body);
+    h.reply(second,{...message(1,101,body.content,body.requestKey),messageType:'REPORT'});await retry;
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('전송 실패'));
+});
+
+test('a websocket acknowledgement survives a lost HTTP response',async()=>{
+    const h=harness();await h.open('R-1',101);
+    const sending=h.evaluate("sendMine('확인된 메시지',null)"),request=h.posts()[0];
+    const body=JSON.parse(request.options.body);
+    h.sockets[0].onmessage({data:JSON.stringify(message(1,101,body.content,body.requestKey))});
+    request.done=true;request.reject(new Error('response lost'));
+    assert.equal(await sending,true);
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('전송 실패'));
+    assert.equal(h.notices.length,0);
+});
+
+test('facility names stay raw in text and are escaped in HTML',async()=>{
+    const h=harness();
+    h.context.fixture[0].facilityName='A & B <img src=x onerror=alert(1)>';
+    h.evaluate('FOODS=fixture.map(toPlace);renderList();');
+    assert.ok(h.element('#placeList').innerHTML.includes('A &amp; B &lt;img'));
+    assert.ok(!h.element('#placeList').innerHTML.includes('<img src=x'));
+    assert.ok(!h.element('#placeList').innerHTML.includes('&amp;amp;'));
+    await h.open('R-1',101);
+    assert.equal(h.element('#chatTitle').textContent,h.context.fixture[0].facilityName+' 그룹톡');
+});
+
+test('invalid waiting minutes do not start location lookup',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.element('#rpWait').value='-1';
+    h.evaluate("state.report.crowd='여유';submitReport()");
+    assert.equal(h.locations.length,0);assert.equal(h.posts().length,0);
+});
+
+
+test('expired parking status hides counts and keeps its update age',()=>{
+    const h=harness();
+    h.context.parking={facilityId:3,facilityType:'PARKING',parkingFreeSpaces:7,parkingSpaceAvailable:'Y',
+        parkingCrowdLevel:'LOW',parkingUpdatedMinutes:25,parkingStatusExpired:true};
+    const place=h.evaluate('toPlace(parking)');
+    assert.equal(place.mode,'expired');assert.equal(place.free,null);assert.equal(place.has,false);assert.equal(place.crowd,null);
+    assert.ok(h.evaluate('availHtml(toPlace(parking))').includes('25분 전'));
+});
+test('parking expires on screen while the next network refresh is pending',()=>{
+    const h=harness();let renders=0;h.context.renderList=()=>renders++;h.context.renderMap=()=>{};
+    h.context.renderDetail=()=>{throw new Error('unrelated restaurant form must stay intact');};h.evaluate("state.selected='R-1'");
+    h.context.parking={facilityId:3,facilityType:'PARKING',parkingFreeSpaces:7,parkingCrowdLevel:'LOW',
+        parkingUpdatedAt:Date.now()-20*60000,parkingUpdatedMinutes:19,parkingExpiresAt:Date.now()+60000};
+    h.evaluate('PARKS=[toPlace(parking)];PARKS[0].expiresAt=Date.now()-1;');
+    h.evaluate(source.slice(source.indexOf('function expireParkingPlaces()'),source.indexOf('function refreshKept()')));
+    h.evaluate('expireParkingPlaces()');
+    assert.equal(h.evaluate('PARKS[0].mode'),'expired');assert.equal(h.evaluate('PARKS[0].crowd'),null);assert.equal(renders,1);
+    h.evaluate('expireParkingPlaces()');assert.equal(renders,1);
+});
+test('older chat pages prepend in order, preserve scroll and block repeated loads',async()=>{
+    const h=harness();await h.open('R-1',101,Array.from({length:100},(_,i)=>message(101+i,101,'new-'+(101+i))));
+    const talk=h.element('#chatTalk');talk.scrollTop=40;
+    const loading=h.evaluate('loadEarlierMessages()');h.evaluate('loadEarlierMessages()');
+    const url='/hankki/chat/api/rooms/101/messages?before=101';
+    assert.equal(h.requests.filter(r=>r.url===url).length,1);
+    h.reply(h.pending(url),Array.from({length:100},(_,i)=>message(1+i,101,'old-'+(1+i))));
+    await loading;
+    assert.equal(talk.children.length,200);assert.equal(talk.scrollTop,6040);
+    assert.ok(talk.children[0].markup.includes('old-1'));assert.ok(talk.children[99].markup.includes('old-100'));
+    assert.ok(talk.children[100].markup.includes('new-101'));
+    const end=h.evaluate('loadEarlierMessages()');
+    h.reply(h.pending('/hankki/chat/api/rooms/101/messages?before=1'),[]);await end;
+    assert.equal(h.element('#chatHistory').classList.contains('hide'),true);
+});
+test('older chat failure is retryable with the same cursor',async()=>{
+    const h=harness();await h.open('R-1',101,Array.from({length:100},(_,i)=>message(101+i,101)));
+    let loading=h.evaluate('loadEarlierMessages()');
+    const url='/hankki/chat/api/rooms/101/messages?before=101';
+    h.reply(h.pending(url),{},500);await loading;
+    assert.ok(h.element('#chatOlder').textContent.includes('다시'));
+    loading=h.evaluate('loadEarlierMessages()');
+    h.reply(h.pending(url),[message(100,101,'이전 대화')]);await loading;
+    assert.equal(h.element('#chatTalk').children.length,101);
+    assert.equal(h.element('#chatHistory').classList.contains('hide'),true);
+});
+test('older history from a previous opening cannot enter a reopened room',async()=>{
+    const h=harness();await h.open('R-1',101,Array.from({length:100},(_,i)=>message(101+i,101)));
+    const loading=h.evaluate('loadEarlierMessages()');
+    const old=h.pending('/hankki/chat/api/rooms/101/messages?before=101');
+    h.click('#chatClose');await h.open('R-1',101,[message(300,101,'현재 대화')]);
+    h.reply(old,[message(100,101,'오래된 응답')]);await loading;
+    assert.equal(h.element('#chatTalk').children.length,1);
+    assert.ok(!h.element('#chatTalk').innerHTML.includes('오래된 응답'));
+});

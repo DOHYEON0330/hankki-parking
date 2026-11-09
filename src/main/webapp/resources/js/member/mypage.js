@@ -15,9 +15,10 @@ let SUGGESTS = [];
 const PATH = document.body.dataset.path || '';
 const BLOCKED = document.body.dataset.blocked === 'true';	// 차단 회원은 건의만 고칠 수 있다
 
-// 포인트 거래 (최신순, 시연 데이터). 현재 잔액만 실제 값이고, 거래별 잔액은 거꾸로 계산
+// 포인트 거래는 선택 기간을 서버에서 조회하고 30건씩 더 읽는다.
 const POINT_NOW = Number(document.body.dataset.point || 0);
 let POINTS = [];
+let pointVersion = 0, pointLoading = false, pointHasMore = false, pointBefore = null, pointError = false;
 const KIND = { give: ['지급', 'success'], use: ['사용', 'info'], cancel: ['지급 취소', 'danger'] };
 const POINT_WHY = { REVIEW: '리뷰 작성', REPORT: '현장 제보 인정', REPORT_GPS: 'GPS 통과 추가' };	// 거래의 원인 코드를 화면 이름으로 바꾼다 (F-30-04)
 
@@ -190,20 +191,16 @@ function renderActivity() {
 /* ---------- 내 포인트 ---------- */
 function renderPoint() {
 	const rows = POINTS;
-	const month = TODAY.slice(0, 7);
-	const inMonth = POINTS.filter(p => p.at.startsWith(month));
-	const sum = (arr) => arr.reduce((s, p) => s + p.amount, 0);
 
 	$('#pointNow').textContent = POINT_NOW.toLocaleString() + 'P';
 	$('#pointNow').classList.toggle('minus', POINT_NOW < 0);
 	$('#sidePoint').textContent = POINT_NOW.toLocaleString() + 'P';
 	$('#sidePoint').classList.toggle('minus', POINT_NOW < 0);
-	$('#pointIn').textContent = pt(state.pointSummary ? state.pointSummary.monthEarned : sum(inMonth.filter(p => p.kind === 'give')));
-	$('#pointCancel').textContent = pt(state.pointSummary ? -state.pointSummary.monthCanceled : sum(inMonth.filter(p => p.kind === 'cancel')));
+	$('#pointIn').textContent = state.pointSummary ? pt(state.pointSummary.monthEarned) : '—';
+	$('#pointCancel').textContent = state.pointSummary ? pt(-state.pointSummary.monthCanceled) : '—';
 
 	document.querySelectorAll('#period button').forEach(b => b.classList.toggle('on', b.dataset.period === state.period));
-	const from = state.period === '0' ? '0000' : addMonths(TODAY, -state.period);
-	const shown = rows.filter(r => r.at.slice(0, 10) >= from);
+	const shown = rows;
 	$('#pointRows').innerHTML = shown.length ? shown.map(r => `
 		<tr>
 			<td>${dot(r.at)}</td>
@@ -211,7 +208,49 @@ function renderPoint() {
 			<td><span class="badge ${KIND[r.kind][1]}">${KIND[r.kind][0]}</span></td>
 			<td class="num ${r.amount > 0 ? 'plus' : 'minus'}">${pt(r.amount)}</td>
 			<td class="num">${r.bal.toLocaleString()}P</td>
-		</tr>`).join('') : '<tr><td colspan="5" class="empty">이 기간에 거래 내역이 없어요.</td></tr>';
+		</tr>`).join('') : '<tr><td colspan="5" class="empty">' + (pointLoading ? '거래 내역을 불러오는 중이에요.' : pointError ? '거래 내역을 불러오지 못했어요.' : '이 기간에 거래 내역이 없어요.') + '</td></tr>';
+	$('#pointStatus').textContent = pointLoading ? '불러오는 중…' : pointError ? '불러오지 못했어요. 다시 시도해 주세요.' : POINTS.length ? POINTS.length + '건 표시' : '';
+	$('#pointMore').classList.toggle('hide', !pointHasMore && !pointError);
+	$('#pointMore').disabled = pointLoading;
+	$('#pointMore').textContent = pointError ? '다시 시도' : '더 보기';
+}
+
+function pointOf(t) {
+	return {
+		id: t.transactionId, at: t.processedAt.replace(/\./g, '-'),
+		kind: t.originalTransactionId != null ? 'cancel' : t.pointAmount > 0 ? 'give' : 'use',
+		why: POINT_WHY[t.rewardType || t.sourceType] || t.rewardType || t.sourceType || t.transactionType || '포인트',
+		target: t.cancelReason || '', amount: t.pointAmount, bal: t.balanceAfter
+	};
+}
+
+function loadPoints(reset) {
+	if (reset) {
+		pointVersion++; pointLoading = false; pointHasMore = false; pointBefore = null; POINTS = [];
+	}
+	if (pointLoading) return;
+	const version = pointVersion;
+	const query = new URLSearchParams({ months: state.period });
+	if (pointBefore != null) query.set('before', pointBefore);
+	pointLoading = true; pointError = false;
+	renderPoint();
+	return fetch(PATH + '/member/mypage/points?' + query)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(page => {
+			if (version !== pointVersion) return;
+			const known = new Set(POINTS.map(p => p.id));
+			POINTS = POINTS.concat(page.transactions.filter(t => !known.has(t.transactionId)).map(pointOf));
+			pointBefore = page.nextBeforeId;
+			pointHasMore = page.hasMore;
+		})
+		.catch(() => { if (version === pointVersion) pointError = true; })
+		.finally(() => {
+			if (version !== pointVersion) return;
+			pointLoading = false; renderPoint();
+		});
 }
 
 /* ---------- 업체 신청 ---------- */
@@ -289,6 +328,8 @@ function confirmBox(title, msg, okText, onOk) {
 
 // 값을 숨은 폼에 담아 서버로 보낸다. 처리가 끝나면 서버가 내 활동으로 돌려보낸다
 function sendForm(action, fields) {
+	if (state.submitting) return;
+	state.submitting = true;
 	const form = document.createElement('form');
 	form.method = 'post';
 	form.action = PATH + action;
@@ -321,7 +362,8 @@ document.addEventListener('click', (e) => {
 	let el;
 	if ((el = t.closest('#mpMenu [data-tab]'))) return setTab(el.dataset.tab);
 	if ((el = t.closest('[data-act]'))) { state.act = el.dataset.act; return renderActivity(); }
-	if ((el = t.closest('[data-period]'))) { state.period = el.dataset.period; return renderPoint(); }
+	if ((el = t.closest('[data-period]'))) { state.period = el.dataset.period; return loadPoints(true); }
+	if (t.closest('#pointMore')) return loadPoints(false);
 	if ((el = t.closest('[data-kind]'))) { state.kind = el.dataset.kind; state.pick = null; state.pickPlace = null; applyPlaces = []; renderApply(); return loadApplyPlaces(); }
 	if ((el = t.closest('[data-pick]'))) { state.pick = el.dataset.pick; state.pickPlace = applyPlaces.find(p => p.id === state.pick) || null; return renderApply(); }
 
@@ -468,14 +510,6 @@ function applyMyPage(data) {
 		date: ymdOf(s.createdAt), edited: ymdOf(s.updatedAt)
 	}));
 	state.pointSummary = data.pointSummary;
-	POINTS = data.pointTransactions.map(t => ({
-		at: t.processedAt.replace(/\./g, '-'),
-		kind: t.originalTransactionId != null ? 'cancel' : t.pointAmount > 0 ? 'give' : 'use',
-		why: POINT_WHY[t.rewardType || t.sourceType] || t.rewardType || t.sourceType || t.transactionType || '포인트',
-		target: t.cancelReason || '',
-		amount: t.pointAmount,
-		bal: t.balanceAfter
-	}));
 	const stateOf = (code) => /APPROV/.test(code) ? 'ok' : /REJECT/.test(code) ? 'no' : /REVOK/.test(code) ? 'revoked' : 'wait';
 	state.history = data.applications.map(a => ({
 		date: a.createdAt.replace(/\./g, '-'),
@@ -498,3 +532,12 @@ fetch(PATH + '/member/mypage/data')
 	.then(applyMyPage)
 	.catch(() => toast('내 활동과 포인트 정보를 불러오지 못했어요.'));
 loadApplyPlaces();
+loadPoints(true);
+
+// 중복 저장을 막고, 뒤로 가기로 돌아오면 다시 제출할 수 있게 한다.
+document.addEventListener('submit', e => {
+	if (e.defaultPrevented) return;
+	if (state.submitting) { e.preventDefault(); return; }
+	state.submitting = true;
+});
+window.addEventListener('pageshow', () => { state.submitting = false; });

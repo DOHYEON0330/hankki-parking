@@ -20,10 +20,13 @@ public interface MyPageMapper {
 
 	MemberActivitySummaryDto findActivitySummary(Long memberId);				// 활동 건수
 	MemberPointSummaryDto findPointSummary(Long memberId);						// 이번 달 포인트 합계
+	List<MemberPointTransactionDto> findPointTransactionPage(@Param("memberId") Long memberId,
+			@Param("fromDate") java.sql.Date fromDate, @Param("beforeId") Long beforeId, @Param("fetchSize") int fetchSize);
 	List<MemberPointTransactionDto> findPointTransactions(Long memberId);		// 최근 포인트 거래
 	List<MemberBusinessApplicationDto> findBusinessApplications(Long memberId);	// 업체 신청 내역
 	List<MemberApplyPlaceDto> findApplyPlaces(@Param("facilityType") String facilityType,	// 업체 신청에서 고를 수 있는 시설
 			@Param("keywordPatterns") List<String> keywordPatterns, @Param("fetchSize") int fetchSize);
+	Long lockApplicant(@Param("memberId") Long memberId);	// 같은 회원의 동시 업체 신청을 순서대로 처리한다
 	Long nextApplicationId();													// 새 업체 신청 번호
 	int insertBusinessApplication(@Param("applicationId") Long applicationId, @Param("memberId") Long memberId,
 									@Param("facilityId") Long facilityId, @Param("proofNote") String proofNote);	// 신청할 수 없으면 0을 돌려준다

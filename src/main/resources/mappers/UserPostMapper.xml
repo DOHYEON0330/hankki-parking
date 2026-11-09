@@ -190,6 +190,11 @@
 			AND created_by = #{memberId}
 			AND hidden_flag = 'N'
 			AND usable_flag = 'Y'
+			AND EXISTS (
+				SELECT 1 FROM tblPost p
+				WHERE p.post_id = #{comment.postId}
+					AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+			)
 			AND <include refid="writableMember" />
 	</update>
 
@@ -203,6 +208,11 @@
 			AND created_by = #{memberId}
 			AND hidden_flag = 'N'
 			AND usable_flag = 'Y'
+			AND EXISTS (
+				SELECT 1 FROM tblPost p
+				WHERE p.post_id = #{comment.postId}
+					AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+			)
 			AND <include refid="writableMember" />
 	</update>
 
