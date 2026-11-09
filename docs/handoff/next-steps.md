@@ -46,6 +46,8 @@
 - 식당 업체를 받기로 해 요한 `a9cfe12`(식당 업체 `42e9d5d` 포함)를 병합했다. 충돌 없음. 결과: Maven 274개, JS 33개, JSP 77개, HTTP 109건, Oracle SELECT 180·PARSE 125 PASS. 지도에서 맛있는 한끼 식당의 메뉴·소식 탭 표시, 비로그인 식당 관리 화면이 로그인으로 가는 것을 확인했다. 식당 업체 계정 화면은 확인하지 못했다.
 - 공유 DB에 `seq_restaurant_news` 시퀀스가 없어 식당 소식 등록(`RestaurantNewsMapper.insertNews`)이 ORA-02289로 실패한다. `sql/sequence.sql`에는 있다. 공유 DB 변경이라 재훈 님께 만들어 달라고 한다.
 - 식당 업체 `e00f6f0`(내 식당 홈 영업 표시를 지도와 같은 기준으로)을 받았다. Maven 276개, JS 33개, JSP 77개, HTTP 109건, Oracle SELECT 180·PARSE 126 PASS. 공유 DB에 `seq_restaurant_news`가 생겨 식당 소식 등록 SQL도 통과한다.
+- 형준 `2dd3668`(주차 도면에 칸별 현황 표시, 마이페이지 메뉴 순서)과 요한 `28c72e7`(프로필·리뷰 사진을 공유 DB `tblUploadedImage`에 저장)을 병합했다. 충돌 없음. Maven 284개, JS 34개, JSP 77개, HTTP 109건, Oracle SELECT 181·PARSE 128 PASS.
+- 사진 DB 저장 전에 올린 리뷰 사진 8장과 프로필 1장은 DB에 없고 올린 PC의 폴더에만 있다. 이 PC에서는 리뷰 사진 1장만 열리고 7장과 프로필은 404다. 옮길지 요한 님과 정한다. 새로 올리는 사진은 DB에 저장된다.
 - 그룹톡 보낸 사람 표시: `ChatMessageMapper`의 조회 3곳(최근·이전·한 건)이 `senderRole`을 돌려준다. 이 방 시설의 승인된 업체 담당자(tblAuth 2·3 + tblBusinessManager 사용 Y)는 OWNER, 서비스 관리자(tblAuth 4)는 ADMIN, 탈퇴·차단·그 밖은 MEMBER. 지도 채팅은 사장님·운영자 배지와 말풍선 색으로 보인다. 닉네임으로는 흉내 낼 수 없다. 역할은 보낸 때가 아니라 지금 기준이다. 시험 `ChatSenderRoleTest` 2개, JS 1개. 다모토리 방의 업체 메시지에 사장님 배지가 붙는 것을 화면에서 확인했다. 운영자 배지는 실제 메시지가 없어 시험으로만 확인했다.
 - 식당 업체 그룹톡 관리 화면(`/business/restaurant/chat`)은 식당 업체 담당자분 범위다. `senderRole`을 그대로 쓰면 된다.
 - 영업 중 판단이 운영시간을 쓰게 되었는데 운영시간이 있는 맛집은 120,046곳 중 1곳이다. 그래서 맛집 탭에서 영업 중 필터를 켜면 어느 지역에서도 0곳이다(성수·홍대·강남 확인). 데이터를 채울지 판단 기준을 바꿀지 요한 님과 정해야 한다.
