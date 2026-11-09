@@ -8,6 +8,7 @@ public class UserPostDto {	// 이용자 화면에서 쓰는 게시글 (관리자
 	private Long postId;		// 게시글 번호
 	private String loginId;		// 작성자 아이디 (본인 글 확인용)
 	private String nickname;	// 작성자 닉네임 (탈퇴하면 '탈퇴 회원')
+	private String authorBlockedFlag;	// 작성자가 지금 차단 상태면 Y (탈퇴 회원은 N)
 	private String postType;	// QUESTION, SHARE
 	private String title;		// 제목
 	private String content;		// 본문

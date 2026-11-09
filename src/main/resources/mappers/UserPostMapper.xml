@@ -24,6 +24,7 @@
 	<sql id="postColumns">
 		SELECT p.post_id AS postId, m.login_id AS loginId,
 			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 'Y' ELSE 'N' END AS authorBlockedFlag,	<!-- 차단된 작성자는 글을 남기고 표식만 붙인다 -->
 			p.post_type AS postType, p.title AS title, p.view_count AS viewCount,
 			(SELECT COUNT(*) FROM tblComment c
 				WHERE c.post_id = p.post_id AND c.hidden_flag = 'N' AND c.usable_flag = 'Y') AS commentCount,
@@ -159,6 +160,7 @@
 		SELECT c.comment_id AS commentId, c.post_id AS postId, c.parent_comment_id AS parentCommentId,
 			m.login_id AS loginId,
 			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 'Y' ELSE 'N' END AS authorBlockedFlag,	<!-- 차단된 작성자는 글을 남기고 표식만 붙인다 -->
 			CASE WHEN c.usable_flag = 'Y' AND c.hidden_flag = 'N' THEN c.content END AS content,
 			TO_CHAR(c.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
 			TO_CHAR(c.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt,

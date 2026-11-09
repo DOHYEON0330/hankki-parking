@@ -59,7 +59,7 @@
 										<c:if test="${dto.commentCount > 0}"><em>[${dto.commentCount}]</em></c:if>
 									</div>
 									<div class="meta">
-										<c:out value="${dto.nickname}" /> · ${dto.createdAt}
+										<c:out value="${dto.nickname}" /><c:if test="${dto.authorBlockedFlag eq 'Y'}"> <span class="badge danger author-blocked">차단된 회원</span></c:if> · ${dto.createdAt}
 										<c:if test="${not empty dto.updatedAt}"> · 수정됨</c:if>
 									</div>
 								</div>

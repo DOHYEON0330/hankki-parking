@@ -69,6 +69,7 @@ ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
 .badge.warning { background: var(--warning-soft); color: var(--warning); } /* 노란 표시 */
 .badge.danger { background: var(--danger-soft); color: var(--danger); }    /* 빨간 표시 */
 .badge.info { background: var(--primary-soft); color: var(--primary); }    /* 파란 표시 */
+.badge.author-blocked { height: 18px; padding: 0 6px; font-size: 11px; vertical-align: middle; } /* 작성자 이름 옆의 차단 표식 */
 
 /* ---------- 5. 헤더: 화면 맨 위 한 줄 (inc/header.jsp) ---------- */
 .gnb {

@@ -93,6 +93,14 @@ function toPlace(f) {
 const openText = (p) => p.attr.open === true ? '영업 중' : p.attr.open === false ? '영업 전' : '영업 정보 없음';
 
 /* ---------- 주차 현황 표시 (F-24) ---------- */
+// 분 단위 경과 시간을 읽기 쉬운 말로 바꾼다 (59분 전, 3시간 전, 6일 전)
+function agoText(minutes) {
+	const m = Math.max(0, Math.floor(Number(minutes) || 0));
+	if (m < 60) return m + '분 전';
+	if (m < 1440) return Math.floor(m / 60) + '시간 전';
+	return Math.floor(m / 1440) + '일 전';
+}
+
 // 전체 면수: 도면이 있으면 도면 면수, 없으면 공공데이터 면수
 const totalOf = (p) => p.floor ? p.total : p.apiTotal;
 function availHtml(p) {
@@ -102,7 +110,7 @@ function availHtml(p) {
 		return `<span class="avail">빈자리 ${p.free}<small> / ${totalOf(p)}면 · ${pct}%</small></span>`;
 	}
 	if (p.mode === 'yesno') return `<span class="avail">${p.has ? '빈자리 있음' : '빈자리 없음'}</span>`;
-	if (p.mode === 'expired') return `<span class="avail none">최신 주차 현황 없음 · ${p.updated}분 전 갱신</span>`;
+	if (p.mode === 'expired') return `<span class="avail none">최신 주차 현황 없음 · ${agoText(p.updated)} 갱신</span>`;
 	return `<span class="avail none">주차 현황 정보 없음</span>`;
 }
 function pinText(p) {
@@ -511,7 +519,7 @@ function reviewHtml(r) {
 	const date = r.updatedAt ? `${r.createdAt} 작성 · ${r.updatedAt} 수정` : r.createdAt;
 	return `
 	<div class="review">
-		<div class="who"><b>${esc(r.nickname)}</b><span>${date}</span></div>
+		<div class="who"><b>${esc(r.nickname)}</b>${r.authorBlockedFlag === 'Y' ? ' <span class="badge danger author-blocked">차단된 회원</span>' : ''}<span>${date}</span></div>
 		<div class="star">${'★'.repeat(r.score)}${'☆'.repeat(5 - r.score)}</div>
 		<p>${esc(r.content)}</p>
 		${r.photoPath ? `<img class="review-photo" src="${AUTH.path}${esc(r.photoPath)}" alt="리뷰 사진">` : ''}
@@ -724,7 +732,7 @@ function liveBlock(p) {
 	if (!p.floor) {
 		const now = hasLive(p)
 			? `<div class="box"><div class="head"><span>업체 현황 · ${p.mode === 'count' ? '빈자리 수' : '있음 · 없음'}</span></div>${availHtml(p)}</div>`
-			: `<div class="box"><div class="head"><span>업체 현황</span></div><span class="sub">${p.mode === 'expired' ? `최신 주차 현황 없음 · 마지막 갱신 ${p.updated}분 전` : '주차 현황 정보 없음'}</span></div>`;
+			: `<div class="box"><div class="head"><span>업체 현황</span></div><span class="sub">${p.mode === 'expired' ? `최신 주차 현황 없음 · 마지막 갱신 ${agoText(p.updated)}` : '주차 현황 정보 없음'}</span></div>`;
 		return `${now}
 			<div class="empty">도면은 업체 기능을 연결할 때 보여 드려요.</div>`;
 	}
@@ -734,7 +742,7 @@ function liveBlock(p) {
 	}
 	if (p.mode === 'seat') {
 		return `
-		<div class="box"><div class="head"><span>업체 현황 · 자리별 상태</span><span>${p.updated}분 전 갱신</span></div>${availHtml(p)}</div>
+		<div class="box"><div class="head"><span>업체 현황 · 자리별 상태</span><span>${agoText(p.updated)} 갱신</span></div>${availHtml(p)}</div>
 		<div style="margin-top:12px;">${floorHtml(true)}</div>
 		<div class="f-legend">
 			<span><i style="background:var(--success-soft);border:1px solid #b8e3c8"></i>빈자리</span>
@@ -745,8 +753,8 @@ function liveBlock(p) {
 		<p class="notice">이용 불가 · 미확인 자리는 빈자리로 세지 않아요. 갱신 후 20분이 지나면 현황을 숨겨요.</p>`;
 	}
 	const head = p.mode === 'expired'
-		? `<div class="box"><div class="head"><span>업체 현황</span><span>마지막 갱신 ${p.updated}분 전</span></div><span class="sub">최신 주차 현황 없음 · 유효시간이 지나 숨겼어요</span></div>`
-		: `<div class="box"><div class="head"><span>업체 현황 · ${p.mode === 'count' ? '빈자리 수' : '있음 · 없음'}</span><span>${p.updated}분 전 갱신</span></div>${availHtml(p)}</div>`;
+		? `<div class="box"><div class="head"><span>업체 현황</span><span>마지막 갱신 ${agoText(p.updated)}</span></div><span class="sub">최신 주차 현황 없음 · 유효시간이 지나 숨겼어요</span></div>`
+		: `<div class="box"><div class="head"><span>업체 현황 · ${p.mode === 'count' ? '빈자리 수' : '있음 · 없음'}</span><span>${agoText(p.updated)} 갱신</span></div>${availHtml(p)}</div>`;
 	return `${head}
 		<div style="margin-top:12px;">${floorHtml(false)}</div>
 		<p class="notice">${p.mode === 'expired' ? '도면은 그대로 보여 주고 점유 상태는 숨겨요.' : '이 주차장은 자리별 상태를 입력하지 않아 도면에 색을 칠하지 않아요.'}</p>`;

@@ -6,6 +6,7 @@
 	<select id="findReviews" resultType="com.hankki.app.review.model.UserReviewDto">
 		SELECT r.review_id AS reviewId, r.score AS score, r.content AS content,
 			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 'Y' ELSE 'N' END AS authorBlockedFlag,	<!-- 차단된 작성자는 리뷰를 남기고 표식만 붙인다 -->
 			TO_CHAR(r.created_at, 'YYYY.MM.DD') AS createdAt,
 			TO_CHAR(r.updated_at, 'YYYY.MM.DD') AS updatedAt,
 			(SELECT MAX(p.file_path) KEEP (DENSE_RANK FIRST ORDER BY p.sort_order, p.photo_id)

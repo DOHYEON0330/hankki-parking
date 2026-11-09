@@ -41,7 +41,7 @@
 					<span class="badge info">${dto.typeName}</span>
 					<h1><c:out value="${dto.title}" /></h1>
 					<div class="meta">
-						<c:out value="${dto.nickname}" /> · ${dto.createdAt} 작성
+						<c:out value="${dto.nickname}" /><c:if test="${dto.authorBlockedFlag eq 'Y'}"> <span class="badge danger author-blocked">차단된 회원</span></c:if> · ${dto.createdAt} 작성
 						<c:if test="${not empty dto.updatedAt}"> · ${dto.updatedAt} 수정</c:if>
 						· 댓글 ${dto.commentCount}개
 					</div>
@@ -77,7 +77,7 @@
 						<c:otherwise>
 							<c:set var="myCmt" value="${canWrite and sessionScope.auth.id eq cmt.loginId}" />
 							<div class="cmt ${cmt.depth eq 1 ? 'reply' : ''}">
-								<div class="who"><b><c:out value="${cmt.nickname}" /></b><span>${cmt.createdAt}<c:if test="${not empty cmt.updatedAt}"> · 수정됨</c:if></span></div>
+								<div class="who"><b><c:out value="${cmt.nickname}" /></b><c:if test="${cmt.authorBlockedFlag eq 'Y'}"> <span class="badge danger author-blocked">차단된 회원</span></c:if><span>${cmt.createdAt}<c:if test="${not empty cmt.updatedAt}"> · 수정됨</c:if></span></div>
 								<div class="text"><c:out value="${cmt.content}" /></div>
 								<div class="acts">
 									<c:if test="${canWrite and cmt.depth eq 0}">

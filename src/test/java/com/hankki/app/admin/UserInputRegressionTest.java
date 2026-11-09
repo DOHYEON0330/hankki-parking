@@ -35,6 +35,22 @@ class UserInputRegressionTest {
         } finally { fixture.close(); }
     }
 
+    @Test void blockedAuthorPostAndCommentStayVisibleWithMark() {	// 차단돼도 글은 남기고 작성자에 표식만 붙인다
+        AdminDatabaseIntegrationTest fixture = new AdminDatabaseIntegrationTest();
+        fixture.setup();
+        try {
+            fixture.jdbc.execute("ALTER TABLE tblPost ADD COLUMN IF NOT EXISTS view_count NUMBER(10) DEFAULT 0");	// 관리자 시험 스키마에 없는 이용자 화면 칸
+            fixture.jdbc.update("INSERT INTO tblPost(post_id,member_id,post_type,title,content,created_by) VALUES (960,2,'QUESTION','t','t',2)");
+            fixture.jdbc.update("INSERT INTO tblComment(comment_id,post_id,content,created_by) VALUES (961,960,'c',2)");
+            UserPostMapper mapper = fixture.context.getBean(UserPostMapper.class);
+            assertEquals("N", mapper.findVisiblePost(960L).getAuthorBlockedFlag());
+            fixture.jdbc.update("UPDATE tblMember SET blocked_flag='Y' WHERE member_id=2");
+            assertEquals("Y", mapper.findVisiblePost(960L).getAuthorBlockedFlag());
+            assertEquals("Y", mapper.findComments(960L).get(0).getAuthorBlockedFlag());
+            assertEquals("Y", mapper.findVisiblePosts("QUESTION", 1, 10).stream().filter(x -> x.getPostId() == 960L).findFirst().get().getAuthorBlockedFlag());
+        } finally { fixture.close(); }
+    }
+
     @Test void postAndCommentLengthUseBrowserLineEndings() {
         final UserPostDto[] saved = new UserPostDto[1];
         final UserCommentDto[] savedComment = new UserCommentDto[1];
