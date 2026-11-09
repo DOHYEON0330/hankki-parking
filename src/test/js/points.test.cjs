@@ -7,7 +7,7 @@ function harness(){
     const elements=new Map(),requests=[];
     const element=s=>{if(!elements.has(s))elements.set(s,{classList:{toggle(){}},textContent:'',innerHTML:'',disabled:false});return elements.get(s);};
     const context=vm.createContext({URLSearchParams,document:{body:{dataset:{path:'/hankki'}},querySelector:element,querySelectorAll:()=>[]},
-        fetch(url){return new Promise(resolve=>requests.push({url,resolve}));},renderActivity(){},renderApply(){},renderFavorites(){}});	// 즐겨찾기 화면은 이 시험 범위 밖이다
+        fetch(url){return new Promise(resolve=>requests.push({url,resolve}));},renderActivity(){},renderFavorites(){},renderApply(){}});
     vm.runInContext(top+points+apply,context);
     return {evaluate:c=>vm.runInContext(c,context),element,requests,reply(i,transactions,hasMore=false,nextBeforeId=null,status=200){
         requests[i].resolve({ok:status===200,status,json:()=>Promise.resolve({transactions,hasMore,nextBeforeId})});}};

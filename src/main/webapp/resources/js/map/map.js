@@ -981,13 +981,20 @@ function closeParkingDrawingZoom() {
 	parkingDrawingZoomFocus = null;
 }
 
+function parkingZoomBounds(map) {	// 지도가 화면 안에 다 보일 때만 지도 위에 띄운다. 지도가 아래로 내려간 화면에서는 화면 전체를 쓴다
+	const width = document.documentElement.clientWidth;
+	const height = window.innerHeight;
+	const visible = map.width > 0 && map.height > 0 && map.left >= 0 && map.top >= 0 && map.right <= width && map.bottom <= height;
+	return visible ? map : { left: 0, top: 0, width, height };
+}
+
 function openParkingDrawingZoom(button) {
 	const details = button.closest('details');
 	const sourceSvg = details && details.querySelector('.pv-scroll svg');
 	const mapPane = $('#map');
 	if (!sourceSvg || !mapPane) return;
 	closeParkingDrawingZoom();
-	const bounds = mapPane.getBoundingClientRect();
+	const bounds = parkingZoomBounds(mapPane.getBoundingClientRect());
 	const overlay = document.createElement('div');
 	overlay.className = 'pv-zoom-overlay';
 	overlay.setAttribute('role', 'presentation');

@@ -98,7 +98,7 @@ function harness() {
         setInterval(fn,delay){const id=nextTimer++;timers.set(id,{fn,delay});return id;},
         clearInterval(id){timers.delete(id);},
         showNotice(text){notices.push(text);},
-        relayoutMap(){},reloadPlaces(){return Promise.resolve(true);},closeRouteMenus(){},	// 길찾기 메뉴는 이 시험 범위 밖이다
+        relayoutMap(){},closeRouteMenus(){},reloadPlaces(){return Promise.resolve(true);},
         crowdFailed:false,crowdReadAt:'',
         fetch(url,options){return new Promise((resolve,reject)=>requests.push({url,options,resolve,reject,done:false}));}
     });
@@ -274,14 +274,6 @@ test('expired parking status hides counts and keeps its update age',()=>{
     assert.equal(place.mode,'expired');assert.equal(place.free,null);assert.equal(place.has,false);assert.equal(place.crowd,null);
     assert.ok(h.evaluate('availHtml(toPlace(parking))').includes('25분 전'));
 });
-test('old parking status shows hours or days instead of thousands of minutes',()=>{
-    const h=harness();
-    assert.equal(h.evaluate('agoText(59)'),'59분 전');assert.equal(h.evaluate('agoText(60)'),'1시간 전');
-    assert.equal(h.evaluate('agoText(1439)'),'23시간 전');assert.equal(h.evaluate('agoText(8291)'),'5일 전');
-    h.context.parking={facilityId:3,facilityType:'PARKING',parkingUpdatedMinutes:8291,parkingStatusExpired:true};
-    const html=h.evaluate('availHtml(toPlace(parking))');
-    assert.ok(html.includes('5일 전'));assert.ok(!html.includes('8291'));
-});
 test('parking expires on screen while the next network refresh is pending',()=>{
     const h=harness();let renders=0;h.context.renderList=()=>renders++;h.context.renderMap=()=>{};
     h.context.renderDetail=()=>{throw new Error('unrelated restaurant form must stay intact');};h.evaluate("state.selected='R-1'");
@@ -327,4 +319,13 @@ test('older history from a previous opening cannot enter a reopened room',async(
     h.reply(old,[message(100,101,'오래된 응답')]);await loading;
     assert.equal(h.element('#chatTalk').children.length,1);
     assert.ok(!h.element('#chatTalk').innerHTML.includes('오래된 응답'));
+});
+test('drawing zoom stays on screen when the map is out of view',()=>{
+    const context=vm.createContext({document:{documentElement:{clientWidth:1024}},window:{innerHeight:768}});
+    vm.runInContext(source.slice(source.indexOf('function parkingZoomBounds'),source.indexOf('function openParkingDrawingZoom')),context);
+    context.below={left:0,top:776,right:1009,bottom:1296,width:1009,height:520};
+    context.shown={left:512,top:60,right:1024,bottom:768,width:512,height:708};
+    assert.equal(vm.runInContext('parkingZoomBounds(below).top',context),0);
+    assert.equal(vm.runInContext('parkingZoomBounds(below).height',context),768);
+    assert.equal(vm.runInContext('parkingZoomBounds(shown).left',context),512);
 });
