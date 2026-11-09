@@ -84,6 +84,17 @@ input, select { font: inherit; color: inherit; }
 .act-list li.is-hidden .text { color: var(--text-weak); }
 .act-list .empty { display: block; padding: 40px 0; }
 
+.favorite-list { list-style: none; }
+.favorite-tabs { margin-top: -6px; }
+.favorite-list li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.favorite-list li:last-child { border-bottom: 0; }
+.favorite-list .favorite-type { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 10px; background: var(--primary-soft); color: var(--primary); font-size: 18px; font-weight: 800; }
+.favorite-list .favorite-body { min-width: 0; flex: 1; }
+.favorite-list .favorite-body b { display: block; }
+.favorite-list .favorite-body span { display: block; margin-top: 3px; color: var(--text-weak); font-size: 12px; }
+.favorite-list .favorite-actions { display: flex; gap: 7px; }
+.favorite-list .empty { justify-content: center; padding: 42px 0; color: var(--text-weak); }
+
 /* ---------- 내 포인트 ---------- */
 .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .stat-row .card + .card { margin-top: 0; }

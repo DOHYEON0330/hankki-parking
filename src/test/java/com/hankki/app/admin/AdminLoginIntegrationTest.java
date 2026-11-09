@@ -34,8 +34,9 @@ class AdminLoginIntegrationTest {
         fixture.jdbc.update("UPDATE tblAuth SET role_id=4 WHERE member_id=1");
         fixture.jdbc.update("UPDATE tblAuth SET role_id=2 WHERE member_id=2");
         PointFixtureData.seed(fixture.jdbc);
+        // 로그인 통합 시험은 프로필 사진 저장·즐겨찾기 기능을 호출하지 않는다.
         MemberService members = new MemberService(fixture.context.getBean(MemberMapper.class), encoder,
-            fixture.context.getBean(MyPageMapper.class), null);
+            fixture.context.getBean(MyPageMapper.class), null, null);
         mvc = MockMvcBuilders.standaloneSetup(new AuthController(members),
                 new AdminPointController(fixture.context.getBean(PointService.class)))
             .addMappedInterceptors(new String[]{"/admin/**"}, fixture.context.getBean(AdminNoticeInterceptor.class))

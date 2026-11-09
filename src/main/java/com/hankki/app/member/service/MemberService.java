@@ -1,6 +1,7 @@
 package com.hankki.app.member.service;
 
 import com.hankki.app.facility.service.FacilityService;
+import com.hankki.app.favorite.service.FacilityFavoriteService;
 import com.hankki.app.member.model.MemberApplyPlaceDto;
 import java.util.List;
 import java.nio.charset.StandardCharsets;
@@ -36,6 +37,7 @@ public class MemberService {
 	private final BCryptPasswordEncoder passwordEncoder;	// 비밀번호를 암호화한다
 	private final MyPageMapper myPageMapper;				// 마이페이지 SQL을 부른다
 	private final ProfileImageStorageService profileImageStorageService;	// 프로필 사진을 저장한다
+	private final FacilityFavoriteService facilityFavoriteService;	// 회원별 시설 즐겨찾기를 읽는다
 
 	public static String normalizeLoginId(String loginId) {	// 중복 확인, 저장, 로그인이 같은 아이디 기준을 쓰게 한다
 		return loginId == null ? "" : loginId.trim().toLowerCase(Locale.ROOT);
@@ -155,6 +157,7 @@ public class MemberService {
 		page.setPosts(myPageMapper.findMyPosts(memberId));
 		page.setComments(myPageMapper.findMyComments(memberId));
 		page.setInquiries(myPageMapper.findMyInquiries(memberId));
+		page.setFavorites(facilityFavoriteService.findByMemberId(memberId));
 		return page;
 	}
 

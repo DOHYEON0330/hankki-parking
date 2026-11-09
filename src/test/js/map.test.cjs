@@ -98,7 +98,7 @@ function harness() {
         setInterval(fn,delay){const id=nextTimer++;timers.set(id,{fn,delay});return id;},
         clearInterval(id){timers.delete(id);},
         showNotice(text){notices.push(text);},
-        relayoutMap(){},reloadPlaces(){return Promise.resolve(true);},
+        relayoutMap(){},reloadPlaces(){return Promise.resolve(true);},closeRouteMenus(){},	// 길찾기 메뉴는 이 시험 범위 밖이다
         crowdFailed:false,crowdReadAt:'',
         fetch(url,options){return new Promise((resolve,reject)=>requests.push({url,options,resolve,reject,done:false}));}
     });
