@@ -15,7 +15,7 @@ body.notice-page { min-height: 100vh; height: auto; overflow: auto; background: 
 .notice-number { width: 26px; flex: 0 0 26px; color: #8993a4; font-size: 12px; text-align: center; }
 .notice-main { min-width: 0; }
 .notice-title { display: block; overflow: hidden; color: #252b38; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.notice-badge { display: inline-block; margin-right: 8px; padding: 3px 7px; border-radius: 4px; background: #eef3ff; color: #4778ee; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.notice-badge { display: inline-block; margin-right: 8px; padding: 3px 7px; border-radius: 4px; background: #eef3ff; color: #4778ee; font-size: 12px; font-weight: 600; vertical-align: 1px; }
 .notice-meta { display: block; margin-top: 5px; color: #8a94a6; font-size: 12px; }
 .notice-pager { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
 .notice-pager a, .notice-pager span { display: grid; min-width: 32px; height: 32px; place-items: center; border-radius: 6px; color: #647084; font-size: 13px; }
@@ -25,9 +25,9 @@ body.notice-page { min-height: 100vh; height: auto; overflow: auto; background: 
 .notice-detail-wrap { padding-top: 30px; }
 .notice-detail { padding: 20px 22px; }
 .notice-detail-head { padding-bottom: 16px; border-bottom: 1px solid #dfe4ec; }
-.notice-detail-head h1 { margin: 9px 0 8px; color: #252b38; font-size: 21px; letter-spacing: -.025em; }
-.notice-detail-head p { margin: 0; color: #788397; font-size: 12px; }
-.notice-content { min-height: 180px; padding: 20px 0 24px; color: #384254; font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice-detail-head h1 { margin: 9px 0 8px; color: #252b38; font-size: 22px; letter-spacing: -.025em; }
+.notice-detail-head p { margin: 0; color: #788397; font-size: 13px; }
+.notice-content { min-height: 180px; padding: 20px 0 24px; color: #384254; font-size: 15px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
 .notice-detail-actions { padding-top: 14px; border-top: 1px solid #dfe4ec; }
 .notice-adjacent { margin-top: 14px; }
 .notice-adjacent > div { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 52px; padding: 0 24px; font-size: 14px; }
