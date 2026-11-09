@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.common.mapper.UploadedImageMapper">
+
+	<resultMap id="uploadedImage" type="com.hankki.app.common.model.UploadedImageDto">
+		<id property="filePath" column="FILE_PATH"/>
+		<result property="contentType" column="CONTENT_TYPE"/>
+		<result property="fileSize" column="FILE_SIZE"/>
+		<result property="imageData" column="IMAGE_DATA" jdbcType="BLOB" typeHandler="org.apache.ibatis.type.BlobTypeHandler"/>
+	</resultMap>
+
+	<insert id="insertImage">
+		INSERT INTO tblUploadedImage (file_path, content_type, file_size, image_data)
+		VALUES (#{filePath}, #{contentType}, #{fileSize}, #{imageData,jdbcType=BLOB,typeHandler=org.apache.ibatis.type.BlobTypeHandler})
+	</insert>
+
+	<select id="findImage" resultMap="uploadedImage">
+		SELECT file_path, content_type, file_size, image_data
+		FROM tblUploadedImage
+		WHERE file_path = #{filePath}
+	</select>
+
+	<delete id="deleteImage">
+		DELETE FROM tblUploadedImage WHERE file_path = #{filePath}
+	</delete>
+
+</mapper>

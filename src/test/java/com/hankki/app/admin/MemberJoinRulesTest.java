@@ -33,7 +33,7 @@ class MemberJoinRulesTest {
         fixture.setup();
         fixture.jdbc.execute("CREATE SEQUENCE IF NOT EXISTS seq_member START WITH 5000");
         MemberService members = new MemberService(fixture.context.getBean(MemberMapper.class), new BCryptPasswordEncoder(4),
-            fixture.context.getBean(MyPageMapper.class), new ProfileImageStorageService(uploads.toString()), null);
+            fixture.context.getBean(MyPageMapper.class), new ProfileImageStorageService(fixture.context.getBean(com.hankki.app.common.mapper.UploadedImageMapper.class), uploads.toString()), null);
         mvc = MockMvcBuilders.standaloneSetup(new MemberController(members))
             .setViewResolvers(new InternalResourceViewResolver("/WEB-INF/views/", ".jsp")).build();
     }

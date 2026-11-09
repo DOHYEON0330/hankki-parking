@@ -58,7 +58,7 @@ class UserReviewWriteTest {
                         throw e.getCause();
                     }
                 });
-        UserReviewService target = new UserReviewService(mapper, new ReviewPhotoStorageService(uploads.toString()),
+        UserReviewService target = new UserReviewService(mapper, new ReviewPhotoStorageService(fixture.context.getBean(com.hankki.app.common.mapper.UploadedImageMapper.class), uploads.toString()),
                 new PointGrantService(fixture.context.getBean(PointGrantMapper.class)));
         ProxyFactory proxy = new ProxyFactory(target);
         proxy.setProxyTargetClass(true);
@@ -67,7 +67,7 @@ class UserReviewWriteTest {
         service = (UserReviewService) proxy.getProxy();
         MemberService members = new MemberService(null, null, fixture.context.getBean(MyPageMapper.class), null, null);
         ProxyFactory changeProxy = new ProxyFactory(new UserReviewChangeService(mapper,
-                new ReviewPhotoStorageService(uploads.toString()), members));
+                new ReviewPhotoStorageService(fixture.context.getBean(com.hankki.app.common.mapper.UploadedImageMapper.class), uploads.toString()), members));
         changeProxy.setProxyTargetClass(true);
         changeProxy.addAdvice(new TransactionInterceptor(fixture.context.getBean(PlatformTransactionManager.class),
                 new AnnotationTransactionAttributeSource()));
@@ -135,7 +135,7 @@ class UserReviewWriteTest {
         assertEquals(1, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblReviewPhoto WHERE review_id=100 AND usable_flag='Y'", Integer.class));
         assertEquals(1, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblReviewPhoto WHERE review_id=100", Integer.class));
         assertEquals(1, fileCount());
-        assertTrue(Files.isRegularFile(uploads.resolve(originalPath.substring(originalPath.lastIndexOf('/') + 1))));
+        assertEquals(1, imageRows(originalPath));
     }
 
     @Test void successfulUpdateKeepsNewFileAfterCommit() throws Exception {
@@ -144,7 +144,7 @@ class UserReviewWriteTest {
         assertEquals(1, changes.update(100L, MEMBER, 5, "바꾼 리뷰", photo(), false).getReviewCount().intValue());
         assertEquals("바꾼 리뷰", fixture.jdbc.queryForObject("SELECT content FROM tblReview WHERE review_id=100", String.class));
         String activePath = fixture.jdbc.queryForObject("SELECT file_path FROM tblReviewPhoto WHERE review_id=100 AND usable_flag='Y'", String.class);
-        assertTrue(Files.isRegularFile(uploads.resolve(activePath.substring(activePath.lastIndexOf('/') + 1))));
+        assertEquals(1, imageRows(activePath));
         assertEquals(2, fileCount()); // 기존 사진 보관 정책은 유지한다.
     }
 
@@ -175,8 +175,11 @@ class UserReviewWriteTest {
         assertEquals(0, fileCount());
     }
 
-    private long fileCount() throws Exception {
-        try (java.util.stream.Stream<Path> files = Files.list(uploads)) { return files.count(); }
+    private long fileCount() {	// 사진은 DB에 저장한다
+        return fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblUploadedImage", Long.class);
+    }
+    private int imageRows(String path) {
+        return fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblUploadedImage WHERE file_path=?", Integer.class, path);
     }
 
     private void policy() {
