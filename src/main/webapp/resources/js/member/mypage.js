@@ -272,7 +272,7 @@ function pointOf(t) {
 		id: t.transactionId, at: t.processedAt.replace(/\./g, '-'),
 		kind: t.originalTransactionId != null ? 'cancel' : t.pointAmount > 0 ? 'give' : 'use',
 		why: POINT_WHY[t.rewardType || t.sourceType] || t.rewardType || t.sourceType || t.transactionType || '포인트',
-		target: t.cancelReason || '', amount: t.pointAmount, bal: t.balanceAfter
+		target: [t.targetName, t.cancelReason].filter(Boolean).join(' · '), amount: t.pointAmount, bal: t.balanceAfter
 	};
 }
 

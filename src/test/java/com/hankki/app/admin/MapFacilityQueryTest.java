@@ -2,9 +2,12 @@ package com.hankki.app.admin;
 
 import com.hankki.app.facility.mapper.FacilityMapper;
 import com.hankki.app.facility.model.FacilityDto;
+import com.hankki.app.facility.model.FacilityOpenAt;
+import com.hankki.app.facility.model.MapFacilityFilter;
 import com.hankki.app.facility.model.MapFacilityPageDto;
 import com.hankki.app.facility.service.FacilityService;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.*;
@@ -149,6 +152,86 @@ class MapFacilityQueryTest {
         assertNull(unknown.getParkingCrowdLevel());
     }
 
+    private long nextHoursId = 900000;
+    private void hours(long facilityId, String day, String start, String end, int offset, String closed, String allDay) {
+        fixture.jdbc.update("INSERT INTO tblFacilityHours(hours_id,facility_id,day_type,start_time,end_time,end_day_offset,closed_flag,all_day_flag) VALUES (?,?,?,?,?,?,?,?)",
+            nextHoursId++, facilityId, day, start, end, offset, closed, allDay);
+    }
+    /** 2026-11-09는 월요일이다. */
+    private FacilityOpenAt at(int date, int hour, int minute) { return new FacilityOpenAt(LocalDateTime.of(2026, 11, date, hour, minute)); }
+    private String openNow(long facilityId, int date, int hour, int minute) {
+        return fixture.context.getBean(FacilityMapper.class).findMapFacility(facilityId, at(date, hour, minute)).getOpenNow();
+    }
+
+    @Test void openNowFollowsTodaysHours() {
+        facility(78501, "RESTAURANT", "낮 식당", "서울", "37.55", "127.05");
+        hours(78501, "MON", "09:00", "18:00", 0, "N", "N");
+        assertEquals("N", openNow(78501, 9, 8, 59));
+        assertEquals("Y", openNow(78501, 9, 9, 0));
+        assertEquals("Y", openNow(78501, 9, 17, 59));
+        assertEquals("N", openNow(78501, 9, 18, 0));
+        assertNull(openNow(78501, 10, 12, 0));	// 화요일 운영시간은 모른다
+    }
+
+    @Test void openNowContinuesPastMidnightOnThePreviousDay() {
+        facility(78502, "PARKING", "밤 주차장", "서울", "37.55", "127.05");
+        hours(78502, "SUN", "18:00", "02:00", 1, "N", "N");
+        hours(78502, "MON", "18:00", "02:00", 0, "N", "N");	// 종료일 차이가 비어도 종료가 시작보다 이르면 다음 날로 본다
+        assertEquals("Y", openNow(78502, 9, 1, 59));
+        assertEquals("N", openNow(78502, 9, 2, 0));
+        assertEquals("N", openNow(78502, 9, 17, 59));
+        assertEquals("Y", openNow(78502, 9, 23, 30));
+        assertEquals("Y", openNow(78502, 10, 1, 0));
+    }
+
+    @Test void openNowHandlesAllDayClosedAndUnknownValues() {
+        facility(78503, "RESTAURANT", "24시간", "서울", "37.55", "127.05");
+        hours(78503, "MON", null, null, 0, "N", "Y");
+        facility(78504, "RESTAURANT", "휴무", "서울", "37.55", "127.05");
+        hours(78504, "MON", null, null, 0, "Y", "N");
+        facility(78505, "RESTAURANT", "확인 필요", "서울", "37.55", "127.05");
+        hours(78505, "MON", null, null, 0, "N", "Y");
+        fixture.jdbc.update("UPDATE tblFacility SET operation_status='UNKNOWN' WHERE facility_id=78505");
+        facility(78506, "RESTAURANT", "종료 시각 없음", "서울", "37.55", "127.05");
+        hours(78506, "MON", "09:00", null, 0, "N", "N");
+        facility(78507, "RESTAURANT", "운영시간 없음", "서울", "37.55", "127.05");
+        facility(78508, "RESTAURANT", "24:00까지", "서울", "37.55", "127.05");
+        hours(78508, "MON", "06:00", "24:00", 0, "N", "N");
+        assertEquals("Y", openNow(78503, 9, 3, 0));
+        assertEquals("N", openNow(78504, 9, 12, 0));
+        assertNull(openNow(78505, 9, 12, 0));
+        assertNull(openNow(78506, 9, 12, 0));
+        assertNull(openNow(78507, 9, 12, 0));
+        assertEquals("Y", openNow(78508, 9, 23, 59));
+    }
+
+    @Test void openFilterKeepsOnlyFacilitiesOpenAtThatTime() {
+        facility(78511, "PARKING", "낮 주차장", "서울", "37.55", "127.05");
+        hours(78511, "MON", "09:00", "18:00", 0, "N", "N");
+        facility(78512, "PARKING", "밤 주차장", "서울", "37.55", "127.05");
+        hours(78512, "MON", "18:00", "02:00", 1, "N", "N");
+        facility(78513, "PARKING", "쉬는 날", "서울", "37.55", "127.05");
+        hours(78513, "MON", null, null, 0, "Y", "N");
+        facility(78514, "PARKING", "운영시간 없음", "서울", "37.55", "127.05");
+        MapFacilityFilter open = new MapFacilityFilter(true, false, List.of(), false, false);
+        FacilityMapper mapper = fixture.context.getBean(FacilityMapper.class);
+        assertEquals(List.of(78511L), mapper.findMapFacilities("PARKING", SW_LAT, SW_LNG, NE_LAT, NE_LNG, List.of(), open, at(9, 12, 0), 201)
+            .stream().map(FacilityDto::getFacilityId).collect(Collectors.toList()));
+        assertEquals(List.of(78512L), mapper.findMapFacilities("PARKING", SW_LAT, SW_LNG, NE_LAT, NE_LNG, List.of(), open, at(9, 20, 0), 201)
+            .stream().map(FacilityDto::getFacilityId).collect(Collectors.toList()));
+        assertEquals("Y", mapper.findNearFacilities("PARKING", new BigDecimal("37.55"), new BigDecimal("127.05"), new BigDecimal("88000"), 500, at(9, 12, 0), 10)
+            .stream().filter(f -> f.getFacilityId() == 78511L).findFirst().get().getOpenNow());
+    }
+
+    @Test void occupiedRateIsShownOnlyWhileTheStatusIsFresh() {
+        facility(78521, "PARKING", "점유율 주차장", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id,total_spaces) VALUES (78521,78521,10)");
+        fixture.jdbc.update("INSERT INTO tblParkingStatus(parking_status_id,parking_id,input_mode,free_spaces,base_spaces,occupied_rate,crowd_level,calculated_at) VALUES (78521,78521,'COUNT',3,10,70,'MEDIUM',SYSDATE)");
+        assertEquals(0, new BigDecimal("70").compareTo(service.findMapFacility(78521L).getParkingOccupiedRate()));
+        fixture.jdbc.update("UPDATE tblParkingStatus SET calculated_at=SYSDATE-1 WHERE parking_status_id=78521");
+        assertNull(service.findMapFacility(78521L).getParkingOccupiedRate());
+    }
+
     private MapFacilityPageDto filtered(String... filters) { return service.findMapFacilities(SW_LAT, SW_LNG, NE_LAT, NE_LNG, null, List.of(filters)); }
     private void review(long reviewId, long facilityId, int score) {
         fixture.jdbc.update("INSERT INTO tblReview(review_id,facility_id,member_id,score,content) VALUES (?,?,1,?,'좋아요')", reviewId, facilityId, score);
@@ -182,6 +265,8 @@ class MapFacilityQueryTest {
 
     @Test void openAndParkingFiltersOnlyNarrowTheirOwnKind() {
         facility(78401, "RESTAURANT", "영업 중 식당", "서울", "37.55", "127.05");
+        for (String day : List.of("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")) hours(78401, day, null, null, 0, "N", "Y");
+        facility(78405, "RESTAURANT", "운영시간을 모르는 식당", "서울", "37.55", "127.05");
         facility(78402, "RESTAURANT", "쉬는 식당", "서울", "37.55", "127.05");
         fixture.jdbc.update("UPDATE tblFacility SET operation_status='CLOSED_TODAY' WHERE facility_id=78402");
         facility(78403, "PARKING", "무료 주차장", "서울", "37.55", "127.05");
@@ -192,6 +277,7 @@ class MapFacilityQueryTest {
         List<Long> open = ids(filtered("open"));
         assertTrue(open.contains(78401L));
         assertFalse(open.contains(78402L));
+        assertFalse(open.contains(78405L));	// 검증된 자료가 없으면 만족한 것으로 보지 않는다 (F-10-01)
         assertTrue(open.containsAll(List.of(78403L, 78404L)));
         List<Long> free = ids(filtered("free"));
         assertTrue(free.containsAll(List.of(78401L, 78402L, 78403L)));

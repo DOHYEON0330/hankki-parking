@@ -22,6 +22,7 @@
         <result property="sourceType" column="SOURCE_TYPE"/>
         <result property="rewardType" column="REWARD_TYPE"/>
         <result property="cancelReason" column="CANCEL_REASON"/>
+        <result property="targetName" column="TARGET_NAME"/>
     </resultMap>
     <resultMap id="businessApplicationMap" type="com.hankki.app.member.model.MemberBusinessApplicationDto">
         <id property="applicationId" column="APPLICATION_ID"/>
@@ -55,14 +56,25 @@
           AND processed_at &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
     </select>
 
+    <!-- 리뷰와 제보로 받은 포인트가 어느 시설의 일인지 찾는다. 지급 취소는 원래 지급의 시설을 보여 준다 -->
+    <sql id="pointTarget">
+        (SELECT tf.facility_name
+         FROM tblPointTransaction src
+         LEFT JOIN tblReview rv ON src.source_type = 'REVIEW' AND rv.review_id = src.source_id
+         LEFT JOIN tblMemberReport mr ON src.source_type = 'REPORT' AND mr.report_id = src.source_id
+         JOIN tblFacility tf ON tf.facility_id = NVL(rv.facility_id, mr.facility_id)
+         WHERE src.transaction_id = NVL(t.original_transaction_id, t.transaction_id))
+    </sql>
+
     <!-- 기간을 먼저 적용하고 마지막 거래의 시각과 번호를 기준으로 다음 내역을 읽는다. -->
     <select id="findPointTransactionPage" resultMap="pointTransactionMap">
         SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
-               point_amount, balance_after, source_type, reward_type, cancel_reason
+               point_amount, balance_after, source_type, reward_type, cancel_reason, target_name
         FROM (
             SELECT t.transaction_id, t.original_transaction_id,
                    TO_CHAR(t.processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
-                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason
+                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason,
+                   <include refid="pointTarget" /> AS target_name
             FROM tblPointTransaction t
             WHERE t.member_id = #{memberId} AND t.usable_flag = 'Y'
             <if test="fromDate != null">
@@ -80,14 +92,15 @@
 
     <select id="findPointTransactions" resultMap="pointTransactionMap">
         SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
-               point_amount, balance_after, source_type, reward_type, cancel_reason
+               point_amount, balance_after, source_type, reward_type, cancel_reason, target_name
         FROM (
-            SELECT transaction_id, original_transaction_id,
-                   TO_CHAR(processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
-                   transaction_type, point_amount, balance_after, source_type, reward_type, cancel_reason
-            FROM tblPointTransaction
-            WHERE member_id = #{memberId} AND usable_flag = 'Y'
-            ORDER BY processed_at DESC, transaction_id DESC
+            SELECT t.transaction_id, t.original_transaction_id,
+                   TO_CHAR(t.processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
+                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason,
+                   <include refid="pointTarget" /> AS target_name
+            FROM tblPointTransaction t
+            WHERE t.member_id = #{memberId} AND t.usable_flag = 'Y'
+            ORDER BY t.processed_at DESC, t.transaction_id DESC
         )
         WHERE ROWNUM &lt;= 30
     </select>

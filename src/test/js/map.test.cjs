@@ -337,3 +337,24 @@ test('drawing zoom stays on screen when the map is out of view',()=>{
     assert.equal(vm.runInContext('parkingZoomBounds(below).height',context),768);
     assert.equal(vm.runInContext('parkingZoomBounds(shown).left',context),512);
 });
+test('open status comes from the server and unknown stays unknown',()=>{
+    const context=vm.createContext({});
+    vm.runInContext(source.slice(source.indexOf('const CROWD ='),source.indexOf('/* ---------- 주차 현황 표시')),context);
+    const label=value=>vm.runInContext(`openText(toPlace({facilityId:1,facilityType:'RESTAURANT',operationStatus:'OPEN',openNow:${JSON.stringify(value)}}))`,context);
+    assert.equal(label('Y'),'영업 중');
+    assert.equal(label('N'),'영업 전');
+    assert.equal(label(null),'영업 정보 없음');
+});
+test('company crowd box shows the server rate and the update time',()=>{
+    const context=vm.createContext({});
+    vm.runInContext(source.slice(source.indexOf('function agoText'),source.indexOf('// 전체 면수')),context);
+    vm.runInContext('function crowdBadge(level){return "["+level+"]";}',context);
+    vm.runInContext(source.slice(source.indexOf('function companyCrowdBox'),source.indexOf('function reportBox')),context);
+    const box=code=>vm.runInContext('companyCrowdBox('+code+')',context);
+    assert.equal(box('{crowd:null}'),'');
+    const html=box("{crowd:{level:'보통',rate:61.4},updated:4}");
+    assert.match(html,/점유율 61%/);
+    assert.match(html,/4분 전 갱신/);
+    assert.match(html,/\[보통\]/);
+    assert.doesNotMatch(box("{crowd:{level:'보통',rate:null},updated:4}"),/점유율 \d/);
+});

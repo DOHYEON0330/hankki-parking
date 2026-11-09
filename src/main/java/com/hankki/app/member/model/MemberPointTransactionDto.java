@@ -15,4 +15,5 @@ public class MemberPointTransactionDto {
     private String sourceType;
     private String rewardType;
     private String cancelReason;
+    private String targetName;
 }

@@ -77,8 +77,28 @@ class AdminLoginIntegrationTest {
         assertEquals("/auth/login?back=/admin/points", denied.getModelAndView().getModel().get("errorLoginPath"));
     }
 
+    @Test void adminWithoutAnAdminPageToReturnToGoesToTheAdminHome() throws Exception {
+        assertEquals("/admin/dashboard", login("test1", password, "").getResponse().getRedirectedUrl());
+        assertEquals("/admin/dashboard", login("test1", password, "/post/list").getResponse().getRedirectedUrl());
+    }
+
+    @Test void memberReturnsToThePageTheyWereOn() throws Exception {
+        assertEquals("/post/list", login("test2", password, "/post/list").getResponse().getRedirectedUrl());
+    }
+
+    @Test void blockedMemberGoesToTheMapWithTheLimitNotice() throws Exception {
+        fixture.jdbc.update("UPDATE tblMember SET blocked_flag='Y' WHERE login_id='test2'");
+        MvcResult login = login("test2", password, "/post/list");
+        assertEquals("/map", login.getResponse().getRedirectedUrl());
+        assertTrue(String.valueOf(login.getFlashMap().get("flash")).contains("조회와 건의게시판만"));
+        assertNotNull(session(login).getAttribute("memberId"));
+    }
+
     private MvcResult login(String id, String pw) throws Exception {
-        return mvc.perform(post("/auth/login").param("id",id).param("pw",pw).param("back",ADMIN_PAGE)).andReturn();
+        return login(id, pw, ADMIN_PAGE);
+    }
+    private MvcResult login(String id, String pw, String back) throws Exception {
+        return mvc.perform(post("/auth/login").param("id",id).param("pw",pw).param("back",back)).andReturn();
     }
     private static MockHttpSession session(MvcResult login) {
         return (MockHttpSession) login.getRequest().getSession(false);

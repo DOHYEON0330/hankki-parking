@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
-    <select id="test" resultType="string">select sysdate from dual</select>
+    <!-- h 행이 지금 영업 중인지 서버 시각으로 본다. 자정을 넘기는 영업은 전날 행이 이어 준다.
+         공휴일 달력이 없어 HOLIDAY 행은 쓰지 않는다 (F-10-01) -->
+    <sql id="openNow">
+        (NVL(h.closed_flag, 'N') = 'N'
+         AND ((h.day_type = #{openAt.today}
+               AND (h.all_day_flag = 'Y'
+                    OR (h.start_time &lt;= #{openAt.time}
+                        AND (#{openAt.time} &lt; h.end_time OR h.end_day_offset = 1 OR h.end_time &lt;= h.start_time))))
+              OR (h.day_type = #{openAt.yesterday}
+                  AND h.all_day_flag &lt;&gt; 'Y'
+                  AND (h.end_day_offset = 1 OR h.end_time &lt;= h.start_time)
+                  AND #{openAt.time} &lt; h.end_time)))
+    </sql>
 
     <!-- 지도와 목록에 보여 줄 시설의 값. 위도와 경도가 없는 시설은 화면에서 마커를 만들지 않는다.
          picked에 고른 시설만 읽는다. 운영시간은 60만 건이 넘어 시설을 고르기 전에 모으면 조회마다 2초가 걸린다 -->
@@ -15,6 +27,10 @@
                facility.latitude AS latitude,
                facility.longitude AS longitude,
                facility.operation_status AS operationStatus,
+               CASE
+                   WHEN facility.operation_status = 'OPEN' AND facility_hours.open_now = 1 THEN 'Y'
+                   WHEN facility.operation_status = 'OPEN' AND facility_hours.today_known = 1 THEN 'N'
+               END AS openNow,
                review_summary.average_rating AS averageRating,
                NVL(review_summary.review_count, 0) AS reviewCount,
                facility_hours.operation_hours AS operationHours,
@@ -36,6 +52,7 @@
                parking_status.free_spaces AS parkingFreeSpaces,
                NVL(parking_status.base_spaces, parking_detail.total_spaces) AS parkingBaseSpaces,
                parking_status.crowd_level AS parkingCrowdLevel,
+               parking_status.occupied_rate AS parkingOccupiedRate,
                parking_status.status_time AS parkingUpdatedAt,
                parking_status.valid_until AS parkingValidUntil
         FROM tblFacility facility
@@ -53,6 +70,11 @@
             ON review_summary.facility_id = facility.facility_id
         LEFT JOIN (
             SELECT facility_id,
+                   MAX(CASE WHEN <include refid="openNow" /> THEN 1 ELSE 0 END) AS open_now,
+                   <!-- 오늘 행에 시간이나 휴무가 적혀 있어야 영업 전이라고 말할 수 있다 -->
+                   MAX(CASE WHEN h.day_type = #{openAt.today}
+                             AND (h.all_day_flag = 'Y' OR h.closed_flag = 'Y' OR (h.start_time IS NOT NULL AND h.end_time IS NOT NULL))
+                            THEN 1 ELSE 0 END) AS today_known,
                    CASE
                        WHEN COUNT(*) = 7
                         AND SUM(CASE WHEN all_day_flag = 'Y' AND NVL(closed_flag, 'N') = 'N' THEN 1 ELSE 0 END) = 7
@@ -83,7 +105,7 @@
                            END
                        )
                    END AS operation_hours
-            FROM tblFacilityHours
+            FROM tblFacilityHours h
             WHERE usable_flag = 'Y'
               AND facility_id IN (SELECT facility_id FROM picked)
               <!-- 시간도 휴무도 없는 행은 빼서 화면에 정보 없음으로 보이게 한다 -->
@@ -143,12 +165,13 @@
         ) report_summary
             ON report_summary.facility_id = facility.facility_id
         LEFT JOIN (
-            SELECT parking_id, space_available, free_spaces, base_spaces, crowd_level, status_time, valid_until
+            SELECT parking_id, space_available, free_spaces, base_spaces, occupied_rate, crowd_level, status_time, valid_until
             FROM (
                 SELECT parking_id,
                        space_available,
                        free_spaces,
                        base_spaces,
+                       occupied_rate,
                        crowd_level,
                        valid_until,
                        NVL(calculated_at, checked_at) AS status_time,
@@ -212,6 +235,12 @@
                 <if test="filter != null">
                 <if test="filter.openOnly">
                   AND f.operation_status = 'OPEN'
+                  AND EXISTS (
+                      SELECT 1 FROM tblFacilityHours h
+                      WHERE h.facility_id = f.facility_id
+                        AND h.usable_flag = 'Y'
+                        AND <include refid="openNow" />
+                  )
                 </if>
                 <if test="filter.highRate">
                   AND EXISTS (

@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,12 +24,8 @@ public class MapController {
 	private final FacilityService fService;
 	
 	@GetMapping(value = { "/", "/map", "/index" })
-	public String index(Model model) {
+	public String index() {
 
-		String time = fService.test();
-
-		model.addAttribute("time", time);
-		
 		return "map/index";
 	}
 

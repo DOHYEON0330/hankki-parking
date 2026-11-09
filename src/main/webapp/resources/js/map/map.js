@@ -93,7 +93,7 @@ function reportOf(f) {
 }
 
 function toPlace(f) {
-	const open = f.operationStatus === 'OPEN' ? true : f.operationStatus === 'CLOSED' ? false : null;
+	const open = flag(f.openNow);	// 서버가 운영 상태와 오늘 운영시간으로 판단한 값. 모르면 null이다 (F-10-01)
 	const base = {
 		facilityId: f.facilityId, name: textOf(f.facilityName) || '이름 정보 없음', addr: textOf(f.address), tel: textOf(f.phone),
 		hours: textOf(f.operationHours) || '정보 없음', lat: f.latitude, lng: f.longitude,
@@ -112,7 +112,7 @@ function toPlace(f) {
 			updated: f.parkingUpdatedMinutes, updatedAt: f.parkingUpdatedAt, expiresAt: f.parkingExpiresAt,
 			fee: fee || '정보 없음',
 			attr: { free: flag(f.freeFlag), large: flag(f.largeCarFlag), now: open },
-			crowd: !expired && CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel] } : null	// 업체 현황으로 산정한 값. 회원 제보와 섞지 않는다 (F-11-01)
+			crowd: !expired && CROWD[f.parkingCrowdLevel] ? { level: CROWD[f.parkingCrowdLevel], rate: f.parkingOccupiedRate } : null	// 업체 현황으로 산정한 값. 회원 제보와 섞지 않는다 (F-11-01)
 		});
 	}
 	const services = (f.restaurantServices || '').split(',');	// 식당이 고른 서비스 이름
@@ -401,6 +401,13 @@ let crowdReadAt = '';		// 마지막으로 읽은 시각
 // 다시 읽지 못했으면 마지막 값이 지금 값처럼 보이지 않게 시각과 함께 알린다
 function crowdStale() {
 	return crowdFailed ? `<p class="notice">최신 정보를 불러오지 못했어요. ${crowdReadAt} 기준이에요.</p>` : '';
+}
+
+// 업체 현황으로 서버가 산정한 혼잡도. 점유율과 갱신 시각을 함께 보여 준다 (F-11-01)
+function companyCrowdBox(p) {
+	if (!p.crowd) return '';
+	const rate = p.crowd.rate != null ? ` <span class="sub">점유율 ${Math.round(p.crowd.rate)}%</span>` : '';
+	return `<div class="box"><div class="head"><span>점유율 기반 혼잡도 · 업체 현황으로 산정</span><span>${agoText(p.updated)} 갱신</span></div>${crowdBadge(p.crowd.level)}${rate}</div>`;
 }
 
 function reportBox(p) {
@@ -909,11 +916,11 @@ function parkDetail(p, panel = 'primary') {
 	if (tab === 1) body = liveBlock(p);
 	if (tab === 2) {
 		// 업체 현황과 회원 제보는 서로 채우지 않는다. 둘 다 없을 때만 정보 없음 하나를 보여 준다 (F-11-01)
-		const company = p.crowd ? `<div class="box"><div class="head"><span>업체 현황 기준</span></div>${crowdBadge(p.crowd.level)}</div>` : '';
+		const company = companyCrowdBox(p);
 		body = `
 		${company}
 		${company && !p.report ? crowdStale() : reportBox(p)}
-		<p class="notice">업체 현황은 주차장 점유율로, 회원 제보는 최근 20분 제보로 따로 보여 줘요.</p>`;
+		<p class="notice">점유율 40% 미만 여유 · 80% 미만 보통 · 80% 이상 혼잡이에요. 체감 혼잡도는 회원이 느낀 정도라 따로 보여 줘요.</p>`;
 	}
 	if (tab === 3) body = nearList(p, '식당', panel);
 

@@ -105,6 +105,29 @@ class UserHistoryPaginationTest {
         mvc.perform(get("/member/mypage/points").session(session).param("before", "0")).andExpect(status().isBadRequest());
     }
 
+    @Test void pointRowsNameTheFacilityTheyCameFrom() {
+        fixture.jdbc.update("INSERT INTO tblReview(review_id,facility_id,member_id,score,content) VALUES (7001,1,1,5,'좋아요')");
+        fixture.jdbc.update("INSERT INTO tblReportCategory(report_item_id,item_code,item_name) VALUES (1,'CROWD_LEVEL','혼잡도')");
+        fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,report_item_id,report_source,reported_at) VALUES (7002,1,1,'CHAT',SYSDATE)");
+        sourcedPoint(301, "REVIEW", 7001L, null);
+        sourcedPoint(302, "REPORT", 7002L, null);
+        sourcedPoint(303, "ADMIN_CANCEL", null, 301L);
+        sourcedPoint(304, "TEST", 999L, null);
+        java.util.Map<Long, String> names = new java.util.HashMap<>();
+        members.findPointPage(1L, 0, null).getTransactions().forEach(row -> names.put(row.getTransactionId(), row.getTargetName()));
+        assertEquals("테스트 식당", names.get(301L));
+        assertEquals("테스트 식당", names.get(302L));
+        assertEquals("테스트 식당", names.get(303L));
+        assertNull(names.get(304L));
+        fixture.context.getBean(MyPageMapper.class).findPointTransactions(1L).stream().filter(row -> row.getTransactionId() == 301L)
+            .forEach(row -> assertEquals("테스트 식당", row.getTargetName()));
+    }
+
+    private void sourcedPoint(long id, String sourceType, Long sourceId, Long original) {
+        fixture.jdbc.update("INSERT INTO tblPointTransaction(transaction_id,member_id,original_transaction_id,transaction_type,point_amount,balance_after,source_type,source_id,request_key,processed_at) VALUES (?,1,?,'EARN',10,10,?,?,?,?)",
+                id, original, sourceType, sourceId, "history-source-" + id, Timestamp.from(Instant.now()));
+    }
+
     @Test void chatPagesReachOlderMessagesWithStableTimeAndIdOrdering() {
         Timestamp time = Timestamp.from(Instant.now().minusSeconds(3600));
         for (long id = 100; id < 305; id++) message(id, 1, time);
