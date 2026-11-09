@@ -53,6 +53,7 @@
 							<c:if test="${authRole ne 'admin'}">
 								<a href="${path}/member/mypage?tab=info">내 정보</a>
 								<a href="${path}/member/mypage?tab=activity">내 활동</a>
+								<a href="${path}/member/mypage?tab=favorites">즐겨찾기</a>
 								<a href="${path}/member/mypage?tab=point">내 포인트</a>
 								<c:if test="${authRole eq 'member'}">
 									<a href="${path}/member/mypage?tab=apply">업체 신청</a>

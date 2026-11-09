@@ -11,6 +11,7 @@ let REVIEWS = [];
 let POSTS = [];
 let COMMENTS = [];
 let SUGGESTS = [];
+let FAVORITES = [];
 
 const PATH = document.body.dataset.path || '';
 const BLOCKED = document.body.dataset.blocked === 'true';	// 차단 회원은 건의만 고칠 수 있다
@@ -34,7 +35,7 @@ const APPLY_STATE = {
 	revoked: { badge: ['권한 회수', 'danger'], step: 2, msg: '업체 권한이 회수되었어요. 다시 신청할 수 있어요.', locked: false }
 };
 
-const state = { tab: 'info', act: 'review', period: '1', kind: 'food', pick: null, pickPlace: null, apply: 'none', history: [], editId: null, star: 0, confirm: null };
+const state = { tab: 'info', act: 'review', favoriteKind: 'food', period: '1', kind: 'food', pick: null, pickPlace: null, apply: 'none', history: [], editId: null, star: 0, confirm: null };
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -57,6 +58,57 @@ function setTab(tab) {
 		history.replaceState(null, '', url);
 	} catch (err) { /* 주소를 바꿀 수 없는 환경이면 그대로 둠 */ }
 	window.scrollTo(0, 0);
+}
+
+function renderFavorites() {
+	const list = $('#favoriteList');
+	if (!list) return;
+	const restaurants = FAVORITES.filter(f => f.facilityType !== 'PARKING');
+	const parkingLots = FAVORITES.filter(f => f.facilityType === 'PARKING');
+	const foodCount = $('#cnt-favorite-food');
+	const parkingCount = $('#cnt-favorite-park');
+	if (foodCount) foodCount.textContent = restaurants.length;
+	if (parkingCount) parkingCount.textContent = parkingLots.length;
+	document.querySelectorAll('#favoriteTabs [data-favorite-kind]').forEach(button => {
+		const selected = button.dataset.favoriteKind === state.favoriteKind;
+		button.classList.toggle('on', selected);
+		button.setAttribute('aria-selected', String(selected));
+	});
+	const favorites = state.favoriteKind === 'park' ? parkingLots : restaurants;
+	if (!favorites.length) {
+		list.innerHTML = state.favoriteKind === 'park'
+			? '<li class="empty">저장한 주차장이 없어요.</li>'
+			: '<li class="empty">저장한 식당이 없어요.</li>';
+		return;
+	}
+	list.innerHTML = favorites.map(f => `
+		<li>
+			<div class="favorite-type">${f.facilityType === 'PARKING' ? 'P' : '🍽'}</div>
+			<div class="favorite-body">
+				<b>${esc(f.facilityName)}</b>
+				<span>${f.facilityType === 'PARKING' ? '주차장' : '맛집'} · ${esc(f.address || '주소 정보 없음')}</span>
+			</div>
+			<div class="favorite-actions">
+				<a class="btn line sm" href="${PATH}/map?place=${f.facilityType === 'PARKING' ? 'P' : 'R'}-${f.facilityId}">지도에서 보기</a>
+				<button type="button" class="btn line sm" data-favorite-remove="${f.facilityId}">해제</button>
+			</div>
+		</li>`).join('');
+}
+
+function removeFavorite(facilityId, button) {
+	button.disabled = true;
+	fetch(`${PATH}/member/favorites/api/${encodeURIComponent(facilityId)}`, { method: 'DELETE' })
+		.then(res => res.json().catch(() => ({})).then(data => {
+			if (!res.ok) throw new Error(data.message || '즐겨찾기를 해제하지 못했어요.');
+			return data;
+		}))
+		.then(() => {
+			FAVORITES = FAVORITES.filter(f => String(f.facilityId) !== String(facilityId));
+			renderFavorites();
+			toast('즐겨찾기를 해제했어요.');
+		})
+		.catch(err => toast(err.message))
+		.finally(() => { button.disabled = false; });
 }
 
 /* ---------- 내 정보 ---------- */
@@ -320,6 +372,8 @@ document.addEventListener('click', (e) => {
 	const t = e.target;
 	let el;
 	if ((el = t.closest('#mpMenu [data-tab]'))) return setTab(el.dataset.tab);
+	if ((el = t.closest('#favoriteTabs [data-favorite-kind]'))) { state.favoriteKind = el.dataset.favoriteKind; return renderFavorites(); }
+	if ((el = t.closest('[data-favorite-remove]'))) return removeFavorite(el.dataset.favoriteRemove, el);
 	if ((el = t.closest('[data-act]'))) { state.act = el.dataset.act; return renderActivity(); }
 	if ((el = t.closest('[data-period]'))) { state.period = el.dataset.period; return renderPoint(); }
 	if ((el = t.closest('[data-kind]'))) { state.kind = el.dataset.kind; state.pick = null; state.pickPlace = null; applyPlaces = []; renderApply(); return loadApplyPlaces(); }
@@ -467,6 +521,7 @@ function applyMyPage(data) {
 		id: s.inquiryId, title: s.title, open: s.open, answer: s.answer,
 		date: ymdOf(s.createdAt), edited: ymdOf(s.updatedAt)
 	}));
+	FAVORITES = data.favorites || [];
 	state.pointSummary = data.pointSummary;
 	POINTS = data.pointTransactions.map(t => ({
 		at: t.processedAt.replace(/\./g, '-'),
@@ -486,6 +541,7 @@ function applyMyPage(data) {
 	}));
 	if (state.history.length) state.apply = state.history[0].state;
 	renderActivity();
+	renderFavorites();
 	renderPoint();
 	renderApply();
 }

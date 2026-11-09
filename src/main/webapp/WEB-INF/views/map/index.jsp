@@ -8,7 +8,7 @@
 <html lang="ko">
 <head>
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
-<link rel="stylesheet" href="${path}/resources/css/map/map.css?v=${ver}">
+<link rel="stylesheet" href="${path}/resources/css/map/map.css?v=${ver}&drawingZoom=20261109">
 </head>
 <%-- 로그인 상태와 주소 값(mode, place)을 화면 스크립트에 넘김. 실제 권한 확인은 서버에서 다시 함 --%>
 <body data-path="${path}"
@@ -52,6 +52,7 @@
 
 	<!-- 상세 (목록 옆) -->
 	<aside class="detail-pane" id="detail"></aside>
+	<aside class="detail-pane detail-pane-secondary" id="detailSecondary"></aside>
 
 	<!-- 지도 (카카오 지도. 마커와 반경 원은 map.js가 그림) -->
 	<section class="map-pane">
@@ -82,9 +83,9 @@
 			</div>
 
 			<div class="radius-bar" id="radiusBar">
-				<span>반경</span>
-				<button type="button" data-r="300">300m</button>
-				<button type="button" class="on" data-r="500">500m</button>
+				<span id="radiusLabel">반경 300m</span>
+				<button type="button" class="on" data-r="300">300m</button>
+				<button type="button" data-r="500">500m</button>
 				<button type="button" data-r="1000">1km</button>
 			</div>
 
@@ -184,6 +185,6 @@
 
 	<%-- 지도 SDK는 지도 화면에서만 읽는다 (규칙 문서). 키는 등록한 도메인에서만 동작한다 --%>
 	<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fad2da304f84f3da7c15c369c9fb675a"></script>
-	<script src="${path}/resources/js/map/map.js?v=${ver}"></script>
+	<script src="${path}/resources/js/map/map.js?v=${ver}&radius=20261106&directions=20261109c&favorite=20261109&drawingZoom=20261109"></script>
 </body>
 </html>

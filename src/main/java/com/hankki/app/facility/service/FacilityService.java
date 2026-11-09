@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 public class FacilityService {
 
 	private static final int MAP_LIMIT = 200;	// 종류별로 한 번에 보내는 수. 마커가 화면 요소라 이보다 많으면 지도가 느려진다
-	private static final int NEAR_LIMIT = 40;	// 지도 마커 수와 같다. 주변 탭은 이 중 앞쪽만 보여 준다
+	private static final int NEAR_LIMIT = 1000;	// 1km 반경에서도 먼 쪽 후보가 앞의 가까운 시설에 밀리지 않도록 넉넉히 읽는다
 	private static final int NEAR_MAX_RADIUS = 1000;
 	private static final int KEYWORD_MAX_LENGTH = 50;
 	private static final int KEYWORD_MAX_WORDS = 5;

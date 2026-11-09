@@ -4,11 +4,13 @@
 
     <!-- 도면 가져오는 쿼리 -->
     <select id="getDrawing" parameterType="String" resultType="com.hankki.app.parking.model.ParkingDrawingDto">
-    	select 
-    		*
-    	from tblParkingDrawing
-    	where parking_id = #{_parameter}
-    	AND usable_flag = 'Y'
+        SELECT d.*
+        FROM tblParkingDrawing d
+        JOIN tblParkingDetail p ON p.parking_id = d.parking_id
+        WHERE p.facility_id = #{_parameter}
+          AND p.usable_flag = 'Y'
+          AND d.usable_flag = 'Y'
+        ORDER BY d.floor_order, d.drawing_id
     </select>
     <!-- 도면 요소 목록 가져오는 쿼리 -->
     <select id="getElementType" resultType="com.hankki.app.parking.model.ElementTypeDto">

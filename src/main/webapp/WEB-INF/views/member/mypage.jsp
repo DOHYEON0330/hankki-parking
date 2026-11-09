@@ -44,6 +44,7 @@
 		<nav class="mp-menu" id="mpMenu">
 			<button type="button" data-tab="info">내 정보</button>
 			<button type="button" data-tab="activity">내 활동</button>
+			<button type="button" data-tab="favorites">즐겨찾기</button>
 			<button type="button" data-tab="point">내 포인트</button>
 			<button type="button" data-tab="apply">업체 신청</button>
 			<button type="button" data-tab="withdraw">회원탈퇴</button>
@@ -141,6 +142,21 @@
 				</div>
 				<ul class="act-list" id="actList"></ul>
 				<p class="notice" id="actHelp"></p>
+			</div>
+		</div>
+
+		<!-- 시설 즐겨찾기 -->
+		<div class="mp-panel" id="tab-favorites">
+			<div class="mp-head">
+				<h2>즐겨찾기</h2>
+				<p>지도에서 저장한 식당과 주차장을 모아 볼 수 있어요.</p>
+			</div>
+			<div class="card">
+				<div class="sub-tabs favorite-tabs" id="favoriteTabs" role="tablist" aria-label="즐겨찾기 시설 종류">
+					<button type="button" class="on" data-favorite-kind="food" role="tab" aria-selected="true">식당 <em id="cnt-favorite-food">0</em></button>
+					<button type="button" data-favorite-kind="park" role="tab" aria-selected="false">주차장 <em id="cnt-favorite-park">0</em></button>
+				</div>
+				<ul class="favorite-list" id="favoriteList"><li class="empty">즐겨찾기를 불러오는 중이에요.</li></ul>
 			</div>
 		</div>
 
