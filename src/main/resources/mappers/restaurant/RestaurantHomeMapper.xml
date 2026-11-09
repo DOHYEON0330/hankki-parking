@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 내 식당 홈 집계. 읽기만 하며 모두 담당 식당 번호로 거른다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantHomeMapper">
+
+	<select id="summary" resultType="com.hankki.app.restaurant.model.RestaurantHomeDto">
+		SELECT
+			(SELECT food_type FROM tblRestaurantDetail WHERE restaurant_id = #{restaurantId, jdbcType=NUMERIC}) AS food_type,
+			(SELECT ROUND(AVG(score), 1) FROM tblReview
+			  WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND hidden_flag = 'N') AS avg_score,
+			(SELECT COUNT(*) FROM tblReview
+			  WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND hidden_flag = 'N') AS review_count,
+			(SELECT COUNT(*) FROM tblReview
+			  WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND created_at >= TRUNC(SYSDATE, 'MM')) AS month_reviews,
+			(SELECT NVL(SUM(view_count), 0) FROM tblFacilityViewLogs
+			  WHERE facility_id = #{facilityId} AND log_date >= TRUNC(SYSDATE, 'MM')) AS month_views,
+			(SELECT NVL(SUM(view_count), 0) FROM tblFacilityViewLogs
+			  WHERE facility_id = #{facilityId} AND log_date >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -1)
+			    AND log_date &lt; TRUNC(SYSDATE, 'MM')) AS last_month_views,
+			(SELECT NVL(SUM(view_count), 0) FROM tblFacilityViewLogs
+			  WHERE facility_id = #{facilityId} AND log_date = TRUNC(SYSDATE)) AS today_views,
+			(SELECT COUNT(*) FROM tblChatMessage m JOIN tblChatRoom r ON r.room_id = m.room_id
+			  WHERE r.facility_id = #{facilityId} AND m.usable_flag = 'Y' AND m.sent_at >= TRUNC(SYSDATE)) AS today_chats,
+			(SELECT COUNT(*) FROM tblMemberReport
+			  WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND reported_at >= TRUNC(SYSDATE)) AS today_reports,
+			(SELECT COUNT(*) FROM tblRestaurantMenu
+			  WHERE restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND usable_flag = 'Y') AS menu_count,
+			(SELECT MAX(NVL(updated_at, created_at)) FROM tblRestaurantMenu
+			  WHERE restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND usable_flag = 'Y') AS menu_updated_at,
+			(SELECT COUNT(*) FROM tblRestaurantNews
+			  WHERE restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND usable_flag = 'Y') AS news_count,
+			(SELECT MAX(created_at) FROM tblRestaurantNews
+			  WHERE restaurant_id = #{restaurantId, jdbcType=NUMERIC} AND usable_flag = 'Y') AS news_latest_at,
+			(SELECT COUNT(*) FROM tblReviewActionRequest
+			  WHERE business_manager_id = #{businessManagerId} AND usable_flag = 'Y' AND process_status = 'PENDING') AS pending_requests
+		FROM dual
+	</select>
+
+	<select id="viewPaths" resultType="com.hankki.app.restaurant.model.RestaurantViewPathDto">
+		SELECT view_path, SUM(view_count) AS views
+		FROM tblFacilityViewLogs
+		WHERE facility_id = #{facilityId} AND log_date >= TRUNC(SYSDATE, 'MM')
+		GROUP BY view_path
+		HAVING SUM(view_count) > 0
+		ORDER BY views DESC
+	</select>
+
+</mapper>
