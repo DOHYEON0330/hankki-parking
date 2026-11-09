@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.parking.mapper.ParkingMapper">
+
+    <!-- 도면 가져오는 쿼리 -->
+    <select id="getDrawing" parameterType="String" resultType="com.hankki.app.parking.model.ParkingDrawingDto">
+    	select 
+    		*
+    	from tblParkingDrawing
+    	where parking_id = #{_parameter}
+    	AND usable_flag = 'Y'
+    </select>
+    <!-- 도면 요소 목록 가져오는 쿼리 -->
+    <select id="getElementType" resultType="com.hankki.app.parking.model.ElementTypeDto">
+    	select * from tblElementType where usable_flag = 'Y'
+    </select>	
+    <!-- 도면 요소 그룹목록 가져오는 쿼리 -->
+    <select id="getGroupList" parameterType="String" resultType="com.hankki.app.parking.model.DrawingGroupDto">
+    	select * from tblDrawingGroup where drawing_id = #{_parameter} and usable_flag = 'Y'
+    </select>
+    <!-- 도면 배치 목록 가져오는 쿼리 -->
+    <select id="getDrawingElement" parameterType="String" resultType="com.hankki.app.parking.model.DrawingElementDto">
+    	select * from tblDrawingElement where drawing_id = #{_parameter} and usable_flag = 'Y'
+    </select>
+    <!-- 주차장 상세정보 가져오는 쿼리 -->
+    <select id="getParkingDetail" parameterType="String" resultType="com.hankki.app.parking.model.ParkingDetailDto">
+    	select * from tblParkingDetail where facility_id = #{_parameter} AND usable_flag = 'Y'
+    </select>
+    
+    <select id="lockManagedParking" resultType="string">
+    SELECT p.parking_id
+    FROM tblParkingDetail p
+    WHERE p.parking_id = #{parkingId}
+      AND p.usable_flag = 'Y'
+      AND EXISTS (
+          SELECT 1
+          FROM tblBusinessManager bm
+          JOIN tblMember m ON m.member_id = bm.member_id
+          WHERE bm.facility_id = p.facility_id
+            AND bm.usable_flag = 'Y'
+            AND m.usable_flag = 'Y'
+            AND m.login_id = #{loginId}
+      )
+    FOR UPDATE OF p.parking_id
+	</select>
+
+<select id="getActiveDrawingIds" resultType="string">
+    SELECT drawing_id
+    FROM tblParkingDrawing
+    WHERE parking_id = #{_parameter}
+      AND usable_flag = 'Y'
+</select>
+
+<update id="disableDrawing">
+    UPDATE tblParkingDrawing
+    SET usable_flag = 'N',
+        updated_at = SYSTIMESTAMP
+    WHERE parking_id = #{parkingId}
+      AND drawing_id = #{drawingId}
+      AND usable_flag = 'Y'
+</update>
+
+<update id="updateDrawing">
+    UPDATE tblParkingDrawing
+    SET floor_name = #{drawing.floorName},
+        floor_order = #{drawing.floorOrder, jdbcType=NUMERIC},
+        drawing_name = COALESCE(
+            #{drawing.drawingName, jdbcType=VARCHAR}, drawing_name),
+        width = #{drawing.width},
+        height = #{drawing.height},
+        updated_at = SYSTIMESTAMP
+    WHERE parking_id = #{parkingId}
+      AND drawing_id = #{drawing.drawingId}
+      AND usable_flag = 'Y'
+</update>
+
+<insert id="insertDrawing">
+    <selectKey keyProperty="drawing.drawingId"
+               resultType="java.lang.String"
+               order="BEFORE">
+        SELECT TO_CHAR(SEQ_PARKING_DRAWING.NEXTVAL) FROM dual
+    </selectKey>
+
+    INSERT INTO tblParkingDrawing (
+        	drawing_id
+        , 	parking_id
+        , 	floor_name
+        , 	floor_order
+        ,	drawing_name
+        , 	width
+        , 	height
+        , 	usable_flag
+    ) VALUES (
+        	#{drawing.drawingId}
+        , 	#{parkingId}
+        , 	#{drawing.floorName}
+        , 	#{drawing.floorOrder, jdbcType=NUMERIC}
+        ,	#{drawing.drawingName, jdbcType=VARCHAR}
+        ,	#{drawing.width}
+        , #{drawing.height}
+        , 'Y'
+    )
+</insert>
+    <insert id="insertGroup">
+        <selectKey keyProperty="group.drawingGroupId" resultType="string" order="BEFORE">
+            SELECT TO_CHAR(SEQ_DRAWING_GROUP.NEXTVAL) FROM dual
+        </selectKey>
+        INSERT INTO tblDrawingGroup
+            (drawing_group_id, drawing_id, group_name, pos_x, pos_y, width, height, angle)
+        VALUES (#{group.drawingGroupId}, #{drawingId}, #{group.groupName},
+                #{group.posX}, #{group.posY}, #{group.width}, #{group.height}, #{group.angle})
+    </insert>
+
+    <update id="updateGroup">
+        UPDATE tblDrawingGroup
+        SET group_name = #{group.groupName}, pos_x = #{group.posX}, pos_y = #{group.posY},
+            width = #{group.width}, height = #{group.height}, angle = #{group.angle},
+            updated_at = SYSTIMESTAMP
+        WHERE drawing_id = #{drawingId} AND drawing_group_id = #{group.drawingGroupId}
+          AND usable_flag = 'Y'
+    </update>
+
+    <insert id="insertElement">
+        INSERT INTO tblDrawingElement
+            (element_id, drawing_id, drawing_group_id, element_type_id, space_type,
+             space_number, display_name, pos_x, pos_y, width, height, angle)
+        VALUES (SEQ_DRAWING_ELEMENT.NEXTVAL, #{drawingId}, #{drawingGroupId,jdbcType=NUMERIC},
+                #{elementTypeId}, #{spaceType,jdbcType=VARCHAR}, #{spaceNumber,jdbcType=VARCHAR},
+                #{displayName,jdbcType=VARCHAR}, #{posX}, #{posY}, #{width}, #{height}, #{angle})
+    </insert>
+
+    <update id="updateElement">
+        UPDATE tblDrawingElement
+        SET space_type = #{spaceType,jdbcType=VARCHAR}, space_number = #{spaceNumber,jdbcType=VARCHAR},
+            display_name = #{displayName,jdbcType=VARCHAR}, pos_x = #{posX}, pos_y = #{posY},
+            width = #{width}, height = #{height}, angle = #{angle}, updated_at = SYSTIMESTAMP
+        WHERE drawing_id = #{drawingId} AND element_id = #{elementId} AND usable_flag = 'Y'
+        <choose>
+            <when test="drawingGroupId != null">AND drawing_group_id = #{drawingGroupId}</when>
+            <otherwise>AND drawing_group_id IS NULL</otherwise>
+        </choose>
+    </update>
+    
+	<update id="disableElement">
+	    UPDATE tblDrawingElement
+	    SET usable_flag = 'N',
+	        updated_at = SYSTIMESTAMP
+	    WHERE drawing_id = #{drawingId}
+	      AND element_id = #{elementId}
+	      AND usable_flag = 'Y'
+	</update>
+	
+	<update id="disableGroupElements">
+	    UPDATE tblDrawingElement
+	    SET usable_flag = 'N',
+	        updated_at = SYSTIMESTAMP
+	    WHERE drawing_id = #{drawingId}
+	      AND drawing_group_id = #{groupId}
+	      AND usable_flag = 'Y'
+	</update>
+	
+	<update id="disableGroup">
+	    UPDATE tblDrawingGroup
+	    SET usable_flag = 'N',
+	        updated_at = SYSTIMESTAMP
+	    WHERE drawing_id = #{drawingId}
+	      AND drawing_group_id = #{groupId}
+	      AND usable_flag = 'Y'
+	</update>
+    
+</mapper>
