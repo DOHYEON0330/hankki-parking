@@ -1221,6 +1221,7 @@ function toMsg(d) {
 	return {
 		who: d.nickname, time: (d.sentTime || '').slice(11, 16), text: d.content,
 		mine: AUTH.memberId != null && d.memberId === AUTH.memberId,
+		owner: d.ownerFlag === 'Y',	// 이 시설 업체 담당자가 쓴 글 (서버가 판단)
 		report: d.messageType === 'REPORT', gps: d.gpsStatus === 'VERIFIED', state: 'sent'
 	};
 }

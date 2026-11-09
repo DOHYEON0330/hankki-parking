@@ -58,12 +58,6 @@ public class RestaurantHomeController extends RestaurantOwnerSupport {	// 내 �
 		return "business/restaurant/photos";
 	}
 
-	@GetMapping("/chat/room")	// 그룹톡은 지도의 내 식당 상세에서 연다 (그룹톡 담당 기능을 그대로 쓴다)
-	public String chat(HttpSession session) {
-		RestaurantOwnerDto owner = owner(session);
-		return "redirect:/map?place=R-" + owner.getFacilityId();
-	}
-
 	@GetMapping("/inquiry/list")	// 건의는 팀 건의게시판에 함께 등록된다 (F-28-06)
 	public String inquiry(HttpSession session) {
 		owner(session);

@@ -13,7 +13,19 @@
         <result property="requestKey" column="REQUEST_KEY"/>
         <result property="sentTime" column="SENT_TIME"/>
         <result property="gpsStatus" column="GPS_STATUS"/>
+        <result property="ownerFlag" column="OWNER_FLAG"/>
     </resultMap>
+
+    <!-- 보낸 회원이 이 방 시설의 업체 담당자면 Y. 화면이 말풍선에 "업체" 표시를 단다 (m = tblChatMessage) -->
+    <sql id="ownerFlag">
+        CASE WHEN EXISTS (SELECT 1
+                          FROM tblBusinessManager bm
+                          JOIN tblChatRoom cr ON cr.facility_id = bm.facility_id
+                          WHERE cr.room_id = m.room_id
+                            AND bm.member_id = m.member_id
+                            AND bm.usable_flag = 'Y')
+             THEN 'Y' ELSE 'N' END AS owner_flag
+    </sql>
 
     <resultMap id="chatReportSummaryMap" type="com.hankki.app.chat.model.ChatReportSummaryDto">
         <result property="memberCount" column="MEMBER_COUNT"/>
@@ -46,12 +58,13 @@
 
     <select id="findEarlierMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
-               content, request_key, sent_time, gps_status
+               content, request_key, sent_time, gps_status, owner_flag
         FROM (
             SELECT m.message_id, m.room_id, m.member_id,
                    CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
                    m.message_type, m.content, m.request_key,
-                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time, m.gps_status
+                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time, m.gps_status,
+                   <include refid="ownerFlag" />
             FROM tblChatMessage m
             JOIN tblMember mb ON mb.member_id = m.member_id
             WHERE m.room_id = #{roomId}
@@ -69,13 +82,14 @@
 
     <select id="findRecentMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
-               content, request_key, sent_time, gps_status
+               content, request_key, sent_time, gps_status, owner_flag
         FROM (
             SELECT m.message_id, m.room_id, m.member_id,
                    CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
                    m.message_type, m.content, m.request_key,
                    TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
-                   m.gps_status
+                   m.gps_status,
+                   <include refid="ownerFlag" />
             FROM tblChatMessage m
             JOIN tblMember mb ON mb.member_id = m.member_id
             WHERE m.room_id = #{roomId}
@@ -157,7 +171,8 @@
         SELECT m.message_id, m.room_id, m.member_id, mb.nickname,
                m.message_type, m.content, m.request_key,
                TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
-               m.gps_status
+               m.gps_status,
+               <include refid="ownerFlag" />
         FROM tblChatMessage m
         JOIN tblMember mb ON mb.member_id = m.member_id
         WHERE m.message_id = #{messageId}

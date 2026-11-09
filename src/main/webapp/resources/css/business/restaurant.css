@@ -162,3 +162,29 @@ html.business-page body.business { min-height: 100vh; }
 	.rs-hour { grid-template-columns: 56px 1fr; }
 	.rs-hour .t { grid-column: 1 / -1; }
 }
+
+/* 그룹톡 관리 (rc-) */
+.rc-card .card-head h2 { font-size: 16px; font-weight: 800; }
+.rc-live { color: var(--text-weak); }
+.rc-live.on { color: var(--success, #16a34a); font-weight: 700; }
+.rc-older { text-align: center; margin-bottom: 8px; }
+.rc-talk { height: min(56vh, 520px); overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #f8f9fb; display: flex; flex-direction: column; gap: 12px; }
+.rc-msg { max-width: 78%; }
+.rc-msg .who { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 12px; color: var(--text-sub); }
+.rc-msg .who b { color: #1f2430; font-weight: 700; }
+.rc-msg .time { color: var(--text-weak); }
+.rc-msg .bubble { display: inline-block; padding: 8px 12px; border-radius: 4px 12px 12px 12px; background: #fff; border: 1px solid var(--border); white-space: pre-wrap; word-break: break-all; font-size: 14px; }
+.rc-msg.owner .bubble { background: var(--food-soft); border-color: #f7d3bb; }
+.rc-msg.mine { align-self: flex-end; text-align: right; }
+.rc-msg.mine .who { justify-content: flex-end; }
+.rc-msg.mine .bubble { border-radius: 12px 4px 12px 12px; background: var(--food); border-color: var(--food); color: #fff; text-align: left; }
+.rc-tag { padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #eef0f4; color: var(--text-sub); }
+.rc-tag.owner { background: var(--food-soft); color: var(--food); }
+.rc-tag.report { background: #eef4ff; color: #3563e9; }
+.rc-tag.gps { background: #e9f8ef; color: #16a34a; }
+.rc-form { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
+.rc-form textarea { flex: 1; min-width: 0; resize: none; }
+.rc-form-side { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 6px; }
+#rcCount.over { color: var(--danger); font-weight: 700; }
+.rc-foot { margin-top: 10px; }
+@media (max-width: 640px) { .rc-msg { max-width: 92%; } .rc-form { flex-direction: column; } .rc-form-side { flex-direction: row; align-items: center; } }
