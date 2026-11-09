@@ -65,7 +65,7 @@ class UserReviewWriteTest {
         proxy.addAdvice(new TransactionInterceptor(fixture.context.getBean(PlatformTransactionManager.class),
                 new AnnotationTransactionAttributeSource()));
         service = (UserReviewService) proxy.getProxy();
-        MemberService members = new MemberService(null, null, fixture.context.getBean(MyPageMapper.class), null);
+        MemberService members = new MemberService(null, null, fixture.context.getBean(MyPageMapper.class), null, null);
         ProxyFactory changeProxy = new ProxyFactory(new UserReviewChangeService(mapper,
                 new ReviewPhotoStorageService(uploads.toString()), members));
         changeProxy.setProxyTargetClass(true);

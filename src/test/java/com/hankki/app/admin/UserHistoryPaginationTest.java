@@ -33,7 +33,7 @@ class UserHistoryPaginationTest {
     @BeforeEach void setup() {
         fixture = new AdminDatabaseIntegrationTest();
         fixture.setup();
-        members = new MemberService(null, null, fixture.context.getBean(MyPageMapper.class), null);
+        members = new MemberService(null, null, fixture.context.getBean(MyPageMapper.class), null, null);
         rooms = new ChatRoomService(fixture.context.getBean(ChatRoomMapper.class), fixture.context.getBean(ChatMessageMapper.class));
         fixture.jdbc.update("INSERT INTO tblChatRoom(room_id,facility_id,place_type) VALUES (1,1,'TEST')");
         fixture.jdbc.update("INSERT INTO tblChatRoom(room_id,facility_id,place_type) VALUES (2,1,'TEST')");
