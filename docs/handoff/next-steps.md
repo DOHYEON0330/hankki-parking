@@ -12,7 +12,7 @@
 
 ## 현재 상태
 
-- 요한 `e8c92da`, 익성 `191d328`, 형준 `716f30a`, 주차장 업체 `48f28f1`까지 병합. 식당 업체 `feature/business-restaurant`는 병합하지 않는다. 그룹톡은 형준 코드, 설정과 관리자용 파일은 내 쪽을 쓴다.
+- 요한 `a9cfe12`, 익성 `191d328`, 형준 `ad9faf9`, 주차장 업체 `4207c3c`, 식당 업체 `42e9d5d`(요한 님 브랜치 경유)까지 병합. 식당 업체도 이제 받는다. 그룹톡은 형준 코드, 설정과 관리자용 파일은 내 쪽을 쓴다.
 - 서버는 `http://localhost:8080/hankki`, DB는 재훈 님 DB `192.168.10.51:1521`.
 - 재시작: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Restart-AdminServer.ps1`. 저장된 접속값을 쓰므로 입력이 없다. 한 터미널에서만 실행한다.
 - 지도는 `127.0.0.1`이 아니라 `localhost:8080`으로 연다.
@@ -43,6 +43,8 @@
 - 요한 님 브랜치는 `a9cfe12`에서 식당 업체 브랜치를 병합했다. 그래서 요한 님 본인 커밋 `86dd749`(서버 기준 영업 중 판단, 점유율 혼잡도, 차단 회원은 메인으로 보내고 안내, 관리자 로그인 후 관리자 홈)까지만 병합했다. 형준 `ad9faf9`(공지 화면 크기), 주차장 업체 `4207c3c`(주차 현황 저장·갱신 통계)도 병합했다. 충돌은 없었다.
 - 결과: Maven 243개, JS 31개, JSP 71개, HTTP 109건, Oracle SELECT 164·PARSE 111 PASS. ParkingMapper 5개와 새 ParkingStatusMapper 4개가 같은 원인(번호를 String으로 받음)으로 FAIL이다.
 - 업체 공통 `business/fragment/facility-hours.jsp`의 EL 목록 문법 `${['월요일',...]}`을 STS가 오류로 표시해 `c:forTokens`로 바꿨다(동작 같음, JSP 71개 컴파일 통과). 아직 이 조각을 쓰는 화면이 없어 화면 확인은 못 했다. 주차장 업체 담당자분(`droidgaszxcb`)께 알린다.
+- 식당 업체를 받기로 해 요한 `a9cfe12`(식당 업체 `42e9d5d` 포함)를 병합했다. 충돌 없음. 결과: Maven 274개, JS 33개, JSP 77개, HTTP 109건, Oracle SELECT 180·PARSE 125 PASS. 지도에서 맛있는 한끼 식당의 메뉴·소식 탭 표시, 비로그인 식당 관리 화면이 로그인으로 가는 것을 확인했다. 식당 업체 계정 화면은 확인하지 못했다.
+- 공유 DB에 `seq_restaurant_news` 시퀀스가 없어 식당 소식 등록(`RestaurantNewsMapper.insertNews`)이 ORA-02289로 실패한다. `sql/sequence.sql`에는 있다. 공유 DB 변경이라 재훈 님께 만들어 달라고 한다.
 - 영업 중 판단이 운영시간을 쓰게 되었는데 운영시간이 있는 맛집은 120,046곳 중 1곳이다. 그래서 맛집 탭에서 영업 중 필터를 켜면 어느 지역에서도 0곳이다(성수·홍대·강남 확인). 데이터를 채울지 판단 기준을 바꿀지 요한 님과 정해야 한다.
 - `feature/parking`(업체 화면 JSP·CSS 추가)은 업체 관리자 범위라 병합하지 않았다. 충돌은 없다., 요한 `93d6881`을 병합했다. `review-action/view.jsp`는 형준 님의 `forTokens`로 정리했다.
 - 세 분 모두 이 브랜치 위에서 작업한다. 공유 DB 계정 잠금은 형준 님 접속 실패로 생긴 일이고 풀렸다.
