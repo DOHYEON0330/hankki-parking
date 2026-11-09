@@ -15,6 +15,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.hankki.app.auth.model.AuthDto;
+import com.hankki.app.chat.model.ChatRoomDto;
+import com.hankki.app.chat.service.ChatRoomService;
+import com.hankki.app.restaurant.controller.RestaurantChatController;
 import com.hankki.app.restaurant.controller.RestaurantHomeController;
 import com.hankki.app.restaurant.controller.RestaurantInfoController;
 import com.hankki.app.restaurant.controller.RestaurantNewsController;
@@ -55,7 +58,13 @@ class RestaurantOwnerPagesTest {
 				new RestaurantHomeController(ownerService, new RestaurantHomeService(home), info, reviews),
 				new RestaurantInfoController(ownerService, info),
 				new RestaurantNewsController(ownerService, news),
-				new RestaurantReviewController(ownerService, reviews)).build();
+				new RestaurantReviewController(ownerService, reviews),
+				new RestaurantChatController(ownerService, new ChatRoomService(null, null) {
+					@Override public ChatRoomDto findRoomByFacility(Long facilityId) {
+						ChatRoomDto room = new ChatRoomDto(); room.setRoomId(900L); room.setFacilityId(facilityId);
+						return room;
+					}
+				})).build();
 		session = new MockHttpSession();
 		session.setAttribute(AuthDto.SESSION_MEMBER_ID, 100L);
 	}
@@ -97,7 +106,12 @@ class RestaurantOwnerPagesTest {
 			.andExpect(model().attribute("tab", "all")).andExpect(model().attributeExists("reviewList", "stats"));
 		mvc.perform(get("/business/restaurant/reviews").param("tab", "req").session(session))
 			.andExpect(model().attribute("tab", "req")).andExpect(model().attributeExists("requestList"));
-		mvc.perform(get("/business/restaurant/chat/room").session(session)).andExpect(redirectedUrl("/map?place=R-5002"));
+		// 그룹톡 관리는 지도로 나가지 않고 업체 화면 안에서 열린다
+		ChatRoomDto room = (ChatRoomDto) mvc.perform(get("/business/restaurant/chat/room").session(session))
+			.andExpect(view().name("business/restaurant/chat")).andExpect(model().attribute("bizMenu", "chat"))
+			.andReturn().getModelAndView().getModel().get("room");
+		assertEquals(900L, room.getRoomId());
+		assertEquals(5002L, room.getFacilityId(), "내 식당 방을 연다");
 		mvc.perform(get("/business/restaurant/inquiry/list").session(session)).andExpect(redirectedUrl("/inquiry/list"));
 	}
 
