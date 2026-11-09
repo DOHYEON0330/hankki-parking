@@ -107,7 +107,7 @@ to { visibility:hidden;}
 		<details ${pvIndex.first ? 'open' : ''}>
 			<summary>
 				<span><c:out value="${pvFloor.floorName}" /></span>
-				<button type="button" class="pv-zoom-button" data-drawing-zoom="${pvFloor.floorName}" aria-label="${pvFloor.floorName} 도면 크게 보기">확대 보기</button>
+				<button type="button" class="pv-zoom-button" data-drawing-zoom="${pvFloor.floorName}" aria-label="${pvFloor.floorName} 도면 크게 보기">🔎</button>
 			</summary>
 			<div class="pv-scroll" tabindex="0" aria-label="층 도면 스크롤 영역">
 				<svg xmlns="http://www.w3.org/2000/svg" role="img"

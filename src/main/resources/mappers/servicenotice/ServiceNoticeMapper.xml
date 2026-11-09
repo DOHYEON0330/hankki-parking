@@ -39,6 +39,38 @@
             ) n WHERE ROWNUM &lt;= #{end}
         ) WHERE row_number_ &gt; #{offset}
     </select>
+    <!-- Public pages must never expose disabled/hidden notices. -->
+    <select id="countPublic" resultType="long">
+        SELECT COUNT(*) FROM tblServiceNotice WHERE usable_flag = 'Y'
+    </select>
+    <select id="searchPublic" resultMap="notice">
+        SELECT <include refid="columns"/> FROM (
+            SELECT n.*, ROWNUM row_number_ FROM (
+                SELECT <include refid="columns"/> FROM tblServiceNotice
+                WHERE usable_flag = 'Y' ORDER BY created_at DESC, notice_id DESC
+            ) n WHERE ROWNUM &lt;= #{end}
+        ) WHERE row_number_ &gt; #{offset}
+    </select>
+    <select id="findPublic" resultMap="notice">
+        SELECT <include refid="columns"/> FROM tblServiceNotice
+        WHERE notice_id = #{id} AND usable_flag = 'Y'
+    </select>
+    <select id="findNewerPublic" resultMap="notice">
+        SELECT <include refid="columns"/> FROM (
+            SELECT <include refid="columns"/> FROM tblServiceNotice
+            WHERE usable_flag = 'Y'
+              AND (created_at &gt; #{createdAt} OR (created_at = #{createdAt} AND notice_id &gt; #{id}))
+            ORDER BY created_at ASC, notice_id ASC
+        ) WHERE ROWNUM = 1
+    </select>
+    <select id="findOlderPublic" resultMap="notice">
+        SELECT <include refid="columns"/> FROM (
+            SELECT <include refid="columns"/> FROM tblServiceNotice
+            WHERE usable_flag = 'Y'
+              AND (created_at &lt; #{createdAt} OR (created_at = #{createdAt} AND notice_id &lt; #{id}))
+            ORDER BY created_at DESC, notice_id DESC
+        ) WHERE ROWNUM = 1
+    </select>
     <select id="find" resultMap="notice">SELECT <include refid="columns"/> FROM tblServiceNotice WHERE notice_id = #{id}</select>
     <select id="lock" resultMap="notice">SELECT <include refid="columns"/> FROM tblServiceNotice WHERE notice_id = #{id} FOR UPDATE WAIT 5</select>
     <insert id="insert">
