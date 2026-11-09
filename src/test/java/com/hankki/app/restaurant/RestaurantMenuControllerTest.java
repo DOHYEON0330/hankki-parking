@@ -14,6 +14,7 @@ import com.hankki.app.auth.model.AuthDto;
 import com.hankki.app.restaurant.controller.RestaurantMenuController;
 import com.hankki.app.restaurant.model.RestaurantOwnerDto;
 import com.hankki.app.restaurant.service.RestaurantMenuService;
+import com.hankki.app.restaurant.service.RestaurantOwnerService;
 
 class RestaurantMenuControllerTest {
 	RestaurantMenuServiceTest.FakeMapper mapper;
@@ -22,7 +23,7 @@ class RestaurantMenuControllerTest {
 
 	@BeforeEach void setUp() {
 		mapper = new RestaurantMenuServiceTest.FakeMapper();
-		mvc = MockMvcBuilders.standaloneSetup(new RestaurantMenuController(new RestaurantMenuService(mapper))).build();
+		mvc = MockMvcBuilders.standaloneSetup(new RestaurantMenuController(new RestaurantOwnerService(id -> mapper.owner), new RestaurantMenuService(mapper))).build();
 		session = new MockHttpSession();
 		session.setAttribute(AuthDto.SESSION_MEMBER_ID, 100L);
 	}

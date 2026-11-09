@@ -504,6 +504,28 @@ function renderDetail() {
 	if (!p) return $('#detail').innerHTML = '';
 	$('#detail').innerHTML = close + (isFood(p) ? foodDetail(p) : parkDetail(p));
 	if (isFood(p) && state.tab === 1) fetchReviews(p);
+	if (isFood(p) && (state.tab === 2 || state.tab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
+}
+
+/* ---------- 업체가 등록한 메뉴 · 소식 (내 식당 화면과 연결) ---------- */
+function fetchRestaurantExtras(f) {
+	if (f.extrasLoading) return;
+	f.extrasLoading = true;
+	fetch(`${AUTH.path}/map/facilities/${f.facilityId}/restaurant`)
+		.then(res => {
+			if (!res.ok) throw new Error('HTTP ' + res.status);
+			return res.json();
+		})
+		.then(data => {
+			f.menu = (data.menus || []).map(m => [m.name, m.price, m.description]);
+			f.news = (data.news || []).map(n => [n.title, n.date, n.content]);
+		})
+		.catch(() => { f.menu = []; f.news = []; })
+		.finally(() => {
+			f.extrasLoading = false;
+			f.extrasLoaded = true;
+			if (state.selected === f.id && (state.tab === 2 || state.tab === 4)) renderDetail();	// 그사이 다른 식당이나 탭으로 옮겼으면 그리지 않는다
+		});
 }
 
 /* ---------- 리뷰 (F-25-01) ---------- */
@@ -616,13 +638,17 @@ function foodDetail(f) {
 			'<div id="reviewList"><div class="empty">리뷰를 불러오는 중이에요.</div></div>';
 	}
 	if (state.tab === 2) {
-		body = f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${m[0]}</b><span>${m[2] || ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
+		// 업체가 내 식당 > 메뉴 관리에서 등록한 메뉴 (F-27-02). 업체가 쓴 글이라 esc로 감싼다
+		body = !f.extrasLoaded ? '<div class="empty">메뉴를 불러오는 중이에요.</div>'
+			: f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${esc(m[0])}</b><span>${m[2] ? esc(m[2]) : ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
 	}
 	if (state.tab === 3) {
-		body = f.menu.length ? `<div class="photo-grid">${[1, 2, 3, 4, 5].map(() => `<div class="thumb food">${f.emoji}</div>`).join('')}</div>` : '<div class="empty">등록된 사진이 없어요</div>';
+		body = '<div class="empty">등록된 사진이 없어요</div>';	// 업체 사진 저장 방식이 정해지면 연결 (메뉴가 있다고 예시 사진을 그리지 않는다)
 	}
 	if (state.tab === 4) {
-		body = f.news.length ? f.news.map(n => `<div class="news"><b>${n[0]}</b><span>${n[1]} · 업체 등록</span></div>`).join('') : '<div class="empty">등록된 소식이 없어요</div>';
+		// 업체가 내 식당 > 소식 관리에서 올린 소식 (F-27-01): [제목, 날짜, 내용]
+		body = !f.extrasLoaded ? '<div class="empty">소식을 불러오는 중이에요.</div>'
+			: f.news.length ? f.news.map(n => `<div class="news"><b>${esc(n[0])}</b>${n[2] ? `<p>${esc(n[2])}</p>` : ''}<span>${esc(n[1] || '')} · 업체 등록</span></div>`).join('') : '<div class="empty">등록된 소식이 없어요</div>';
 	}
 	if (state.tab === 5) body = nearList(f, '주차장');
 

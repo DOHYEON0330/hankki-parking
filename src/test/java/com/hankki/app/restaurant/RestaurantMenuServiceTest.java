@@ -22,7 +22,6 @@ class RestaurantMenuServiceTest {
 		RestaurantMenuDto inserted;
 		int locks;
 		RestaurantOwnerDto owner;
-		public RestaurantOwnerDto findOwner(Long memberId) { return owner; }
 		public Long lockRestaurant(Long restaurantId) { locks++; return restaurantId; }
 		public List<RestaurantMenuDto> findMenus(Long restaurantId) {
 			List<RestaurantMenuDto> list = new ArrayList<>();

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 음식점 업체의 소식 관리 (F-27-01). 모든 변경은 세션에서 정한 식당 번호를 조건에 함께 넣는다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantNewsMapper">
+
+	<sql id="newsColumns">
+		news_id, restaurant_id, title, DBMS_LOB.SUBSTR(content, 1000, 1) AS content, created_at, updated_at
+	</sql>
+
+	<select id="findNews" resultType="com.hankki.app.restaurant.model.RestaurantNewsDto">
+		SELECT <include refid="newsColumns"/>
+		FROM tblRestaurantNews
+		WHERE restaurant_id = #{restaurantId} AND usable_flag = 'Y'
+		ORDER BY created_at DESC, news_id DESC
+	</select>
+
+	<select id="findOne" resultType="com.hankki.app.restaurant.model.RestaurantNewsDto">
+		SELECT <include refid="newsColumns"/>
+		FROM tblRestaurantNews
+		WHERE restaurant_id = #{restaurantId} AND news_id = #{newsId} AND usable_flag = 'Y'
+	</select>
+
+	<!-- sql/sequence.sql의 seq_restaurant_news. 담당자가 만들기 전에는 화면이 안내만 한다 -->
+	<select id="sequenceReady" resultType="int">
+		SELECT COUNT(*) FROM user_sequences WHERE sequence_name = 'SEQ_RESTAURANT_NEWS'
+	</select>
+
+	<insert id="insertNews">
+		INSERT INTO tblRestaurantNews (news_id, restaurant_id, title, content, created_at, usable_flag, created_by)
+		VALUES (seq_restaurant_news.NEXTVAL, #{restaurantId}, #{title}, #{content, jdbcType=CLOB}, SYSDATE, 'Y', #{memberId})
+	</insert>
+
+	<update id="updateNews">
+		UPDATE tblRestaurantNews
+		SET title = #{title}, content = #{content, jdbcType=CLOB}, updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE restaurant_id = #{restaurantId} AND news_id = #{newsId} AND usable_flag = 'Y'
+	</update>
+
+	<update id="disableNews">
+		UPDATE tblRestaurantNews
+		SET usable_flag = 'N', updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE restaurant_id = #{restaurantId} AND news_id = #{newsId} AND usable_flag = 'Y'
+	</update>
+
+</mapper>

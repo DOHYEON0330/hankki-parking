@@ -25,10 +25,6 @@ public class RestaurantMenuService {	// 음식점 업체의 메뉴 등록 · 수
 
 	private final RestaurantMenuMapper mapper;
 
-	public RestaurantOwnerDto findOwner(Long memberId) {	// 담당 식당이 없으면 null
-		return memberId == null ? null : mapper.findOwner(memberId);
-	}
-
 	public List<RestaurantMenuDto> menus(RestaurantOwnerDto owner) {
 		if (owner.getRestaurantId() == null) return List.of();
 		return mapper.findMenus(owner.getRestaurantId());

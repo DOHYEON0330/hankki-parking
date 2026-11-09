@@ -6,12 +6,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.hankki.app.restaurant.model.RestaurantMenuDto;
-import com.hankki.app.restaurant.model.RestaurantOwnerDto;
 
 @Mapper
 public interface RestaurantMenuMapper {
-
-	RestaurantOwnerDto findOwner(@Param("memberId") Long memberId);	// 회원이 담당하는 사용 중인 식당 (음식점 업체 역할만)
 
 	Long lockRestaurant(@Param("restaurantId") Long restaurantId);	// 순서 계산이 겹치지 않게 식당 행을 잠근다
 

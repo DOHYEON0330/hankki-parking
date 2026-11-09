@@ -1,0 +1,33 @@
+package com.hankki.app.restaurant.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import com.hankki.app.restaurant.model.RestaurantHoursDto;
+import com.hankki.app.restaurant.model.RestaurantInfoDto;
+import com.hankki.app.restaurant.model.RestaurantServiceDto;
+
+@Mapper
+public interface RestaurantInfoMapper {
+
+	RestaurantInfoDto findInfo(@Param("facilityId") Long facilityId, @Param("restaurantId") Long restaurantId);
+
+	List<RestaurantHoursDto> findHours(@Param("facilityId") Long facilityId);	// 요일마다 가장 최근 행 하나
+
+	List<RestaurantServiceDto> findServices(@Param("restaurantId") Long restaurantId);	// 전체 조건과 이 식당의 선택 여부
+
+	Long lockFacility(@Param("facilityId") Long facilityId);	// 같은 식당을 동시에 저장하지 않게
+
+	int updateFacility(@Param("facilityId") Long facilityId, @Param("facilityName") String facilityName, @Param("phone") String phone,
+			@Param("operationStatus") String operationStatus, @Param("memberId") Long memberId);
+
+	int updateDetail(@Param("restaurantId") Long restaurantId, @Param("foodType") String foodType, @Param("introText") String introText,
+			@Param("parkingText") String parkingText, @Param("memberId") Long memberId);
+
+	int updateHours(@Param("facilityId") Long facilityId, @Param("row") RestaurantHoursDto row, @Param("memberId") Long memberId);
+
+	int insertHours(@Param("facilityId") Long facilityId, @Param("row") RestaurantHoursDto row, @Param("memberId") Long memberId);
+
+}

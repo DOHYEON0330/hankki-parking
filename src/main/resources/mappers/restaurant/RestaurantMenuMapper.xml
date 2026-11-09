@@ -3,22 +3,6 @@
 <!-- 음식점 업체의 메뉴 관리 (F-27-02). 모든 변경은 세션에서 정한 식당 번호를 조건에 함께 넣는다 -->
 <mapper namespace="com.hankki.app.restaurant.mapper.RestaurantMenuMapper">
 
-	<!-- 역할 2(음식점 업체) · 차단/탈퇴 아님 · 담당 연결 사용 중 · 사용 중인 식당. 한 계정은 한 업체만 연결되지만 혹시 여러 행이면 먼저 연결된 곳 -->
-	<select id="findOwner" resultType="com.hankki.app.restaurant.model.RestaurantOwnerDto">
-		SELECT * FROM (
-			SELECT m.member_id, bm.business_manager_id, f.facility_id, f.facility_type, f.facility_name,
-			       f.address, f.phone, rd.restaurant_id
-			FROM tblMember m
-			JOIN tblAuth a ON a.member_id = m.member_id AND a.role_id = 2
-			JOIN tblBusinessManager bm ON bm.member_id = m.member_id AND bm.usable_flag = 'Y'
-			JOIN tblFacility f ON f.facility_id = bm.facility_id AND f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y'
-			LEFT JOIN tblRestaurantDetail rd ON rd.facility_id = f.facility_id AND rd.usable_flag = 'Y'
-			WHERE m.member_id = #{memberId}
-			  AND m.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
-			ORDER BY bm.business_manager_id
-		) WHERE ROWNUM = 1
-	</select>
-
 	<select id="lockRestaurant" resultType="long">
 		SELECT restaurant_id FROM tblRestaurantDetail WHERE restaurant_id = #{restaurantId} FOR UPDATE WAIT 5
 	</select>
@@ -40,14 +24,15 @@
 		WHERE restaurant_id = #{restaurantId} AND menu_id = #{menuId} AND usable_flag = 'Y'
 	</select>
 
-	<!-- 번호는 공유 DB의 seq_restaurant_menu. 순서는 지금 맨 아래 + 1 (서비스가 식당 행을 잠근 뒤 실행) -->
+	<!-- 번호는 공유 DB의 seq_restaurant_menu. 순서는 지금 맨 아래 + 1 (서비스가 식당 행을 잠근 뒤 실행)
+	     Oracle은 집계(MAX)와 NEXTVAL을 한 SELECT에 쓰지 못해(ORA-02287) 순서는 VALUES 안의 하위 질의로 구한다 -->
 	<insert id="insertMenu">
 		INSERT INTO tblRestaurantMenu (menu_id, restaurant_id, menu_name, price, description, sort_order,
 		                               created_at, usable_flag, created_by)
-		SELECT seq_restaurant_menu.NEXTVAL, #{restaurantId}, #{menuName}, #{price, jdbcType=NUMERIC},
-		       #{description, jdbcType=VARCHAR}, NVL(MAX(sort_order), 0) + 1, SYSDATE, 'Y', #{memberId}
-		FROM tblRestaurantMenu
-		WHERE restaurant_id = #{restaurantId} AND usable_flag = 'Y'
+		VALUES (seq_restaurant_menu.NEXTVAL, #{restaurantId}, #{menuName}, #{price, jdbcType=NUMERIC},
+		        #{description, jdbcType=VARCHAR},
+		        (SELECT NVL(MAX(sort_order), 0) + 1 FROM tblRestaurantMenu WHERE restaurant_id = #{restaurantId} AND usable_flag = 'Y'),
+		        SYSDATE, 'Y', #{memberId})
 	</insert>
 
 	<update id="updateMenu">

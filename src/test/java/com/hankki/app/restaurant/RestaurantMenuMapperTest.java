@@ -31,16 +31,6 @@ class RestaurantMenuMapperTest {
 		return config.getMappedStatement(NS + id).getBoundSql(param).getSql().replaceAll("\\s+", " ");
 	}
 
-	@Test void ownerLookupRequiresFoodRoleActiveMemberAndActiveLink() {
-		String owner = sql("findOwner", Map.of("memberId", 1L));
-		assertTrue(owner.contains("a.role_id = 2"));
-		assertTrue(owner.contains("bm.usable_flag = 'Y'"));
-		assertTrue(owner.contains("f.facility_type = 'RESTAURANT'"));
-		assertTrue(owner.contains("m.blocked_flag = 'N'"));
-		assertTrue(owner.contains("m.withdrawn_flag = 'N'"));
-		assertTrue(owner.contains("ROWNUM = 1"));
-	}
-
 	@Test void everyWriteIsScopedToTheRestaurantAndActiveRows() {
 		RestaurantMenuDto menu = new RestaurantMenuDto();
 		menu.setRestaurantId(7L); menu.setMenuId(3L); menu.setMenuName("a"); menu.setMemberId(9L);

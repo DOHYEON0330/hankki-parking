@@ -10,11 +10,11 @@
 <c:set var="formPrice" value="${not empty form ? form.price : (isEdit ? editing.price : '')}" />
 <c:set var="formDesc" value="${not empty form ? form.description : (isEdit ? editing.description : '')}" />
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="business-page">
 <head>
 <%@ include file="/WEB-INF/views/inc/user-head.jsp" %>
 	<link rel="stylesheet" href="${path}/resources/css/business/business.css?v=${ver}">
-	<link rel="stylesheet" href="${path}/resources/css/business/restaurant-menu.css?v=${ver}">
+	<link rel="stylesheet" href="${path}/resources/css/business/restaurant.css?v=${ver}">
 </head>
 <body class="business">
 
@@ -70,7 +70,7 @@
 											<td class="date-col"><fmt:formatDate value="${empty m.updatedAt ? m.createdAt : m.updatedAt}" pattern="yyyy.MM.dd" /></td>
 											<td class="acts">
 												<a href="${path}/business/restaurant/menus?edit=${m.menuId}" class="rm-act">수정</a>
-												<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/delete" class="rm-delete" data-name="${fn:escapeXml(m.menuName)}">
+												<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/delete" data-confirm="'${fn:escapeXml(m.menuName)}' 메뉴를 삭제할까요? 식당 상세에서도 사라져요.">
 													<button type="submit" class="rm-act del">삭제</button>
 												</form>
 											</td>
@@ -116,6 +116,6 @@
 	</main>
 </div>
 
-<script src="${path}/resources/js/business/restaurant-menu.js?v=${ver}"></script>
+<script src="${path}/resources/js/business/restaurant.js?v=${ver}"></script>
 </body>
 </html>
