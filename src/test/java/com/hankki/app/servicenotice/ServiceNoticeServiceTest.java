@@ -113,6 +113,11 @@ class ServiceNoticeServiceTest {
         public int countAuthorizedAdmin(long id, long role) { authCalls++; return allowed; }
         public long count(ServiceNoticeQuery q) { dataCalls++; countQuery = q; return total; }
         public List<ServiceNoticeDto> search(ServiceNoticeQuery q, long o, long e) { dataCalls++; searchQuery = q; offset = o; end = e; return Collections.emptyList(); }
+        public long countPublic() { return 0; }
+        public List<ServiceNoticeDto> searchPublic(long o, long e) { return Collections.emptyList(); }
+        public ServiceNoticeDto findPublic(long id) { return null; }
+        public ServiceNoticeDto findNewerPublic(java.sql.Timestamp createdAt, long id) { return null; }
+        public ServiceNoticeDto findOlderPublic(java.sql.Timestamp createdAt, long id) { return null; }
         public ServiceNoticeDto find(long id) { dataCalls++; return row; }
         public ServiceNoticeDto lock(long id) { dataCalls++; return row; }
         public int insert(ServiceNoticeDto n) { dataCalls++; inserts++; if (collisions-- > 0) throw new DuplicateKeyException("test collision"); row = n; return insertResult; }
