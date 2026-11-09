@@ -48,6 +48,22 @@ class UserErrorResponseTest {
         assertEquals(405, result.getResponse().getStatus());
         assertTrue(result.getResponse().getHeader("Allow").contains("GET"));
     }
+    @Test void malformedPageParameterUsesErrorPageNotJson() throws Exception {
+        MvcResult result = mvc.perform(get("/number").param("value","bad").accept(MediaType.TEXT_HTML)).andReturn();
+        assertEquals(400, result.getResponse().getStatus());
+        assertEquals("", result.getResponse().getContentAsString());
+    }
+    @Test void malformedFetchParameterStaysJson() throws Exception {
+        MvcResult result = mvc.perform(get("/member/mypage/points").param("before","bad")).andReturn();
+        assertEquals(400, result.getResponse().getStatus());
+        assertTrue(result.getResponse().getContentAsString().contains("message"));
+    }
+    @Test void unsupportedMethodOnPageKeepsAllowHeader() throws Exception {
+        MvcResult result = mvc.perform(post("/number").accept(MediaType.TEXT_HTML)).andReturn();
+        assertEquals(405, result.getResponse().getStatus());
+        assertTrue(result.getResponse().getHeader("Allow").contains("GET"));
+        assertEquals("", result.getResponse().getContentAsString());
+    }
     @Test void explicitNotFoundStatusIsPreserved() throws Exception {
         assertEquals(404, mvc.perform(get("/status")).andReturn().getResponse().getStatus());
     }
@@ -59,6 +75,8 @@ class UserErrorResponseTest {
         public String failure() { throw new IllegalStateException("ORA-00942: private_table"); }
         @GetMapping("/number") @ResponseBody
         public String number(@RequestParam("value") int value) { return String.valueOf(value); }
+        @GetMapping("/member/mypage/points") @ResponseBody
+        public String points(@RequestParam("before") long before) { return String.valueOf(before); }
         @GetMapping("/status") @ResponseBody
         public String missing() { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "private details"); }
     }
