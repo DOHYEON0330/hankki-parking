@@ -7,7 +7,7 @@ function harness(){
     const elements=new Map(),requests=[];
     const element=s=>{if(!elements.has(s))elements.set(s,{classList:{toggle(){}},textContent:'',innerHTML:'',disabled:false});return elements.get(s);};
     const context=vm.createContext({URLSearchParams,document:{body:{dataset:{path:'/hankki'}},querySelector:element,querySelectorAll:()=>[]},
-        fetch(url){return new Promise(resolve=>requests.push({url,resolve}));},renderActivity(){},renderApply(){}});
+        fetch(url){return new Promise(resolve=>requests.push({url,resolve}));},renderActivity(){},renderFavorites(){},renderApply(){}});
     vm.runInContext(top+points+apply,context);
     return {evaluate:c=>vm.runInContext(c,context),element,requests,reply(i,transactions,hasMore=false,nextBeforeId=null,status=200){
         requests[i].resolve({ok:status===200,status,json:()=>Promise.resolve({transactions,hasMore,nextBeforeId})});}};

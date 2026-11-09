@@ -32,7 +32,7 @@ class UserBusinessApplicationConcurrencyTest {
                         try { return method.invoke(real,args); }
                         catch(InvocationTargetException error) { throw error.getCause(); }
                     });
-            MemberService target=new MemberService(null,null,mapper,null);
+            MemberService target=new MemberService(null,null,mapper,null,null);
             ProxyFactory factory=new ProxyFactory(target);factory.setProxyTargetClass(true);
             factory.addAdvice(new TransactionInterceptor(fixture.context.getBean(PlatformTransactionManager.class),
                     new AnnotationTransactionAttributeSource()));

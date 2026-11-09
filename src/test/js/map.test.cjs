@@ -98,7 +98,7 @@ function harness() {
         setInterval(fn,delay){const id=nextTimer++;timers.set(id,{fn,delay});return id;},
         clearInterval(id){timers.delete(id);},
         showNotice(text){notices.push(text);},
-        relayoutMap(){},reloadPlaces(){return Promise.resolve(true);},
+        relayoutMap(){},closeRouteMenus(){},reloadPlaces(){return Promise.resolve(true);},
         crowdFailed:false,crowdReadAt:'',
         fetch(url,options){return new Promise((resolve,reject)=>requests.push({url,options,resolve,reject,done:false}));}
     });

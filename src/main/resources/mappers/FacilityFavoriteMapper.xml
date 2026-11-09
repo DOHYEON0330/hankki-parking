@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.favorite.mapper.FacilityFavoriteMapper">
+	<resultMap id="favorite" type="com.hankki.app.favorite.model.FacilityFavoriteDto">
+		<id property="facilityId" column="FACILITY_ID"/>
+		<result property="facilityType" column="FACILITY_TYPE"/>
+		<result property="facilityName" column="FACILITY_NAME"/>
+		<result property="address" column="ADDRESS"/>
+	</resultMap>
+
+	<select id="findByMemberId" resultMap="favorite">
+		SELECT f.facility_id, f.facility_type, f.facility_name, f.address
+		FROM tblMemberFavorite mf
+		JOIN tblFacility f ON f.facility_id = mf.facility_id AND f.usable_flag = 'Y'
+		WHERE mf.member_id = #{memberId}
+		ORDER BY mf.created_at DESC, mf.facility_id DESC
+	</select>
+
+	<select id="findFacilityIdsByMemberId" resultType="java.lang.Long">
+		SELECT mf.facility_id
+		FROM tblMemberFavorite mf
+		JOIN tblFacility f ON f.facility_id = mf.facility_id AND f.usable_flag = 'Y'
+		WHERE mf.member_id = #{memberId}
+	</select>
+
+	<!-- 세션 회원 본인의 활성 계정만 저장. 시설·회원 상태도 DB에서 재확인한다. -->
+	<insert id="insert">
+		INSERT INTO tblMemberFavorite (member_id, facility_id, created_at)
+		SELECT m.member_id, f.facility_id, SYSDATE
+		FROM tblMember m
+		JOIN tblFacility f ON f.facility_id = #{facilityId} AND f.usable_flag = 'Y'
+		WHERE m.member_id = #{memberId}
+		  AND m.usable_flag = 'Y'
+		  AND m.blocked_flag = 'N'
+		  AND m.withdrawn_flag = 'N'
+	</insert>
+
+	<delete id="delete">
+		DELETE FROM tblMemberFavorite mf
+		WHERE mf.member_id = #{memberId}
+		  AND mf.facility_id = #{facilityId}
+		  AND EXISTS (
+		      SELECT 1 FROM tblMember m
+		      WHERE m.member_id = #{memberId}
+		        AND m.usable_flag = 'Y'
+	        AND m.blocked_flag = 'N'
+	        AND m.withdrawn_flag = 'N'
+		  )
+	</delete>
+</mapper>

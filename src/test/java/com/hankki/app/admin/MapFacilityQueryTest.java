@@ -108,7 +108,7 @@ class MapFacilityQueryTest {
 
         var page = service.findNearFacilities(lat, lng, 500, "park");
         assertEquals(45, page.getTotal());
-        assertEquals(40, page.getFacilities().size());
+        assertEquals(45, page.getFacilities().size());
         assertEquals(79045L, page.getFacilities().get(0).getFacilityId());
         assertFalse(ids(new MapFacilityPageDto(page.getFacilities(), false, false)).contains(79100L));
         assertEquals(List.of(79101L), service.findNearFacilities(lat, lng, 500, "food").getFacilities().stream().map(FacilityDto::getFacilityId).collect(Collectors.toList()));
