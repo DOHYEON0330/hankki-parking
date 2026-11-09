@@ -320,3 +320,12 @@ test('older history from a previous opening cannot enter a reopened room',async(
     assert.equal(h.element('#chatTalk').children.length,1);
     assert.ok(!h.element('#chatTalk').innerHTML.includes('오래된 응답'));
 });
+test('drawing zoom stays on screen when the map is out of view',()=>{
+    const context=vm.createContext({document:{documentElement:{clientWidth:1024}},window:{innerHeight:768}});
+    vm.runInContext(source.slice(source.indexOf('function parkingZoomBounds'),source.indexOf('function openParkingDrawingZoom')),context);
+    context.below={left:0,top:776,right:1009,bottom:1296,width:1009,height:520};
+    context.shown={left:512,top:60,right:1024,bottom:768,width:512,height:708};
+    assert.equal(vm.runInContext('parkingZoomBounds(below).top',context),0);
+    assert.equal(vm.runInContext('parkingZoomBounds(below).height',context),768);
+    assert.equal(vm.runInContext('parkingZoomBounds(shown).left',context),512);
+});
