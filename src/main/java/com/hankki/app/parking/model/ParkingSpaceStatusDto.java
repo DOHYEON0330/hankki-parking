@@ -8,4 +8,6 @@ import lombok.Setter;
 public class ParkingSpaceStatusDto {
     private String elementId;
     private String spaceStatus;
+    private Long changeNo;
+    private String spaceStatusId;
 }
