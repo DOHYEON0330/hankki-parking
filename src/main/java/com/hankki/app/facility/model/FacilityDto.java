@@ -16,6 +16,7 @@ public class FacilityDto {
     private BigDecimal latitude;
     private BigDecimal longitude;
     private String operationStatus;
+    private String openNow;			// 지금 영업 중이면 Y, 아니면 N, 운영시간을 모르면 null
     private BigDecimal averageRating;
     private Long reviewCount;
     private String operationHours;
@@ -33,6 +34,7 @@ public class FacilityDto {
     private Long parkingFreeSpaces;
     private Long parkingBaseSpaces;
     private String parkingCrowdLevel;
+    private BigDecimal parkingOccupiedRate;	// 서버가 업체 현황으로 계산한 점유율
     private java.util.Date parkingUpdatedAt;
     private java.util.Date parkingValidUntil;
     private Long parkingUpdatedMinutes;

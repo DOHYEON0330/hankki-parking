@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.hankki.app.facility.mapper.FacilityMapper;
 import com.hankki.app.facility.model.FacilityDto;
+import com.hankki.app.facility.model.FacilityOpenAt;
 import com.hankki.app.facility.model.MapFacilityFilter;
 import com.hankki.app.facility.model.MapFacilityPageDto;
 import com.hankki.app.facility.model.NearFacilityPageDto;
@@ -31,11 +32,6 @@ public class FacilityService {
 
 	private final FacilityMapper fMapper;
 
-	public String test() {
-
-		return fMapper.test();
-	}
-
 	public MapFacilityPageDto findMapFacilities(BigDecimal swLat, BigDecimal swLng, BigDecimal neLat, BigDecimal neLng, String keyword) {	// 필터 없이 읽는다
 		return findMapFacilities(swLat, swLng, neLat, neLng, keyword, null);
 	}
@@ -49,8 +45,9 @@ public class FacilityService {
 		List<String> patterns = keywordPatterns(text);
 
 		Set<String> chosen = checkedFilters(filters);
-		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, foodFilter(chosen), MAP_LIMIT + 1);
-		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, parkFilter(chosen), MAP_LIMIT + 1);
+		FacilityOpenAt openAt = new FacilityOpenAt();	// 식당과 주차장을 같은 시각으로 판단한다
+		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, foodFilter(chosen), openAt, MAP_LIMIT + 1);
+		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, parkFilter(chosen), openAt, MAP_LIMIT + 1);
 		List<FacilityDto> facilities = new ArrayList<>(firstOf(foods));
 		facilities.addAll(firstOf(parks));
 		facilities.forEach(this::applyParkingExpiry);
@@ -61,14 +58,14 @@ public class FacilityService {
 		if (lat == null || lng == null || radius < 1 || radius > NEAR_MAX_RADIUS) throw new IllegalArgumentException("주변 장소를 찾을 위치가 올바르지 않아요.");
 		String facilityType = "food".equals(kind) ? "RESTAURANT" : "PARKING";
 		BigDecimal lngMeters = BigDecimal.valueOf(111195 * Math.cos(Math.toRadians(lat.doubleValue())));	// 위도에 따라 경도 1도의 길이가 달라진다
-		List<FacilityDto> facilities = fMapper.findNearFacilities(facilityType, lat, lng, lngMeters, radius, NEAR_LIMIT);
+		List<FacilityDto> facilities = fMapper.findNearFacilities(facilityType, lat, lng, lngMeters, radius, new FacilityOpenAt(), NEAR_LIMIT);
 		facilities.forEach(this::applyParkingExpiry);
 		return new NearFacilityPageDto(facilities,
 				fMapper.countNearFacilities(facilityType, lat, lng, lngMeters, radius));
 	}
 
 	public FacilityDto findMapFacility(Long facilityId) {	// 주소로 바로 연 시설과 지도 밖에서 고른 시설
-		return applyParkingExpiry(fMapper.findMapFacility(facilityId));
+		return applyParkingExpiry(fMapper.findMapFacility(facilityId, new FacilityOpenAt()));
 	}
 
 	private FacilityDto applyParkingExpiry(FacilityDto facility) {
@@ -87,6 +84,7 @@ public class FacilityService {
 			facility.setParkingSpaceAvailable(null);
 			facility.setParkingFreeSpaces(null);
 			facility.setParkingCrowdLevel(null);
+			facility.setParkingOccupiedRate(null);
 		}
 		return facility;
 	}

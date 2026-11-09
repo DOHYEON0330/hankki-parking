@@ -24,10 +24,10 @@ public class AuthController {
 	private final MemberService memberService;		// 회원 조회와 비밀번호 대조를 맡긴다
 
 	@GetMapping("/login")	// GET /auth/login 요청이 오면 아래 메서드를 실행한다
-	public String login(@RequestParam(required = false) String blocked, HttpSession session) {	// 로그인 화면을 보여줄 메서드
+	public String login(HttpSession session) {	// 로그인 화면을 보여줄 메서드
 
-		if (session.getAttribute(AuthDto.SESSION_MEMBER_ID) != null && !"1".equals(blocked)) {
-			return "redirect:/map";	// 이미 로그인했으면 메인으로 보낸다 (차단 안내를 보여 줄 때는 제외)
+		if (session.getAttribute(AuthDto.SESSION_MEMBER_ID) != null) {
+			return "redirect:/map";	// 이미 로그인했으면 메인으로 보낸다
 		}
 		return "auth/login";	// 보여줄 화면 이름을 돌려준다
 
@@ -51,12 +51,18 @@ public class AuthController {
 		HttpSession session = request.getSession();
 		request.changeSessionId();	// 로그인 전 세션 번호를 계속 쓰지 않게 바꾼다
 		session.setAttribute(AuthDto.SESSION_MEMBER_ID, member.getMemberId());
-		session.setAttribute(AuthDto.SESSION_AUTH, AuthDto.from(member));
+		AuthDto auth = AuthDto.from(member);
+		session.setAttribute(AuthDto.SESSION_AUTH, auth);
 
-		if ("Y".equals(member.getBlockedFlag())) {	// 차단 회원은 로그인되지만 이용 범위를 안내한다
-			return "redirect:/auth/login?blocked=1";
+		if ("Y".equals(member.getBlockedFlag())) {	// 차단 회원은 로그인되지만 이용 범위를 안내하고 메인으로 보낸다
+			redirect.addFlashAttribute("flash", "차단된 계정이에요. 조회와 건의게시판만 이용할 수 있어요.");
+			return "redirect:/map";
 		}
-		return "redirect:" + safeBack(back, request.getContextPath());
+		String target = safeBack(back, request.getContextPath());
+		if ("admin".equals(auth.getRole()) && !target.startsWith("/admin/")) {	// 관리자 화면에서 넘어온 경우가 아니면 관리자 홈으로 보낸다
+			return "redirect:/admin/dashboard";
+		}
+		return "redirect:" + target;
 	}
 
 	@RequestMapping("/logout")	// 로그아웃 (F-02-03). 화면의 링크(GET)와 폼(POST)을 모두 받는다

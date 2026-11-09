@@ -32,3 +32,13 @@ test('validated native forms share the pending submission guard',()=>{
     h.listeners.submit({defaultPrevented:false,preventDefault(){prevented++;}});
     assert.equal(prevented,1);
 });
+test('point row shows the facility with the cancel reason',()=>{
+    const context=vm.createContext({});
+    const start=source.indexOf('const POINT_WHY');
+    vm.runInContext(source.slice(start,source.indexOf('\n',start)),context);
+    vm.runInContext(source.slice(source.indexOf('function pointOf'),source.indexOf('function loadPoints')),context);
+    const row=fields=>vm.runInContext('pointOf('+JSON.stringify(Object.assign({transactionId:1,processedAt:'2026.11.09 12:00',pointAmount:10,balanceAfter:10,rewardType:'REVIEW'},fields))+')',context);
+    assert.equal(row({targetName:'한끼 파스타'}).target,'한끼 파스타');
+    assert.equal(row({targetName:'한끼 파스타',cancelReason:'중복 지급'}).target,'한끼 파스타 · 중복 지급');
+    assert.equal(row({}).target,'');
+});

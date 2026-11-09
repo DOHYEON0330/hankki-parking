@@ -33,9 +33,6 @@
 		<c:if test="${param.error eq 'left'}">
 			<p class="auth-msg error">탈퇴한 계정은 로그인할 수 없어요.</p>
 		</c:if>
-		<c:if test="${param.blocked eq '1'}">
-			<p class="auth-msg warn">차단된 계정이에요. 조회와 건의게시판만 이용할 수 있어요. <a href="${path}/map">메인으로 가기</a></p>
-		</c:if>
 
 		<div class="field">
 			<label for="id">아이디</label>

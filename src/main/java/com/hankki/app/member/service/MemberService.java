@@ -57,6 +57,13 @@ public class MemberService {
 		return null;
 	}
 
+	public String duplicateMessage(String loginId, String nickname, String email, Long exceptMemberId) {	// UNIQUE 제약에 걸렸을 때 어느 값이 겹쳤는지 다시 찾아 알려 준다
+		if (loginId != null && memberMapper.countByLoginId(loginId) > 0) return "이미 쓰는 아이디예요.";
+		if (memberMapper.countActiveNickname(nickname, exceptMemberId) > 0) return "이미 쓰는 닉네임이에요.";
+		if (memberMapper.countByEmail(email, exceptMemberId) > 0) return "이미 쓰는 이메일이에요.";
+		return "이미 쓰는 정보가 있어요. 입력한 값을 확인해 주세요.";
+	}
+
 	public String validateJoin(MemberJoinRequest request) {	// 입력값이 잘못됐으면 안내 문구를, 괜찮으면 null을 돌려준다
 		request.setLoginId(normalizeLoginId(request.getLoginId()));
 		request.setNickname(trim(request.getNickname()));

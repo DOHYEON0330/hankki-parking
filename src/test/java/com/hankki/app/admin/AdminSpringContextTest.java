@@ -64,7 +64,6 @@ class AdminSpringContextTest {
                 MvcResult map = mvc.perform(get(path)).andReturn();
                 assertEquals(200,map.getResponse().getStatus(),path);
                 assertEquals("map/index",map.getModelAndView().getViewName());
-                assertNotNull(map.getModelAndView().getModel().get("time"));
             }
             MvcResult denied = mvc.perform(get("/admin/dashboard")).andReturn();
             assertEquals(503,denied.getResponse().getStatus());

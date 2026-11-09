@@ -27,6 +27,14 @@
 		SELECT COUNT(*) FROM tblMember WHERE login_id = #{loginId}
 	</select>
 
+	<!-- DB의 이메일 UNIQUE 제약에 걸렸을 때 안내 문구를 고르려고 센다. 제약은 탈퇴 회원에게도 걸리므로 상태와 상관없이 센다 -->
+	<select id="countByEmail" resultType="int">
+		SELECT COUNT(*)
+		FROM tblMember
+		WHERE email = #{email}
+			<if test="exceptMemberId != null">AND member_id &lt;&gt; #{exceptMemberId}</if>
+	</select>
+
 	<sql id="memberColumns">
 		SELECT m.member_id AS memberId, m.login_id AS loginId, m.password_hash AS passwordHash,
 			m.nickname AS nickname, m.member_name AS memberName, m.email AS email, m.phone AS phone,
