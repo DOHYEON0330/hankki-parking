@@ -45,6 +45,7 @@
 - 업체 공통 `business/fragment/facility-hours.jsp`의 EL 목록 문법 `${['월요일',...]}`을 STS가 오류로 표시해 `c:forTokens`로 바꿨다(동작 같음, JSP 71개 컴파일 통과). 아직 이 조각을 쓰는 화면이 없어 화면 확인은 못 했다. 주차장 업체 담당자분(`droidgaszxcb`)께 알린다.
 - 식당 업체를 받기로 해 요한 `a9cfe12`(식당 업체 `42e9d5d` 포함)를 병합했다. 충돌 없음. 결과: Maven 274개, JS 33개, JSP 77개, HTTP 109건, Oracle SELECT 180·PARSE 125 PASS. 지도에서 맛있는 한끼 식당의 메뉴·소식 탭 표시, 비로그인 식당 관리 화면이 로그인으로 가는 것을 확인했다. 식당 업체 계정 화면은 확인하지 못했다.
 - 공유 DB에 `seq_restaurant_news` 시퀀스가 없어 식당 소식 등록(`RestaurantNewsMapper.insertNews`)이 ORA-02289로 실패한다. `sql/sequence.sql`에는 있다. 공유 DB 변경이라 재훈 님께 만들어 달라고 한다.
+- 식당 업체 `e00f6f0`(내 식당 홈 영업 표시를 지도와 같은 기준으로)을 받았다. Maven 276개, JS 33개, JSP 77개, HTTP 109건, Oracle SELECT 180·PARSE 126 PASS. 공유 DB에 `seq_restaurant_news`가 생겨 식당 소식 등록 SQL도 통과한다.
 - 영업 중 판단이 운영시간을 쓰게 되었는데 운영시간이 있는 맛집은 120,046곳 중 1곳이다. 그래서 맛집 탭에서 영업 중 필터를 켜면 어느 지역에서도 0곳이다(성수·홍대·강남 확인). 데이터를 채울지 판단 기준을 바꿀지 요한 님과 정해야 한다.
 - `feature/parking`(업체 화면 JSP·CSS 추가)은 업체 관리자 범위라 병합하지 않았다. 충돌은 없다., 요한 `93d6881`을 병합했다. `review-action/view.jsp`는 형준 님의 `forTokens`로 정리했다.
 - 세 분 모두 이 브랜치 위에서 작업한다. 공유 DB 계정 잠금은 형준 님 접속 실패로 생긴 일이고 풀렸다.
