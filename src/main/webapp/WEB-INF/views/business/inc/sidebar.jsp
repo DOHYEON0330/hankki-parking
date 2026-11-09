@@ -36,7 +36,7 @@
 							<a href="<c:url value='/business/restaurant/info'/>"><img class="menu-icon" src=""><i>✎</i>기본정보 관리</a>
 						</li>
 						<li class="menu-item">
-							<a href="<c:url value='/business/restaurant/menus'/>"><img class="menu-icon" src=""><i>☰</i>메뉴 관리</a>
+							<a href="<c:url value='/business/restaurant/menus'/>" class="${bizMenu eq 'menus' ? 'on' : ''}"><img class="menu-icon" src=""><i>☰</i>메뉴 관리</a>
 						</li>
 						<li class="menu-item">
 							<a href="<c:url value='/business/restaurant/photos'/>"><img class="menu-icon" src=""><i>▣</i>사진 관리</a>
