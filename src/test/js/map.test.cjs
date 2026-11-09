@@ -387,3 +387,16 @@ test('restaurant extras failure is kept apart from an empty list',async()=>{
     assert.equal(failed.place.extrasLoaded,true);
     assert.equal(failed.primary(),1);
 });
+
+test('chat marks owner and admin only from the server role, not the nickname',async()=>{
+    const h=harness();
+    const owner={...message(1,101,'오늘 재료 소진'),memberId:8,nickname:'단골',senderRole:'OWNER'};
+    const admin={...message(2,101,'운영 안내'),memberId:9,nickname:'한끼',senderRole:'ADMIN'};
+    const fake={...message(3,101,'저 사장인데요'),memberId:10,nickname:'사장님',senderRole:'MEMBER'};
+    await h.open('R-1',101,[owner,admin,fake]);
+    const html=h.element('#chatTalk').children.map(child=>child.markup);
+    assert.equal(html.length,3);
+    assert.ok(html[0].includes('class="msg owner') && html[0].includes('<span class="tag owner">사장님</span>'));
+    assert.ok(html[1].includes('class="msg admin') && html[1].includes('<span class="tag admin">운영자</span>'));
+    assert.ok(!html[2].includes('tag owner') && !html[2].includes('tag admin'));
+});
