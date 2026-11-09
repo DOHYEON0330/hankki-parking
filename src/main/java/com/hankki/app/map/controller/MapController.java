@@ -2,6 +2,7 @@ package com.hankki.app.map.controller;
 
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,9 +40,10 @@ public class MapController {
 			@RequestParam(required = false) BigDecimal swLng,
 			@RequestParam(required = false) BigDecimal neLat,
 			@RequestParam(required = false) BigDecimal neLng,
-			@RequestParam(required = false) String keyword) {
+			@RequestParam(required = false) String keyword,
+			@RequestParam(required = false) List<String> filter) {	// 화면에서 고른 필터. 여러 개를 함께 보낸다
 		try {
-			return ResponseEntity.ok(fService.findMapFacilities(swLat, swLng, neLat, neLng, keyword));
+			return ResponseEntity.ok(fService.findMapFacilities(swLat, swLng, neLat, neLng, keyword, filter));
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("message", e.getMessage()));
 		}

@@ -149,6 +149,60 @@ class MapFacilityQueryTest {
         assertNull(unknown.getParkingCrowdLevel());
     }
 
+    private MapFacilityPageDto filtered(String... filters) { return service.findMapFacilities(SW_LAT, SW_LNG, NE_LAT, NE_LNG, null, List.of(filters)); }
+    private void review(long reviewId, long facilityId, int score) {
+        fixture.jdbc.update("INSERT INTO tblReview(review_id,facility_id,member_id,score,content) VALUES (?,?,1,?,'좋아요')", reviewId, facilityId, score);
+    }
+    private void offers(long facilityId, long serviceId, String serviceName) {
+        fixture.jdbc.update("INSERT INTO tblRestaurantDetail(restaurant_id,facility_id) VALUES (?,?)", facilityId, facilityId);
+        fixture.jdbc.update("INSERT INTO tblRestaurantService(service_id,service_name) VALUES (?,?)", serviceId, serviceName);
+        fixture.jdbc.update("INSERT INTO tblRestaurantServiceSelection(service_selection_id,service_id,restaurant_id) VALUES (?,?,?)", facilityId, serviceId, facilityId);
+    }
+
+    @Test void filterFindsPlacesBeyondTheFirstTwoHundred() {
+        for (long id = 78000; id < 78250; id++) {
+            facility(id, "RESTAURANT", "식당 " + id, "서울", "37.55", "127.05");
+            review(id, id, 3);
+        }
+        offers(78249, 91, "단체석");
+
+        assertEquals(List.of(78249L), ids(filtered("group")));
+        assertFalse(filtered("group").isMoreFoods());
+    }
+
+    @Test void ratingFilterUsesTheSameRoundedAverageAsTheScreen() {
+        facility(78301, "RESTAURANT", "평균 4.5", "서울", "37.55", "127.05");
+        facility(78302, "RESTAURANT", "평균 4.0", "서울", "37.55", "127.05");
+        review(78301, 78301, 5);
+        review(78302, 78301, 4);
+        review(78303, 78302, 4);
+
+        assertEquals(List.of(78301L), ids(filtered("rate")));
+    }
+
+    @Test void openAndParkingFiltersOnlyNarrowTheirOwnKind() {
+        facility(78401, "RESTAURANT", "영업 중 식당", "서울", "37.55", "127.05");
+        facility(78402, "RESTAURANT", "쉬는 식당", "서울", "37.55", "127.05");
+        fixture.jdbc.update("UPDATE tblFacility SET operation_status='CLOSED_TODAY' WHERE facility_id=78402");
+        facility(78403, "PARKING", "무료 주차장", "서울", "37.55", "127.05");
+        facility(78404, "PARKING", "유료 주차장", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id,free_flag,large_car_flag) VALUES (78403,78403,'Y','N')");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id,free_flag,large_car_flag) VALUES (78404,78404,'N','Y')");
+
+        List<Long> open = ids(filtered("open"));
+        assertTrue(open.contains(78401L));
+        assertFalse(open.contains(78402L));
+        assertTrue(open.containsAll(List.of(78403L, 78404L)));
+        List<Long> free = ids(filtered("free"));
+        assertTrue(free.containsAll(List.of(78401L, 78402L, 78403L)));
+        assertFalse(free.contains(78404L));
+        assertFalse(ids(filtered("large")).contains(78403L));
+    }
+
+    @Test void unknownFilterIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> filtered("drop table"));
+    }
+
     private void parkingStatus(long id, int minutesAgo, java.sql.Timestamp validUntil) {
         facility(id, "PARKING", "현황 시험 주차장", "서울", "37.55", "127.05");
         fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id,total_spaces) VALUES (?,?,30)", id, id);

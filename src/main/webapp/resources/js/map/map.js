@@ -359,6 +359,7 @@ function placesQuery() {
 	if (q) params.set('keyword', q);
 	const area = q ? (state.area && boundsArea(state.area)) : (kmap ? boundsArea(kmap.getBounds()) : SEOUL_AREA);
 	if (area) Object.keys(area).forEach(k => params.set(k, area[k]));
+	Object.keys(state.filters).filter(k => state.filters[k]).sort().forEach(k => params.append('filter', k));	// 서버가 지역 안의 모든 시설에서 찾는다
 	return params.toString();
 }
 
@@ -1171,11 +1172,12 @@ function setMode(mode, keep) {
 	document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
 	$('.mode-tabs').classList.toggle('is-park', mode === 'park');
 	if (!keep) {
-		state.selected = (currentList()[0] || {}).id || null;
+		state.selected = null;	// 탭을 바꿔도 상세를 저절로 열지 않는다
 		state.tab = 0;
 	}
 	renderFilters();
 	renderAll();
+	if (placesQuery() !== lastQuery) reloadPlaces();	// 지운 필터를 조회에도 반영한다
 }
 
 function renderAll() {
@@ -1194,7 +1196,7 @@ document.addEventListener('click', (e) => {
 	const t = e.target;
 	let el;
 	if ((el = t.closest('[data-mode]'))) { e.preventDefault(); return setMode(el.dataset.mode); }
-	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); return renderAll(); }
+	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); renderAll(); return reloadPlaces(); }
 	if ((el = t.closest('[data-fnav]'))) { $('#filterRow').scrollBy({ left: +el.dataset.fnav * 160 }); return; }
 	if (t.closest('#filterReset')) { state.filters = {}; state.area = null; renderFilters(); renderAll(); return reloadPlaces(); }
 	if ((el = t.closest('.place, .mk'))) return select(el.dataset.id);
@@ -1322,6 +1324,8 @@ const startMatch = /^[RP]-(\d+)$/.exec(startPlace || '');
 			setPlaces([place]);
 			state.selected = place.id;
 			if (kmap && place.lat != null) kmap.setCenter(latLngOf(place));
+		} else if (startMatch) {
+			showNotice('찾을 수 없는 시설이에요. 지도에서 다시 골라 주세요.');
 		}
 		return loadPlaces();
 	})
