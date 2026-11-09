@@ -141,6 +141,7 @@ class CheckAdminQueries {
             else if(type==ServiceNoticeDto.class)values[i]=notice;
             else if(type==RowBounds.class)values[i]=new RowBounds(0,10);
             else if(scalar(type,name)!=null)values[i]=scalar(type,name);
+            else if(type==com.hankki.app.facility.model.MapFacilityFilter.class)values[i]=new com.hankki.app.facility.model.MapFacilityFilter(true,true,List.of("단체석"),true,true);	// 기본 생성자가 없어 모든 조건을 켠 값으로 SQL을 확인한다
             else {
                 Object bean=type.getDeclaredConstructor().newInstance();
                 for(PropertyDescriptor property:Introspector.getBeanInfo(type,Object.class).getPropertyDescriptors()) {
