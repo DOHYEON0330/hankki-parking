@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.parking.mapper.ParkingStatusMapper">
+    <select id="lockParking" resultType="string">
+        SELECT p.parking_id FROM tblParkingDetail p
+        WHERE p.parking_id = #{parkingId} AND p.usable_flag = 'Y'
+          AND EXISTS (SELECT 1 FROM tblBusinessManager bm
+                      JOIN tblMember m ON m.member_id = bm.member_id AND m.usable_flag = 'Y'
+                      JOIN tblFacility f ON f.facility_id = bm.facility_id AND f.usable_flag = 'Y'
+                      WHERE bm.facility_id = p.facility_id AND bm.member_id = #{memberId}
+                        AND bm.usable_flag = 'Y')
+        FOR UPDATE OF p.parking_id
+    </select>
+    <select id="registeredCapacity" resultType="int">
+        SELECT total_spaces FROM tblParkingDetail WHERE parking_id = #{_parameter}
+    </select>
+    <sql id="parkingSpaces">
+        FROM tblDrawingElement e
+        JOIN tblParkingDrawing d ON d.drawing_id = e.drawing_id
+        JOIN tblElementType t ON t.element_type_id = e.element_type_id
+        LEFT JOIN tblDrawingGroup g ON g.drawing_group_id = e.drawing_group_id AND g.drawing_id = d.drawing_id
+        LEFT JOIN tblParkingSpaceStatus s ON s.space_status_id = (
+            SELECT MAX(s2.space_status_id) KEEP (DENSE_RANK LAST ORDER BY s2.checked_at NULLS FIRST, s2.space_status_id)
+            FROM tblParkingSpaceStatus s2 WHERE s2.element_id = e.element_id AND s2.usable_flag = 'Y')
+        WHERE d.parking_id = #{parkingId} AND d.usable_flag = 'Y' AND e.usable_flag = 'Y'
+          AND (LOWER(t.element_code) = 'space' OR e.space_type IS NOT NULL)
+          AND (e.drawing_group_id IS NULL OR g.usable_flag = 'Y')
+    </sql>
+    <select id="latest" resultType="com.hankki.app.parking.model.ParkingStatusDto">
+        SELECT * FROM (
+            SELECT parking_status_id, parking_id, input_mode, free_spaces, space_available,
+                   base_spaces, occupied_rate, crowd_level, checked_at, valid_until
+            FROM tblParkingStatus
+            WHERE parking_id = #{_parameter} AND usable_flag = 'Y'
+            ORDER BY checked_at DESC NULLS LAST, parking_status_id DESC
+        ) WHERE ROWNUM = 1
+    </select>
+    <select id="currentSpaces" resultType="com.hankki.app.parking.model.ParkingSpaceStatusDto">
+        SELECT e.element_id, s.space_status_id, NVL(s.space_status, 'UNKNOWN') AS space_status,
+               NVL(s.change_no, 0) AS change_no
+        <include refid="parkingSpaces"/>
+    </select>
+    <insert id="insertStatus">
+        <selectKey keyProperty="parkingStatusId" resultType="string" order="BEFORE">
+            SELECT TO_CHAR(SEQ_PARKING_STATUS.NEXTVAL) FROM dual
+        </selectKey>
+        INSERT INTO tblParkingStatus (parking_status_id, parking_id, input_mode, free_spaces, space_available,
+            base_spaces, occupied_rate, crowd_level, checked_at, calculated_at, valid_until, created_by)
+        VALUES (#{parkingStatusId}, #{parkingId}, #{inputMode}, #{freeSpaces,jdbcType=INTEGER},
+            #{spaceAvailable,jdbcType=CHAR}, #{baseSpaces,jdbcType=INTEGER}, #{occupiedRate,jdbcType=DECIMAL},
+            #{crowdLevel,jdbcType=VARCHAR}, SYSDATE, SYSDATE, SYSDATE + 20/1440, #{createdBy})
+    </insert>
+    <update id="updateStatus">
+        UPDATE tblParkingStatus SET input_mode = #{inputMode}, free_spaces = #{freeSpaces,jdbcType=INTEGER},
+            space_available = #{spaceAvailable,jdbcType=CHAR}, base_spaces = #{baseSpaces,jdbcType=INTEGER},
+            occupied_rate = #{occupiedRate,jdbcType=DECIMAL}, crowd_level = #{crowdLevel,jdbcType=VARCHAR},
+            checked_at = SYSDATE, calculated_at = SYSDATE, valid_until = SYSDATE + 20/1440,
+            updated_at = SYSDATE, updated_by = #{createdBy}
+        WHERE parking_status_id = #{parkingStatusId} AND parking_id = #{parkingId} AND usable_flag = 'Y'
+    </update>
+    <insert id="insertSpace">
+        INSERT INTO tblParkingSpaceStatus (space_status_id, element_id, space_status, change_no, checked_at, created_by)
+        VALUES (SEQ_PARKING_SPACE_STATUS.NEXTVAL, #{space.elementId}, #{space.spaceStatus}, 1, SYSDATE, #{memberId})
+    </insert>
+    <update id="updateSpace">
+        UPDATE tblParkingSpaceStatus SET space_status = #{space.spaceStatus}, change_no = change_no + 1,
+            checked_at = SYSDATE, updated_at = SYSDATE, updated_by = #{memberId}
+        WHERE space_status_id = #{id} AND element_id = #{space.elementId}
+          AND change_no = #{space.changeNo} AND usable_flag = 'Y'
+    </update>
+    <insert id="insertLog">
+        INSERT INTO tblParkingSpacesLog
+            (parking_id, total_spaces, available_spaces, occupied_spaces, unavailable_spaces, congestion_rate)
+        VALUES (#{parkingId}, #{total}, #{available}, #{occupied}, #{unavailable}, #{rate})
+    </insert>
+    <select id="todayUpdates" resultType="map">
+        SELECT COUNT(*) AS "count",
+               ROUND((CAST(MAX(created_at) AS DATE) - CAST(MIN(created_at) AS DATE)) * 1440
+                     / NULLIF(COUNT(*) - 1, 0), 1) AS "averageMinutes"
+        FROM tblParkingSpacesLog
+        WHERE parking_id = #{_parameter}
+          AND created_at >= TRUNC(SYSDATE) AND created_at &lt; TRUNC(SYSDATE) + 1
+    </select>
+</mapper>
