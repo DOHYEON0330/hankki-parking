@@ -5,7 +5,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 	<!-- header.jsp (사용자 화면 공통) -->
-	<%-- menu 값(map, board, suggest, guide, mypage)으로 지금 메뉴를 표시. 로그인 상태는 세션의 auth로 판단 --%>
+	<%-- menu 값으로 현재 메뉴를 표시. 로그인 상태는 세션의 auth로 판단 --%>
 	<%-- 맛집 · 주차장 전환은 메인 화면 왼쪽 탭에서 함 --%>
 	<header class="gnb">
 		<a href="${path}/map" class="logo">
@@ -17,6 +17,7 @@
 			<a href="${path}/post/list" class="${menu eq 'board' ? 'on' : ''}">커뮤니티</a>
 			<a href="${path}/inquiry/list" class="${menu eq 'suggest' ? 'on' : ''}">건의게시판</a>
 			<a href="${path}/guide" class="${menu eq 'guide' ? 'on' : ''}">이용 안내</a>
+			<a href="${path}/notice/list" class="${menu eq 'notice' ? 'on' : ''}">공지사항</a>
 		</nav>
 		<div class="gnb-util">
 			<%-- 업체 신청은 비회원과 일반 회원에게만 (업체 · 관리자 계정은 이미 역할이 있음) --%>

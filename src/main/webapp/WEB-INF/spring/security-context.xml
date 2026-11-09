@@ -9,6 +9,7 @@
 
 
 <security:http>
+	<security:intercept-url pattern="/notice/**" access="permitAll" />
 	<security:form-login />
 	<security:csrf disabled="true"/>
 </security:http>
