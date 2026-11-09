@@ -19,7 +19,7 @@ public class UserInquiryService {	// 이용자 건의게시판 (관리자 답변
 	private final UserInquiryMapper userInquiryMapper;
 
 	private String trim(String value) {
-		return value == null ? "" : value.trim();
+		return value == null ? "" : value.replace("\r\n", "\n").replace('\r', '\n').trim();
 	}
 
 	private void checkInquiry(String title, String content) {	// 작성과 수정이 같은 기준으로 검사한다

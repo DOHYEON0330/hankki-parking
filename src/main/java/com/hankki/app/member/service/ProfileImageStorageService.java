@@ -9,7 +9,7 @@ import com.hankki.app.common.service.ImageFileStorage;
 public class ProfileImageStorageService extends ImageFileStorage {
 
     public ProfileImageStorageService(
-            @Value("${hankki.profile-upload-dir:${user.home}/hankki-uploads/profiles}") String directory) {
+            @Value("${hankki.profile-upload-dir:${HANKKI_UPLOAD_DIR:${user.home}/hankki-uploads}/profiles}") String directory) {
         super(directory, "/uploads/profiles/", "프로필 사진");
     }
 }

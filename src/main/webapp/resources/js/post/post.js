@@ -40,7 +40,11 @@ document.addEventListener('keydown', (e) => {
 // 삭제처럼 되돌리기 어려운 요청은 한 번 더 묻기
 document.addEventListener('submit', (e) => {
 	const form = e.target;
-	if (!form.dataset.confirm || form.dataset.confirmed === 'true') return;
+	if (form.dataset.submitting === 'true') { e.preventDefault(); return; }
+	if (!form.dataset.confirm || form.dataset.confirmed === 'true') {
+		if (!e.defaultPrevented) form.dataset.submitting = 'true';
+		return;
+	}
 	e.preventDefault();
 	const submitter = e.submitter;
 	askConfirm(form.dataset.confirm, () => {
@@ -60,3 +64,11 @@ if (content && counter) {
 	content.addEventListener('input', update);
 	update();
 }
+
+// 뒤로 가기로 입력 화면에 돌아오면 다시 저장할 수 있게 한다.
+window.addEventListener('pageshow', () => {
+	document.querySelectorAll('form').forEach(form => {
+		delete form.dataset.submitting;
+		delete form.dataset.confirmed;
+	});
+});

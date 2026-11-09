@@ -99,6 +99,8 @@ ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
 
 /* 로그인 계정 드롭다운 (inc/header.jsp). 작은 화면에서도 로그아웃이 보여야 해서 .user를 쓰지 않음 */
 .user-menu { position: relative; }
+.user-menu .avatar { position: relative; flex-shrink: 0; overflow: hidden; }
+.user-menu .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .user-btn { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 0; border-radius: 20px; background: transparent; color: var(--text-sub); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .user-btn:hover, .user-menu.open .user-btn { background: var(--bg); }
 .user-btn .caret { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .6; transition: transform .2s; }
@@ -171,8 +173,12 @@ ul { list-style: none; }                      /* 목록 앞의 점 없애기 */
 
 /* ---------- 10. 작은 화면의 헤더 ---------- */
 @media (max-width: 1024px) {
-	.gnb { gap: 14px; } /* 간격을 좁힘 */
-	.gnb-menu { display: none; } /* 가운데 메뉴를 숨김 */
+	:root { --gnb-h: 104px; }
+	.gnb { flex-wrap: wrap; gap: 0 14px; }
+	.gnb-util { margin-left: auto; }
+	.gnb-menu { display: flex; order: 3; flex: 1 0 100%; min-width: 0; overflow-x: auto; }
+	.gnb-menu a { padding: 10px; }
+	.gnb-menu a::after { bottom: 0; }
 }
 @media (max-width: 640px) {
 	.gnb { padding: 0 16px; } /* 좌우 여백을 줄임 */

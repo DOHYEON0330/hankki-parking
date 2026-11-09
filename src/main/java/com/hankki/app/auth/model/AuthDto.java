@@ -16,6 +16,7 @@ public class AuthDto implements Serializable {	// 세션에 저장하는 화면�
 
 	private String id;			// 아이디
 	private String nickname;	// 닉네임
+	private String profilePath;	// 프로필 사진 위치
 	private String role;		// member, food, park, admin
 	private boolean blocked;	// 차단 여부
 
@@ -23,6 +24,7 @@ public class AuthDto implements Serializable {	// 세션에 저장하는 화면�
 		AuthDto auth = new AuthDto();
 		auth.setId(member.getLoginId());
 		auth.setNickname(member.getNickname());
+		auth.setProfilePath(member.getProfilePath());
 		auth.setRole(roleName(member.getRoleId()));
 		auth.setBlocked("Y".equals(member.getBlockedFlag()));
 		return auth;

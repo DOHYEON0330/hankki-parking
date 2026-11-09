@@ -55,6 +55,29 @@
           AND processed_at &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
     </select>
 
+    <!-- 기간을 먼저 적용하고 마지막 거래의 시각과 번호를 기준으로 다음 내역을 읽는다. -->
+    <select id="findPointTransactionPage" resultMap="pointTransactionMap">
+        SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
+               point_amount, balance_after, source_type, reward_type, cancel_reason
+        FROM (
+            SELECT t.transaction_id, t.original_transaction_id,
+                   TO_CHAR(t.processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
+                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason
+            FROM tblPointTransaction t
+            WHERE t.member_id = #{memberId} AND t.usable_flag = 'Y'
+            <if test="fromDate != null">
+              AND t.processed_at &gt;= #{fromDate,jdbcType=DATE}
+            </if>
+            <if test="beforeId != null">
+              AND (t.processed_at &lt; (SELECT processed_at FROM tblPointTransaction WHERE transaction_id = #{beforeId} AND member_id = #{memberId})
+                   OR (t.processed_at = (SELECT processed_at FROM tblPointTransaction WHERE transaction_id = #{beforeId} AND member_id = #{memberId})
+                       AND t.transaction_id &lt; #{beforeId}))
+            </if>
+            ORDER BY t.processed_at DESC, t.transaction_id DESC
+        )
+        WHERE ROWNUM &lt;= #{fetchSize}
+    </select>
+
     <select id="findPointTransactions" resultMap="pointTransactionMap">
         SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
                point_amount, balance_after, source_type, reward_type, cancel_reason
@@ -100,6 +123,10 @@
         ) picked
         JOIN tblFacility f ON f.facility_id = picked.facility_id
         ORDER BY f.facility_name, f.facility_id
+    </select>
+
+    <select id="lockApplicant" resultType="long">
+        SELECT member_id FROM tblMember WHERE member_id = #{memberId} FOR UPDATE
     </select>
 
     <select id="nextApplicationId" resultType="long">

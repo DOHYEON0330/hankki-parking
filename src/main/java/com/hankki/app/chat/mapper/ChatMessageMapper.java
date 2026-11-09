@@ -11,6 +11,7 @@ import com.hankki.app.chat.model.ChatReportSummaryDto;
 @Mapper
 public interface ChatMessageMapper {
     List<ChatMessageDto> findRecentMessages(@Param("roomId") Long roomId);
+    List<ChatMessageDto> findEarlierMessages(@Param("roomId") Long roomId, @Param("beforeId") Long beforeId);
     ChatReportSummaryDto findRecentReportSummary(@Param("roomId") Long roomId);
     Long lockMemberForReport(@Param("memberId") Long memberId);
     int hasRecentApprovedReport(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId, @Param("reportItemId") Long reportItemId);

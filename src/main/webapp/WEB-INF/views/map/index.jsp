@@ -105,6 +105,7 @@
 			<button type="button" class="on" data-ctab="talk">자유 채팅</button>
 			<button type="button" data-ctab="report">현장 제보</button>
 		</div>
+		<div class="chat-history hide" id="chatHistory"><button type="button" class="btn line sm" id="chatOlder">이전 대화 더 보기 · 최근 30일</button></div>
 		<div class="chat-body" id="chatTalk"></div>
 		<div class="chat-body hide" id="chatReport"></div>
 		<form class="chat-input" id="chatForm">

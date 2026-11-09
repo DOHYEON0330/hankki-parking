@@ -33,4 +33,9 @@ public class FacilityDto {
     private Long parkingFreeSpaces;
     private Long parkingBaseSpaces;
     private String parkingCrowdLevel;
+    private java.util.Date parkingUpdatedAt;
+    private java.util.Date parkingValidUntil;
+    private Long parkingUpdatedMinutes;
+    private Long parkingExpiresAt;
+    private boolean parkingStatusExpired;
 }

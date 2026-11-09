@@ -26,7 +26,7 @@ public class UserPostService {	// 이용자 커뮤니티 (관리자 숨김 처�
 	}
 
 	private String trim(String value) {
-		return value == null ? "" : value.trim();
+		return value == null ? "" : value.replace("\r\n", "\n").replace('\r', '\n').trim();
 	}
 
 	private void checkPost(String title, String content) {	// 글쓰기와 수정이 같은 기준으로 검사한다

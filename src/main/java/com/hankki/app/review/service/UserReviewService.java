@@ -30,7 +30,7 @@ public class UserReviewService {
 
 	@Transactional(rollbackFor = Exception.class)	// 리뷰, 사진, 포인트를 함께 저장한다
 	public UserReviewSummaryDto write(Long facilityId, Long memberId, Integer score, String content, MultipartFile photo) {	// 리뷰 저장 (F-25-02)
-		String text = content == null ? "" : content.trim();
+		String text = content == null ? "" : content.replace("\r\n", "\n").replace('\r', '\n').trim();
 		if (score == null || score < 1 || score > 5) throw new IllegalArgumentException("별점을 1~5점 중에서 골라 주세요.");
 		if (text.isEmpty()) throw new IllegalArgumentException("리뷰 내용을 입력해 주세요.");
 		if (text.length() > MAX_CONTENT) throw new IllegalArgumentException("리뷰는 1,000자까지 쓸 수 있어요.");

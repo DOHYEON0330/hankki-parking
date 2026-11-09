@@ -115,6 +115,47 @@ class MapFacilityQueryTest {
         assertThrows(IllegalArgumentException.class, () -> service.findNearFacilities(lat, lng, 5000, "park"));
     }
 
+    @Test void parkingStatusExpiresAfterTwentyMinutesEvenWithoutValidUntil() {
+        parkingStatus(80001, 25, null);
+        FacilityDto result = service.findMapFacility(80001L);
+        assertTrue(result.isParkingStatusExpired());
+        assertNull(result.getParkingFreeSpaces());
+        assertNull(result.getParkingSpaceAvailable());
+        assertNull(result.getParkingCrowdLevel());
+        assertTrue(result.getParkingUpdatedMinutes() >= 25);
+        assertEquals(30, result.getParkingBaseSpaces());
+        assertTrue(area().getFacilities().stream().filter(f -> f.getFacilityId() == 80001L).findFirst().get().isParkingStatusExpired());
+        assertTrue(service.findNearFacilities(new BigDecimal("37.55"), new BigDecimal("127.05"), 500, "park")
+                .getFacilities().get(0).isParkingStatusExpired());
+    }
+
+    @Test void parkingStatusKeepsFreshValuesAndHonorsAnEarlierExpiry() {
+        parkingStatus(80002, 5, null);
+        assertFalse(service.findMapFacility(80002L).isParkingStatusExpired());
+        assertEquals(7, service.findMapFacility(80002L).getParkingFreeSpaces());
+        fixture.jdbc.update("UPDATE tblParkingStatus SET valid_until=? WHERE parking_id=80002",
+                java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(30)));
+        assertTrue(service.findMapFacility(80002L).isParkingStatusExpired());
+        assertNull(service.findMapFacility(80002L).getParkingFreeSpaces());
+    }
+
+    @Test void aFutureExpiryDoesNotExtendOldStatusAndMissingTimeIsNotCurrent() {
+        parkingStatus(80003, 25, java.sql.Timestamp.from(java.time.Instant.now().plusSeconds(3600)));
+        assertTrue(service.findMapFacility(80003L).isParkingStatusExpired());
+        fixture.jdbc.update("UPDATE tblParkingStatus SET checked_at=NULL WHERE parking_id=80003");
+        FacilityDto unknown = service.findMapFacility(80003L);
+        assertNull(unknown.getParkingUpdatedMinutes());
+        assertNull(unknown.getParkingFreeSpaces());
+        assertNull(unknown.getParkingCrowdLevel());
+    }
+
+    private void parkingStatus(long id, int minutesAgo, java.sql.Timestamp validUntil) {
+        facility(id, "PARKING", "현황 시험 주차장", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id,total_spaces) VALUES (?,?,30)", id, id);
+        fixture.jdbc.update("INSERT INTO tblParkingStatus(parking_status_id,parking_id,input_mode,free_spaces,space_available,base_spaces,crowd_level,checked_at,valid_until) VALUES (?,?,'COUNT',7,'Y',30,'LOW',?,?)",
+                id, id, java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(minutesAgo * 60L).truncatedTo(java.time.temporal.ChronoUnit.SECONDS)), validUntil);
+    }
+
     @Test void rejectsRequestsThatWouldReadEverything() {
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(null, null, null, null, "  "));
         assertThrows(IllegalArgumentException.class, () -> service.findMapFacilities(SW_LAT, null, null, null, null));

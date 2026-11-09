@@ -1,5 +1,7 @@
 package com.hankki.app.chat.service;
 
+import com.hankki.app.common.OracleVarchar;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -61,7 +63,7 @@ public class ChatMessageService {
         }
 
         boolean report = "REPORT".equals(messageType);
-        String content = report ? reportContent(request, room) : (request.getContent() == null ? "" : request.getContent().trim());
+        String content = report ? reportContent(request, room) : (request.getContent() == null ? "" : request.getContent().replace("\r\n", "\n").replace('\r', '\n').trim());
         if (content.isEmpty()) {
             throw new IllegalArgumentException("메시지 내용을 입력해 주세요.");
         }
@@ -87,7 +89,7 @@ public class ChatMessageService {
         if (requestKey == null || requestKey.trim().isEmpty()) {
             requestKey = UUID.randomUUID().toString();
         }
-        if (requestKey.length() > 100) {
+        if (!OracleVarchar.fitsUtf8Bytes(requestKey, 100)) {
             throw new IllegalArgumentException("요청 키가 올바르지 않습니다.");
         }
 

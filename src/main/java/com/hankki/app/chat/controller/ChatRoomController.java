@@ -43,9 +43,10 @@ public class ChatRoomController {
 	}
 
 	@GetMapping("/rooms/{roomId}/messages")
-	public List<ChatMessageDto> messages(@PathVariable Long roomId) {
+	public List<ChatMessageDto> messages(@PathVariable Long roomId, @RequestParam(required = false) Long before) {
+		if (before != null && before < 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "메시지 조회 조건을 확인해 주세요.");
 		try {
-			return chatRoomService.findRecentMessages(roomId);
+			return before == null ? chatRoomService.findRecentMessages(roomId) : chatRoomService.findEarlierMessages(roomId, before);
 		} catch (IllegalArgumentException e) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
 		}

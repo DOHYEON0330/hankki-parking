@@ -53,9 +53,7 @@
 
 	<update id="updateBalance">
 		UPDATE tblMember
-		SET point_balance = #{balanceAfter},
-			updated_at = SYSDATE,
-			updated_by = #{memberId}
+		SET point_balance = #{balanceAfter}
 		WHERE member_id = #{memberId}
 	</update>
 
