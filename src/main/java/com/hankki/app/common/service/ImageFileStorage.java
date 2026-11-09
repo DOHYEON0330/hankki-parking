@@ -3,6 +3,7 @@ package com.hankki.app.common.service;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -16,8 +17,12 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.drew.imaging.jpeg.JpegMetadataReader;
@@ -25,14 +30,19 @@ import com.drew.imaging.jpeg.JpegProcessingException;
 import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifReader;
+import com.hankki.app.common.mapper.UploadedImageMapper;
+import com.hankki.app.common.model.UploadedImageDto;
 
-public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 공통 처리. 프로필 사진과 리뷰 사진이 함께 쓴다
+public abstract class ImageFileStorage {	// 사진을 검사해서 공유 DB에 저장하는 공통 처리. 프로필 사진과 리뷰 사진이 함께 쓴다
+    private static final Logger log = LoggerFactory.getLogger(ImageFileStorage.class);
     private static final long MAX_BYTES = 2 * 1024 * 1024;
-    private final Path uploadDirectory;
-    private final String urlPrefix;	// 화면에서 사진을 부르는 주소의 앞부분
-    private final String label;		// 안내 문구에 넣는 사진 이름
+    private final UploadedImageMapper imageMapper;
+    private final Path uploadDirectory;	// DB로 옮기기 전에 이 PC에 저장한 사진을 읽는 폴더
+    private final String urlPrefix;		// 화면에서 사진을 부르는 주소의 앞부분
+    private final String label;			// 안내 문구에 넣는 사진 이름
 
-    protected ImageFileStorage(String directory, String urlPrefix, String label) {
+    protected ImageFileStorage(UploadedImageMapper imageMapper, String directory, String urlPrefix, String label) {
+        this.imageMapper = imageMapper;
         this.uploadDirectory = Paths.get(directory).toAbsolutePath().normalize();
         this.urlPrefix = urlPrefix;
         this.label = label;
@@ -53,23 +63,24 @@ public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 
             throw new IllegalArgumentException(label + "은 JPG 또는 PNG 파일만 등록할 수 있습니다.");
         }
 
-        String fileName = UUID.randomUUID().toString().replace("-", "") + extension;
-        Path destination = uploadDirectory.resolve(fileName).normalize();
-        if (!destination.getParent().equals(uploadDirectory)) {
-            throw new IllegalArgumentException(label + " 경로가 올바르지 않습니다.");
-        }
+        String path = urlPrefix + UUID.randomUUID().toString().replace("-", "") + extension;
 
         try {
             BufferedImage decoded = readImage(image);
-            Files.createDirectories(uploadDirectory);
-            if (!ImageIO.write(decoded, extension.substring(1), destination.toFile())) {
-                Files.deleteIfExists(destination);	// 변환하지 못하면 빈 파일이 남지 않게 지운다
+            ByteArrayOutputStream encoded = new ByteArrayOutputStream();
+            if (!ImageIO.write(decoded, extension.substring(1), encoded)) {
                 throw new IllegalArgumentException(label + " 형식을 변환하지 못했습니다.");
             }
             decoded.flush();
-            return urlPrefix + fileName;
-        } catch (IOException ex) {
-            try { Files.deleteIfExists(destination); } catch (IOException ignored) { }
+
+            UploadedImageDto row = new UploadedImageDto();
+            row.setFilePath(path);
+            row.setContentType(".png".equals(extension) ? "image/png" : "image/jpeg");
+            row.setFileSize((long) encoded.size());
+            row.setImageData(encoded.toByteArray());
+            imageMapper.insertImage(row);	// 트랜잭션 안에서 부르면 실패할 때 사진도 함께 되돌려진다
+            return path;
+        } catch (IOException | DataAccessException ex) {
             throw new IllegalStateException(label + "을 저장하지 못했습니다.", ex);
         }
     }
@@ -140,18 +151,26 @@ public abstract class ImageFileStorage {	// 사진을 검사해서 저장하는 
 
     public Resource load(String fileName) {
         if (!fileName.matches("[0-9a-f]{32}\\.(jpg|png)")) return null;	// 저장할 때 만든 이름만 읽는다
-        Path file = uploadDirectory.resolve(fileName).normalize();
+        try {
+            UploadedImageDto row = imageMapper.findImage(urlPrefix + fileName);
+            if (row != null) return new ByteArrayResource(row.getImageData());
+        } catch (DataAccessException ex) {
+            log.warn("{}을 DB에서 읽지 못해 이 PC의 파일을 찾습니다.", label, ex);
+        }
+        Path file = uploadDirectory.resolve(fileName).normalize();	// DB로 옮기기 전에 이 PC에 저장한 사진
         return Files.isRegularFile(file) ? new FileSystemResource(file) : null;
     }
 
     public void delete(String path) {
         if (path == null || !path.startsWith(urlPrefix)) return;
-        Path file = uploadDirectory.resolve(path.substring(urlPrefix.length())).normalize();
-        if (!file.getParent().equals(uploadDirectory)) return;
+        String fileName = path.substring(urlPrefix.length());
+        if (!fileName.matches("[0-9a-f]{32}\\.(jpg|png)")) return;
         try {
-            Files.deleteIfExists(file);
-        } catch (IOException ignored) {
-            // DB 저장 오류가 업로드 파일 정리 오류로 가려지지 않게 합니다.
+            imageMapper.deleteImage(path);
+            Files.deleteIfExists(uploadDirectory.resolve(fileName).normalize());	// DB로 옮기기 전의 파일이면 함께 지운다
+        } catch (IOException | DataAccessException ex) {
+            // DB 저장 오류가 사진 정리 오류로 가려지지 않게 합니다.
+            log.warn("{}을 지우지 못했습니다.", label, ex);
         }
     }
 }

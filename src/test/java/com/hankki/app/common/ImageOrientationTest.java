@@ -54,7 +54,7 @@ class ImageOrientationTest {
         ImageIO.write(source, "png", bytes);
         for (ImageFileStorage storage : storages()) {
             String path = storage.store(new MockMultipartFile("photo", "alpha.png", "image/png", bytes.toByteArray()));
-            BufferedImage saved = ImageIO.read(storage.load(fileName(path)).getFile());
+            BufferedImage saved = read(storage.load(fileName(path)));
             try {
                 assertEquals(3, saved.getWidth());
                 assertEquals(2, saved.getHeight());
@@ -68,16 +68,24 @@ class ImageOrientationTest {
     private void assertStored(byte[] jpeg, boolean swapped, String corners) throws Exception {
         for (ImageFileStorage storage : storages()) {
             String path = storage.store(new MockMultipartFile("photo", "phone.jpg", "image/jpeg", jpeg));
-            assertImage(storage.load(fileName(path)).getFile().toPath(), swapped, corners);
+            assertImage(storage.load(fileName(path)), swapped, corners);
             // 다시 올려도 촬영 방향이 두 번 적용되면 안 된다.
-            byte[] normalized = Files.readAllBytes(storage.load(fileName(path)).getFile().toPath());
+            byte[] normalized = bytes(storage.load(fileName(path)));
             String again = storage.store(new MockMultipartFile("photo", "saved.jpg", "image/jpeg", normalized));
-            assertImage(storage.load(fileName(again)).getFile().toPath(), swapped, corners);
+            assertImage(storage.load(fileName(again)), swapped, corners);
         }
     }
 
-    private void assertImage(Path file, boolean swapped, String corners) throws Exception {
-        BufferedImage saved = ImageIO.read(file.toFile());
+    private byte[] bytes(org.springframework.core.io.Resource resource) throws Exception {
+        try (java.io.InputStream in = resource.getInputStream()) { return in.readAllBytes(); }
+    }
+
+    private BufferedImage read(org.springframework.core.io.Resource resource) throws Exception {
+        return ImageIO.read(new java.io.ByteArrayInputStream(bytes(resource)));
+    }
+
+    private void assertImage(org.springframework.core.io.Resource file, boolean swapped, String corners) throws Exception {
+        BufferedImage saved = read(file);
         assertNotNull(saved);
         try {
             assertEquals(swapped ? HEIGHT : WIDTH, saved.getWidth());
@@ -96,9 +104,10 @@ class ImageOrientationTest {
     }
 
     private ImageFileStorage[] storages() {
+        MemoryUploadedImageMapper memory = new MemoryUploadedImageMapper();
         return new ImageFileStorage[] {
-            new ProfileImageStorageService(directory.resolve("profiles").toString()),
-            new ReviewPhotoStorageService(directory.resolve("reviews").toString())
+            new ProfileImageStorageService(memory, directory.resolve("profiles").toString()),
+            new ReviewPhotoStorageService(memory, directory.resolve("reviews").toString())
         };
     }
 

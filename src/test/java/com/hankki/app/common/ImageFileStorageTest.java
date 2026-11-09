@@ -1,5 +1,6 @@
 package com.hankki.app.common;
 
+import com.hankki.app.common.mapper.UploadedImageMapper;
 import com.hankki.app.member.service.ProfileImageStorageService;
 import com.hankki.app.review.service.ReviewPhotoStorageService;
 import java.awt.image.BufferedImage;
@@ -20,7 +21,9 @@ import org.springframework.mock.web.MockMultipartFile;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ImageFileStorageTest {
+    private static final String OLD_FILE = "0123456789abcdef0123456789abcdef.png";
     @TempDir Path directory;
+    private final MemoryUploadedImageMapper memory = new MemoryUploadedImageMapper();
 
     private AnnotationConfigApplicationContext storageContext(Map<String,Object> settings) {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
@@ -29,37 +32,40 @@ class ImageFileStorageTest {
         java.util.Map<String,Object> local = new java.util.HashMap<>();
         local.put("user.home", directory.toString()); local.putAll(settings);
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("uploadTest", local));
+        context.registerBean(UploadedImageMapper.class, () -> memory);
         context.register(ProfileImageStorageService.class, ReviewPhotoStorageService.class);
         context.refresh();
         return context;
     }
 
-    @Test void commonRootStoresProfilesAndReviewsInSeparateFolders() throws Exception {
+    @Test void photosAreSavedInTheDatabaseAndNotAsFiles() throws Exception {
         try (AnnotationConfigApplicationContext context = storageContext(Map.of("HANKKI_UPLOAD_DIR", directory.toString()))) {
             String profile = context.getBean(ProfileImageStorageService.class).store(png());
             String review = context.getBean(ReviewPhotoStorageService.class).store(png());
             assertTrue(profile.startsWith("/uploads/profiles/"));
             assertTrue(review.startsWith("/uploads/reviews/"));
-            assertTrue(Files.isRegularFile(directory.resolve("profiles").resolve(fileName(profile))));
-            assertTrue(Files.isRegularFile(directory.resolve("reviews").resolve(fileName(review))));
+            assertEquals("image/png", memory.rows.get(profile).getContentType());
+            assertEquals(memory.rows.get(review).getImageData().length, memory.rows.get(review).getFileSize());
+            assertEquals(0, fileCount());
         }
     }
 
-    @Test void existingPerTypeSettingOverridesCommonRoot() throws Exception {
-        Path custom = directory.resolve("custom");
+    @Test void perTypeSettingStillFindsOlderFiles() throws Exception {
+        Path custom = Files.createDirectories(directory.resolve("custom"));
+        Files.write(custom.resolve(OLD_FILE), png().getBytes());
         try (AnnotationConfigApplicationContext context = storageContext(Map.of(
                 "HANKKI_UPLOAD_DIR", directory.resolve("root").toString(),
                 "hankki.profile-upload-dir", custom.toString()))) {
-            String path = context.getBean(ProfileImageStorageService.class).store(png());
-            assertTrue(Files.isRegularFile(custom.resolve(fileName(path))));
-            assertFalse(Files.exists(directory.resolve("root/profiles")));
+            assertNotNull(context.getBean(ProfileImageStorageService.class).load(OLD_FILE));
         }
     }
 
-    @Test void missingRootPreservesPreviousUserHomeLocation() throws Exception {
+    @Test void missingRootStillFindsOlderFilesInUserHome() throws Exception {
+        Path reviews = Files.createDirectories(directory.resolve("hankki-uploads/reviews"));
+        Files.write(reviews.resolve(OLD_FILE), png().getBytes());
         try (AnnotationConfigApplicationContext context = storageContext(Map.of("user.home", directory.toString()))) {
-            String path = context.getBean(ReviewPhotoStorageService.class).store(png());
-            assertTrue(Files.isRegularFile(directory.resolve("hankki-uploads/reviews").resolve(fileName(path))));
+            assertNotNull(context.getBean(ReviewPhotoStorageService.class).load(OLD_FILE));
+            assertNull(context.getBean(ProfileImageStorageService.class).load(OLD_FILE));
         }
     }
 
@@ -72,22 +78,22 @@ class ImageFileStorageTest {
         chunk(out, "IHDR", header);
         chunk(out, "IEND", new byte[0]);
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
-                new ReviewPhotoStorageService(directory.toString()).store(
+                new ReviewPhotoStorageService(memory, directory.toString()).store(
                     new MockMultipartFile("photo", "large.png", "image/png", bytes.toByteArray())));
         assertTrue(error.getMessage().contains("5000"));
-        assertEquals(0, fileCount());
+        assertTrue(memory.rows.isEmpty());
     }
 
     @Test void disguisedGifAndOversizedUploadAreRejected() throws Exception {
         ByteArrayOutputStream gif = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(1,1,BufferedImage.TYPE_INT_RGB), "gif", gif);
-        ReviewPhotoStorageService storage = new ReviewPhotoStorageService(directory.toString());
+        ReviewPhotoStorageService storage = new ReviewPhotoStorageService(memory, directory.toString());
         assertThrows(IllegalArgumentException.class, () -> storage.store(
                 new MockMultipartFile("photo", "fake.png", "image/png", gif.toByteArray())));
         assertThrows(IllegalArgumentException.class, () -> storage.store(
                 new MockMultipartFile("photo", "big.png", "image/png", new byte[2*1024*1024+1])));
         assertNull(storage.load("../outside.png"));
-        assertEquals(0, fileCount());
+        assertTrue(memory.rows.isEmpty());
     }
 
     private long fileCount() throws Exception {
@@ -98,7 +104,6 @@ class ImageFileStorageTest {
         ImageIO.write(new BufferedImage(2,2,BufferedImage.TYPE_INT_RGB), "png", bytes);
         return new MockMultipartFile("photo","photo.png","image/png",bytes.toByteArray());
     }
-    private String fileName(String path) { return path.substring(path.lastIndexOf('/')+1); }
     private void chunk(DataOutputStream out, String type, byte[] body) throws Exception {
         byte[] tag = type.getBytes(StandardCharsets.US_ASCII);
         out.writeInt(body.length); out.write(tag); out.write(body);
