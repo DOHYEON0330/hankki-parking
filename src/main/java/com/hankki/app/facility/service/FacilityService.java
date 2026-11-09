@@ -2,12 +2,16 @@ package com.hankki.app.facility.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
 import com.hankki.app.facility.mapper.FacilityMapper;
 import com.hankki.app.facility.model.FacilityDto;
+import com.hankki.app.facility.model.MapFacilityFilter;
 import com.hankki.app.facility.model.MapFacilityPageDto;
 import com.hankki.app.facility.model.NearFacilityPageDto;
 
@@ -22,6 +26,8 @@ public class FacilityService {
 	private static final int NEAR_MAX_RADIUS = 1000;
 	private static final int KEYWORD_MAX_LENGTH = 50;
 	private static final int KEYWORD_MAX_WORDS = 5;
+	private static final Map<String, String> SERVICE_FILTERS = Map.of("group", "단체석", "room", "개별 룸", "baby", "유아용 의자", "stroller", "유모차", "pet", "반려동물");	// 화면의 필터 값과 DB의 서비스 이름
+	private static final Set<String> OTHER_FILTERS = Set.of("open", "rate", "free", "large", "now");
 
 	private final FacilityMapper fMapper;
 
@@ -30,7 +36,11 @@ public class FacilityService {
 		return fMapper.test();
 	}
 
-	public MapFacilityPageDto findMapFacilities(BigDecimal swLat, BigDecimal swLng, BigDecimal neLat, BigDecimal neLng, String keyword) {	// 지도 영역이나 검색어에 맞는 시설
+	public MapFacilityPageDto findMapFacilities(BigDecimal swLat, BigDecimal swLng, BigDecimal neLat, BigDecimal neLng, String keyword) {	// 필터 없이 읽는다
+		return findMapFacilities(swLat, swLng, neLat, neLng, keyword, null);
+	}
+
+	public MapFacilityPageDto findMapFacilities(BigDecimal swLat, BigDecimal swLng, BigDecimal neLat, BigDecimal neLng, String keyword, List<String> filters) {	// 지도 영역이나 검색어에 맞는 시설
 		boolean hasArea = swLat != null && swLng != null && neLat != null && neLng != null;
 		boolean partArea = !hasArea && (swLat != null || swLng != null || neLat != null || neLng != null);
 		String text = keyword == null ? "" : keyword.trim();
@@ -38,8 +48,9 @@ public class FacilityService {
 		if (hasArea && (swLat.compareTo(neLat) > 0 || swLng.compareTo(neLng) > 0)) throw new IllegalArgumentException("지도 영역이 올바르지 않아요.");
 		List<String> patterns = keywordPatterns(text);
 
-		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
-		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, MAP_LIMIT + 1);
+		Set<String> chosen = checkedFilters(filters);
+		List<FacilityDto> foods = fMapper.findMapFacilities("RESTAURANT", swLat, swLng, neLat, neLng, patterns, foodFilter(chosen), MAP_LIMIT + 1);
+		List<FacilityDto> parks = fMapper.findMapFacilities("PARKING", swLat, swLng, neLat, neLng, patterns, parkFilter(chosen), MAP_LIMIT + 1);
 		List<FacilityDto> facilities = new ArrayList<>(firstOf(foods));
 		facilities.addAll(firstOf(parks));
 		facilities.forEach(this::applyParkingExpiry);
@@ -78,6 +89,26 @@ public class FacilityService {
 			facility.setParkingCrowdLevel(null);
 		}
 		return facility;
+	}
+
+	private Set<String> checkedFilters(List<String> filters) {	// 모르는 값은 조회에 쓰지 않는다
+		Set<String> chosen = filters == null ? new HashSet<>() : new HashSet<>(filters);
+		for (String key : chosen) {
+			if (!SERVICE_FILTERS.containsKey(key) && !OTHER_FILTERS.contains(key)) throw new IllegalArgumentException("필터 값이 올바르지 않아요.");
+		}
+		return chosen;
+	}
+
+	private MapFacilityFilter foodFilter(Set<String> chosen) {
+		List<String> services = new ArrayList<>();
+		SERVICE_FILTERS.forEach((key, name) -> {
+			if (chosen.contains(key)) services.add(name);
+		});
+		return new MapFacilityFilter(chosen.contains("open"), chosen.contains("rate"), services, false, false);
+	}
+
+	private MapFacilityFilter parkFilter(Set<String> chosen) {
+		return new MapFacilityFilter(chosen.contains("now"), false, List.of(), chosen.contains("free"), chosen.contains("large"));
 	}
 
 	private List<FacilityDto> firstOf(List<FacilityDto> list) {

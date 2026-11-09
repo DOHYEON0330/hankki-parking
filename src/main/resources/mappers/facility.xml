@@ -208,6 +208,42 @@
                   AND (UPPER(f.facility_name) LIKE #{pattern} ESCAPE '\'
                        OR UPPER(f.address) LIKE #{pattern} ESCAPE '\')
                 </foreach>
+                <!-- 필터를 200곳을 고르기 전에 적용해야 지역 안의 모든 시설에서 찾는다 -->
+                <if test="filter != null">
+                <if test="filter.openOnly">
+                  AND f.operation_status = 'OPEN'
+                </if>
+                <if test="filter.highRate">
+                  AND EXISTS (
+                      SELECT 1 FROM tblReview review
+                      WHERE review.facility_id = f.facility_id
+                        AND review.usable_flag = 'Y' AND review.hidden_flag = 'N'
+                      GROUP BY review.facility_id
+                      HAVING ROUND(AVG(review.score), 1) &gt;= 4.5
+                  )
+                </if>
+                <foreach collection="filter.serviceNames" item="serviceName">
+                  AND EXISTS (
+                      SELECT 1
+                      FROM tblRestaurantDetail filter_detail
+                      JOIN tblRestaurantServiceSelection filter_sel
+                          ON filter_sel.restaurant_id = filter_detail.restaurant_id AND filter_sel.usable_flag = 'Y'
+                      JOIN tblRestaurantService filter_svc
+                          ON filter_svc.service_id = filter_sel.service_id AND filter_svc.usable_flag = 'Y'
+                      WHERE filter_detail.facility_id = f.facility_id
+                        AND filter_detail.usable_flag = 'Y'
+                        AND filter_svc.service_name = #{serviceName}
+                  )
+                </foreach>
+                <if test="filter.freeOnly">
+                  AND EXISTS (SELECT 1 FROM tblParkingDetail free_detail
+                              WHERE free_detail.facility_id = f.facility_id AND free_detail.usable_flag = 'Y' AND free_detail.free_flag = 'Y')
+                </if>
+                <if test="filter.largeCarOnly">
+                  AND EXISTS (SELECT 1 FROM tblParkingDetail large_detail
+                              WHERE large_detail.facility_id = f.facility_id AND large_detail.usable_flag = 'Y' AND large_detail.large_car_flag = 'Y')
+                </if>
+                </if>
             )
             WHERE pick_order &lt;= #{fetchSize}
         )
