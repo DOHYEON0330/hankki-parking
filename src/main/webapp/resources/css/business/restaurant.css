@@ -51,7 +51,7 @@ html.business-page body.business { min-height: 100vh; }
 /* ---------- 폼 (메뉴 · 정보 · 소식 · 리뷰 요청) ---------- */
 .rm-row, .rs-field { display: flex; flex-direction: column; gap: 6px; }
 .rm-row + .rm-row { margin-top: 12px; }
-.rm-row label, .rs-field label, .rs-label { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.rm-row label, .rs-field label, .rs-field-label, .rs-label { font-size: 13px; font-weight: 600; color: var(--text-sub); }
 .rm-form input, .rm-form textarea,
 .rs-form input[type="text"], .rs-form input[type="time"], .rs-form select, .rs-form textarea,
 .rs-req-form select, .rs-req-form textarea { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; outline: none; font: inherit; }
@@ -66,16 +66,9 @@ html.business-page body.business { min-height: 100vh; }
 .rs-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .rs-chk { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .rs-chk span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
-/* 시설 조건 고르기: 눌러서 켜고 끄는 알약 단추 (체크 칸은 키보드 · 화면 읽기용으로 남긴다) */
-.rs-chk-pick { gap: 8px; }
-.rs-pill { position: relative; display: inline-flex; cursor: pointer; }
-.rs-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.rs-pill span { padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-sub); font-size: 14px; transition: border-color .15s, background .15s, color .15s; }
-.rs-pill span::before { content: "+"; font-weight: 700; color: var(--text-weak); }
-.rs-pill:hover span { border-color: var(--primary); }
-.rs-pill input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
-.rs-pill input:checked + span::before { content: "✓"; color: var(--primary); }
-.rs-pill input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* 시설 조건 (시안 food/info.do): 체크박스 목록 */
+.rs-chk-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.rs-chk-item input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
 
 /* ---------- 홈: 담당 식당 ---------- */
 .rs-hero { display: grid; grid-template-columns: 112px minmax(0, 1fr) 240px; gap: 20px; align-items: center; }
@@ -131,6 +124,58 @@ html.business-page body.business { min-height: 100vh; }
 .rs-quick i { font-style: normal; font-size: 20px; color: var(--text-weak); }
 .rs-quick:hover b { color: var(--primary); }
 
+/* ---------- 홈: 시안 food/home.do의 그래프 · 유입 도넛 · 현황 · 주변 주차장 · 최근 그룹톡 ---------- */
+.rs-grid2 + .rs-grid2, .rs-kpis + .rs-grid2 { margin-top: 16px; }
+/* 홈: 같은 줄 카드는 시안처럼 높이를 맞춘다 (오른쪽 묶음의 마지막 카드가 남는 높이를 채운다) */
+.rs-grid2.rs-stretch { align-items: stretch; }
+.rs-stretch > .rs-col > .business-card:last-child { flex: 1; }
+.rs-eyebrow { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--food); }
+.business-card .card-head .help { font-weight: 500; }
+.rs-seg { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--bg); }
+.rs-seg button { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-weight: 600; color: var(--text-sub); cursor: pointer; }
+.rs-seg button.on { background: #fff; color: var(--primary); box-shadow: var(--shadow); }
+.rs-chart { position: relative; }
+.rs-chart svg { display: block; width: 100%; height: auto; }
+.rs-chart .grid line { stroke: #eceff3; }
+.rs-chart text { font-size: 11px; fill: var(--text-weak); }
+.rs-chart .gapband { fill: #f5f6f8; }
+.rs-chart .gap { font-size: 10px; }
+.rs-chart .tip { position: absolute; transform: translate(-50%, -130%); padding: 4px 8px; border-radius: 6px; background: #1f2430; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .1s; }
+.rs-chart .tip.on { opacity: 1; }
+.rs-chart-empty { padding: 40px 0; text-align: center; color: var(--text-weak); font-size: 13px; }
+.rs-chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--text-sub); }
+.rs-chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.rs-chart-legend .dot { width: 9px; height: 9px; border-radius: 50%; }
+.dot.success { background: var(--success); }
+.dot.warning { background: var(--warning); }
+.dot.danger { background: var(--danger); }
+.rs-donut-wrap { display: flex; align-items: center; gap: 20px; }
+.rs-donut { position: relative; flex: none; width: 150px; height: 150px; }
+.rs-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.rs-donut .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.rs-donut .mid b { font-size: 22px; font-weight: 800; }
+.rs-donut .mid span { font-size: 11px; color: var(--text-sub); }
+.rs-donut-legend { flex: 1; min-width: 0; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.rs-donut-legend li { display: flex; align-items: center; gap: 8px; }
+.rs-donut-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.rs-donut-legend span { flex: 1; min-width: 0; color: var(--text-sub); }
+.rs-donut-legend b { font-weight: 700; }
+.badge.big { height: 28px; padding: 0 12px; font-size: 15px; }
+.rs-now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rs-now > div { padding: 14px; border-radius: 10px; background: var(--bg); }
+.rs-now span { display: block; font-size: 12px; color: var(--text-sub); }
+.rs-now b { display: block; margin: 6px 0 4px; font-size: 22px; font-weight: 800; line-height: 28px; }
+.rs-now b small { margin-left: 2px; font-size: 13px; font-weight: 500; color: var(--text-sub); }
+.rs-now em { font-style: normal; font-size: 12px; color: var(--text-weak); }
+.rs-park a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); }
+.rs-park a:first-child { border-top: 0; padding-top: 0; }
+.rs-park a:hover b { color: var(--primary); }
+.rs-park b em { display: block; margin-top: 2px; font-style: normal; font-weight: 400; font-size: 12px; color: var(--text-weak); }
+.rs-talk-mini > div { padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.rs-talk-mini > div:first-child { border-top: 0; padding-top: 0; }
+.rs-talk-mini p { margin-top: 4px; color: var(--text-sub); white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .rs-now { grid-template-columns: 1fr; } .rs-donut-wrap { flex-direction: column; align-items: flex-start; } }
+
 /* ---------- 리뷰 ---------- */
 .stars { color: #f5b301; letter-spacing: 1px; font-size: 12px; }
 .rs-review { padding: 16px 0; border-top: 1px solid var(--border); }
@@ -142,6 +187,16 @@ html.business-page body.business { min-height: 100vh; }
 .rs-review summary { display: inline-block; cursor: pointer; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-sub); list-style: none; }
 .rs-review summary::-webkit-details-marker { display: none; }
 .rs-review details[open] summary { color: var(--primary); border-color: var(--primary); }
+/* 리뷰 · 요청 화면 (시안 food/review.do): 요청 단추를 줄 오른쪽에 두고, 열면 양식이 줄 아래로 펼쳐진다 */
+.rs-review-act { position: relative; padding-right: 150px; }
+.rs-review-act details { margin-top: 0; }
+.rs-review-act summary, .rs-review-act .rs-side-state { position: absolute; right: 0; top: 16px; padding: 6px 12px; font-size: 12px; }
+.rs-review-act:first-child summary, .rs-review-act:first-child .rs-side-state { top: 0; }
+.rs-review-act summary { background: #fff; }
+.rs-review-act details[open] { margin-right: -150px; }
+.rs-review-act details[open] .rs-req-form { margin-top: 10px; }
+.rs-side-state { border: 1px solid var(--border); border-radius: 6px; color: var(--text-weak); font-weight: 600; }
+@media (max-width: 640px) { .rs-review-act { padding-right: 0; } .rs-review-act summary, .rs-review-act .rs-side-state { position: static; display: inline-block; margin-top: 8px; } .rs-review-act details[open] { margin-right: 0; } }
 .rs-req-form { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--bg); }
 .rs-req-form .rs-btn-row { justify-content: flex-end; }
 .rs-tabs { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--bg); }
@@ -160,6 +215,8 @@ html.business-page body.business { min-height: 100vh; }
 .rs-hour .t input { max-width: 130px; }
 .rs-hour.off .t { opacity: .35; pointer-events: none; }
 .rs-hour-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.rs-field-label small { margin-left: 6px; font-weight: 400; }
+.rs-field .rs-hour-tools { margin: 2px 0 6px; }
 
 /* ---------- 소식 ---------- */
 .rs-news { padding: 14px 0; border-top: 1px solid var(--border); }
@@ -167,10 +224,11 @@ html.business-page body.business { min-height: 100vh; }
 .rs-news .top { display: flex; align-items: center; gap: 8px; }
 .rs-news .top b { flex: 1; font-size: 15px; overflow-wrap: anywhere; }
 .rs-news p { margin: 6px 0 4px; font-size: 14px; color: var(--text-sub); white-space: pre-line; overflow-wrap: anywhere; }
+.rs-news .bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rs-news.editing { margin: 0 -22px; padding-left: 22px; padding-right: 22px; background: var(--primary-soft); }
 
 @media (max-width: 1100px) {
-	.rm-grid, .rs-grid2 { grid-template-columns: 1fr; }
+	.rm-grid, .rs-grid2, .rs-grid2.rs-grid-even { grid-template-columns: 1fr; }
 	.rs-hero { grid-template-columns: 96px minmax(0, 1fr); }
 	.rs-hero-side { grid-column: 1 / -1; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--border); }
 	.rs-kpis, .rs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -215,9 +273,24 @@ html.business-page body.business { min-height: 100vh; }
 .business-main .rc-form #rcSend:disabled { opacity: .4; cursor: default; }
 #rcCount.over { color: var(--danger); font-weight: 700; }
 .rc-foot { margin-top: 10px; }
-.rc-kpis { margin-bottom: 16px; }
-.rc-kpis .rs-kpi b span { display: inline; font-size: inherit; color: inherit; }	/* 숫자와 단위를 한 줄에 */
-.rc-kpis .rs-kpi b.rc-kpi-text, .rc-crowd { font-size: 20px; }
+/* 홈 (시안 food/home.do): 대표 사진 바꾸기 표시 · 리뷰 카드 아래 요청 단추 */
+.rs-hero-photo-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 0; background: rgba(0,0,0,.35); color: #fff; font-size: 11px; font-weight: 600; text-align: center; transition: background .15s; }
+.rs-hero-photo:hover .rs-hero-photo-label { background: rgba(0,0,0,.55); }
+.rs-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+@media (max-width: 640px) { .rs-card-foot { flex-direction: column; align-items: flex-start; } }
+
+/* 시안 food/talk.do 배치: 대화 카드 아래에 제보 요약 · 안내 카드 두 개 */
+.rs-grid2.rs-grid-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rc-below { margin-top: 16px; }
+.rc-card .card-head h2 .badge { margin-left: 6px; vertical-align: middle; }
+.rc-sum { display: grid; gap: 10px; margin: 0; }
+.rc-sum > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.rc-sum > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.rc-sum dt { color: var(--text-sub); }
+.rc-sum dd { margin: 0; font-weight: 600; text-align: right; }
+.rc-crowd { font-weight: 800; }
+.rc-can { display: grid; gap: 8px; margin: 0; padding-left: 18px; font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+.rc-can-link { display: inline-block; margin-top: 12px; color: var(--primary); font-weight: 600; }
 .rc-crowd.low { color: var(--success, #16a34a); }
 .rc-crowd.medium { color: #d97706; }
 .rc-crowd.high { color: var(--danger, #dc2626); }
@@ -240,12 +313,112 @@ html.business-page body.business { min-height: 100vh; }
 .rp-pick .help { margin-top: 4px; }
 .rp-remove { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--text-sub); cursor: pointer; }
 .rm-form .rp-remove input { width: auto; height: auto; }
-.rp-main { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
-.rp-main .rp-big { width: 220px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--food-soft); color: var(--food); display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; border: 1px solid var(--border); }
-.rp-main .rp-big img { width: 100%; height: 100%; object-fit: cover; }
-.rp-main form + form { margin-top: 8px; }
-.rp-menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
-.rp-menu-grid figure { margin: 0; }
-.rp-menu-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
-.rp-menu-grid figcaption { margin-top: 4px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 640px) { .rp-main { grid-template-columns: 1fr; } .rp-main .rp-big { width: 100%; } }
+/* 사진 관리 (시안 food/photo.do): 번호가 붙은 공개 사진 카드 + 아래 사진 올리기 */
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.rp-cell { margin: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+.rp-img { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #ffe9da, #f6a26b); display: flex; align-items: center; justify-content: center; }
+.rp-img img { width: 100%; height: 100%; object-fit: cover; }
+.rp-no { position: absolute; left: 8px; top: 8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: rgba(31,36,48,.75); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.rp-flag { position: absolute; right: 8px; top: 8px; padding: 2px 6px; border-radius: 6px; background: var(--food); color: #fff; font-size: 11px; font-weight: 700; }
+.rp-none { display: flex; flex-direction: column; align-items: center; color: #c4521a; font-size: 36px; font-weight: 800; line-height: 1.1; }
+.rp-none small { margin-top: 4px; font-size: 12px; font-weight: 600; }
+.rp-cell figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; }
+.rp-cell figcaption span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-cell figcaption form { margin: 0; }
+.rp-upload { display: flex; gap: 16px; align-items: flex-start; }
+.rp-upload > div:last-child { flex: 1; min-width: 0; }
+.rp-upload .rp-preview { width: 120px; height: 90px; }
+.rp-upload .rp-preview:empty { display: none; }
+
+/* ---------- 식당 정보 관리: 운영시간 카드 (시안 food/info.do, parking.css의 hr-* 그대로. restaurant-hours.js) ---------- */
+#hoursCard .hr-presets { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--bg); margin-bottom: 12px; flex-wrap: wrap; }
+#hoursCard .hr-presets button { height: 32px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-sub); }
+#hoursCard .hr-presets button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+#hoursCard .hr-time { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#hoursCard .hr-time input[type="time"] { height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+#hoursCard .hr-time input[type="time"]:disabled { background: var(--bg); color: var(--text-weak); }
+#hoursCard .hr-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-sub); cursor: pointer; }
+#hoursCard .hr-del { margin-left: auto; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-weak); }
+#hoursCard .hr-del:hover { color: var(--danger); background: var(--bg); }
+#hoursCard .hr-brk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+#hoursCard .hr-brk em { font-style: normal; font-weight: 600; color: var(--text-sub); }
+#hoursCard .hr-brk input[type="time"] { height: 32px; padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; }
+#hoursCard .hr-rows { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+#hoursCard .hr-row { display: grid; grid-template-columns: 84px 92px 1fr; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; }
+#hoursCard .hr-row + .hr-row { border-top: 1px solid var(--border); }
+#hoursCard .hr-row.is-off { background: var(--bg); }
+#hoursCard .hr-lbl b { display: block; font-size: 14px; }
+#hoursCard .hr-lbl small { display: block; margin-top: 1px; font-size: 12px; color: var(--text-weak); }
+#hoursCard .hr-row.hol .hr-lbl b { color: #d9534f; }
+#hoursCard .hr-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-weak); cursor: pointer; }
+#hoursCard .hr-switch input { position: absolute; opacity: 0; pointer-events: none; }
+#hoursCard .hr-switch i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #cfd5dd; transition: background .15s; }
+#hoursCard .hr-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+#hoursCard .hr-switch input:checked + i { background: var(--primary); }
+#hoursCard .hr-switch input:checked + i::after { transform: translateX(16px); }
+#hoursCard .hr-switch input:checked ~ span { color: var(--primary); }
+#hoursCard .hr-switch input:focus-visible + i { outline: 2px solid var(--primary); outline-offset: 2px; }
+#hoursCard .hr-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+#hoursCard .hr-offtxt { font-size: 13px; color: var(--text-weak); }
+#hoursCard .hr-link { padding: 4px 2px; font-size: 13px; font-weight: 600; color: var(--primary); }
+#hoursCard .hr-link:hover { text-decoration: underline; }
+#hoursCard .hr-x { width: 24px; height: 24px; border-radius: 50%; font-size: 16px; line-height: 1; color: var(--text-weak); }
+#hoursCard .hr-x:hover { background: var(--bg); color: var(--danger); }
+#hoursCard .hr-copy { padding: 8px 14px; border-top: 1px solid var(--border); background: #fafbfc; }
+#hoursCard .hr-sum { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text-sub); }
+#hoursCard .hr-sum b { color: var(--text); margin-right: 4px; }
+#hoursCard .hr-sum .off b { color: #d9534f; }
+#hoursCard .hr-err { color: var(--danger); min-height: 18px; margin-top: 6px; }
+/* 특별 휴무일 (명절 · 임시 휴무) */
+#hoursCard .hr-special { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+#hoursCard .hr-sp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+#hoursCard .hr-sp-head b { font-size: 14px; }
+#hoursCard .hr-sp-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#hoursCard .hr-sp-form input { height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+#hoursCard .hr-sp-form input[type="text"] { flex: 1; min-width: 160px; }
+#hoursCard .hr-sp-list { display: grid; gap: 6px; }
+#hoursCard .hr-sp-list li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #fff4f3; font-size: 13px; }
+#hoursCard .hr-sp-list li b { color: #d9534f; }
+#hoursCard .hr-sp-list li span { color: var(--text-sub); }
+#hoursCard .hr-sp-list li.empty { background: var(--bg); color: var(--text-weak); }
+#hoursCard .hr-sum .none b { color: var(--text-weak); }
+#hoursCard .hr-presets button { border: 0; background: transparent; cursor: pointer; }
+#hoursCard .hr-presets button.on { background: #fff; }
+#hoursCard .hr-link, #hoursCard .hr-del, #hoursCard .hr-x { border: 0; background: transparent; cursor: pointer; }
+#hoursCard .hr-sp-list { list-style: none; margin: 10px 0 0; padding: 0; }
+#hoursCard input[type="time"], #hoursCard input[type="date"] { width: auto; }	/* 폼 공통 width: 100% 대신 시안 크기 */
+@media (max-width: 640px) { #hoursCard .hr-row { grid-template-columns: 1fr auto; } #hoursCard .hr-body { grid-column: 1 / -1; } }
+
+/* ---------- 메뉴 관리: 메뉴 목록 · 사진 칸 (시안 food/menu.do, food.css의 fd-menu) ---------- */
+.fd-menu { list-style: none; margin: 0; padding: 0; }
+.fd-menu li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 6px; border-bottom: 1px solid var(--border); }
+.fd-menu li:last-child { border-bottom: 0; }
+.fd-menu li.editing { background: var(--primary-soft); border-radius: 8px; }
+.fd-menu .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fd-menu .txt b { font-size: 15px; }
+.fd-menu .desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
+.fd-menu .price { margin-top: 2px; font-weight: 700; }
+.fd-menu .price.none { font-weight: 500; font-size: 12px; color: var(--text-weak); }
+.fd-menu .date { font-size: 11px; color: var(--text-weak); }
+.fd-menu .acts { display: flex; flex-direction: column; gap: 2px; }
+.fd-menu .pic, .fd-menu-pic .pic { width: 88px; height: 88px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; font-size: 34px; background: var(--food-soft); overflow: hidden; }
+.fd-menu .pic img, .fd-menu-pic .pic img { width: 100%; height: 100%; object-fit: cover; }
+.fd-menu .pic.empty, .fd-menu-pic .pic.empty { background: var(--bg); border: 1px dashed var(--border); color: var(--text-weak); font-size: 11px; }
+.fd-menu-pic { display: flex; gap: 12px; align-items: center; }
+.fd-menu-pic .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fd-menu-pic .btns .help { flex-basis: 100%; }
+.fd-menu-pic label.btn { cursor: pointer; }
+.fd-menu-pic [hidden], .pk-card-foot [hidden] { display: none; }
+.fd-menu .ord { display: flex; flex-direction: column; gap: 2px; align-self: center; }
+.fd-menu .acts form { margin: 0; }
+.fd-menu-pic .rp-remove { font-size: 13px; color: var(--text-sub); }
+
+/* ---------- 건의 (시안 food/suggest.do, parking.css의 sg-*) ---------- */
+.sg-list { list-style: none; margin: 0; padding: 0; }
+.sg-item { padding: 12px 0; border-top: 1px solid var(--border); }
+.sg-item:first-child { border-top: 0; padding-top: 0; }
+.sg-badges { display: flex; gap: 4px; }
+.sg-title { display: block; margin: 6px 0 4px; font-weight: 700; color: var(--text); }
+.sg-title:hover { color: var(--primary); text-decoration: underline; }
+.sg-answer { padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.sg-answer b { color: var(--text); }

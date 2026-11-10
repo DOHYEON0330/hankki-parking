@@ -274,7 +274,7 @@
 			err.textContent = error.message;
 		}).finally(function () {
 			sending = false;
-			send.textContent = '보내기';
+			send.textContent = '전송';
 			updateCount();
 			input.focus();
 		});

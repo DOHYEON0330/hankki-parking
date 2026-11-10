@@ -41,10 +41,10 @@
 					</c:if>
 					<c:if test="${fdto.facilityType eq 'RESTAURANT'}">
 						<li class="menu-item">
-			                <a href="<c:url value='/business/restaurant/dashboard'/>" class="${bizMenu eq 'dashboard' ? 'on' : ''}"><img class="menu-icon" src=""><i>⌂</i>내 시설 홈</a>
+			                <a href="<c:url value='/business/restaurant/dashboard'/>" class="${bizMenu eq 'dashboard' ? 'on' : ''}"><img class="menu-icon" src=""><i>⌂</i>내 식당 홈</a>
 			    		</li>
 						<li class="menu-item">
-							<a href="<c:url value='/business/restaurant/info'/>" class="${bizMenu eq 'info' ? 'on' : ''}"><img class="menu-icon" src=""><i>✎</i>기본정보 관리</a>
+							<a href="<c:url value='/business/restaurant/info'/>" class="${bizMenu eq 'info' ? 'on' : ''}"><img class="menu-icon" src=""><i>✎</i>식당 정보 관리</a>
 						</li>
 						<li class="menu-item">
 							<a href="<c:url value='/business/restaurant/menus'/>" class="${bizMenu eq 'menus' ? 'on' : ''}"><img class="menu-icon" src=""><i>☰</i>메뉴 관리</a>
@@ -59,7 +59,10 @@
 							<a href="<c:url value='/business/restaurant/reviews'/>" class="${bizMenu eq 'reviews' ? 'on' : ''}"><img class="menu-icon" src=""><i>★</i>리뷰 · 요청</a>
 						</li>
 						<li class="menu-item">
-							<a href="<c:url value='/business/restaurant/chat'/>" class="${bizMenu eq 'chat' ? 'on' : ''}"><img class="menu-icon" src=""><i>💬</i>그룹톡 관리</a>
+							<a href="<c:url value='/business/restaurant/chat'/>" class="${bizMenu eq 'chat' ? 'on' : ''}"><img class="menu-icon" src=""><i>💬</i>식당 그룹톡</a>
+						</li>
+						<li class="menu-item">
+							<a href="<c:url value='/business/restaurant/inquiry/list'/>" class="${bizMenu eq 'inquiry' ? 'on' : ''}"><img class="menu-icon" src=""><i>✉</i>건의</a>
 						</li>
 					</c:if>
 				</ul>
@@ -67,7 +70,7 @@
 			<c:if test="${fdto.facilityType eq 'RESTAURANT'}">
 				<div class="side-foot">
 					<p class="side-note">한 계정은 한 업체에만 연결돼요. 담당 식당의 정보만 바꿀 수 있어요.</p>
-					<a href="${pageContext.request.contextPath}/map?place=R-${fdto.facilityId}" class="side-back">← 이용자 화면에서 내 식당 보기</a>
+					<a href="${pageContext.request.contextPath}/map?place=R-${fdto.facilityId}" class="side-back">← 이용자 화면으로</a>
 				</div>
 			</c:if>
 		</div>

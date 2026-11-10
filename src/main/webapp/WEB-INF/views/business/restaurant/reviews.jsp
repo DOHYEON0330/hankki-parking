@@ -67,7 +67,7 @@
 					<c:when test="${empty reviewList}"><p class="rm-empty"><c:choose><c:when test="${empty show}">아직 리뷰가 없어요.</c:when><c:otherwise>${shows[show]}가 없어요.</c:otherwise></c:choose></p></c:when>
 					<c:otherwise>
 						<c:forEach var="r" items="${reviewList}">
-							<div class="rs-review">
+							<div class="rs-review rs-review-act">
 								<div class="top">
 									<b><c:out value="${r.nickname}" /></b>
 									<span class="stars" aria-label="별점 ${r.score}점"><c:forEach begin="1" end="5" var="i">${i <= r.score ? '★' : '☆'}</c:forEach></span>
@@ -97,6 +97,7 @@
 										</form>
 									</details>
 								</c:if>
+								<c:if test="${not r.requestable and r.requestStatus eq 'PENDING'}"><span class="rs-side-state">검토 중</span></c:if>
 							</div>
 						</c:forEach>
 					</c:otherwise>

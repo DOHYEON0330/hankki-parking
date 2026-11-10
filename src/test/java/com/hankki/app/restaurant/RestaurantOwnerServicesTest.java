@@ -62,6 +62,11 @@ class RestaurantOwnerServicesTest {
 		}
 		public int updateSelection(Long r, Long id, String flag, Long m) { calls.add("svc:" + id + ":" + flag); selections.put(id, "Y".equals(flag)); return 1; }
 		public int insertSelection(Long r, Long id, Long m) { calls.add("svc:" + id + ":new"); selections.put(id, true); return 1; }
+		List<com.hankki.app.restaurant.model.RestaurantHolidayDto> holidays = new ArrayList<>();
+		public List<com.hankki.app.restaurant.model.RestaurantHolidayDto> findHolidays(Long f) { return holidays; }
+		public int insertHoliday(Long f, String day, String why, Long m) { calls.add("hol:" + day + ":" + why); return 1; }
+		public int updateHolidayNote(Long f, Long id, String why, Long m) { calls.add("hol:" + id + ":note:" + why); return 1; }
+		public int removeHoliday(Long f, Long id, Long m) { calls.add("hol:" + id + ":off"); return 1; }
 	}
 
 	static RestaurantInfoForm.Hours hours(String day, String mode, String open, String close) {
@@ -121,6 +126,58 @@ class RestaurantOwnerServicesTest {
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	static RestaurantInfoForm.Special special(String from, String to, String why) {
+		RestaurantInfoForm.Special s = new RestaurantInfoForm.Special();
+		s.setFrom(from); s.setTo(to); s.setWhy(why);
+		return s;
+	}
+
+	static com.hankki.app.restaurant.model.RestaurantHolidayDto holiday(long id, String day, String why) {
+		com.hankki.app.restaurant.model.RestaurantHolidayDto h = new com.hankki.app.restaurant.model.RestaurantHolidayDto();
+		h.setHoursExceptionId(id); h.setApplyDay(day); h.setNoticeText(why);
+		return h;
+	}
+
+	@Test void specialHolidaysExpandToDaysAndRejectBadRanges() {
+		java.time.LocalDate today = java.time.LocalDate.of(2026, 11, 10);
+		Map<String, String> days = RestaurantInfoService.holidaysOf(List.of(special("2026-11-17", "", "내부 수리"), special("2026-12-30", "2027-01-01", " ")), today);
+		assertEquals(List.of("2026-11-17", "2026-12-30", "2026-12-31", "2027-01-01"), new ArrayList<>(days.keySet()), "하루면 종료일을 비워도 되고, 해를 넘겨도 날짜마다 한 줄");
+		assertEquals("내부 수리", days.get("2026-11-17"));
+		assertNull(days.get("2026-12-31"), "사유가 비면 null (화면에는 '특별 휴무')");
+		assertTrue(RestaurantInfoService.holidaysOf(List.of(special("2026-11-10", "2026-11-10", "")), today).containsKey("2026-11-10"), "오늘은 등록할 수 있다");
+
+		String[][] bad = { { "2026-11-09", "" }, { "2026-11-20", "2026-11-19" }, { "2027-11-11", "" }, { "2026-11-11", "2026-12-12" }, { "11/20", "" } };
+		for (String[] b : bad)
+			assertThrows(IllegalArgumentException.class, () -> RestaurantInfoService.holidaysOf(List.of(special(b[0], b[1], "")), today), String.join("~", b));
+		assertThrows(IllegalArgumentException.class, () -> RestaurantInfoService.holidaysOf(
+				List.of(special("2026-11-20", "2026-11-22", ""), special("2026-11-22", "", "")), today), "겹치는 날짜");
+		assertThrows(IllegalArgumentException.class, () -> RestaurantInfoService.holidaysOf(List.of(special("2026-11-20", "", "가".repeat(21))), today));
+	}
+
+	@Test void specialHolidaysSaveOnlyWhatChangedAndShowAsRanges() {
+		InfoFake fake = new InfoFake();
+		String d1 = java.time.LocalDate.now().plusDays(3).toString(), d2 = java.time.LocalDate.now().plusDays(4).toString(),
+				d3 = java.time.LocalDate.now().plusDays(10).toString();
+		fake.holidays.add(holiday(1, d1, "공사"));
+		fake.holidays.add(holiday(2, d2, "공사"));
+		fake.holidays.add(holiday(3, d3, null));
+		RestaurantInfoService service = new RestaurantInfoService(fake);
+		assertEquals(List.of(Map.of("from", d1, "to", d2, "why", "공사"), Map.of("from", d3, "to", d3, "why", "")), service.holidays(owner),
+				"이어진 날짜에 사유가 같으면 한 줄");
+
+		RestaurantInfoForm form = info("한끼 식당", null, "OPEN");
+		form.setSpecialsShown(true);
+		String d5 = java.time.LocalDate.now().plusDays(5).toString();
+		form.setSpecials(List.of(special(d1, d1, "공사"), special(d3, "", "명절"), special(d5, "", "")));	// d2 빼기 · d3 사유 바꾸기 · d5 추가
+		service.save(owner, form);
+		assertEquals(List.of("hol:2:off", "hol:3:note:명절", "hol:" + d5 + ":null"),
+				fake.calls.stream().filter(c -> c.startsWith("hol:")).collect(java.util.stream.Collectors.toList()));
+
+		fake.calls.clear();
+		service.save(owner, info("한끼 식당", null, "OPEN"));	// 휴무일 칸이 없던 요청은 건드리지 않는다
+		assertFalse(fake.calls.stream().anyMatch(c -> c.startsWith("hol:")));
 	}
 
 	@Test void facilityConditionsTurnOnAndOffOnlyWhatChanged() {

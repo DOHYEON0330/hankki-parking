@@ -1,17 +1,22 @@
 package com.hankki.app.restaurant.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.hankki.app.common.OracleVarchar;
 import com.hankki.app.restaurant.mapper.RestaurantInfoMapper;
+import com.hankki.app.restaurant.model.RestaurantHolidayDto;
 import com.hankki.app.restaurant.model.RestaurantHoursDto;
 import com.hankki.app.restaurant.model.RestaurantInfoDto;
 import com.hankki.app.restaurant.model.RestaurantInfoForm;
@@ -58,6 +63,7 @@ public class RestaurantInfoService {	// 내 식당 > 식당 정보 관리 (F-33-
 		String intro = text(form.getIntroText(), 1000, "식당 소개", false);
 		String parking = text(form.getParkingText(), 500, "주차 안내", false);
 		List<RestaurantHoursDto> hours = hoursOf(form.getHours());
+		Map<String, String> holidays = form.isSpecialsShown() ? holidaysOf(form.getSpecials(), LocalDate.now()) : Map.of();
 
 		if (mapper.lockFacility(owner.getFacilityId()) == null) throw new IllegalStateException("식당 정보를 찾을 수 없어요. 화면을 새로 열어 주세요.");
 		if (mapper.updateFacility(owner.getFacilityId(), name, phone, status, owner.getMemberId()) != 1)
@@ -75,6 +81,69 @@ public class RestaurantInfoService {	// 내 식당 > 식당 정보 관리 (F-33-
 		}
 
 		if (form.isServicesShown() && owner.getRestaurantId() != null) saveServices(owner, form.getServices());
+		if (form.isSpecialsShown()) saveHolidays(owner, holidays);
+	}
+
+	/** 특별 휴무일을 화면용 묶음으로: 이어진 날짜에 사유가 같으면 한 줄 [{from, to, why}] */
+	public List<Map<String, String>> holidays(RestaurantOwnerDto owner) {
+		List<Map<String, String>> ranges = new ArrayList<>();
+		Map<String, String> last = null;
+		for (RestaurantHolidayDto row : mapper.findHolidays(owner.getFacilityId())) {
+			String why = row.getNoticeText() == null ? "" : row.getNoticeText();
+			if (last != null && last.get("why").equals(why)
+					&& LocalDate.parse(last.get("to")).plusDays(1).toString().equals(row.getApplyDay())) {
+				last.put("to", row.getApplyDay());
+				continue;
+			}
+			if (last != null && last.get("to").equals(row.getApplyDay())) continue;	// 같은 날짜 행이 둘이면 하나만
+			last = new LinkedHashMap<>();
+			last.put("from", row.getApplyDay());
+			last.put("to", row.getApplyDay());
+			last.put("why", why);
+			ranges.add(last);
+		}
+		return ranges;
+	}
+
+	/** 특별 휴무일: 화면에 남은 날짜만 휴무로 둔다. 빠진 날짜는 사용 안 함, 새 날짜는 추가, 사유가 바뀐 날짜만 고친다 */
+	private void saveHolidays(RestaurantOwnerDto owner, Map<String, String> want) {
+		Set<String> kept = new HashSet<>();
+		for (RestaurantHolidayDto row : mapper.findHolidays(owner.getFacilityId())) {
+			String day = row.getApplyDay();
+			if (!want.containsKey(day) || !kept.add(day)) {	// 뺀 날짜, 또는 같은 날짜의 두 번째 행
+				mapper.removeHoliday(owner.getFacilityId(), row.getHoursExceptionId(), owner.getMemberId());
+			} else if (!Objects.equals(want.get(day), row.getNoticeText())) {
+				mapper.updateHolidayNote(owner.getFacilityId(), row.getHoursExceptionId(), want.get(day), owner.getMemberId());
+			}
+		}
+		for (Map.Entry<String, String> day : want.entrySet())
+			if (!kept.contains(day.getKey())) mapper.insertHoliday(owner.getFacilityId(), day.getKey(), day.getValue(), owner.getMemberId());
+	}
+
+	/** 화면의 특별 휴무일 묶음을 날짜 → 사유로 펼친다. 지난 날짜 · 1년 뒤 · 31일 넘는 묶음 · 겹치는 날짜는 받지 않는다 */
+	public static Map<String, String> holidaysOf(List<RestaurantInfoForm.Special> input, LocalDate today) {
+		Map<String, String> days = new TreeMap<>();
+		for (RestaurantInfoForm.Special in : input == null ? List.<RestaurantInfoForm.Special>of() : input) {
+			if (in == null) continue;
+			LocalDate from, to;
+			try {
+				from = LocalDate.parse(in.getFrom().trim());
+				to = in.getTo() == null || in.getTo().isBlank() ? from : LocalDate.parse(in.getTo().trim());
+			} catch (RuntimeException e) {
+				throw new IllegalArgumentException("특별 휴무일 날짜가 올바르지 않아요.");
+			}
+			if (from.isBefore(today)) throw new IllegalArgumentException("지난 날짜는 특별 휴무일로 등록할 수 없어요.");
+			if (to.isBefore(from)) throw new IllegalArgumentException("특별 휴무일의 종료일이 시작일보다 빨라요.");
+			if (to.isAfter(today.plusYears(1))) throw new IllegalArgumentException("특별 휴무일은 1년 안의 날짜만 등록할 수 있어요.");
+			if (from.plusDays(30).isBefore(to)) throw new IllegalArgumentException("특별 휴무일은 한 번에 31일까지 등록할 수 있어요.");
+			String why = in.getWhy() == null ? "" : in.getWhy().strip();
+			if (why.length() > 20) throw new IllegalArgumentException("휴무 사유는 20자까지 쓸 수 있어요.");
+			for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
+				if (days.containsKey(d.toString())) throw new IllegalArgumentException("특별 휴무일 날짜가 겹쳐요.");
+				days.put(d.toString(), why.isEmpty() ? null : why);
+			}
+		}
+		return days;
 	}
 
 	/** 시설 조건: 체크한 것은 켜고, 뺀 것은 끈다. 바뀐 조건만 저장한다 */

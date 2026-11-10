@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.hankki.app.restaurant.model.RestaurantHolidayDto;
 import com.hankki.app.restaurant.model.RestaurantHoursDto;
 import com.hankki.app.restaurant.model.RestaurantInfoDto;
 import com.hankki.app.restaurant.model.RestaurantServiceDto;
@@ -40,5 +41,15 @@ public interface RestaurantInfoMapper {
 			@Param("usableFlag") String usableFlag, @Param("memberId") Long memberId);
 
 	int insertSelection(@Param("restaurantId") Long restaurantId, @Param("serviceId") Long serviceId, @Param("memberId") Long memberId);
+
+	/* ---------- 특별 휴무일 (tblFacilityHoursException, 휴무 행만) ---------- */
+
+	List<RestaurantHolidayDto> findHolidays(@Param("facilityId") Long facilityId);	// 오늘부터의 휴무일, 날짜 순
+
+	int insertHoliday(@Param("facilityId") Long facilityId, @Param("day") String day, @Param("why") String why, @Param("memberId") Long memberId);
+
+	int updateHolidayNote(@Param("facilityId") Long facilityId, @Param("id") Long id, @Param("why") String why, @Param("memberId") Long memberId);
+
+	int removeHoliday(@Param("facilityId") Long facilityId, @Param("id") Long id, @Param("memberId") Long memberId);	// 지우지 않고 사용 안 함으로
 
 }

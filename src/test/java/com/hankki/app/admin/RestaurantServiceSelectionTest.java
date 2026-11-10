@@ -27,6 +27,24 @@ class RestaurantServiceSelectionTest {
 	}
 	@AfterEach void close() { fixture.close(); }
 
+	@Test void seedScriptAddsTheFiveMapFilterNamesOnce() {
+		// 고정 자료: 1 단체석, 2 유아용 의자, 3 안 쓰는 조건. 스크립트는 없는 이름 3개만 4번부터 넣는다
+		for (int i = 0; i < 2; i++) {	// 두 번 실행해도 한 번만 들어간다
+			org.springframework.jdbc.datasource.init.ResourceDatabasePopulator seed = new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
+				new org.springframework.core.io.FileSystemResource("sql/restaurant-service.sql"));
+			seed.setSqlScriptEncoding("UTF-8");
+			seed.execute(fixture.context.getBean(javax.sql.DataSource.class));
+		}
+		for (String n : new String[] { "단체석", "개별 룸", "유아용 의자", "유모차", "반려동물" })
+			assertEquals(1, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblRestaurantService WHERE service_name=?", Integer.class, n), n);
+		assertEquals(6, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblRestaurantService", Integer.class));
+		assertEquals(List.of(4L, 5L, 6L), fixture.jdbc.queryForList(
+			"SELECT service_id FROM tblRestaurantService WHERE service_name IN ('개별 룸','유모차','반려동물') ORDER BY service_id", Long.class));
+		assertEquals("단체석", mapper.findServices(7L).get(0).getServiceName(), "단체석이 맨 앞");
+		assertEquals(List.of("단체석", "룸", "아기 의자", "유모차 진입", "반려동물 동반"), mapper.findServices(7L).stream()
+			.map(com.hankki.app.restaurant.model.RestaurantServiceDto::getLabel).collect(java.util.stream.Collectors.toList()), "업체 화면은 시안 글자");
+	}
+
 	@Test void selectionsAreAddedAndSwitchedWithoutDeletingRows() {
 		assertEquals(List.of(1L, 2L), mapper.lockServices(), "쓰는 조건만 잠그고 돌려준다");
 

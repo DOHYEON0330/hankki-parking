@@ -46,6 +46,11 @@
 							<div class="rs-news ${isEdit and editing.newsId == n.newsId ? 'editing' : ''}">
 								<div class="top">
 									<b><c:out value="${n.title}" /></b>
+									<span class="badge food">업체 입력</span>
+								</div>
+								<p><c:out value="${n.content}" /></p>
+								<div class="bottom">
+									<span class="help"><fmt:formatDate value="${n.createdAt}" pattern="yyyy-MM-dd" /> 올림<c:if test="${not empty n.updatedAt}"> · <fmt:formatDate value="${n.updatedAt}" pattern="MM-dd" /> 수정</c:if></span>
 									<span class="acts">
 										<a href="${path}/business/restaurant/news/list?edit=${n.newsId}" class="rm-act">수정</a>
 										<form method="post" action="${path}/business/restaurant/news/${n.newsId}/delete" data-confirm="'${fn:escapeXml(n.title)}' 소식을 내릴까요? 식당 상세에서 사라져요.">
@@ -53,8 +58,6 @@
 										</form>
 									</span>
 								</div>
-								<p><c:out value="${n.content}" /></p>
-								<span class="help"><fmt:formatDate value="${n.createdAt}" pattern="yyyy-MM-dd" /> 올림<c:if test="${not empty n.updatedAt}"> · <fmt:formatDate value="${n.updatedAt}" pattern="MM-dd" /> 수정</c:if></span>
 							</div>
 						</c:forEach>
 					</c:otherwise>
