@@ -129,7 +129,7 @@ function harness() {
         reply(pending('/hankki/chat/api/rooms/'+roomId+'/messages'),messages);
         await result;await flush();
     }
-    return {context,element,evaluate,requests,sockets,locations,notices,reply,pending,posts,click,open};
+    return {context,element,evaluate,requests,sockets,locations,notices,timers,reply,pending,posts,click,open};
 }
 function message(id,roomId,text='내용',requestKey) {
     return {messageId:id,roomId,content:text,requestKey,memberId:7,nickname:'회원',
@@ -399,4 +399,52 @@ test('chat marks owner and admin only from the server role, not the nickname',as
     assert.ok(html[0].includes('class="msg owner') && html[0].includes('<span class="tag owner">사장님</span>'));
     assert.ok(html[1].includes('class="msg admin') && html[1].includes('<span class="tag admin">운영자</span>'));
     assert.ok(!html[2].includes('tag owner') && !html[2].includes('tag admin'));
+});
+const chatPolls=h=>[...h.timers.values()].filter(timer=>timer.delay===4000);
+test('an open room keeps reading messages that reached another server',async()=>{
+    const h=harness();await h.open('R-1',101,[message(1,101,'처음')]);
+    assert.equal(chatPolls(h).length,1,'polling runs while the socket is open');
+    chatPolls(h)[0].fn();
+    h.reply(h.pending('/hankki/chat/api/rooms/101/messages'),[message(1,101,'처음'),message(2,101,'다른 서버 메시지')]);await flush();
+    assert.equal(h.element('#chatTalk').children.length,2,'known messages are not repeated');
+    assert.ok(h.element('#chatTalk').innerHTML.includes('다른 서버 메시지'));
+    h.click('#chatClose');
+    assert.equal(chatPolls(h).length,0,'closing the room stops polling');
+});
+test('a dropped socket reads at once and keeps a single timer',async()=>{
+    const h=harness();await h.open('R-1',101);
+    h.sockets[0].onclose();
+    assert.ok(h.pending('/hankki/chat/api/rooms/101/messages'));
+    assert.equal(chatPolls(h).length,1);
+});
+test('switching rooms leaves one polling timer',async()=>{
+    const h=harness();await h.open('R-1',101);await h.open('R-2',102);
+    assert.equal(chatPolls(h).length,1);
+});
+test('restaurant values saved by the owner reach the place',()=>{
+    const context=vm.createContext({});
+    vm.runInContext(source.slice(source.indexOf('const CROWD ='),source.indexOf('/* ---------- 주차 현황 표시')),context);
+    const place=fields=>vm.runInContext('toPlace('+JSON.stringify(Object.assign({facilityId:1,facilityType:'RESTAURANT'},fields))+')',context);
+    assert.equal(place({foodType:'한식'}).cat,'한식');
+    assert.equal(place({}).cat,'식당');
+    assert.equal(place({introText:'소개'}).intro,'소개');
+    assert.equal(place({parkingText:'뒤편'}).parkingNote,'뒤편');
+});
+test('restaurant detail prints owner values safely and hides empty rows',()=>{
+    const context=vm.createContext({state:{tab:0,secondaryTab:0,near:null,secondaryNear:null}});
+    const line=source.indexOf('const esc =');
+    vm.runInContext(source.slice(line,source.indexOf('\n',line)),context);
+    vm.runInContext('function reportBox(){return "";}function favoriteButton(){return "";}function openText(){return "";}function noPinNote(){return "";}function routeAction(){return "";}function tabs(){return "";}function won(v){return v;}function nearList(){return "";}function canWrite(){return false;}function lockHtml(){return "";}',context);
+    const rest=source.slice(source.indexOf('function foodDetail'));
+    vm.runInContext(rest.slice(0,rest.search(/\r?\n}\r?\n/))+'\n}',context);
+    context.base={id:'R-1',facilityId:1,name:'식당',hours:'정보 없음',emoji:'x',rate:null,review:0,menu:[],news:[]};
+    const html=vm.runInContext("foodDetail(Object.assign({},base,{cat:'<b>한식</b>',intro:'<i>소개</i>',parkingNote:'<u>뒤편</u>'}))",context);
+    assert.ok(html.includes('&lt;b&gt;한식'));
+    assert.ok(!html.includes('<b>한식'));
+    assert.ok(html.includes('&lt;i&gt;소개'));
+    assert.ok(html.includes('<th>주차 안내</th>'));
+    assert.ok(!html.includes('<u>뒤편'));
+    const empty=vm.runInContext("foodDetail(Object.assign({},base,{cat:'식당',intro:null,parkingNote:null}))",context);
+    assert.ok(!empty.includes('<th>소개</th>'));
+    assert.ok(!empty.includes('<th>주차 안내</th>'));
 });

@@ -24,6 +24,9 @@ public class FacilityDto {
     private String freeFlag;
     private String largeCarFlag;
     private String restaurantServices;
+    private String foodType;		// 업체가 저장한 업종
+    private String introText;		// 업체가 저장한 식당 소개
+    private String parkingText;		// 업체가 저장한 주차 안내
     private String reportCrowdLevel;
     private Long reportMemberCount;
     private Long reportWaitMinutes;

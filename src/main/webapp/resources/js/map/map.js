@@ -118,7 +118,8 @@ function toPlace(f) {
 	const services = (f.restaurantServices || '').split(',');	// 식당이 고른 서비스 이름
 	const has = (name) => services.includes(name);
 	return Object.assign(base, {
-		id: 'R-' + f.facilityId, cat: '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
+		id: 'R-' + f.facilityId, cat: textOf(f.foodType) || '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
+		intro: textOf(f.introText), parkingNote: textOf(f.parkingText),	// 업체가 내 식당 화면에서 저장한 값 (F-32-02)
 		attr: { open, group: has('단체석'), room: has('개별 룸'), baby: has('유아용 의자'), stroller: has('유모차'), pet: has('반려동물') },
 		menu: [], news: []
 	});
@@ -220,7 +221,7 @@ function renderList() {
 			<li class="place ${on} ${cls}"${sty} data-id="${p.id}">
 				<div class="thumb food">${p.emoji}</div>
 				<div class="body">
-					<div class="name"><span>${esc(p.name)}</span><span class="badge food">${p.cat}</span></div>
+					<div class="name"><span>${esc(p.name)}</span><span class="badge food">${esc(p.cat)}</span></div>
 					<div class="line">${p.rate != null ? `<span class="star">★</span> ${p.rate} (${p.review.toLocaleString()})` : '리뷰 없음'}</div>
 					<div class="line">${openText(p)}${p.report && p.report.level ? ` · 혼잡도 ${p.report.level} (회원 제보)` : ''}</div>
 					${chips ? `<div class="chips">${chips}</div>` : ''}
@@ -862,7 +863,9 @@ function foodDetail(f, panel = 'primary') {
 			<tr><th>주소</th><td>${esc(f.addr || '정보 없음')}</td></tr>
 			<tr><th>영업시간</th><td>${esc(f.hours)}</td></tr>
 			<tr><th>전화</th><td>${esc(f.tel || '정보 없음')}</td></tr>
-			<tr><th>분류</th><td>${f.cat}</td></tr>
+			<tr><th>분류</th><td>${esc(f.cat)}</td></tr>
+			${f.intro ? `<tr><th>소개</th><td style="white-space:pre-line;">${esc(f.intro)}</td></tr>` : ''}
+			${f.parkingNote ? `<tr><th>주차 안내</th><td style="white-space:pre-line;">${esc(f.parkingNote)}</td></tr>` : ''}
 		</table>`;
 	}
 	if (tab === 1) {
@@ -892,7 +895,7 @@ function foodDetail(f, panel = 'primary') {
 	return `
 	<div class="d-photo thumb food">${f.emoji}</div>
 	<div class="d-head">
-		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${f.cat}</span></h2>${favoriteButton(f)}</div>
+		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}</div>
 		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
 		${noPinNote(f)}
 	</div>
@@ -921,7 +924,7 @@ function nearList(base, label, panel = 'primary') {
 			<div class="thumb ${isFood(p) ? 'food' : 'park'}">${isFood(p) ? p.emoji : 'P'}</div>
 			<div class="body">
 				<b>${esc(p.name)}</b>
-				<div class="line">직선 ${km(d)} · ${isFood(p) ? p.cat : availHtml(p)}</div>
+				<div class="line">직선 ${km(d)} · ${isFood(p) ? esc(p.cat) : availHtml(p)}</div>
 			</div>
 			<span class="go">보기 ›</span>
 		</div>`).join('');
@@ -1099,7 +1102,8 @@ let reportSending = false;
 const outgoingMessages = new Map();	// 실패한 요청도 같은 키와 내용으로 다시 보낸다
 const shownMessages = new Set();		// 이미 화면에 있는 메시지 번호
 const pendingMessages = new Map();		// 요청 키 → 전송 중인 말풍선
-let chatPollTimer = null;		// 연결이 끊겼을 때 메시지를 다시 읽는 타이머
+const CHAT_POLL_MS = 4000;		// 그룹톡을 열어 둔 동안 새 메시지를 읽는 간격
+let chatPollTimer = null;		// 다른 PC 서버로 들어온 메시지와 연결이 끊긴 동안의 메시지를 읽는 타이머
 let reportSummary = null;		// 최근 20분 제보 집계
 let reportSummaryFailed = false;	// 집계를 다시 읽지 못했는지
 let reportSummaryTimer = null;	// 현장 제보 탭을 보는 동안 집계를 다시 읽는 타이머
@@ -1299,6 +1303,8 @@ function openChat(id) {
 					$('#chatTalk').innerHTML = list.length ? '' : '<div class="empty">첫 메시지를 남겨 보세요.</div>';
 					list.forEach(receiveMessage);
 					$('#chatTalk').scrollTop = 99999;
+					clearInterval(chatPollTimer);
+					chatPollTimer = setInterval(fetchChatMessages, CHAT_POLL_MS);	// 실시간 연결은 같은 서버의 접속자에게만 닿아서, 연결되어 있어도 계속 읽는다
 					const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
 					const socket = new WebSocket(`${scheme}://${location.host}${AUTH.path}/chat/ws?roomId=${room.roomId}`);
 					chatSocket = socket;
@@ -1310,10 +1316,9 @@ function openChat(id) {
 						if (d.messageType === 'REPORT') fetchReportSummary();
 					};
 					socket.onclose = () => {
-						if (!current() || chatSocket !== socket || !chatRoom || chatPollTimer) return;
+						if (!current() || chatSocket !== socket || !chatRoom) return;
 						chatSocket = null;
-						fetchChatMessages();
-						chatPollTimer = setInterval(fetchChatMessages, 4000);
+						fetchChatMessages();	// 끊기는 동안 놓친 메시지를 바로 읽는다. 이후에는 위의 타이머가 이어서 읽는다
 					};
 				});
 		})

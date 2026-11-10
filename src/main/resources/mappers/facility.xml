@@ -38,6 +38,9 @@
                parking_detail.free_flag AS freeFlag,
                parking_detail.large_car_flag AS largeCarFlag,
                restaurant_service.service_names AS restaurantServices,
+               restaurant_detail.food_type AS foodType,
+               restaurant_detail.intro_text AS introText,
+               restaurant_detail.parking_text AS parkingText,
                CASE
                    WHEN report_summary.crowd_score &lt;= 1.66 THEN 'LOW'
                    WHEN report_summary.crowd_score &lt;= 2.33 THEN 'MEDIUM'

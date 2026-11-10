@@ -152,6 +152,21 @@ class MapFacilityQueryTest {
         assertNull(unknown.getParkingCrowdLevel());
     }
 
+    @Test void restaurantDetailCarriesWhatTheOwnerSaved() {
+        facility(78601, "RESTAURANT", "업체 식당", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblRestaurantDetail(restaurant_id,facility_id,food_type,intro_text,parking_text) VALUES (78601,78601,'한식','소개 글','건물 뒤 주차장')");
+        facility(78602, "RESTAURANT", "상세 없는 식당", "서울", "37.55", "127.05");
+        facility(78603, "RESTAURANT", "쓰지 않는 상세", "서울", "37.55", "127.05");
+        fixture.jdbc.update("INSERT INTO tblRestaurantDetail(restaurant_id,facility_id,food_type,usable_flag) VALUES (78603,78603,'양식','N')");
+
+        FacilityDto saved = service.findMapFacility(78601L);
+        assertEquals("한식", saved.getFoodType());
+        assertEquals("소개 글", saved.getIntroText());
+        assertEquals("건물 뒤 주차장", saved.getParkingText());
+        assertNull(service.findMapFacility(78602L).getFoodType());
+        assertNull(service.findMapFacility(78603L).getFoodType());
+    }
+
     private long nextHoursId = 900000;
     private void hours(long facilityId, String day, String start, String end, int offset, String closed, String allDay) {
         fixture.jdbc.update("INSERT INTO tblFacilityHours(hours_id,facility_id,day_type,start_time,end_time,end_day_offset,closed_flag,all_day_flag) VALUES (?,?,?,?,?,?,?,?)",
