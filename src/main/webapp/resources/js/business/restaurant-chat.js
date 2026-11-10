@@ -201,15 +201,16 @@
 		}).finally(function () { summaryBusy = false; });
 	}
 
-	// 새 메시지는 실시간 연결로 받고, 끊기면 4초마다 다시 읽는다
+	// 새 메시지는 실시간 연결로 받는다. 실시간 연결은 같은 서버의 접속자에게만 닿아서, 연결되어 있어도 4초마다 함께 읽는다
 	function poll() {
 		load(path + '/chat/api/rooms/' + roomId + '/messages').then(function (list) { list.forEach(function (d) { add(d); }); }).catch(function () {});
 	}
 	function connect() {
 		const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+		pollTimer = setInterval(poll, 4000);
 		try { socket = new WebSocket(scheme + '://' + location.host + path + '/chat/ws?roomId=' + roomId); } catch (e) { socket = null; }
 		if (!socket) { startPoll(); return; }
-		socket.onopen = function () { setLive('실시간 연결됨', true); clearInterval(pollTimer); pollTimer = null; };
+		socket.onopen = function () { setLive('실시간 연결됨', true); };
 		socket.onmessage = function (e) {
 			try { add(JSON.parse(e.data)); } catch (ignored) { /* 형식이 다른 알림은 무시한다 */ }
 		};
@@ -217,7 +218,7 @@
 	}
 	function startPoll() {
 		setLive('자동 새로고침 중', false);
-		if (!pollTimer) { poll(); pollTimer = setInterval(poll, 4000); }
+		poll();	// 끊기는 동안 놓친 메시지를 바로 읽는다. 이후에는 connect의 타이머가 이어서 읽는다
 	}
 
 	function chars(text) { return Array.from(text).length; }	// 서버도 코드 포인트로 센다
