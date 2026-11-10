@@ -29,6 +29,7 @@ class RestaurantServiceSelectionTest {
 
 	@Test void seedScriptAddsTheFiveMapFilterNamesOnce() {
 		// 고정 자료: 1 단체석, 2 유아용 의자, 3 안 쓰는 조건. 스크립트는 없는 이름 3개만 4번부터 넣는다
+		fixture.jdbc.update("UPDATE tblRestaurantService SET usable_flag='N' WHERE service_id=2");	// 꺼져 있던 조건도 다시 켠다
 		for (int i = 0; i < 2; i++) {	// 두 번 실행해도 한 번만 들어간다
 			org.springframework.jdbc.datasource.init.ResourceDatabasePopulator seed = new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
 				new org.springframework.core.io.FileSystemResource("sql/restaurant-service.sql"));
