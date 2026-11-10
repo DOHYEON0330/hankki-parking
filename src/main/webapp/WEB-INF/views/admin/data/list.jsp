@@ -16,7 +16,7 @@
 <div class="page-head">
 	<div>
 		<h1>데이터 수집 관리</h1>
-		<p>식당 · 주차장 기본정보의 수집 결과와 오류, 신규 시설의 중복 의심 건을 확인합니다.</p>
+		<p>식당 · 주차장 기본정보 원천 자료가 시설로 얼마나 등록됐는지 확인합니다. 수치는 현재 DB 기준입니다.</p>
 	</div>
 </div>
 
@@ -39,54 +39,6 @@
 			</dl>
 		</div>
 	</c:forEach>
-</div>
-
-<div class="card" style="margin-top:20px;">
-	<nav class="sa-tabs tabs" aria-label="데이터 수집 분류">
-		<a class="${tab eq 'log' ? 'is-active' : ''}" href="<c:url value='/admin/data/list'/>">수집 이력</a>
-		<a class="${tab eq 'error' ? 'is-active' : ''}" href="<c:url value='/admin/data/list?tab=error'/>">오류 · 정제 제외</a>
-		<a class="${tab eq 'dup' ? 'is-active' : ''}" href="<c:url value='/admin/data/list?tab=dup'/>">신규 중복 의심</a>
-	</nav>
-
-	<c:choose>
-		<c:when test="${tab eq 'error'}">
-			<div class="table-wrap">
-				<table class="tbl">
-					<thead><tr><th>발생</th><th>데이터</th><th>유형</th><th>내용</th></tr></thead>
-					<tbody><tr><td colspan="4"><div class="empty">수집 기능과 오류 기록 방식이 정해지면 표시됩니다.</div></td></tr></tbody>
-				</table>
-			</div>
-		</c:when>
-		<c:when test="${tab eq 'dup'}">
-			<div class="toolbar">
-				<span>새로 추가된 시설 중 기존 시설과 <b>주소 · 좌표가 같거나 가까운</b> 건입니다. 이름이 같다는 이유만으로 중복으로 보지 않습니다.</span>
-			</div>
-			<div class="table-wrap">
-				<table class="tbl">
-					<thead><tr><th>추가일</th><th>신규 시설</th><th>기존 시설</th><th class="num">거리</th><th>판단 근거</th><th class="center">처리</th></tr></thead>
-					<tbody><tr><td colspan="6"><div class="empty">중복 판단 기준(F-31-02)이 정해지면 표시됩니다.</div></td></tr></tbody>
-				</table>
-			</div>
-		</c:when>
-		<c:otherwise>
-			<div class="table-wrap">
-				<table class="tbl">
-					<thead>
-						<tr>
-							<th>수집 시각</th>
-							<th>데이터</th>
-							<th class="num">원천 응답</th>
-							<th class="num">신규 추가</th>
-							<th class="num">건너뜀</th>
-							<th class="num">정제 제외</th>
-							<th>결과</th>
-						</tr>
-					</thead>
-					<tbody><tr><td colspan="7"><div class="empty">수집 실행 기록은 아직 저장하지 않아요. 위 건수는 현재 DB 기준이에요.</div></td></tr></tbody>
-				</table>
-			</div>
-		</c:otherwise>
-	</c:choose>
 </div>
 
 </main><%@ include file="/WEB-INF/views/admin/inc/footer.jsp" %>
