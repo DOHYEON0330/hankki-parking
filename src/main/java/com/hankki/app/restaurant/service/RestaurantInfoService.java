@@ -73,6 +73,28 @@ public class RestaurantInfoService {	// 내 식당 > 식당 정보 관리 (F-33-
 				mapper.insertHours(owner.getFacilityId(), row, owner.getMemberId());
 			}
 		}
+
+		if (form.isServicesShown() && owner.getRestaurantId() != null) saveServices(owner, form.getServices());
+	}
+
+	/** 시설 조건: 체크한 것은 켜고, 뺀 것은 끈다. 바뀐 조건만 저장한다 */
+	private void saveServices(RestaurantOwnerDto owner, List<Long> picked) {
+		Set<Long> want = new HashSet<>();
+		for (Long id : picked == null ? List.<Long>of() : picked) if (id != null) want.add(id);
+		Set<Long> usable = new HashSet<>(mapper.lockServices());
+		if (!usable.containsAll(want)) throw new IllegalArgumentException("없는 시설 조건이 들어 있어요. 화면을 새로 열어 주세요.");
+
+		Map<Long, Boolean> now = new HashMap<>();	// 조건 번호 → 지금 켜져 있는지 (행이 없으면 빠짐)
+		for (RestaurantServiceDto row : mapper.findSelections(owner.getRestaurantId())) now.put(row.getServiceId(), row.isSelected());
+		for (Long id : usable) {
+			boolean on = want.contains(id);
+			Boolean was = now.get(id);
+			if (was == null) {
+				if (on) mapper.insertSelection(owner.getRestaurantId(), id, owner.getMemberId());
+			} else if (was != on) {
+				mapper.updateSelection(owner.getRestaurantId(), id, on ? "Y" : "N", owner.getMemberId());
+			}
+		}
 	}
 
 	/** 화면의 요일별 입력을 DB 값으로. 모르는 요일 · 중복 요일 · 잘못된 시간은 저장하지 않는다 */

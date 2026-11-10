@@ -30,4 +30,15 @@ public interface RestaurantInfoMapper {
 
 	int insertHours(@Param("facilityId") Long facilityId, @Param("row") RestaurantHoursDto row, @Param("memberId") Long memberId);
 
+	/* ---------- 시설 조건 (지도 필터) ---------- */
+
+	List<Long> lockServices();	// 쓰는 조건 번호. 새 선택 번호(MAX + 1)가 겹치지 않게 조건 목록을 잠근다
+
+	List<RestaurantServiceDto> findSelections(@Param("restaurantId") Long restaurantId);	// 이 식당의 선택 행 (꺼 둔 행 포함, selected = 사용 중)
+
+	int updateSelection(@Param("restaurantId") Long restaurantId, @Param("serviceId") Long serviceId,
+			@Param("usableFlag") String usableFlag, @Param("memberId") Long memberId);
+
+	int insertSelection(@Param("restaurantId") Long restaurantId, @Param("serviceId") Long serviceId, @Param("memberId") Long memberId);
+
 }

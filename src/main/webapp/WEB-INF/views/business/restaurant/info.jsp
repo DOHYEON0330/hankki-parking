@@ -109,18 +109,23 @@
 			</section>
 
 			<section class="business-card">
-				<div class="card-head"><h2>시설 조건</h2><span class="help">지도 필터에 쓰여요</span></div>
+				<div class="card-head"><h2>시설 조건</h2><span class="help">지도 필터와 식당 상세에 쓰여요</span></div>
 				<c:choose>
 					<c:when test="${empty services}"><p class="help">등록된 조건 목록이 없어요.</p></c:when>
 					<c:otherwise>
-						<div class="rs-chk">
+						<%-- 조건 칸이 있었다는 표시. 체크를 모두 빼도 빈 목록으로 저장된다 --%>
+						<input type="hidden" name="servicesShown" value="true">
+						<div class="rs-chk rs-chk-pick" role="group" aria-label="시설 조건">
 							<c:forEach var="s" items="${services}">
-								<span>${s.selected ? '☑' : '☐'} <c:out value="${s.serviceName}" /></span>
+								<label class="rs-pill">
+									<input type="checkbox" name="services" value="${s.serviceId}" ${s.selected ? 'checked' : ''}>
+									<span><c:out value="${s.serviceName}" /></span>
+								</label>
 							</c:forEach>
 						</div>
+						<p class="help" style="margin-top:10px;">우리 식당에 해당하는 조건을 모두 골라 주세요. 아래 '변경사항 저장'을 누르면 지도에 바로 반영돼요.</p>
 					</c:otherwise>
 				</c:choose>
-				<p class="help" style="margin-top:8px;">조건 변경은 아직 서비스 관리자를 통해서만 할 수 있어요. 바꿀 내용은 '건의'로 알려 주세요.</p>
 			</section>
 
 			<div class="rs-actions">

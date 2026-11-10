@@ -1,5 +1,7 @@
 package com.hankki.app.restaurant.controller;
 
+import java.util.List;
+
 import javax.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
@@ -11,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hankki.app.restaurant.model.RestaurantInfoForm;
 import com.hankki.app.restaurant.model.RestaurantOwnerDto;
+import com.hankki.app.restaurant.model.RestaurantServiceDto;
 import com.hankki.app.restaurant.service.RestaurantInfoService;
 import com.hankki.app.restaurant.service.RestaurantOwnerService;
 
@@ -32,7 +35,13 @@ public class RestaurantInfoController extends RestaurantOwnerSupport {	// 내 �
 		RestaurantOwnerDto owner = page(session, model, "info");
 		model.addAttribute("info", infoService.info(owner));
 		model.addAttribute("hours", infoService.hours(owner));
-		model.addAttribute("services", infoService.services(owner));
+		List<RestaurantServiceDto> services = infoService.services(owner);
+		Object kept = model.asMap().get("form");	// 저장에 실패해 돌아왔으면 고르던 조건을 그대로 보여 준다
+		if (kept instanceof RestaurantInfoForm && ((RestaurantInfoForm) kept).isServicesShown()) {
+			List<Long> picked = ((RestaurantInfoForm) kept).getServices();
+			for (RestaurantServiceDto s : services) s.setSelected(picked != null && picked.contains(s.getServiceId()));
+		}
+		model.addAttribute("services", services);
 		return "business/restaurant/info";
 	}
 

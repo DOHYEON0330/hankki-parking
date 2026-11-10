@@ -66,6 +66,16 @@ html.business-page body.business { min-height: 100vh; }
 .rs-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .rs-chk { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .rs-chk span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+/* 시설 조건 고르기: 눌러서 켜고 끄는 알약 단추 (체크 칸은 키보드 · 화면 읽기용으로 남긴다) */
+.rs-chk-pick { gap: 8px; }
+.rs-pill { position: relative; display: inline-flex; cursor: pointer; }
+.rs-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rs-pill span { padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-sub); font-size: 14px; transition: border-color .15s, background .15s, color .15s; }
+.rs-pill span::before { content: "+"; font-weight: 700; color: var(--text-weak); }
+.rs-pill:hover span { border-color: var(--primary); }
+.rs-pill input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.rs-pill input:checked + span::before { content: "✓"; color: var(--primary); }
+.rs-pill input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ---------- 홈: 담당 식당 ---------- */
 .rs-hero { display: grid; grid-template-columns: 112px minmax(0, 1fr) 240px; gap: 20px; align-items: center; }

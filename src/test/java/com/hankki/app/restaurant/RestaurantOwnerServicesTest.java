@@ -52,6 +52,16 @@ class RestaurantOwnerServicesTest {
 		public int updateDetail(Long r, String food, String intro, String parking, Long m) { calls.add("detail:" + food); return 1; }
 		public int updateHours(Long f, RestaurantHoursDto row, Long m) { calls.add("update:" + row.getDayType() + ":" + row.getMode()); return 1; }
 		public int insertHours(Long f, RestaurantHoursDto row, Long m) { calls.add("insert:" + row.getDayType() + ":" + row.getMode()); return 1; }
+		List<Long> usable = List.of(1L, 2L, 3L);
+		Map<Long, Boolean> selections = new java.util.TreeMap<>();
+		public List<Long> lockServices() { calls.add("lockServices"); return usable; }
+		public List<RestaurantServiceDto> findSelections(Long r) {
+			List<RestaurantServiceDto> rows = new ArrayList<>();
+			selections.forEach((id, on) -> { RestaurantServiceDto d = new RestaurantServiceDto(); d.setServiceId(id); d.setSelected(on); rows.add(d); });
+			return rows;
+		}
+		public int updateSelection(Long r, Long id, String flag, Long m) { calls.add("svc:" + id + ":" + flag); selections.put(id, "Y".equals(flag)); return 1; }
+		public int insertSelection(Long r, Long id, Long m) { calls.add("svc:" + id + ":new"); selections.put(id, true); return 1; }
 	}
 
 	static RestaurantInfoForm.Hours hours(String day, String mode, String open, String close) {
@@ -111,6 +121,38 @@ class RestaurantOwnerServicesTest {
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	@Test void facilityConditionsTurnOnAndOffOnlyWhatChanged() {
+		InfoFake fake = new InfoFake();
+		fake.selections.put(1L, true);	// 켜져 있음
+		fake.selections.put(2L, false);	// 예전에 껐음
+		RestaurantInfoService service = new RestaurantInfoService(fake);
+
+		RestaurantInfoForm form = info("한끼 식당", null, "OPEN");
+		form.setServicesShown(true);
+		form.setServices(List.of(2L, 3L));	// 1 끄기 · 2 다시 켜기 · 3 새로 켜기
+		service.save(owner, form);
+		assertEquals(Map.of(1L, false, 2L, true, 3L, true), fake.selections);
+		assertTrue(fake.calls.containsAll(List.of("svc:1:N", "svc:2:Y", "svc:3:new")));
+
+		fake.calls.clear();
+		service.save(owner, form);
+		assertFalse(fake.calls.stream().anyMatch(c -> c.startsWith("svc:")), "바뀐 것이 없으면 쓰지 않는다");
+
+		form.setServices(new ArrayList<>());	// 모두 빼기
+		service.save(owner, form);
+		assertEquals(Map.of(1L, false, 2L, false, 3L, false), fake.selections);
+
+		RestaurantInfoForm noSection = info("한끼 식당", null, "OPEN");	// 조건 칸이 없던 요청은 조건을 건드리지 않는다
+		fake.calls.clear();
+		service.save(owner, noSection);
+		assertFalse(fake.calls.contains("lockServices"));
+
+		RestaurantInfoForm unknown = info("한끼 식당", null, "OPEN");
+		unknown.setServicesShown(true);
+		unknown.setServices(List.of(99L));
+		assertThrows(IllegalArgumentException.class, () -> service.save(owner, unknown), "없는 조건 번호는 거절");
 	}
 
 	@Test void infoRejectsBadValuesBeforeLocking() {
