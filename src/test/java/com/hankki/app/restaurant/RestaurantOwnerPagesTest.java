@@ -15,13 +15,19 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.hankki.app.auth.model.AuthDto;
+import com.hankki.app.chat.model.ChatMessageDto;
 import com.hankki.app.chat.model.ChatRoomDto;
+import com.hankki.app.facility.model.FacilityDto;
 import com.hankki.app.chat.service.ChatRoomService;
 import com.hankki.app.restaurant.controller.RestaurantChatController;
 import com.hankki.app.restaurant.controller.RestaurantPhotoController;
 import com.hankki.app.restaurant.service.RestaurantMenuService;
 import com.hankki.app.restaurant.controller.RestaurantHomeController;
 import com.hankki.app.restaurant.controller.RestaurantInfoController;
+import com.hankki.app.restaurant.controller.RestaurantInquiryController;
+import com.hankki.app.inquiry.mapper.UserInquiryMapper;
+import com.hankki.app.inquiry.model.UserInquiryDto;
+import com.hankki.app.inquiry.service.UserInquiryService;
 import com.hankki.app.restaurant.controller.RestaurantNewsController;
 import com.hankki.app.restaurant.controller.RestaurantReviewController;
 import com.hankki.app.restaurant.mapper.RestaurantHomeMapper;
@@ -32,6 +38,7 @@ import com.hankki.app.restaurant.model.RestaurantOwnerDto;
 import com.hankki.app.restaurant.model.RestaurantViewPathDto;
 import com.hankki.app.restaurant.service.RestaurantHomeService;
 import com.hankki.app.restaurant.service.RestaurantInfoService;
+import com.hankki.app.restaurant.service.RestaurantLiveService;
 import com.hankki.app.restaurant.service.RestaurantNewsService;
 import com.hankki.app.restaurant.service.RestaurantOwnerService;
 import com.hankki.app.restaurant.service.RestaurantPublicService;
@@ -57,7 +64,7 @@ class RestaurantOwnerPagesTest {
 		RestaurantReviewService reviews = new RestaurantReviewService(new RestaurantOwnerServicesTest.ReviewFake());
 		RestaurantNewsService news = new RestaurantNewsService(new RestaurantOwnerServicesTest.NewsFake());
 		mvc = MockMvcBuilders.standaloneSetup(
-				new RestaurantHomeController(ownerService, new RestaurantHomeService(home), info, reviews),
+				new RestaurantHomeController(ownerService, new RestaurantHomeService(home), info, reviews, live()),
 				new RestaurantInfoController(ownerService, info),
 				new RestaurantNewsController(ownerService, news),
 				new RestaurantReviewController(ownerService, reviews),
@@ -68,9 +75,41 @@ class RestaurantOwnerPagesTest {
 					}
 				}, roomId -> roomId == 900L ? 4 : 0),
 				new RestaurantPhotoController(ownerService, RestaurantPhotoServiceTest.photos(),
-						new RestaurantMenuService(new RestaurantMenuServiceTest.FakeMapper(), RestaurantPhotoServiceTest.photos()))).build();
+						new RestaurantMenuService(new RestaurantMenuServiceTest.FakeMapper(), RestaurantPhotoServiceTest.photos())),
+				new RestaurantInquiryController(ownerService, new UserInquiryService(inquiryMapper()), (memberId, limit) -> List.of())).build();
 		session = new MockHttpSession();
 		session.setAttribute(AuthDto.SESSION_MEMBER_ID, 100L);
+	}
+
+	/** 건의 저장: 팀 건의게시판의 검사는 그대로 쓰고, 저장한 값만 기록한다 */
+	final List<String> inquiries = new java.util.ArrayList<>();
+	UserInquiryMapper inquiryMapper() {
+		return (UserInquiryMapper) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { UserInquiryMapper.class },
+			(proxy, method, args) -> {
+				if (method.getName().equals("nextInquiryId")) return 1L;
+				if (method.getName().equals("insertInquiry")) {
+					UserInquiryDto in = (UserInquiryDto) args[0];
+					inquiries.add(in.getTitle() + "|" + in.getContent() + "|" + in.getPublicFlag() + "|" + args[2]);
+					return 1;
+				}
+				throw new UnsupportedOperationException(method.getName());
+			});
+	}
+
+	/** 홈 실시간 칸: DB 없이 고정 값 (지도 조회 · 그룹톡은 각자 테스트가 있다) */
+	static RestaurantLiveService live() {
+		return new RestaurantLiveService(null, null, null, null) {
+			@Override public Map<String, List<Map<String, Object>>> hourly(RestaurantOwnerDto o) {
+				Map<String, Object> row = new java.util.LinkedHashMap<>();
+				row.put("hour", 12); row.put("wait", 15); row.put("level", "MEDIUM"); row.put("reports", 2);
+				Map<String, List<Map<String, Object>>> out = new java.util.LinkedHashMap<>();
+				out.put("today", List.of(row)); out.put("week", List.of());
+				return out;
+			}
+			@Override public FacilityDto now(RestaurantOwnerDto o) { return new FacilityDto(); }
+			@Override public List<Map<String, Object>> nearParking(FacilityDto me) { return List.of(); }
+			@Override public List<ChatMessageDto> recentChat(RestaurantOwnerDto o) { return List.of(); }
+		};
 	}
 
 	private void beOwner() {
@@ -100,7 +139,8 @@ class RestaurantOwnerPagesTest {
 		mvc.perform(get("/business/restaurant/dashboard").session(session))
 			.andExpect(view().name("business/restaurant/dashboard"))
 			.andExpect(model().attribute("bizMenu", "dashboard"))
-			.andExpect(model().attributeExists("fdto", "home", "viewPaths", "todayHours", "recentReviews", "todayText"));
+			.andExpect(model().attributeExists("fdto", "home", "viewPaths", "todayHours", "recentReviews", "todayText", "liveNow", "nearParking", "recentChat"))
+			.andExpect(model().attribute("hourlyJson", "{\"today\":[{\"hour\":12,\"wait\":15,\"level\":\"MEDIUM\",\"reports\":2}],\"week\":[]}"));
 		mvc.perform(get("/business/restaurant/info").session(session))
 			.andExpect(view().name("business/restaurant/info")).andExpect(model().attribute("bizMenu", "info"))
 			.andExpect(model().attributeExists("info", "hours", "services"));
@@ -130,7 +170,20 @@ class RestaurantOwnerPagesTest {
 			.andExpect(redirectedUrl("/business/restaurant/photos")).andExpect(flash().attribute("photoError", "올릴 사진을 골라 주세요."));
 		mvc.perform(get("/uploads/restaurants/" + "c".repeat(32) + ".png")).andExpect(status().isNotFound());
 		mvc.perform(get("/uploads/restaurants/x.svg")).andExpect(status().isNotFound());
-		mvc.perform(get("/business/restaurant/inquiry/list").session(session)).andExpect(redirectedUrl("/inquiry/list"));
+		// 건의는 업체 화면 안에서 쓰고 내 건의를 본다 (저장은 팀 건의게시판과 같은 처리)
+		mvc.perform(get("/business/restaurant/inquiry/list").session(session))
+			.andExpect(view().name("business/restaurant/inquiry")).andExpect(model().attribute("bizMenu", "inquiry")).andExpect(model().attributeExists("mine"));
+		mvc.perform(post("/business/restaurant/inquiry").session(session).param("title", " ").param("content", "내용"))
+			.andExpect(redirectedUrl("/business/restaurant/inquiry/list")).andExpect(flash().attribute("inquiryError", "제목을 입력해 주세요."))
+			.andExpect(flash().attributeExists("form"));
+		mvc.perform(post("/business/restaurant/inquiry").session(session).param("title", "위치 확인").param("content", "옆 건물이에요").param("open", "true"))
+			.andExpect(redirectedUrl("/business/restaurant/inquiry/list")).andExpect(flash().attributeExists("flash"));
+		assertEquals(List.of("위치 확인|옆 건물이에요|Y|100"), inquiries);
+		// 운영시간 화면 값: 요일 8줄과 특별 휴무일
+		String hoursJson = (String) mvc.perform(get("/business/restaurant/info").session(session))
+			.andExpect(model().attribute("holidaysJson", "[]"))
+			.andReturn().getModelAndView().getModel().get("hoursJson");
+		assertEquals("[" + String.join(",", java.util.Collections.nCopies(8, "{\"mode\":\"NONE\",\"open\":\"\",\"close\":\"\"}")) + "]", hoursJson);
 	}
 
 	@Test void invalidSaveKeepsTheFormAndExplains() throws Exception {

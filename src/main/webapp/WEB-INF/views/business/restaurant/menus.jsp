@@ -45,48 +45,36 @@
 						<p class="rm-empty">아직 등록한 메뉴가 없어요. 오른쪽에서 첫 메뉴를 등록해 보세요.</p>
 					</c:when>
 					<c:otherwise>
-						<div class="rm-table-wrap">
-							<table class="rm-tbl">
-								<thead>
-									<tr><th class="ord">순서</th><th>메뉴명</th><th class="num">가격</th><th class="desc-col">설명</th><th class="date-col">수정일</th><th></th></tr>
-								</thead>
-								<tbody>
-									<c:forEach var="m" items="${menuList}" varStatus="st">
-										<tr class="${isEdit and editing.menuId == m.menuId ? 'editing' : ''}">
-											<td class="ord">
-												<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/move">
-													<button type="submit" name="direction" value="up" class="rm-move" aria-label="위로" ${st.first ? 'disabled' : ''}>▲</button>
-													<button type="submit" name="direction" value="down" class="rm-move" aria-label="아래로" ${st.last ? 'disabled' : ''}>▼</button>
-												</form>
-											</td>
-											<td>
-												<div class="rm-name">
-													<c:choose>
-														<c:when test="${not empty m.filePath}"><img class="rm-thumb" src="${path}${fn:escapeXml(m.filePath)}" alt="" loading="lazy"></c:when>
-														<c:otherwise><span class="rm-thumb none" aria-hidden="true">🍽</span></c:otherwise>
-													</c:choose>
-													<b><c:out value="${m.menuName}" /></b>
-												</div>
-											</td>
-											<td class="num">
-												<c:choose>
-													<c:when test="${empty m.price}"><span class="none">가격 미정</span></c:when>
-													<c:otherwise><fmt:formatNumber value="${m.price}" pattern="#,##0" />원</c:otherwise>
-												</c:choose>
-											</td>
-											<td class="desc desc-col"><c:out value="${m.description}" /></td>
-											<td class="date-col"><fmt:formatDate value="${empty m.updatedAt ? m.createdAt : m.updatedAt}" pattern="yyyy.MM.dd" /></td>
-											<td class="acts">
-												<a href="${path}/business/restaurant/menus?edit=${m.menuId}" class="rm-act">수정</a>
-												<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/delete" data-confirm="'${fn:escapeXml(m.menuName)}' 메뉴를 삭제할까요? 식당 상세에서도 사라져요.">
-													<button type="submit" class="rm-act del">삭제</button>
-												</form>
-											</td>
-										</tr>
-									</c:forEach>
-								</tbody>
-							</table>
-						</div>
+						<%-- 시안 food/menu.do: 이름 · 설명 · 가격 · 수정일, 오른쪽에 사진과 수정 · 삭제. 순서 바꾸기는 그대로 --%>
+						<ul class="fd-menu">
+							<c:forEach var="m" items="${menuList}" varStatus="st">
+								<li class="${isEdit and editing.menuId == m.menuId ? 'editing' : ''}">
+									<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/move" class="ord">
+										<button type="submit" name="direction" value="up" class="rm-move" aria-label="<c:out value='${m.menuName}' /> 위로" ${st.first ? 'disabled' : ''}>▲</button>
+										<button type="submit" name="direction" value="down" class="rm-move" aria-label="<c:out value='${m.menuName}' /> 아래로" ${st.last ? 'disabled' : ''}>▼</button>
+									</form>
+									<div class="txt">
+										<b><c:out value="${m.menuName}" /></b>
+										<c:if test="${not empty m.description}"><span class="desc"><c:out value="${m.description}" /></span></c:if>
+										<c:choose>
+											<c:when test="${empty m.price}"><span class="price none">가격 정보 없음</span></c:when>
+											<c:otherwise><span class="price"><fmt:formatNumber value="${m.price}" pattern="#,##0" />원</span></c:otherwise>
+										</c:choose>
+										<span class="date">수정 <fmt:formatDate value="${empty m.updatedAt ? m.createdAt : m.updatedAt}" pattern="MM-dd" /></span>
+									</div>
+									<c:choose>
+										<c:when test="${not empty m.filePath}"><div class="pic"><img src="${path}${fn:escapeXml(m.filePath)}" alt="" loading="lazy"></div></c:when>
+										<c:otherwise><div class="pic empty">사진 없음</div></c:otherwise>
+									</c:choose>
+									<div class="acts">
+										<a href="${path}/business/restaurant/menus?edit=${m.menuId}" class="rm-act">수정</a>
+										<form method="post" action="${path}/business/restaurant/menus/${m.menuId}/delete" data-confirm="'${fn:escapeXml(m.menuName)}' 메뉴를 삭제할까요? 식당 상세에서도 사라져요.">
+											<button type="submit" class="rm-act del">삭제</button>
+										</form>
+									</div>
+								</li>
+							</c:forEach>
+						</ul>
 					</c:otherwise>
 				</c:choose>
 			</section>
@@ -113,21 +101,19 @@
 					<span class="help" data-count-for="description"></span>
 				</div>
 				<div class="rm-row">
-					<label for="photo">메뉴 사진 <span class="help">(선택)</span></label>
-					<div class="rp-pick">
-						<c:set var="curPhoto" value="${isEdit ? editing.filePath : ''}" />
-						<span class="rp-preview" data-preview-for="photo">
-							<c:choose>
-								<c:when test="${not empty curPhoto}"><img src="${path}${fn:escapeXml(curPhoto)}" alt="지금 메뉴 사진"></c:when>
-								<c:otherwise><i aria-hidden="true">🍽</i></c:otherwise>
-							</c:choose>
-						</span>
-						<div>
-							<input type="file" id="photo" name="photo" accept="image/jpeg,image/png" data-photo>
-							<p class="help">JPG · PNG, 2MB · 가로세로 5000px까지. 촬영 위치 같은 정보는 빼고 저장돼요.</p>
+					<span class="rs-field-label">메뉴 사진 <span class="help">(선택)</span></span>
+					<c:set var="curPhoto" value="${isEdit ? editing.filePath : ''}" />
+					<div class="fd-menu-pic">
+						<c:choose>
+							<c:when test="${not empty curPhoto}"><div class="pic" data-preview-for="photo"><img src="${path}${fn:escapeXml(curPhoto)}" alt="지금 메뉴 사진"></div></c:when>
+							<c:otherwise><div class="pic empty" data-preview-for="photo">사진 없음</div></c:otherwise>
+						</c:choose>
+						<div class="btns">
+							<label class="btn line sm">사진 고르기<input type="file" id="photo" name="photo" accept="image/jpeg,image/png" data-photo hidden></label>
 							<c:if test="${not empty curPhoto}">
 								<label class="rp-remove"><input type="checkbox" name="removePhoto" value="true"> 지금 사진 빼기</label>
 							</c:if>
+							<span class="help">JPG · PNG, 2MB 이하. 식당 상세 메뉴 오른쪽에 보여요. 촬영 위치 같은 정보는 빼고 저장돼요.</span>
 						</div>
 					</div>
 				</div>

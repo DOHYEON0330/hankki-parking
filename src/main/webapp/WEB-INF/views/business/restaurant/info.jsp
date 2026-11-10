@@ -48,7 +48,7 @@
 					<div class="rs-field wide">
 						<label for="address">주소</label>
 						<input type="text" id="address" value="${fn:escapeXml(info.address)}" readonly>
-						<span class="help">주소는 지도 위치와 묶여 있어 직접 바꿀 수 없어요. 틀렸다면 사이드바의 '건의'로 알려 주세요.</span>
+						<span class="help">주소는 지도 위치와 묶여 있어 직접 바꿀 수 없어요. 틀렸다면 건의게시판으로 알려 주세요.</span>
 					</div>
 					<div class="rs-field">
 						<label for="phone">연락처</label>
@@ -77,35 +77,22 @@
 				</div>
 			</section>
 
-			<section class="business-card">
-				<div class="card-head"><h2>운영시간</h2><span class="help">지도의 '영업 정보'와 상세 화면에 보여요</span></div>
-				<div class="rs-hour-tools">
-					<button type="button" class="btn line sm" data-copy="weekday">월요일 시간을 평일에 적용</button>
-					<button type="button" class="btn line sm" data-copy="all">월요일 시간을 매일 적용</button>
+			<%-- 운영시간 (시안 food/info.do의 운영시간 카드). 화면은 restaurant-hours.js가 그리고, 저장할 때 hours[i] · specials[i] 칸을 채운다 --%>
+			<section class="business-card" id="hoursCard" data-allday="true" data-break="false"
+				data-init="${fn:escapeXml(hoursJson)}" data-special="${fn:escapeXml(holidaysJson)}">
+				<div class="card-head"><h2>운영시간</h2><span class="help">영업 방식을 고르고 줄마다 시간을 넣으세요. 지도의 영업 정보에 쓰여요</span></div>
+				<div class="hr-presets" role="group" aria-label="운영시간 입력 방식">
+					<button type="button" data-hmode="same">매일 같아요</button>
+					<button type="button" data-hmode="week">평일 · 주말 달라요</button>
+					<button type="button" data-hmode="each">요일별로 달라요</button>
 				</div>
-				<div class="rs-hours">
-					<c:forEach var="h" items="${hours}" varStatus="st">
-						<%-- 입력 오류로 돌아오면 보낸 값을 우선 --%>
-						<c:set var="fh" value="${not empty form and fn:length(form.hours) > st.index ? form.hours[st.index] : null}" />
-						<c:set var="mode" value="${not empty fh ? fh.mode : h.mode}" />
-						<div class="rs-hour ${mode eq 'OPEN' ? '' : 'off'}" data-day="${h.dayType}">
-							<b>${h.label}</b>
-							<input type="hidden" name="hours[${st.index}].dayType" value="${h.dayType}">
-							<select name="hours[${st.index}].mode" aria-label="${h.label} 영업 방식">
-								<option value="OPEN" ${mode eq 'OPEN' ? 'selected' : ''}>영업</option>
-								<option value="CLOSED" ${mode eq 'CLOSED' ? 'selected' : ''}>휴무</option>
-								<option value="ALLDAY" ${mode eq 'ALLDAY' ? 'selected' : ''}>24시간</option>
-								<option value="NONE" ${mode eq 'NONE' ? 'selected' : ''}>정보 없음</option>
-							</select>
-							<div class="t">
-								<input type="time" name="hours[${st.index}].open" aria-label="${h.label} 시작" value="${fn:escapeXml(not empty fh ? fh.open : h.startTime)}">
-								<span>~</span>
-								<input type="time" name="hours[${st.index}].close" aria-label="${h.label} 종료" value="${fn:escapeXml(not empty fh ? fh.close : h.endTime)}">
-							</div>
-						</div>
-					</c:forEach>
-				</div>
-				<p class="help" style="margin-top:10px;">종료가 시작보다 이르면(예: 18:00 ~ 02:00) 다음 날 새벽까지 영업으로 저장해요. 브레이크 타임은 아직 저장할 칸이 없어 소개에 적어 주세요.</p>
+				<div class="hr-rows" id="hoursRows"></div>
+				<div class="hr-special" id="hoursSpecial"></div>
+				<div class="hr-sum" id="hoursSum"></div>
+				<p class="help hr-err" id="hoursErr" role="alert"></p>
+				<p class="help">종료가 시작보다 이르면(예: 18:00 ~ 02:00) 다음 날 새벽까지 영업으로 저장해요. 브레이크 타임은 아직 저장할 칸이 없어 식당 소개에 적어 주세요.</p>
+				<div id="hoursFields" hidden></div>
+				<noscript><p class="rm-notice">운영시간은 자바스크립트를 켜야 바꿀 수 있어요.</p></noscript>
 			</section>
 
 			<section class="business-card">
@@ -113,20 +100,22 @@
 				<c:choose>
 					<c:when test="${empty services}"><p class="help">등록된 조건 목록이 없어요.</p></c:when>
 					<c:otherwise>
-						<div class="rs-chk">
+						<%-- 조건 칸이 있었다는 표시. 체크를 모두 빼도 빈 목록으로 저장된다 --%>
+						<input type="hidden" name="servicesShown" value="true">
+						<div class="rs-chk" role="group" aria-label="시설 조건">
 							<c:forEach var="s" items="${services}">
-								<span>${s.selected ? '☑' : '☐'} <c:out value="${s.serviceName}" /></span>
+								<label class="rs-chk-item"><input type="checkbox" name="services" value="${s.serviceId}" ${s.selected ? 'checked' : ''}> <c:out value="${s.label}" /></label>
 							</c:forEach>
 						</div>
+						<p class="help" style="margin-top:10px;">확인된 조건만 선택하세요. 체크하지 않은 조건은 이용자 필터에서 만족한 것으로 보지 않아요.</p>
 					</c:otherwise>
 				</c:choose>
-				<p class="help" style="margin-top:8px;">조건 변경은 아직 서비스 관리자를 통해서만 할 수 있어요. 바꿀 내용은 '건의'로 알려 주세요.</p>
 			</section>
 
 			<div class="rs-actions">
 				<span class="help">변경 이력은 남기지 않고 최종 수정 시각만 바뀌어요.</span>
 				<div class="rs-btn-row">
-					<a href="${path}/business/restaurant/info" class="btn line">되돌리기</a>
+					<a href="${path}/business/restaurant/info" class="btn line">취소</a>
 					<button type="submit" class="btn primary">변경사항 저장</button>
 				</div>
 			</div>
@@ -134,6 +123,7 @@
 	</main>
 </div>
 
+<script src="${path}/resources/js/business/restaurant-hours.js?v=${ver}"></script>
 <script src="${path}/resources/js/business/restaurant.js?v=${ver}"></script>
 </body>
 </html>

@@ -222,7 +222,13 @@
 
 	function chars(text) { return Array.from(text).length; }	// 서버도 코드 포인트로 센다
 
+	function fit() {	// 글 길이에 맞춰 입력 칸 높이를 바꾼다 (CSS max-height까지)
+		input.style.height = 'auto';
+		input.style.height = input.scrollHeight + 'px';
+	}
+
 	function updateCount() {
+		fit();
 		const n = chars(input.value.trim());
 		count.textContent = n + ' / ' + MAX;
 		count.classList.toggle('over', n > MAX);
@@ -268,7 +274,7 @@
 			err.textContent = error.message;
 		}).finally(function () {
 			sending = false;
-			send.textContent = '보내기';
+			send.textContent = '전송';
 			updateCount();
 			input.focus();
 		});
