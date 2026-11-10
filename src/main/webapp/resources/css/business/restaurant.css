@@ -193,9 +193,15 @@ html.business-page body.business { min-height: 100vh; }
 .rc-tag.admin { background: var(--text); color: #fff; }
 .rc-tag.report { background: #eef4ff; color: #3563e9; }
 .rc-tag.gps { background: #e9f8ef; color: #16a34a; }
-.rc-form { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
-.rc-form textarea { flex: 1; min-width: 0; resize: none; }
-.rc-form-side { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 6px; }
+/* 입력 칸: 메신저처럼 둥근 상자 하나에 글자 칸 · 글자 수 · 보내기를 담는다. 글이 길어지면 5줄까지 늘어난다 */
+.rc-form { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; padding: 6px 6px 6px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.rc-form:focus-within { border-color: var(--food); box-shadow: 0 0 0 3px var(--food-soft); }
+.business-main .rc-form textarea { flex: 1; min-width: 0; height: 24px; max-height: 120px; margin: 8px 0; padding: 0; border: 0; outline: none; background: transparent; resize: none; font-size: 14px; line-height: 24px; overflow-y: auto; }
+.rc-form textarea::placeholder { color: var(--text-weak); }
+.rc-form-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.rc-form-side .help { font-size: 12px; white-space: nowrap; }
+.business-main .rc-form #rcSend { height: 40px; padding: 0 18px; border-radius: 10px; border-color: var(--food); background: var(--food); color: #fff; font-weight: 700; }
+.business-main .rc-form #rcSend:disabled { opacity: .4; cursor: default; }
 #rcCount.over { color: var(--danger); font-weight: 700; }
 .rc-foot { margin-top: 10px; }
 .rc-kpis { margin-bottom: 16px; }
@@ -209,7 +215,7 @@ html.business-page body.business { min-height: 100vh; }
 .rc-filter label { display: inline-flex; align-items: center; gap: 6px; }
 .rc-filter select, .rc-filter input[type=date] { height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 13px; }
 .rc-msg[hidden] { display: none; }
-@media (max-width: 640px) { .rc-msg { max-width: 92%; } .rc-form { flex-direction: column; } .rc-form-side { flex-direction: row; align-items: center; } }
+@media (max-width: 640px) { .rc-msg { max-width: 92%; } .rc-form-side .help { display: none; } }
 
 /* 사진 (rp-): 메뉴 사진 칸 · 대표 사진 관리 */
 .rm-name { display: flex; align-items: center; gap: 10px; }

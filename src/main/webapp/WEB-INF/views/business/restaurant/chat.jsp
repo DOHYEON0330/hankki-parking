@@ -64,7 +64,7 @@
 						<div class="rc-older hide" id="rcOlderBox"><button type="button" class="btn sm" id="rcOlder">이전 대화 더 보기</button></div>
 						<div class="rc-talk" id="rcTalk" aria-live="polite"><p class="rm-empty">대화를 불러오는 중이에요.</p></div>
 						<form class="rc-form" id="rcForm" autocomplete="off">
-							<textarea id="rcInput" aria-label="보낼 메시지" rows="2" maxlength="300" placeholder="손님에게 답하거나 오늘 소식을 알려 보세요 (300자)"></textarea>
+							<textarea id="rcInput" aria-label="보낼 메시지" rows="1" maxlength="300" placeholder="손님에게 답하거나 오늘 소식을 알려 보세요 (300자)"></textarea>
 							<div class="rc-form-side">
 								<span class="help" id="rcCount">0 / 300</span>
 								<button type="submit" class="btn primary" id="rcSend">보내기</button>
