@@ -422,3 +422,13 @@ html.business-page body.business { min-height: 100vh; }
 .sg-title:hover { color: var(--primary); text-decoration: underline; }
 .sg-answer { padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
 .sg-answer b { color: var(--text); }
+
+/* ---------- 식당 그룹톡: 왼쪽 대화, 오른쪽 제보 · 안내 (좁으면 아래로) ---------- */
+.rc-layout { display: flex; gap: 16px; align-items: flex-start; }
+.rc-layout > .rc-card { flex: 1 1 auto; min-width: 0; }
+.rc-side { flex: 0 0 320px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
+.rc-side .business-card { margin: 0; }
+@media (max-width: 1100px) {
+	.rc-layout { flex-direction: column; align-items: stretch; }
+	.rc-side { flex-basis: auto; position: static; }
+}

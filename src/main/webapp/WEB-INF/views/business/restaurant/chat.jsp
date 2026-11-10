@@ -18,13 +18,14 @@
 
 	<%-- 그룹톡 관리: 지도로 나가지 않고 업체 화면 안에서 내 식당 방을 본다. 방은 세션의 담당 식당으로만 정한다.
 	     보낸 사람 표시(사장님 · 운영자)는 서버가 내려 주는 senderRole만 따른다. 업체는 메시지를 숨기거나 지우지 못한다 --%>
-	<%-- 그룹톡 관리 (시안 food/talk.do 배치): 대화 카드 → 최근 이용자 제보 · 업체가 할 수 있는 것 --%>
+	<%-- 그룹톡 관리: 왼쪽 대화 카드, 오른쪽 최근 이용자 제보 · 업체가 할 수 있는 것 (좁은 화면에서는 아래로) --%>
 	<main class="business-main">
 		<div class="business-head">
 			<h1>식당 그룹톡</h1>
 			<p>이용자 질문에 답하고 운영 상황을 안내하세요. 업체 메시지에는 <span class="rc-tag owner">사장님</span> 표시가 붙어요.</p>
 		</div>
 
+		<div class="rc-layout">
 		<section class="business-card rc-card">
 			<div class="card-head">
 				<h2><c:out value="${fdto.facilityName}" /> 그룹톡 <span class="badge food">담당 업체</span></h2>
@@ -70,7 +71,7 @@
 		</section>
 
 		<c:if test="${not empty room}">
-		<div class="rs-grid2 rs-grid-even rc-below">
+		<aside class="rc-side">
 			<%-- 최근 이용자 제보: 숫자는 그룹톡 report-summary를 1분마다 다시 읽는다 --%>
 			<section class="business-card" id="rcStats" aria-live="polite">
 				<div class="card-head"><h2>최근 이용자 제보</h2><span class="help" id="rcSummaryAt">최근 20분</span></div>
@@ -91,8 +92,9 @@
 				</ul>
 				<a href="${path}/business/restaurant/news/list" class="help rc-can-link">오래 알릴 내용은 소식으로 →</a>
 			</section>
-		</div>
+		</aside>
 		</c:if>
+		</div>
 	</main>
 </div>
 
