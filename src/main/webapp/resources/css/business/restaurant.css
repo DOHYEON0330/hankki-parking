@@ -432,3 +432,6 @@ html.business-page body.business { min-height: 100vh; }
 	.rc-layout { flex-direction: column; align-items: stretch; }
 	.rc-side { flex-basis: auto; position: static; }
 }
+
+/* ---------- 내 식당 사이드바: 카드처럼 테두리와 둥근 모서리 (business.css는 주차장 화면과 같이 써서 여기서만) ---------- */
+.business .side-menu { border: 1px solid var(--business-border); border-radius: 12px; overflow: hidden; }
