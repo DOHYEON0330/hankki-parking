@@ -131,7 +131,7 @@
 					<a href="${path}/business/restaurant/news/list" class="rs-quick"><div><b>소식 관리</b>
 						<span>공개 소식 ${home.newsCount}건<c:if test="${not empty home.newsLatestAt}"> · 최근 <fmt:formatDate value="${home.newsLatestAt}" pattern="MM-dd" /></c:if></span></div><i>›</i></a>
 					<a href="${path}/business/restaurant/info" class="rs-quick"><div><b>식당 정보 · 운영시간</b><span><c:out value="${todayHours}" /></span></div><i>›</i></a>
-					<a href="${path}/business/restaurant/chat/room" class="rs-quick"><div><b>그룹톡</b><span>지도의 내 식당 상세에서 열려요</span></div><i>›</i></a>
+					<a href="${path}/business/restaurant/chat" class="rs-quick"><div><b>그룹톡</b><span>손님 대화를 보고 사장님으로 답해요</span></div><i>›</i></a>
 				</section>
 
 				<%-- 조회 유입 경로 --%>

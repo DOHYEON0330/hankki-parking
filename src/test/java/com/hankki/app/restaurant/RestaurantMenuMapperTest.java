@@ -49,7 +49,8 @@ class RestaurantMenuMapperTest {
 		RestaurantMenuDto menu = new RestaurantMenuDto();
 		menu.setRestaurantId(7L); menu.setMenuName("a"); menu.setMemberId(9L);
 		String insert = sql("insertMenu", menu);
-		assertTrue(insert.contains("seq_restaurant_menu.NEXTVAL"));
+		assertTrue(sql("insertMenu!selectKey", menu).contains("seq_restaurant_menu.NEXTVAL"), "번호는 먼저 받아 두어 메뉴 사진을 같은 저장에서 붙인다");
+		assertTrue(insert.contains("VALUES (?, ?"), insert);
 		assertTrue(insert.contains("NVL(MAX(sort_order), 0) + 1"));
 		assertTrue(sql("lockRestaurant", Map.of("restaurantId", 7L)).contains("FOR UPDATE WAIT 5"));
 		assertTrue(sql("findMenus", Map.of("restaurantId", 7L)).contains("ORDER BY sort_order, menu_id"));

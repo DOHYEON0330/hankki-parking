@@ -606,7 +606,7 @@ function renderDetail() {
 	if (!p) return $('#detail').innerHTML = '';
 	$('#detail').innerHTML = close + (isFood(p) ? foodDetail(p) : parkDetail(p));
 	if (isFood(p) && state.tab === 1) fetchReviews(p);
-	if (isFood(p) && (state.tab === 2 || state.tab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
+	if (isFood(p) && (state.tab === 2 || state.tab === 3 || state.tab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
 	if (!isFood(p) && state.tab === 1) loadParkingDrawing(p, 'primary');
 }
 
@@ -623,7 +623,7 @@ function renderSecondaryDetail() {
 	pane.innerHTML = `<button type="button" class="d-close" id="secondaryDetailClose" title="닫기">×</button>` +
 		(isFood(p) ? foodDetail(p, 'secondary') : parkDetail(p, 'secondary'));
 	if (isFood(p) && state.secondaryTab === 1) fetchReviews(p, 'secondary');
-	if (isFood(p) && (state.secondaryTab === 2 || state.secondaryTab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
+	if (isFood(p) && (state.secondaryTab === 2 || state.secondaryTab === 3 || state.secondaryTab === 4) && !p.extrasLoaded) fetchRestaurantExtras(p);
 	if (!isFood(p) && state.secondaryTab === 1) loadParkingDrawing(p, 'secondary');
 }
 
@@ -637,16 +637,17 @@ function fetchRestaurantExtras(f) {
 			return res.json();
 		})
 		.then(data => {
-			f.menu = (data.menus || []).map(m => [m.name, m.price, m.description]);
+			f.menu = (data.menus || []).map(m => [m.name, m.price, m.description, m.photo]);
 			f.news = (data.news || []).map(n => [n.title, n.date, n.content]);
+			f.photos = (data.photos || []).map(p => [p.url, p.caption]);	// 대표 사진 · 메뉴 사진 (F-26-03)
 			f.extrasFailed = false;
 		})
-		.catch(() => { f.menu = []; f.news = []; f.extrasFailed = true; })	// 등록된 내용이 없는 것과 구분해 안내한다
+		.catch(() => { f.menu = []; f.news = []; f.photos = []; f.extrasFailed = true; })	// 등록된 내용이 없는 것과 구분해 안내한다
 		.finally(() => {
 			f.extrasLoading = false;
 			f.extrasLoaded = true;
-			if (state.selected === f.id && (state.tab === 2 || state.tab === 4)) renderDetail();	// 그사이 다른 식당이나 탭으로 옮겼으면 그리지 않는다
-			if (state.secondarySelected === f.id && (state.secondaryTab === 2 || state.secondaryTab === 4)) renderSecondaryDetail();
+			if (state.selected === f.id && (state.tab === 2 || state.tab === 3 || state.tab === 4)) renderDetail();	// 그사이 다른 식당이나 탭으로 옮겼으면 그리지 않는다
+			if (state.secondarySelected === f.id && (state.secondaryTab === 2 || state.secondaryTab === 3 || state.secondaryTab === 4)) renderSecondaryDetail();
 		});
 }
 
@@ -877,10 +878,13 @@ function foodDetail(f, panel = 'primary') {
 	if (tab === 2) {	// 업체가 쓴 글이라 esc로 감싼다
 		body = !f.extrasLoaded ? '<div class="empty">메뉴를 불러오는 중이에요.</div>'
 			: f.extrasFailed ? '<div class="empty">메뉴를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
-			: f.menu.length ? f.menu.map(m => `<div class="menu-item"><div><b>${esc(m[0])}</b><span>${m[2] ? esc(m[2]) : ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
+			: f.menu.length ? f.menu.map(m => `<div class="menu-item">${m[3] ? `<img class="menu-photo" src="${AUTH.path}${esc(m[3])}" alt="" loading="lazy">` : ''}<div class="menu-text"><b>${esc(m[0])}</b><span>${m[2] ? esc(m[2]) : ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
 	}
-	if (tab === 3) {
-		body = '<div class="empty">등록된 사진이 없어요</div>';	// 업체 사진 저장 방식이 정해지면 연결한다
+	if (tab === 3) {	// 업체가 올린 대표 사진 · 메뉴 사진. 주소와 설명 모두 esc로 감싼다
+		body = !f.extrasLoaded ? '<div class="empty">사진을 불러오는 중이에요.</div>'
+			: f.extrasFailed ? '<div class="empty">사진을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
+			: f.photos.length ? `<div class="photo-grid">${f.photos.map(p => `<figure class="photo-cell"><img src="${AUTH.path}${esc(p[0])}" alt="${esc(p[1] || '')}" loading="lazy"><figcaption>${esc(p[1] || '')}</figcaption></figure>`).join('')}</div>`
+			: '<div class="empty">등록된 사진이 없어요</div>';
 	}
 	if (tab === 4) {
 		body = !f.extrasLoaded ? '<div class="empty">소식을 불러오는 중이에요.</div>'

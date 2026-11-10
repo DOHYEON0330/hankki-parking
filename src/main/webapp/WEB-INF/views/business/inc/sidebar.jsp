@@ -59,7 +59,7 @@
 							<a href="<c:url value='/business/restaurant/reviews'/>" class="${bizMenu eq 'reviews' ? 'on' : ''}"><img class="menu-icon" src=""><i>★</i>리뷰 · 요청</a>
 						</li>
 						<li class="menu-item">
-							<a href="<c:url value='/business/restaurant/chat/room'/>" class="${bizMenu eq 'chat' ? 'on' : ''}"><img class="menu-icon" src=""><i>💬</i>그룹톡 관리</a>
+							<a href="<c:url value='/business/restaurant/chat'/>" class="${bizMenu eq 'chat' ? 'on' : ''}"><img class="menu-icon" src=""><i>💬</i>그룹톡 관리</a>
 						</li>
 					</c:if>
 				</ul>

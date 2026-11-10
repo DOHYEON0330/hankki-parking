@@ -17,27 +17,68 @@
 <div class="wrap">
 	<%@ include file="/WEB-INF/views/business/inc/sidebar.jsp" %>
 
-	<%-- 사진 관리 (시안 food/photo.do). 여러 장을 담을 사진 테이블과 저장 위치가 팀에서 정해지면 이어서 만든다 --%>
+	<%-- 사진 관리 (F-26-03). 사진은 공유 DB에 저장돼 어느 PC 서버에서도 같은 사진이 보인다 --%>
 	<main class="business-main">
 		<div class="business-head">
 			<h1>사진 관리</h1>
-			<p>식당 상세에 보이는 사진을 관리하는 곳이에요.</p>
+			<p>식당 상세의 사진 탭에 보이는 사진이에요. 대표 사진은 여기서, 메뉴 사진은 메뉴 관리에서 올려요.</p>
 		</div>
 
-		<section class="business-card rs-hero" style="grid-template-columns:112px minmax(0,1fr);">
-			<div class="rs-hero-photo">
-				<c:choose>
-					<c:when test="${not empty fdto.filePath}"><img src="${path}${fn:escapeXml(fdto.filePath)}" alt="대표 사진"></c:when>
-					<c:otherwise><c:out value="${fdto.initial}" /></c:otherwise>
-				</c:choose>
+		<section class="business-card">
+			<div class="card-head"><h2>대표 사진</h2><span class="help">내 식당 홈 · 식당 상세 맨 앞에 보여요</span></div>
+			<div class="rp-main">
+				<div class="rp-big" data-preview-for="mainPhoto">
+					<c:choose>
+						<c:when test="${not empty fdto.filePath}"><img src="${path}${fn:escapeXml(fdto.filePath)}" alt="지금 대표 사진"></c:when>
+						<c:otherwise><c:out value="${fdto.initial}" /></c:otherwise>
+					</c:choose>
+				</div>
+				<div>
+					<form method="post" action="${path}/business/restaurant/photos/main" enctype="multipart/form-data" class="rs-form">
+						<label class="rs-label" for="mainPhoto">${empty fdto.filePath ? '대표 사진 올리기' : '다른 사진으로 바꾸기'}</label>
+						<input type="file" id="mainPhoto" name="photo" accept="image/jpeg,image/png" required data-photo>
+						<p class="help">JPG · PNG, 2MB · 가로세로 5000px까지. 촬영 방향은 맞춰지고 촬영 위치 같은 정보는 빠져요.</p>
+						<p class="rm-err" role="alert"><c:out value="${photoError}" /></p>
+						<div class="rs-btn-row"><button type="submit" class="btn primary">${empty fdto.filePath ? '올리기' : '바꾸기'}</button></div>
+					</form>
+					<c:if test="${not empty fdto.filePath}">
+						<form method="post" action="${path}/business/restaurant/photos/main/delete" data-confirm="대표 사진을 뺄까요? 식당 상세에서도 바로 사라져요.">
+							<button type="submit" class="btn line sm">대표 사진 빼기</button>
+						</form>
+					</c:if>
+				</div>
 			</div>
-			<div>
-				<div class="rs-hero-name">대표 사진 <span class="badge">${empty fdto.filePath ? '등록 전' : '등록됨'}</span></div>
-				<p class="help" style="margin-top:6px;">사진 올리기는 준비 중이에요. 여러 장의 사진을 담을 저장 방식이 정해지면 이 화면에서 올리고 순서를 바꿀 수 있어요.</p>
-				<p class="help">그동안 식당 분위기는 <a href="${path}/business/restaurant/info" class="side-back">식당 소개</a>와 <a href="${path}/business/restaurant/news/list" class="side-back">소식</a>으로 알려 주세요.</p>
+		</section>
+
+		<section class="business-card">
+			<div class="card-head">
+				<h2>메뉴 사진</h2>
+				<a href="${path}/business/restaurant/menus" class="side-back">메뉴 관리에서 올리기 →</a>
 			</div>
+			<c:set var="menuPhotoCount" value="0" />
+			<c:forEach var="m" items="${menuList}"><c:if test="${not empty m.filePath}"><c:set var="menuPhotoCount" value="${menuPhotoCount + 1}" /></c:if></c:forEach>
+			<c:choose>
+				<c:when test="${menuPhotoCount == 0}">
+					<p class="rm-empty">아직 사진이 있는 메뉴가 없어요. 메뉴를 수정할 때 사진을 함께 올릴 수 있어요.</p>
+				</c:when>
+				<c:otherwise>
+					<div class="rp-menu-grid">
+						<c:forEach var="m" items="${menuList}">
+							<c:if test="${not empty m.filePath}">
+								<figure>
+									<a href="${path}/business/restaurant/menus?edit=${m.menuId}"><img src="${path}${fn:escapeXml(m.filePath)}" alt="<c:out value='${m.menuName}' />" loading="lazy"></a>
+									<figcaption><c:out value="${m.menuName}" /></figcaption>
+								</figure>
+							</c:if>
+						</c:forEach>
+					</div>
+				</c:otherwise>
+			</c:choose>
+			<p class="help" style="margin-top:12px;">여러 장의 매장 사진(설명 · 순서)을 올리는 기능은 팀에서 사진 목록 표를 만든 뒤 이어서 열려요.</p>
 		</section>
 	</main>
 </div>
+
+<script src="${path}/resources/js/business/restaurant.js?v=${ver}"></script>
 </body>
 </html>

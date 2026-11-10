@@ -122,6 +122,36 @@
 		});
 	});
 
+	// 사진 고르기: 서버와 같은 기준(JPG · PNG, 2MB)으로 먼저 알려 주고, 고른 사진을 미리 보여 준다
+	document.querySelectorAll('input[type="file"][data-photo]').forEach(function (input) {
+		const preview = document.querySelector('[data-preview-for="' + input.id + '"]');
+		const original = preview ? preview.innerHTML : '';
+		let url = null;
+		input.addEventListener('change', function () {
+			const file = input.files && input.files[0];
+			if (url) { URL.revokeObjectURL(url); url = null; }
+			if (!file) { if (preview) preview.innerHTML = original; return; }
+			let message = '';
+			if (file.type !== 'image/jpeg' && file.type !== 'image/png') message = 'JPG 또는 PNG 사진만 올릴 수 있어요.';
+			else if (file.size > 2 * 1024 * 1024) message = '사진은 2MB 이하로 골라 주세요.';
+			if (message) {
+				input.value = '';
+				if (preview) preview.innerHTML = original;
+				if (window.showNotice) window.showNotice(message); else alert(message);
+				return;
+			}
+			if (preview) {
+				url = URL.createObjectURL(file);
+				const img = document.createElement('img');
+				img.src = url;
+				img.alt = '고른 사진 미리 보기';
+				preview.replaceChildren(img);
+			}
+			const remove = input.form && input.form.querySelector('input[name="removePhoto"]');
+			if (remove) remove.checked = false;	// 새 사진을 고르면 '빼기'는 의미가 없다
+		});
+	});
+
 	// 리뷰 요청: 실패해서 돌아오면 쓰던 칸을 열어 둔다
 	const open = document.querySelector('details[data-open="Y"]');
 	if (open) { open.open = true; open.scrollIntoView({ block: 'center' }); }

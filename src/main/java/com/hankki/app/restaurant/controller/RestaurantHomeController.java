@@ -52,12 +52,6 @@ public class RestaurantHomeController extends RestaurantOwnerSupport {	// 내 �
 		return "business/restaurant/dashboard";
 	}
 
-	@GetMapping("/photos")	// 사진 저장 테이블이 정해질 때까지 현재 상태와 안내만 보여 준다
-	public String photos(HttpSession session, Model model) {
-		page(session, model, "photos");
-		return "business/restaurant/photos";
-	}
-
 	@GetMapping("/inquiry/list")	// 건의는 팀 건의게시판에 함께 등록된다 (F-28-06)
 	public String inquiry(HttpSession session) {
 		owner(session);

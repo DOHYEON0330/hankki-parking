@@ -24,6 +24,7 @@ public class RestaurantMenuService {	// 음식점 업체의 메뉴 등록 · 수
 	static final long MAX_PRICE = 999_999_999_999L;	// price NUMBER(12)
 
 	private final RestaurantMenuMapper mapper;
+	private final RestaurantPhotoService photos;	// 메뉴 사진도 메뉴 저장과 같은 트랜잭션에서 저장한다 (실패하면 메뉴도 저장되지 않음)
 
 	public List<RestaurantMenuDto> menus(RestaurantOwnerDto owner) {
 		if (owner.getRestaurantId() == null) return List.of();
@@ -40,6 +41,7 @@ public class RestaurantMenuService {	// 음식점 업체의 메뉴 등록 · 수
 		RestaurantMenuDto menu = checked(owner, form);
 		mapper.lockRestaurant(owner.getRestaurantId());	// 동시에 두 메뉴를 넣어도 순서 번호가 겹치지 않게 한다
 		changed(mapper.insertMenu(menu));
+		photos.applyMenuPhoto(owner, menu.getMenuId(), form.getPhoto(), false);
 	}
 
 	@Transactional
@@ -47,6 +49,7 @@ public class RestaurantMenuService {	// 음식점 업체의 메뉴 등록 · 수
 		RestaurantMenuDto menu = checked(owner, form);
 		menu.setMenuId(menuId);
 		changed(mapper.updateMenu(menu));
+		photos.applyMenuPhoto(owner, menuId, form.getPhoto(), form.isRemovePhoto());
 	}
 
 	@Transactional

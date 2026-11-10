@@ -59,7 +59,15 @@
 													<button type="submit" name="direction" value="down" class="rm-move" aria-label="아래로" ${st.last ? 'disabled' : ''}>▼</button>
 												</form>
 											</td>
-											<td><b><c:out value="${m.menuName}" /></b></td>
+											<td>
+												<div class="rm-name">
+													<c:choose>
+														<c:when test="${not empty m.filePath}"><img class="rm-thumb" src="${path}${fn:escapeXml(m.filePath)}" alt="" loading="lazy"></c:when>
+														<c:otherwise><span class="rm-thumb none" aria-hidden="true">🍽</span></c:otherwise>
+													</c:choose>
+													<b><c:out value="${m.menuName}" /></b>
+												</div>
+											</td>
 											<td class="num">
 												<c:choose>
 													<c:when test="${empty m.price}"><span class="none">가격 미정</span></c:when>
@@ -85,7 +93,7 @@
 
 			<c:set var="formAction" value="${path}/business/restaurant/menus" />
 			<c:if test="${isEdit}"><c:set var="formAction" value="${formAction}/${editing.menuId}/edit" /></c:if>
-			<form class="business-card rm-form" method="post" action="${formAction}">
+			<form class="business-card rm-form" method="post" action="${formAction}" enctype="multipart/form-data">
 				<div class="card-head"><h2>${isEdit ? '메뉴 수정' : '새 메뉴 등록'}</h2></div>
 				<div class="rm-row">
 					<label for="menuName">메뉴명</label>
@@ -103,6 +111,25 @@
 					<textarea id="description" name="description" rows="3" maxlength="500" data-bytes="500"
 						placeholder="재료, 맵기 등"><c:out value="${formDesc}" /></textarea>
 					<span class="help" data-count-for="description"></span>
+				</div>
+				<div class="rm-row">
+					<label for="photo">메뉴 사진 <span class="help">(선택)</span></label>
+					<div class="rp-pick">
+						<c:set var="curPhoto" value="${isEdit ? editing.filePath : ''}" />
+						<span class="rp-preview" data-preview-for="photo">
+							<c:choose>
+								<c:when test="${not empty curPhoto}"><img src="${path}${fn:escapeXml(curPhoto)}" alt="지금 메뉴 사진"></c:when>
+								<c:otherwise><i aria-hidden="true">🍽</i></c:otherwise>
+							</c:choose>
+						</span>
+						<div>
+							<input type="file" id="photo" name="photo" accept="image/jpeg,image/png" data-photo>
+							<p class="help">JPG · PNG, 2MB · 가로세로 5000px까지. 촬영 위치 같은 정보는 빼고 저장돼요.</p>
+							<c:if test="${not empty curPhoto}">
+								<label class="rp-remove"><input type="checkbox" name="removePhoto" value="true"> 지금 사진 빼기</label>
+							</c:if>
+						</div>
+					</div>
 				</div>
 				<p class="rm-err" role="alert"><c:out value="${menuError}" /></p>
 				<div class="rm-foot">
