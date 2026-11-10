@@ -246,12 +246,14 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .msg.mine .who { justify-content: flex-end; }
 .msg.mine .bubble { border-radius: 12px 4px 12px 12px; background: var(--primary); border-color: var(--primary); color: #fff; text-align: left; }
 .msg.owner .bubble { background: var(--food-soft); border-color: #f7d3bb; }
+.msg.admin .bubble { background: #f1f3f5; border-color: #ced4da; }
 .msg .state { font-size: 11px; color: var(--text-weak); margin-top: 3px; }
 .msg .state.fail { color: var(--danger); }
 .msg .state button { color: var(--primary); font-size: 11px; text-decoration: underline; }
 .tag { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px; font-size: 11px; font-weight: 600; }
 .tag.gps { background: var(--success-soft); color: var(--success); }
 .tag.owner { background: var(--food-soft); color: var(--food); }
+.tag.admin { background: var(--text); color: #fff; }	/* 서비스 관리자 메시지 */
 .tag.report { background: var(--primary-soft); color: var(--primary); }
 .chat-input { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
 .chat-input input { flex: 1; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); outline: none; }

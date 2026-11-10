@@ -13,18 +13,24 @@
         <result property="requestKey" column="REQUEST_KEY"/>
         <result property="sentTime" column="SENT_TIME"/>
         <result property="gpsStatus" column="GPS_STATUS"/>
-        <result property="ownerFlag" column="OWNER_FLAG"/>
+        <result property="senderRole" column="SENDER_ROLE"/>
     </resultMap>
 
-    <!-- 보낸 회원이 이 방 시설의 업체 담당자면 Y. 화면이 말풍선에 "업체" 표시를 단다 (m = tblChatMessage) -->
-    <sql id="ownerFlag">
-        CASE WHEN EXISTS (SELECT 1
-                          FROM tblBusinessManager bm
-                          JOIN tblChatRoom cr ON cr.facility_id = bm.facility_id
-                          WHERE cr.room_id = m.room_id
-                            AND bm.member_id = m.member_id
-                            AND bm.usable_flag = 'Y')
-             THEN 'Y' ELSE 'N' END AS owner_flag
+    <!-- 보낸 사람이 지금 이 방의 업체 담당자인지, 서비스 관리자인지 DB로 판단한다. 닉네임으로는 흉내 낼 수 없다.
+         탈퇴·차단 회원은 일반 회원으로 보인다. m은 tblChatMessage, mb는 tblMember 별칭이다 -->
+    <sql id="senderRole">
+               CASE
+                   WHEN mb.withdrawn_flag = 'Y' OR mb.blocked_flag = 'Y' THEN 'MEMBER'
+                   WHEN EXISTS (SELECT 1 FROM tblAuth a WHERE a.member_id = m.member_id AND a.role_id = 4) THEN 'ADMIN'
+                   WHEN EXISTS (
+                       SELECT 1
+                       FROM tblAuth a
+                       JOIN tblBusinessManager bm ON bm.member_id = a.member_id AND bm.usable_flag = 'Y'
+                       JOIN tblChatRoom cr ON cr.facility_id = bm.facility_id
+                       WHERE a.member_id = m.member_id AND a.role_id IN (2, 3) AND cr.room_id = m.room_id
+                   ) THEN 'OWNER'
+                   ELSE 'MEMBER'
+               END AS sender_role
     </sql>
 
     <resultMap id="chatReportSummaryMap" type="com.hankki.app.chat.model.ChatReportSummaryDto">
@@ -58,13 +64,13 @@
 
     <select id="findEarlierMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
-               content, request_key, sent_time, gps_status, owner_flag
+               content, request_key, sent_time, gps_status, sender_role
         FROM (
             SELECT m.message_id, m.room_id, m.member_id,
                    CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
                    m.message_type, m.content, m.request_key,
                    TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time, m.gps_status,
-                   <include refid="ownerFlag" />
+                   <include refid="senderRole" />
             FROM tblChatMessage m
             JOIN tblMember mb ON mb.member_id = m.member_id
             WHERE m.room_id = #{roomId}
@@ -82,14 +88,14 @@
 
     <select id="findRecentMessages" resultMap="chatMessageMap">
         SELECT message_id, room_id, member_id, nickname, message_type,
-               content, request_key, sent_time, gps_status, owner_flag
+               content, request_key, sent_time, gps_status, sender_role
         FROM (
             SELECT m.message_id, m.room_id, m.member_id,
                    CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
                    m.message_type, m.content, m.request_key,
                    TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
                    m.gps_status,
-                   <include refid="ownerFlag" />
+                   <include refid="senderRole" />
             FROM tblChatMessage m
             JOIN tblMember mb ON mb.member_id = m.member_id
             WHERE m.room_id = #{roomId}
@@ -172,7 +178,7 @@
                m.message_type, m.content, m.request_key,
                TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
                m.gps_status,
-               <include refid="ownerFlag" />
+               <include refid="senderRole" />
         FROM tblChatMessage m
         JOIN tblMember mb ON mb.member_id = m.member_id
         WHERE m.message_id = #{messageId}

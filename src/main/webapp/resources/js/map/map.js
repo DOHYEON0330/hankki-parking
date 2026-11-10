@@ -1080,9 +1080,10 @@ document.addEventListener('keydown', event => {
 });
 
 /* ---------- 그룹톡 ---------- */
+// 보낸 사람 표시는 서버가 DB로 정한 senderRole만 따른다. 닉네임으로는 구분하지 않는다
 function msgHtml(m) {
-	const cls = m.mine ? 'mine' : m.owner ? 'owner' : '';
-	const tags = (m.owner ? '<span class="tag owner">업체</span>' : '') + (m.report ? '<span class="tag report">현장 제보</span>' : '') + (m.gps ? '<span class="tag gps">GPS 통과</span>' : '');
+	const cls = m.mine ? 'mine' : m.admin ? 'admin' : m.owner ? 'owner' : '';
+	const tags = (m.admin ? '<span class="tag admin">운영자</span>' : '') + (m.owner ? '<span class="tag owner">사장님</span>' : '') + (m.report ? '<span class="tag report">현장 제보</span>' : '') + (m.gps ? '<span class="tag gps">GPS 통과</span>' : '');
 	const st = !m.mine ? '' : m.state === 'fail'
 		? `<div class="state fail">전송 실패 · <button type="button" data-resend="${esc(m.requestKey || '')}">다시 보내기</button></div>`
 		: `<div class="state">${m.state === 'sending' ? '전송 중…' : '전송됨'}</div>`;
@@ -1221,7 +1222,7 @@ function toMsg(d) {
 	return {
 		who: d.nickname, time: (d.sentTime || '').slice(11, 16), text: d.content,
 		mine: AUTH.memberId != null && d.memberId === AUTH.memberId,
-		owner: d.ownerFlag === 'Y',	// 이 시설 업체 담당자가 쓴 글 (서버가 판단)
+		owner: d.senderRole === 'OWNER', admin: d.senderRole === 'ADMIN',
 		report: d.messageType === 'REPORT', gps: d.gpsStatus === 'VERIFIED', state: 'sent'
 	};
 }

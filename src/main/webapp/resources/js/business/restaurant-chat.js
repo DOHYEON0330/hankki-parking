@@ -33,15 +33,17 @@
 
 	function bubble(d) {
 		const mine = d.memberId === me;
-		const owner = d.ownerFlag === 'Y';
+		const owner = d.senderRole === 'OWNER';	// 서버가 DB로 정한 보낸 사람 역할 (지도 그룹톡과 같은 값)
+		const admin = d.senderRole === 'ADMIN';
 		const box = document.createElement('div');
-		box.className = 'rc-msg' + (mine ? ' mine' : owner ? ' owner' : '');
+		box.className = 'rc-msg' + (mine ? ' mine' : admin ? ' admin' : owner ? ' owner' : '');
 		const who = document.createElement('div');
 		who.className = 'who';
 		const name = document.createElement('b');
 		name.textContent = mine ? '나' : (d.nickname || '회원');
 		who.appendChild(name);
-		if (owner) who.appendChild(tag('업체', 'owner'));
+		if (admin) who.appendChild(tag('운영자', 'admin'));
+		if (owner) who.appendChild(tag('사장님', 'owner'));
 		if (d.messageType === 'REPORT') who.appendChild(tag('현장 제보', 'report'));
 		if (d.gpsStatus === 'VERIFIED') who.appendChild(tag('GPS 통과', 'gps'));
 		const time = document.createElement('span');

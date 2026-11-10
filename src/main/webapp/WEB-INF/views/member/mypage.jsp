@@ -44,8 +44,8 @@
 		<nav class="mp-menu" id="mpMenu">
 			<button type="button" data-tab="info">내 정보</button>
 			<button type="button" data-tab="activity">내 활동</button>
-			<button type="button" data-tab="favorites">즐겨찾기</button>
 			<button type="button" data-tab="point">내 포인트</button>
+			<button type="button" data-tab="favorites">즐겨찾기</button>
 			<button type="button" data-tab="apply">업체 신청</button>
 			<button type="button" data-tab="withdraw">회원탈퇴</button>
 		</nav>
