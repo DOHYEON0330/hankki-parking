@@ -1,6 +1,6 @@
 # Hankki Parking 서비스 관리자 개발 지침
 
-2026-11-10 최신: 요한 `28c72e7`, 형준 `2dd3668`, 주차장 업체 `4207c3c`, 식당 업체 `260ef6f`(식당 사진·리뷰 요약 필터) 병합, 그룹톡 보낸 사람 표시 `5560f90`. Maven 295개, JS 34개, JSP 78개, HTTP 109건, Oracle SELECT185/PARSE133 PASS, ParkingMapper 5개·ParkingStatusMapper 4개 FAIL. 지도 영역 조회는 11-05에 넣었다. 지도는 영역별로 종류당 200곳까지만 읽는다. 쓰기 요청은 같은 출처만 통과한다. 롤백·잠금 수치는 `ce61ef1` 기준: 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
+2026-11-10 최신: 요한 `28c72e7`, 형준 `2dd3668`, 주차장 업체 `4207c3c`, 식당 업체 `e0d98d4`(특별 휴무일·업체 건의·시안 화면) 병합, 그룹톡 보낸 사람 표시 `5560f90`, 헤더 내 주차장 버튼 `7fe6a2e`. Maven 308개, JS 34개, JSP 79개, HTTP 109건, Oracle SELECT189/PARSE139 PASS, ParkingMapper 5개·ParkingStatusMapper 4개 FAIL. 지도 영역 조회는 11-05에 넣었다. 지도는 영역별로 종류당 200곳까지만 읽는다. 쓰기 요청은 같은 출처만 통과한다. 롤백·잠금 수치는 `ce61ef1` 기준: 롤백 쓰기 31건, 잠금 6건 PASS. 공유 DB의 제보 정책과 300자 칼럼은 이미 적용되어 있어 SQL을 다시 실행하지 않는다. 현재 할 일은 [다음 작업](handoff/next-steps.md)을 먼저 읽는다.
 
 2026-11-05 Commit·Push 인수 검증: 실행 코드 **b67d59d**. Claude가 사용량 제한에 멈추기 전 소스 Commit·Push는 이미 완료했으며 로컬과 실제 원격이 일치했다. 이번에 Java 11/Maven **166개**, JSP **62개**, HTTP **109건**, Oracle **SELECT147/PARSE87**, 변경 JS **4개** 구문 검사를 다시 통과했다. 추가 제품 소스·설정 변경이나 DB 쓰기·DDL·시퀀스 발급 없이 문서와 PR을 정리한다. PR #1 **Open/Draft**, dev 병합 보류를 유지한다.
 
