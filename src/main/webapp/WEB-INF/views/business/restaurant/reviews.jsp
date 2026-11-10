@@ -25,26 +25,46 @@
 			<p>담당 식당 리뷰를 보고, 문제가 있으면 사유를 붙여 관리자에게 수정 · 삭제를 요청해요.</p>
 		</div>
 
+		<%-- 요약 카드를 누르면 아래 목록이 그 항목만 보여 준다. 다시 누르면 전체로 돌아간다 --%>
+		<c:set var="reviewsUrl" value="${path}/business/restaurant/reviews" />
 		<div class="rs-stats">
-			<div class="rs-stat"><span>공개 리뷰</span><b>${stats.visibleCount}<small>개</small></b>
-				<em><c:choose><c:when test="${stats.visibleCount > 0}">평균 별점 ${stats.avgScore}</c:when><c:otherwise>평균 별점 없음</c:otherwise></c:choose></em></div>
-			<div class="rs-stat"><span>이번 달 새 리뷰</span><b>${stats.monthNew}<small>개</small></b><em>숨김 리뷰 ${stats.hiddenCount}개</em></div>
-			<div class="rs-stat"><span>검토 중인 요청</span><b>${stats.pending}<small>건</small></b><em>관리자 검토 대기</em></div>
-			<div class="rs-stat"><span>처리된 요청</span><b>${stats.approved + stats.rejected}<small>건</small></b><em>숨김 ${stats.approved} · 반려 ${stats.rejected}</em></div>
+			<a class="rs-stat rs-stat-link ${show eq 'visible' ? 'on' : ''}" href="${reviewsUrl}${show eq 'visible' ? '' : '?show=visible'}" aria-current="${show eq 'visible' ? 'true' : 'false'}">
+				<span>공개 리뷰</span><b>${stats.visibleCount}<small>개</small></b>
+				<em><c:choose><c:when test="${stats.visibleCount > 0}">평균 별점 ${stats.avgScore}</c:when><c:otherwise>평균 별점 없음</c:otherwise></c:choose></em></a>
+			<a class="rs-stat rs-stat-link ${show eq 'month' ? 'on' : ''}" href="${reviewsUrl}${show eq 'month' ? '' : '?show=month'}" aria-current="${show eq 'month' ? 'true' : 'false'}">
+				<span>이번 달 새 리뷰</span><b>${stats.monthNew}<small>개</small></b><em>숨김 리뷰 ${stats.hiddenCount}개</em></a>
+			<a class="rs-stat rs-stat-link ${status eq 'pending' ? 'on' : ''}" href="${reviewsUrl}?tab=req${status eq 'pending' ? '' : '&status=pending'}" aria-current="${status eq 'pending' ? 'true' : 'false'}">
+				<span>검토 중인 요청</span><b>${stats.pending}<small>건</small></b><em>관리자 검토 대기</em></a>
+			<a class="rs-stat rs-stat-link ${status eq 'done' ? 'on' : ''}" href="${reviewsUrl}?tab=req${status eq 'done' ? '' : '&status=done'}" aria-current="${status eq 'done' ? 'true' : 'false'}">
+				<span>처리된 요청</span><b>${stats.approved + stats.rejected}<small>건</small></b><em>숨김 ${stats.approved} · 반려 ${stats.rejected}</em></a>
 		</div>
 
-		<section class="business-card">
+		<section class="business-card" id="list">
 			<div class="card-head">
 				<nav class="rs-tabs" aria-label="리뷰 보기">
-					<a href="${path}/business/restaurant/reviews" class="${tab eq 'all' ? 'on' : ''}">전체 리뷰</a>
-					<a href="${path}/business/restaurant/reviews?tab=req" class="${tab eq 'req' ? 'on' : ''}">내 요청</a>
+					<a href="${reviewsUrl}" class="${tab eq 'all' ? 'on' : ''}">전체 리뷰</a>
+					<a href="${reviewsUrl}?tab=req" class="${tab eq 'req' ? 'on' : ''}">내 요청</a>
 				</nav>
 				<span class="help">최신순</span>
 			</div>
 
+			<%-- 목록 거르기 단추: 카드와 같은 값 --%>
+			<nav class="rs-chips" aria-label="목록 거르기">
+				<c:choose>
+					<c:when test="${tab eq 'req'}">
+						<a href="${reviewsUrl}?tab=req" class="${empty status ? 'on' : ''}">전체</a>
+						<c:forEach var="s" items="${statuses}"><a href="${reviewsUrl}?tab=req&amp;status=${s.key}" class="${status eq s.key ? 'on' : ''}">${s.value}</a></c:forEach>
+					</c:when>
+					<c:otherwise>
+						<a href="${reviewsUrl}" class="${empty show ? 'on' : ''}">전체</a>
+						<c:forEach var="s" items="${shows}"><a href="${reviewsUrl}?show=${s.key}" class="${show eq s.key ? 'on' : ''}">${s.value}</a></c:forEach>
+					</c:otherwise>
+				</c:choose>
+			</nav>
+
 			<c:if test="${tab eq 'all'}">
 				<c:choose>
-					<c:when test="${empty reviewList}"><p class="rm-empty">아직 리뷰가 없어요.</p></c:when>
+					<c:when test="${empty reviewList}"><p class="rm-empty"><c:choose><c:when test="${empty show}">아직 리뷰가 없어요.</c:when><c:otherwise>${shows[show]}가 없어요.</c:otherwise></c:choose></p></c:when>
 					<c:otherwise>
 						<c:forEach var="r" items="${reviewList}">
 							<div class="rs-review">
@@ -85,6 +105,7 @@
 
 			<c:if test="${tab eq 'req'}">
 				<c:choose>
+					<c:when test="${empty requestList and not empty status}"><p class="rm-empty">${statuses[status]} 요청이 없어요.</p></c:when>
 					<c:when test="${empty requestList}"><p class="rm-empty">아직 보낸 요청이 없어요. '전체 리뷰'에서 리뷰마다 요청할 수 있어요.</p></c:when>
 					<c:otherwise>
 						<c:forEach var="q" items="${requestList}">

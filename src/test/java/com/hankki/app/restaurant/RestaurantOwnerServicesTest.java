@@ -173,8 +173,9 @@ class RestaurantOwnerServicesTest {
 		int pending;
 		List<String> inserted = new ArrayList<>();
 		public RestaurantReviewStatsDto stats(Long f, Long b) { return new RestaurantReviewStatsDto(); }
-		public List<RestaurantReviewDto> reviews(Long f, Long b, int limit) { return List.of(); }
-		public List<RestaurantReviewRequestDto> requests(Long b) { return List.of(); }
+		String show, status;	// 마지막으로 받은 거르기 값
+		public List<RestaurantReviewDto> reviews(Long f, Long b, String show, int limit) { this.show = show; return List.of(); }
+		public List<RestaurantReviewRequestDto> requests(Long b, String status) { this.status = status; return List.of(); }
 		public RestaurantReviewDto lockReview(Long facilityId, Long reviewId) { return facilityId == 5002L ? locked : null; }
 		public int countPending(Long reviewId, Long b) { return pending; }
 		public int insertRequest(Long reviewId, Long b, String type, String reason, Long memberId) { inserted.add(type + ":" + b + ":" + reason); return 1; }
@@ -199,6 +200,15 @@ class RestaurantOwnerServicesTest {
 		RestaurantOwnerDto other = new RestaurantOwnerDto(); other.setFacilityId(9L); other.setBusinessManagerId(8L);
 		assertThrows(IllegalStateException.class, () -> service.request(other, 1L, "EDIT", "사실과 다른 내용"), "다른 식당 리뷰");
 		assertEquals(1, fake.inserted.size());
+	}
+
+	@Test void reviewFiltersOnlyPassKnownValues() {
+		ReviewFake fake = new ReviewFake();
+		RestaurantReviewService service = new RestaurantReviewService(fake);
+		service.reviews(owner, "month", 100); assertEquals("MONTH", fake.show);
+		service.reviews(owner, "MONTH' OR 1=1", 100); assertNull(fake.show, "모르는 값은 전체");
+		service.requests(owner, "pending"); assertEquals("PENDING", fake.status);
+		service.requests(owner, null); assertNull(fake.status);
 	}
 
 	/* ---------- 소식 ---------- */

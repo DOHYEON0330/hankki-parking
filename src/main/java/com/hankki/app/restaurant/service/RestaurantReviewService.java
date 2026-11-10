@@ -37,12 +37,37 @@ public class RestaurantReviewService {	// 내 식당 > 리뷰 · 요청 (F-26-05
 		return mapper.stats(owner.getFacilityId(), owner.getBusinessManagerId());
 	}
 
+	/** 요약 카드를 누르면 고르는 리뷰 보기. 키는 주소 값, 값은 화면 이름 */
+	public static final Map<String, String> SHOWS = ordered("visible", "공개 리뷰", "month", "이번 달 새 리뷰", "hidden", "숨김 리뷰");
+	/** 요청 보기: 검토 중 · 처리 완료(승인 · 반려) */
+	public static final Map<String, String> STATUSES = ordered("pending", "검토 중", "done", "처리 완료");
+
+	private static Map<String, String> ordered(String... pairs) {
+		Map<String, String> map = new java.util.LinkedHashMap<>();
+		for (int i = 0; i < pairs.length; i += 2) map.put(pairs[i], pairs[i + 1]);
+		return java.util.Collections.unmodifiableMap(map);
+	}
+
+	/** 모르는 값은 전체(null)로 본다 */
+	public static String show(String value) { return SHOWS.containsKey(value) ? value : null; }
+	public static String status(String value) { return STATUSES.containsKey(value) ? value : null; }
+
 	public List<RestaurantReviewDto> reviews(RestaurantOwnerDto owner, int limit) {
-		return mapper.reviews(owner.getFacilityId(), owner.getBusinessManagerId(), Math.min(limit, LIST_LIMIT));
+		return reviews(owner, null, limit);
+	}
+
+	public List<RestaurantReviewDto> reviews(RestaurantOwnerDto owner, String show, int limit) {
+		String key = show(show);
+		return mapper.reviews(owner.getFacilityId(), owner.getBusinessManagerId(), key == null ? null : key.toUpperCase(), Math.min(limit, LIST_LIMIT));
 	}
 
 	public List<RestaurantReviewRequestDto> requests(RestaurantOwnerDto owner) {
-		return mapper.requests(owner.getBusinessManagerId());
+		return requests(owner, null);
+	}
+
+	public List<RestaurantReviewRequestDto> requests(RestaurantOwnerDto owner, String status) {
+		String key = status(status);
+		return mapper.requests(owner.getBusinessManagerId(), key == null ? null : key.toUpperCase());
 	}
 
 	@Transactional

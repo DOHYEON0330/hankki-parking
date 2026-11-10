@@ -110,6 +110,12 @@ class RestaurantOwnerPagesTest {
 			.andExpect(model().attribute("tab", "all")).andExpect(model().attributeExists("reviewList", "stats"));
 		mvc.perform(get("/business/restaurant/reviews").param("tab", "req").session(session))
 			.andExpect(model().attribute("tab", "req")).andExpect(model().attributeExists("requestList"));
+		// 요약 카드를 누르면 그 항목만 보인다. 모르는 값은 전체로 본다
+		mvc.perform(get("/business/restaurant/reviews").param("show", "month").session(session))
+			.andExpect(model().attribute("tab", "all")).andExpect(model().attribute("show", "month"));
+		mvc.perform(get("/business/restaurant/reviews").param("show", "x'--").session(session)).andExpect(model().attribute("show", (Object) null));
+		mvc.perform(get("/business/restaurant/reviews").param("tab", "req").param("status", "done").session(session))
+			.andExpect(model().attribute("status", "done")).andExpect(model().attributeExists("statuses"));
 		// 그룹톡 관리는 지도로 나가지 않고 업체 화면 안에서 열린다
 		mvc.perform(get("/business/restaurant/chat/room").session(session)).andExpect(redirectedUrl("/business/restaurant/chat"));
 		ChatRoomDto room = (ChatRoomDto) mvc.perform(get("/business/restaurant/chat").param("roomId", "1").param("facilityId", "1").session(session))
