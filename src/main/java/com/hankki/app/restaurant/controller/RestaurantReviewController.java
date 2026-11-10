@@ -29,14 +29,22 @@ public class RestaurantReviewController extends RestaurantOwnerSupport {	// 내 
 	}
 
 	@GetMapping("")
-	public String reviews(@RequestParam(defaultValue = "all") String tab, HttpSession session, Model model) {
+	public String reviews(@RequestParam(defaultValue = "all") String tab, @RequestParam(required = false) String show,
+			@RequestParam(required = false) String status, HttpSession session, Model model) {
 		RestaurantOwnerDto owner = page(session, model, "reviews");
 		boolean requestTab = "req".equals(tab);
 		model.addAttribute("tab", requestTab ? "req" : "all");
 		model.addAttribute("stats", reviewService.stats(owner));
 		model.addAttribute("requestTypes", RestaurantReviewService.TYPES);
-		if (requestTab) model.addAttribute("requestList", reviewService.requests(owner));
-		else model.addAttribute("reviewList", reviewService.reviews(owner, 100));
+		model.addAttribute("shows", RestaurantReviewService.SHOWS);	// 요약 카드 · 거르기 단추
+		model.addAttribute("statuses", RestaurantReviewService.STATUSES);
+		if (requestTab) {
+			model.addAttribute("status", RestaurantReviewService.status(status));
+			model.addAttribute("requestList", reviewService.requests(owner, status));
+		} else {
+			model.addAttribute("show", RestaurantReviewService.show(show));
+			model.addAttribute("reviewList", reviewService.reviews(owner, show, 100));
+		}
 		return "business/restaurant/reviews";
 	}
 

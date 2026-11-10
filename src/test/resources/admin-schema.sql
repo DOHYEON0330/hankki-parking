@@ -285,6 +285,22 @@ CREATE TABLE tblMemberReport (
     CONSTRAINT fk_mreport_report_item_id FOREIGN KEY ( report_item_id ) REFERENCES tblReportCategory ( report_item_id )
 );
 -- Facility detail tables, copied from the same supplied DDL for the admin facility pages.
+CREATE TABLE tblFacilityHoursException (
+    hours_exception_id NUMBER(19) NOT NULL PRIMARY KEY,
+    facility_id NUMBER(19) NOT NULL,
+    apply_date DATE NOT NULL,
+    start_time VARCHAR2(5 CHAR),
+    end_time VARCHAR2(5 CHAR),
+    end_day_offset NUMBER(1) DEFAULT 0 NOT NULL,
+    closed_flag CHAR(1) NOT NULL,
+    all_day_flag CHAR(1) DEFAULT 'N' NOT NULL,
+    notice_text VARCHAR2(500 CHAR),
+    created_at DATE DEFAULT SYSDATE NOT NULL,
+    updated_at DATE,
+    usable_flag CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_by NUMBER(19),
+    updated_by NUMBER(19)
+);
 CREATE TABLE tblFacilityHours (
     hours_id NUMBER(19) NOT NULL PRIMARY KEY,
     facility_id NUMBER(19) NOT NULL,

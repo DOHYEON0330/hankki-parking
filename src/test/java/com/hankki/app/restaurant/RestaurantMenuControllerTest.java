@@ -23,7 +23,7 @@ class RestaurantMenuControllerTest {
 
 	@BeforeEach void setUp() {
 		mapper = new RestaurantMenuServiceTest.FakeMapper();
-		mvc = MockMvcBuilders.standaloneSetup(new RestaurantMenuController(new RestaurantOwnerService(id -> mapper.owner), new RestaurantMenuService(mapper))).build();
+		mvc = MockMvcBuilders.standaloneSetup(new RestaurantMenuController(new RestaurantOwnerService(id -> mapper.owner), new RestaurantMenuService(mapper, RestaurantPhotoServiceTest.photos()))).build();
 		session = new MockHttpSession();
 		session.setAttribute(AuthDto.SESSION_MEMBER_ID, 100L);
 	}

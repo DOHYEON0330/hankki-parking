@@ -97,7 +97,9 @@ public class RestaurantMenuController extends RestaurantOwnerSupport {	// 내 �
 	}
 
 	private static void keep(RedirectAttributes redirect, RestaurantMenuForm form, RuntimeException e) {	// 잘못 입력한 값을 지우지 않고 돌려준다
-		redirect.addFlashAttribute("menuError", e.getMessage());
+		redirect.addFlashAttribute("menuError", form.getPhoto() != null && !form.getPhoto().isEmpty()
+				? e.getMessage() + " 사진은 다시 골라 주세요." : e.getMessage());	// 보안상 파일 칸은 되돌려 줄 수 없다
+		form.setPhoto(null);	// 업로드 파일은 세션(플래시)에 담지 않는다
 		redirect.addFlashAttribute("form", form);
 	}
 

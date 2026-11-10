@@ -33,7 +33,7 @@ class RestaurantMenuServiceTest {
 			for (RestaurantMenuDto r : rows) if (r.getRestaurantId().equals(restaurantId) && r.getMenuId().equals(menuId)) return r;
 			return null;
 		}
-		public int insertMenu(RestaurantMenuDto menu) { inserted = menu; return 1; }
+		public int insertMenu(RestaurantMenuDto menu) { if (menu.getMenuId() == null) menu.setMenuId(900L); inserted = menu; return 1; }	// selectKey 대신 번호를 채운다
 		public int updateMenu(RestaurantMenuDto menu) { return findMenu(menu.getRestaurantId(), menu.getMenuId()) == null ? 0 : 1; }
 		public int disableMenu(Long restaurantId, Long menuId, Long memberId) { return rows.removeIf(r -> r.getRestaurantId().equals(restaurantId) && r.getMenuId().equals(menuId)) ? 1 : 0; }
 		public int updateSortOrder(Long restaurantId, Long menuId, int sortOrder, Long memberId) {
@@ -50,7 +50,7 @@ class RestaurantMenuServiceTest {
 
 	@BeforeEach void setUp() {
 		mapper = new FakeMapper();
-		service = new RestaurantMenuService(mapper);
+		service = new RestaurantMenuService(mapper, RestaurantPhotoServiceTest.photos());
 		owner = new RestaurantOwnerDto();
 		owner.setMemberId(100L); owner.setFacilityId(5002L); owner.setRestaurantId(7002L);
 		mapper.rows.add(menu(1L, 7002L, 1)); mapper.rows.add(menu(2L, 7002L, 2)); mapper.rows.add(menu(3L, 7002L, 2));

@@ -62,6 +62,17 @@ class RestaurantMappersXmlTest {
 				.contains("address"), "주소는 좌표와 묶여 있어 업체가 바꾸지 않는다");
 	}
 
+	@Test void reviewCardFiltersMatchTheSummaryCounts() {	// 요약 카드와 같은 조건으로 목록을 거른다
+		String all = sql("RestaurantReviewMapper.reviews", args("facilityId", 1L, "businessManagerId", 2L, "show", null, "limit", 100));
+		assertFalse(all.contains("hidden_flag = "), "전체는 숨김 리뷰도 보여 준다");
+		assertTrue(sql("RestaurantReviewMapper.reviews", args("facilityId", 1L, "businessManagerId", 2L, "show", "VISIBLE", "limit", 100)).contains("AND r.hidden_flag = 'N'"));
+		assertTrue(sql("RestaurantReviewMapper.reviews", args("facilityId", 1L, "businessManagerId", 2L, "show", "HIDDEN", "limit", 100)).contains("AND r.hidden_flag = 'Y'"));
+		assertTrue(sql("RestaurantReviewMapper.reviews", args("facilityId", 1L, "businessManagerId", 2L, "show", "MONTH", "limit", 100)).contains("TRUNC(SYSDATE, 'MM')"));
+		assertTrue(sql("RestaurantReviewMapper.requests", args("businessManagerId", 2L, "status", "PENDING")).contains("AND q.process_status = 'PENDING'"));
+		assertTrue(sql("RestaurantReviewMapper.requests", args("businessManagerId", 2L, "status", "DONE")).contains("IN ('APPROVED', 'REJECTED')"));
+		assertFalse(sql("RestaurantReviewMapper.requests", args("businessManagerId", 2L, "status", null)).contains("process_status ="));
+	}
+
 	@Test void reviewRequestsAreScopedToMyFacilityAndManager() {
 		assertTrue(sql("RestaurantReviewMapper.lockReview", args("facilityId", 1L, "reviewId", 2L)).contains("facility_id = ?"));
 		assertTrue(sql("RestaurantReviewMapper.lockReview", args("facilityId", 1L, "reviewId", 2L)).contains("FOR UPDATE WAIT 5"));

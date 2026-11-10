@@ -31,6 +31,9 @@
 				GROUP BY review_id
 			) q ON q.review_id = r.review_id
 			WHERE r.facility_id = #{facilityId} AND r.usable_flag = 'Y'
+			<if test="show == 'VISIBLE'">AND r.hidden_flag = 'N'</if>
+			<if test="show == 'HIDDEN'">AND r.hidden_flag = 'Y'</if>
+			<if test="show == 'MONTH'">AND r.created_at &gt;= TRUNC(SYSDATE, 'MM')</if>
 			ORDER BY r.created_at DESC, r.review_id DESC
 		) WHERE ROWNUM &lt;= #{limit}
 	</select>
@@ -41,6 +44,8 @@
 		FROM tblReviewActionRequest q
 		LEFT JOIN tblReview r ON r.review_id = q.review_id AND r.usable_flag = 'Y'	<!-- 작성자가 지운 리뷰의 내용은 업체에게도 보여 주지 않는다 (F-25-04) -->
 		WHERE q.business_manager_id = #{businessManagerId} AND q.usable_flag = 'Y'
+		<if test="status == 'PENDING'">AND q.process_status = 'PENDING'</if>
+		<if test="status == 'DONE'">AND q.process_status IN ('APPROVED', 'REJECTED')</if>
 		ORDER BY q.review_request_id DESC
 	</select>
 

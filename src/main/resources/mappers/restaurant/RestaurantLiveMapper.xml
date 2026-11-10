@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 내 식당 홈 시간대별 대기시간 · 혼잡도 (F-38-02). 지도 현황(facility.xml)과 같은 인정 제보만 센다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantLiveMapper">
+
+	<select id="hourlyReports" resultType="com.hankki.app.restaurant.model.RestaurantHourlyDto">
+		SELECT CAST(TO_CHAR(r.reported_at, 'HH24') AS NUMBER(2)) AS report_hour,
+		       ROUND(AVG(CASE WHEN c.item_code = 'CROWD_LEVEL'
+		                      THEN CASE r.text_value WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'HIGH' THEN 3 END
+		                 END), 2) AS crowd_score,
+		       ROUND(AVG(CASE WHEN c.item_code = 'WAIT_TIME' THEN CAST(r.text_value AS NUMBER(5)) END)) AS wait_minutes,
+		       COUNT(*) AS reports
+		FROM tblMemberReport r
+		JOIN tblChatMessage m ON m.message_id = r.message_id AND m.hidden_flag = 'N' AND m.usable_flag = 'Y'
+		JOIN tblReportCategory c ON c.report_item_id = r.report_item_id
+		WHERE r.facility_id = #{facilityId}
+		  AND r.report_source = 'CHAT'
+		  AND r.usable_flag = 'Y'
+		  AND r.check_status = 'APPROVED'
+		  AND c.item_code IN ('CROWD_LEVEL', 'WAIT_TIME')
+		  AND r.reported_at &gt;= TRUNC(SYSDATE) - CAST(#{pastDays} AS NUMBER(3))
+		GROUP BY CAST(TO_CHAR(r.reported_at, 'HH24') AS NUMBER(2))
+		ORDER BY report_hour
+	</select>
+
+</mapper>

@@ -66,4 +66,58 @@
 		        #{row.endDayOffset}, #{row.closedFlag, jdbcType=CHAR}, #{row.allDayFlag}, SYSDATE, 'Y', #{memberId})
 	</insert>
 
+	<!-- 시설 조건. 지도(facility.xml)는 sel.usable_flag = 'Y'인 선택만 필터와 상세에 쓴다.
+	     선택 행은 지우지 않고 사용 여부만 바꾼다 (식당 · 조건마다 한 행, uq_rselect_restaurant_service) -->
+	<select id="lockServices" resultType="long">
+		SELECT service_id FROM tblRestaurantService WHERE usable_flag = 'Y' ORDER BY service_id FOR UPDATE WAIT 5
+	</select>
+
+	<select id="findSelections" resultType="com.hankki.app.restaurant.model.RestaurantServiceDto">
+		SELECT service_id, CASE WHEN usable_flag = 'Y' THEN 1 ELSE 0 END AS selected
+		FROM tblRestaurantServiceSelection
+		WHERE restaurant_id = #{restaurantId}
+	</select>
+
+	<update id="updateSelection">
+		UPDATE tblRestaurantServiceSelection
+		SET usable_flag = #{usableFlag}, updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE restaurant_id = #{restaurantId} AND service_id = #{serviceId}
+	</update>
+
+	<!-- 이 표의 시퀀스가 공유 DB에 없어 MAX + 1을 쓴다. lockServices로 조건 목록을 잠근 뒤에만 부른다 -->
+	<insert id="insertSelection">
+		INSERT INTO tblRestaurantServiceSelection (service_selection_id, service_id, restaurant_id, created_at, usable_flag, created_by)
+		SELECT NVL(MAX(service_selection_id), 0) + 1, #{serviceId}, #{restaurantId}, SYSDATE, 'Y', #{memberId}
+		FROM tblRestaurantServiceSelection
+	</insert>
+
+	<!-- 특별 휴무일: 날짜마다 휴무 행 하나 (closed_flag = 'Y'). 지난 날짜는 읽지도 바꾸지도 않는다 -->
+	<select id="findHolidays" resultType="com.hankki.app.restaurant.model.RestaurantHolidayDto">
+		SELECT hours_exception_id, TO_CHAR(apply_date, 'YYYY-MM-DD') AS apply_day, notice_text
+		FROM tblFacilityHoursException
+		WHERE facility_id = #{facilityId} AND usable_flag = 'Y' AND closed_flag = 'Y' AND apply_date &gt;= TRUNC(SYSDATE)
+		ORDER BY apply_date, hours_exception_id
+	</select>
+
+	<!-- 이 표의 시퀀스가 공유 DB에 없어 MAX + 1을 쓴다. lockFacility로 식당을 잠근 뒤에만 부른다 -->
+	<insert id="insertHoliday">
+		INSERT INTO tblFacilityHoursException (hours_exception_id, facility_id, apply_date, end_day_offset, closed_flag, all_day_flag,
+		                                       notice_text, created_at, usable_flag, created_by)
+		SELECT NVL(MAX(hours_exception_id), 0) + 1, #{facilityId}, TO_DATE(#{day}, 'YYYY-MM-DD'), 0, 'Y', 'N',
+		       #{why, jdbcType=VARCHAR}, SYSDATE, 'Y', #{memberId}
+		FROM tblFacilityHoursException
+	</insert>
+
+	<update id="updateHolidayNote">
+		UPDATE tblFacilityHoursException
+		SET notice_text = #{why, jdbcType=VARCHAR}, updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE hours_exception_id = #{id} AND facility_id = #{facilityId} AND usable_flag = 'Y'
+	</update>
+
+	<update id="removeHoliday">
+		UPDATE tblFacilityHoursException
+		SET usable_flag = 'N', updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE hours_exception_id = #{id} AND facility_id = #{facilityId} AND usable_flag = 'Y'
+	</update>
+
 </mapper>
