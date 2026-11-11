@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.business.mapper.BusinessMapper">
+	<!-- 시설 정보 가져오는 쿼리 -->
+    <select id="getManagedParkingDetail" parameterType="String" resultType="com.hankki.app.facility.model.FacilityDto">
+    	select 
+    		FAC.FACILITY_ID as FACILITY_ID
+		,	FAC.API_SOURCE_ID as API_SOURCE_ID
+		,	FAC.FACILITY_TYPE as FACILITY_TYPE
+		,	FAC.FACILITY_NAME as FACILITY_NAME
+		,	FAC.ADDRESS as ADDRESS
+		,	FAC.ADDRESS_DETAIL as ADDRESS_DETAIL
+		,	FAC.DISTRICT_NAME as DISTRICT_NAME
+		,	FAC.LATITUDE as LATITUDE
+		,	FAC.LONGITUDE as LONGITUDE
+		,	FAC.FILE_NAME as FILE_NAME
+		,	FAC.FILE_PATH as FILE_PATH
+		,	FAC.PHONE as PHONE
+		,	FAC.OPERATION_STATUS as OPERATION_STATUS
+		,	FAC.CREATED_AT as CREATED_AT
+		,	FAC.UPDATED_AT as UPDATED_AT
+		,	FAC.USABLE_FLAG as USABLE_FLAG
+		,	FAC.CREATED_BY as CREATED_BY
+		,	FAC.UPDATED_BY as UPDATED_BY
+		,	FAC.API_SOURCE_TYPE as API_SOURCE_TYPE
+    	from tblFacility FAC
+    	join tblBusinessManager BM
+    		on FAC.facility_id = BM.facility_id
+    	where BM.member_id = #{_parameter}
+    	and FAC.usable_flag = 'Y'
+    	and BM.usable_flag = 'Y'
+    </select>
+    <!-- 시설 조회 유입 경로 가져오는 쿼리 -->
+    <select id="getViewPathCount" parameterType="Map" resultType="com.hankki.app.business.model.FacilityViewPathCountDto">
+		select
+			SUM(CASE WHEN view_path = 'MAP' THEN view_count  END) AS MAP
+			, SUM(CASE WHEN view_path = 'NEARBY' THEN view_count END) AS nearby
+			, SUM(CASE WHEN view_path = 'SEARCH' THEN view_count END) AS SEARCH
+			, SUM(CASE WHEN view_path NOT IN ('MAP', 'NEARBY', 'SEARCH') OR view_path IS NULL THEN view_count END) AS etc 
+		from tblfacilityviewlogs
+		where facility_id = #{facilityId}
+			AND log_date >= #{monthStart}
+			AND log_date &lt;=  #{nextMonthStart}
+    </select>
+    <!-- 리뷰 정보 가져오는 쿼리 -->
+    <select id="getReviewRating" parameterType="String" resultType="com.hankki.app.review.model.ReviewRating">
+		SELECT 
+				COUNT(*) review_count
+			, 	AVG(r.score) average_score 
+		FROM tblReview r 
+		WHERE r.facility_id = #{_parameter} 
+		AND r.usable_flag='Y' 
+		AND r.hidden_flag='N'
+    </select>
+
+	<update id="updateManagedFacility">
+		UPDATE tblFacility
+		SET facility_name = #{facilityName},
+			address = #{address,jdbcType=VARCHAR},
+			phone = #{phone,jdbcType=VARCHAR},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE facility_id = #{facilityId}
+			AND usable_flag = 'Y'
+			AND facility_type = 'PARKING'
+			AND EXISTS (
+				SELECT 1 FROM tblBusinessManager bm
+				WHERE bm.facility_id = tblFacility.facility_id
+					AND bm.member_id = #{memberId}
+					AND bm.usable_flag = 'Y'
+			)
+	</update>
+
+	<update id="updateManagedParkingDetail">
+		UPDATE tblParkingDetail
+		SET fee_text = #{feeText,jdbcType=VARCHAR},
+			guide_text = #{guideText,jdbcType=VARCHAR},
+			free_flag = #{freeFlag},
+			large_car_flag = #{largeCarFlag},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE facility_id = #{facilityId}
+			AND usable_flag = 'Y'
+			AND EXISTS (
+				SELECT 1 FROM tblBusinessManager bm
+				WHERE bm.facility_id = tblParkingDetail.facility_id
+					AND bm.member_id = #{memberId}
+					AND bm.usable_flag = 'Y'
+			)
+	</update>
+
+	<update id="updateManagedFacilityPhoto">
+		UPDATE tblFacility
+		SET file_name = #{fileName},
+			file_path = #{filePath},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE facility_id = #{facilityId}
+			AND usable_flag = 'Y'
+			AND facility_type = 'PARKING'
+			AND EXISTS (
+				SELECT 1 FROM tblBusinessManager bm
+				WHERE bm.facility_id = tblFacility.facility_id
+					AND bm.member_id = #{memberId}
+					AND bm.usable_flag = 'Y'
+			)
+	</update>
+
+</mapper>
