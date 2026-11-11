@@ -1,5 +1,7 @@
 package com.hankki.app.chat.mapper;
 
+import java.util.Map;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,4 +14,5 @@ public interface ChatRoomMapper {
     Long lockFacilityForRoomCreation(@Param("facilityId") Long facilityId);
     Long nextRoomId();
     int insertRoom(@Param("roomId") Long roomId, @Param("facilityId") Long facilityId);
+    Map<String, Object> countTodayActivity(@Param("roomId") Long roomId);
 }

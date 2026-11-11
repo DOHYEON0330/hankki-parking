@@ -1,6 +1,8 @@
 package com.hankki.app.chat.service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,15 @@ public class ChatRoomService {
         Long roomId = chatRoomMapper.nextRoomId();
         if (roomId == null || chatRoomMapper.insertRoom(roomId, facilityId) != 1) return null;
         return chatRoomMapper.findRoomByFacilityId(facilityId);
+    }
+
+    public ChatRoomDto findExistingRoomByFacility(Long facilityId) {	// 업체 화면은 조회만 하므로 방이 없으면 새로 만들지 않는다
+        return chatRoomMapper.findRoomByFacilityId(facilityId);
+    }
+
+    public Map<String, Object> countTodayActivity(Long roomId) {	// 키: todayChat · yesterdayChat · todayReport · todayVerified
+        Map<String, Object> counts = chatRoomMapper.countTodayActivity(roomId);
+        return counts == null ? Collections.emptyMap() : counts;
     }
 
     public ChatRoomDto findRoom(Long roomId) {

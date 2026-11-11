@@ -11,6 +11,8 @@ import com.hankki.app.parking.model.ParkingStatusDto;
 public interface ParkingStatusMapper {
 	String lockParking(@Param("memberId") String memberId, @Param("parkingId") String parkingId);
 
+	List<java.util.Map<String, Object>> hourlyOccupancy(String parkingId);
+
 	java.util.Map<String, Object> todayUpdates(String parkingId);
 
 	Integer registeredCapacity(String parkingId);

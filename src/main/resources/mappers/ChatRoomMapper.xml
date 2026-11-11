@@ -57,4 +57,20 @@
           AND r.usable_flag = 'Y'
           AND f.usable_flag = 'Y'
     </select>
+
+    <!-- 주차장 업체 홈: 오늘 · 어제 그룹톡 수와 오늘 현장 제보 · GPS 인증 제보 수 (식당 홈과 같은 기준) -->
+    <select id="countTodayActivity" resultType="map">
+        SELECT
+            (SELECT COUNT(*) FROM tblChatMessage
+              WHERE room_id = #{roomId} AND usable_flag = 'Y' AND sent_at &gt;= TRUNC(SYSDATE)) AS "todayChat",
+            (SELECT COUNT(*) FROM tblChatMessage
+              WHERE room_id = #{roomId} AND usable_flag = 'Y'
+                AND sent_at &gt;= TRUNC(SYSDATE) - 1 AND sent_at &lt; TRUNC(SYSDATE)) AS "yesterdayChat",
+            (SELECT COUNT(*) FROM tblMemberReport mr JOIN tblChatRoom r ON r.facility_id = mr.facility_id
+              WHERE r.room_id = #{roomId} AND mr.usable_flag = 'Y' AND mr.reported_at &gt;= TRUNC(SYSDATE)) AS "todayReport",
+            (SELECT COUNT(*) FROM tblMemberReport mr JOIN tblChatRoom r ON r.facility_id = mr.facility_id
+              WHERE r.room_id = #{roomId} AND mr.usable_flag = 'Y' AND mr.reported_at &gt;= TRUNC(SYSDATE)
+                AND mr.gps_status = 'VERIFIED') AS "todayVerified"
+        FROM dual
+    </select>
 </mapper>

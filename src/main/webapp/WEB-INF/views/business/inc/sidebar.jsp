@@ -27,7 +27,7 @@
 							<a href="<c:url value='/business/parking/info'/>"><img class="menu-icon" src=""><i>✎</i>기본정보 관리</a>
 						</li>
 						<li class="menu-item">
-							<a href="<c:url value='/business/parking/drawing/list'/>"><img class="menu-icon" src=""><i>▦</i>도면 편집</a>
+							<a href="<c:url value='/business/parking/drawing'/>"><img class="menu-icon" src=""><i>▦</i>도면 편집</a>
 						</li>
 						<li class="menu-item">
 							<a href="<c:url value='/business/parking/status'/>"><img class="menu-icon" src=""><i>◉</i>주차 현황</a>

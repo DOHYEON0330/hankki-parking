@@ -54,6 +54,7 @@ class RestaurantLiveServiceTest {
 			public Long lockFacilityForRoomCreation(Long f) { created[0] = true; return f; }
 			public Long nextRoomId() { created[0] = true; return 1L; }
 			public int insertRoom(Long r, Long f) { created[0] = true; return 1; }
+			public java.util.Map<String, Object> countTodayActivity(Long r) { return java.util.Collections.emptyMap(); }
 		};
 		ChatMessageMapper chat = (ChatMessageMapper) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ChatMessageMapper.class },
 			(proxy, method, args) -> "findRecentMessages".equals(method.getName()) && Long.valueOf(9L).equals(args[0]) ? messages : null);

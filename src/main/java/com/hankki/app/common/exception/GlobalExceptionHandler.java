@@ -81,6 +81,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {	// 
 			redirect.addFlashAttribute("infoError", UPLOAD_FAILED);
 			return "redirect:/member/mypage?tab=info";
 		}
+		if ("/business/parking/photo".equals(path)) {
+			redirect.addFlashAttribute("error", UPLOAD_FAILED);
+			return "redirect:/business/parking/dashboard";
+		}
 		redirect.addFlashAttribute("flash", UPLOAD_FAILED);
 		return "redirect:/map";
 	}

@@ -15,6 +15,8 @@ public class FacilityDto {
     private String districtName;
     private BigDecimal latitude;
     private BigDecimal longitude;
+    private String fileName;		// 주차장 업체가 올린 대표 사진 원래 이름
+    private String filePath;		// 대표 사진 주소
     private String operationStatus;
     private String openNow;			// 지금 영업 중이면 Y, 아니면 N, 운영시간을 모르면 null
     private BigDecimal averageRating;

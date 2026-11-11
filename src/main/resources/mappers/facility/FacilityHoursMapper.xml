@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.facility.mapper.FacilityHoursMapper">
+    <select id="managedFacilities" resultType="com.hankki.app.facility.model.FacilityDto">
+        SELECT f.* FROM tblFacility f WHERE f.usable_flag='Y'
+        AND EXISTS (SELECT 1 FROM tblBusinessManager bm JOIN tblMember m ON m.member_id=bm.member_id
+            WHERE bm.facility_id=f.facility_id AND bm.member_id=#{_parameter}
+            AND bm.usable_flag='Y' AND m.usable_flag='Y')
+        ORDER BY f.facility_id
+    </select>
+    <select id="lockFacility" resultType="string">
+        SELECT f.facility_id FROM tblFacility f WHERE f.facility_id=#{facilityId} AND f.usable_flag='Y'
+        AND EXISTS (SELECT 1 FROM tblBusinessManager bm JOIN tblMember m ON m.member_id=bm.member_id
+            WHERE bm.facility_id=f.facility_id AND bm.member_id=#{memberId}
+            AND bm.usable_flag='Y' AND m.usable_flag='Y')
+        FOR UPDATE OF f.facility_id
+    </select>
+    <select id="days" resultType="com.hankki.app.facility.model.FacilityHoursEditRequest$Schedule">
+        SELECT day_type, start_time, end_time, end_day_offset, closed_flag, all_day_flag,
+               break_start_time, break_end_time FROM tblFacilityHours
+        WHERE facility_id=#{_parameter} AND usable_flag='Y' ORDER BY day_type
+    </select>
+    <select id="exceptions" resultType="com.hankki.app.facility.model.FacilityHoursEditRequest$Schedule">
+        SELECT TO_CHAR(apply_date,'YYYY-MM-DD') AS apply_date, start_time, end_time,
+               end_day_offset, closed_flag, all_day_flag, notice_text
+        FROM tblFacilityHoursException WHERE facility_id=#{_parameter} AND usable_flag='Y'
+        ORDER BY apply_date
+    </select>
+    <update id="saveDay">
+        MERGE INTO tblFacilityHours h
+        USING (SELECT #{facilityId} AS facility_id, #{row.dayType} AS day_type FROM dual) v
+        ON (h.facility_id=v.facility_id AND h.day_type=v.day_type)
+        WHEN MATCHED THEN UPDATE SET start_time=#{row.startTime,jdbcType=VARCHAR},
+            end_time=#{row.endTime,jdbcType=VARCHAR}, end_day_offset=#{row.endDayOffset},
+            closed_flag=#{row.closedFlag}, all_day_flag=#{row.allDayFlag},
+            break_start_time=#{row.breakStartTime,jdbcType=VARCHAR}, break_end_time=#{row.breakEndTime,jdbcType=VARCHAR},
+            usable_flag='Y', updated_at=SYSDATE, updated_by=#{memberId}
+        WHEN NOT MATCHED THEN INSERT (hours_id,facility_id,day_type,start_time,end_time,end_day_offset,
+            closed_flag,all_day_flag,break_start_time,break_end_time,created_by)
+        VALUES (SEQ_FACILITY_HOURS.NEXTVAL,#{facilityId},#{row.dayType},#{row.startTime,jdbcType=VARCHAR},
+            #{row.endTime,jdbcType=VARCHAR},#{row.endDayOffset},#{row.closedFlag},#{row.allDayFlag},
+            #{row.breakStartTime,jdbcType=VARCHAR},#{row.breakEndTime,jdbcType=VARCHAR},#{memberId})
+    </update>
+    <update id="hideExceptions">
+        UPDATE tblFacilityHoursException SET usable_flag='N',updated_at=SYSDATE,updated_by=#{memberId}
+        WHERE facility_id=#{facilityId} AND usable_flag='Y'
+    </update>
+    <update id="saveException">
+        MERGE INTO tblFacilityHoursException h
+        USING (SELECT #{facilityId} AS facility_id, TO_DATE(#{row.applyDate},'YYYY-MM-DD') AS apply_date FROM dual) v
+        ON (h.facility_id=v.facility_id AND h.apply_date=v.apply_date)
+        WHEN MATCHED THEN UPDATE SET start_time=#{row.startTime,jdbcType=VARCHAR},
+            end_time=#{row.endTime,jdbcType=VARCHAR}, end_day_offset=#{row.endDayOffset},closed_flag=#{row.closedFlag},
+            all_day_flag=#{row.allDayFlag},notice_text=#{row.noticeText,jdbcType=VARCHAR},
+            usable_flag='Y',updated_at=SYSDATE,updated_by=#{memberId}
+        WHEN NOT MATCHED THEN INSERT (hours_exception_id,facility_id,apply_date,start_time,end_time,end_day_offset,
+            closed_flag,all_day_flag,notice_text,created_by)
+        VALUES (SEQ_FACILITY_HOURS_EXCEPTION.NEXTVAL,#{facilityId},TO_DATE(#{row.applyDate},'YYYY-MM-DD'),
+            #{row.startTime,jdbcType=VARCHAR},#{row.endTime,jdbcType=VARCHAR},#{row.endDayOffset},
+            #{row.closedFlag},#{row.allDayFlag},#{row.noticeText,jdbcType=VARCHAR},#{memberId})
+    </update>
+</mapper>
