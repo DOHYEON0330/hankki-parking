@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.point.mapper.PointMapper">
+  <select id="nextTransactionId" resultType="long">SELECT SEQ_POINT_TRANSACTION.NEXTVAL FROM DUAL</select>
+  <sql id="policyColumns">policy_id,reward_type_id,point_amount,limit_amount,limit_period,start_at,created_at,updated_at,usable_flag,created_by,updated_by</sql>
+  <select id="policies" resultType="com.hankki.app.point.model.PointPolicy">
+    SELECT p.*,r.reward_type FROM tblPointPolicy p LEFT JOIN tblPointRewardType r ON r.reward_type_id=p.reward_type_id ORDER BY p.policy_id
+  </select>
+  <select id="lockPolicy" resultType="com.hankki.app.point.model.PointPolicy">
+    SELECT <include refid="policyColumns"/> FROM tblPointPolicy WHERE policy_id=#{id} FOR UPDATE WAIT 5
+  </select>
+  <update id="updatePolicy">
+    UPDATE tblPointPolicy SET point_amount=#{form.pointValue},limit_amount=#{form.limitValue},usable_flag=#{form.usableFlag},
+      start_at=SYSDATE,updated_at=SYSDATE,updated_by=#{actor} WHERE policy_id=#{id}
+  </update>
+  <select id="summary" resultType="com.hankki.app.point.model.PointSummary">
+    SELECT (SELECT NVL(SUM(point_balance),0) FROM tblMember) total_balance,
+      (SELECT NVL(SUM(CASE WHEN point_amount&gt;0 THEN point_amount ELSE 0 END),0) FROM tblPointTransaction) total_increases,
+      (SELECT NVL(SUM(CASE WHEN point_amount&lt;0 THEN -point_amount ELSE 0 END),0) FROM tblPointTransaction) total_decreases,
+      (SELECT COUNT(*) FROM tblMember WHERE point_balance&lt;0) negative_members FROM DUAL
+  </select>
+  <select id="sourceTypes" resultType="string">SELECT DISTINCT source_type FROM tblPointTransaction ORDER BY source_type</select>
+  <sql id="memberFilter">
+    <where>
+      <if test="query.q != ''">(INSTR(LOWER(m.login_id),LOWER(#{query.q}))&gt;0 OR INSTR(LOWER(m.nickname),LOWER(#{query.q}))&gt;0 OR TO_CHAR(m.member_id)=#{query.q})</if>
+      <choose>
+        <when test="query.balance == 'POSITIVE'">AND m.point_balance&gt;0</when>
+        <when test="query.balance == 'ZERO'">AND m.point_balance=0</when>
+        <when test="query.balance == 'NEGATIVE'">AND m.point_balance&lt;0</when>
+      </choose>
+    </where>
+  </sql>
+  <sql id="memberColumns">m.member_id,m.login_id,m.nickname,m.point_balance,m.usable_flag,m.blocked_flag,m.withdrawn_flag</sql>
+  <select id="countMembers" resultType="long">SELECT COUNT(*) FROM tblMember m <include refid="memberFilter"/></select>
+  <select id="members" resultType="com.hankki.app.point.model.PointMember">
+    SELECT * FROM (SELECT ordered_.*,ROWNUM rn_ FROM (
+      SELECT <include refid="memberColumns"/> FROM tblMember m <include refid="memberFilter"/> ORDER BY m.member_id
+    ) ordered_ WHERE ROWNUM&lt;=#{query.end}) WHERE rn_&gt;#{query.offset}
+  </select>
+  <select id="member" resultType="com.hankki.app.point.model.PointMember">
+    SELECT <include refid="memberColumns"/>,(SELECT NVL(SUM(t.point_amount),0) FROM tblPointTransaction t WHERE t.member_id=m.member_id) transaction_sum
+    FROM tblMember m WHERE m.member_id=#{id}
+  </select>
+  <sql id="transactionFilter">
+    <where>
+      <if test="query.memberId != null">t.member_id=#{query.memberId}</if>
+      <if test="query.q != ''">AND (INSTR(LOWER(m.login_id),LOWER(#{query.q}))&gt;0 OR INSTR(LOWER(m.nickname),LOWER(#{query.q}))&gt;0 OR TO_CHAR(t.member_id)=#{query.q})</if>
+      <if test="query.sourceType != ''">AND t.source_type=#{query.sourceType}</if>
+      <if test="query.from != ''">AND t.processed_at&gt;=#{query.fromDate,jdbcType=DATE}</if>
+      <if test="query.to != ''">AND t.processed_at&lt;#{query.toExclusive,jdbcType=DATE}</if>
+      <choose>
+        <when test="query.status == 'INCREASE'">AND t.point_amount&gt;0</when>
+        <when test="query.status == 'DECREASE'">AND t.point_amount&lt;0</when>
+        <when test="query.status == 'CREDIT'">AND t.point_amount&gt;0 AND t.original_transaction_id IS NULL</when>
+        <when test="query.status == 'DEBIT'">AND t.point_amount&lt;0 AND t.original_transaction_id IS NULL</when>
+        <when test="query.status == 'CANCELLATION'">AND t.original_transaction_id IS NOT NULL</when>
+      </choose>
+    </where>
+  </sql>
+  <select id="countTransactions" resultType="long">
+    SELECT COUNT(*) FROM tblPointTransaction t LEFT JOIN tblMember m ON m.member_id=t.member_id <include refid="transactionFilter"/>
+  </select>
+  <select id="transactions" resultType="com.hankki.app.point.model.PointTransaction">
+    SELECT * FROM (SELECT ordered_.*,ROWNUM rn_ FROM (
+      SELECT t.*,m.login_id,m.nickname,m.withdrawn_flag,
+        (SELECT MAX(c.transaction_id) FROM tblPointTransaction c WHERE c.original_transaction_id=t.transaction_id) cancellation_id
+      FROM tblPointTransaction t LEFT JOIN tblMember m ON m.member_id=t.member_id <include refid="transactionFilter"/>
+      ORDER BY t.processed_at DESC,t.transaction_id DESC
+    ) ordered_ WHERE ROWNUM&lt;=#{query.end}) WHERE rn_&gt;#{query.offset}
+  </select>
+  <select id="lockTransaction" resultType="com.hankki.app.point.model.PointTransaction">SELECT * FROM tblPointTransaction WHERE transaction_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="cancellation" resultType="com.hankki.app.point.model.PointTransaction">SELECT * FROM tblPointTransaction WHERE original_transaction_id=#{id}</select>
+  <select id="lockMember" resultType="com.hankki.app.point.model.PointMember">SELECT member_id,point_balance FROM tblMember WHERE member_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="transactionSum" resultType="java.math.BigDecimal">SELECT NVL(SUM(point_amount),0) FROM tblPointTransaction WHERE member_id=#{id}</select>
+  <insert id="insertCancellation">
+    INSERT INTO tblPointTransaction(transaction_id,member_id,original_transaction_id,policy_id,transaction_type,point_amount,balance_after,
+      source_type,reward_type,source_id,request_key,cancel_reason,processed_at,created_at,usable_flag,created_by)
+    VALUES(#{row.transactionId},#{row.memberId},#{row.originalTransactionId},#{row.policyId,jdbcType=NUMERIC},#{row.transactionType},#{row.pointAmount},#{row.balanceAfter},
+      #{row.sourceType},#{row.rewardType,jdbcType=VARCHAR},#{row.sourceId},#{row.requestKey},#{row.cancelReason},SYSDATE,SYSDATE,'Y',#{row.createdBy})
+  </insert>
+  <!-- Cancellation only: the full original award is reversed, including into a negative balance. -->
+  <update id="reverseGrantBalance">
+    UPDATE tblMember SET point_balance=point_balance-#{amount},updated_at=SYSDATE,updated_by=#{actor}
+    WHERE member_id=#{id} AND point_balance=#{expectedBalance}
+  </update>
+</mapper>

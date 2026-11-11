@@ -1,6 +1,11 @@
 # Created by https://www.toptal.com/developers/gitignore/api/eclipse
 # Edit at https://www.toptal.com/developers/gitignore?templates=eclipse
 
+### Hankki ###
+# 각자 PC의 DB 비밀번호와 빌드 결과는 올리지 않는다
+src/main/resources/db.properties
+target/
+
 ### Eclipse ###
 .metadata
 bin/
@@ -68,3 +73,11 @@ local.properties
 .sts4-cache/
 
 # End of https://www.toptal.com/developers/gitignore/api/eclipse
+
+# Local admin validation artifacts and environment secrets
+target-admin/
+.env
+*.local.properties
+target/
+src/main/resources/db.properties
+

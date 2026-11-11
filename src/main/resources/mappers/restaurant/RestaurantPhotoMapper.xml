@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 식당 사진 (F-26-03). 사진 내용은 tblUploadedImage에 두고, 여기서는 /uploads/restaurants/... 주소만 저장한다.
+     모든 변경은 세션에서 정한 시설 · 식당 번호를 조건에 함께 넣는다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantPhotoMapper">
+
+	<select id="lockFacility" resultType="long">
+		SELECT facility_id FROM tblFacility
+		WHERE facility_id = #{facilityId} AND facility_type = 'RESTAURANT' AND usable_flag = 'Y'
+		FOR UPDATE WAIT 5
+	</select>
+
+	<select id="findMainPhoto" resultType="string">
+		SELECT file_path FROM tblFacility WHERE facility_id = #{facilityId}
+	</select>
+
+	<update id="updateMainPhoto">
+		UPDATE tblFacility
+		SET file_path = #{filePath, jdbcType=VARCHAR}, file_name = #{fileName, jdbcType=VARCHAR},
+		    updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE facility_id = #{facilityId} AND facility_type = 'RESTAURANT' AND usable_flag = 'Y'
+	</update>
+
+	<select id="lockMenu" resultType="long">
+		SELECT menu_id FROM tblRestaurantMenu
+		WHERE restaurant_id = #{restaurantId} AND menu_id = #{menuId} AND usable_flag = 'Y'
+		FOR UPDATE WAIT 5
+	</select>
+
+	<select id="findMenuPhoto" resultType="string">
+		SELECT file_path FROM tblRestaurantMenu WHERE restaurant_id = #{restaurantId} AND menu_id = #{menuId}
+	</select>
+
+	<update id="updateMenuPhoto">
+		UPDATE tblRestaurantMenu
+		SET file_path = #{filePath, jdbcType=VARCHAR}, file_name = #{fileName, jdbcType=VARCHAR},
+		    updated_at = SYSDATE, updated_by = #{memberId}
+		WHERE restaurant_id = #{restaurantId} AND menu_id = #{menuId} AND usable_flag = 'Y'
+	</update>
+
+	<!-- 삭제한 메뉴 · 쓰지 않는 식당 · 바뀐 대표 사진의 예전 주소는 보이지 않는다 (명세: 삭제한 사진은 상세에 나오지 않는다) -->
+	<select id="countVisible" resultType="int">
+		SELECT (SELECT COUNT(*) FROM tblFacility f
+		        WHERE f.file_path = #{filePath} AND f.facility_type = 'RESTAURANT' AND f.usable_flag = 'Y')
+		     + (SELECT COUNT(*) FROM tblRestaurantMenu m
+		        JOIN tblRestaurantDetail rd ON rd.restaurant_id = m.restaurant_id AND rd.usable_flag = 'Y'
+		        JOIN tblFacility f ON f.facility_id = rd.facility_id AND f.usable_flag = 'Y'
+		        WHERE m.file_path = #{filePath} AND m.usable_flag = 'Y')
+		FROM dual
+	</select>
+
+</mapper>

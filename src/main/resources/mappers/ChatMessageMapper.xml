@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.chat.mapper.ChatMessageMapper">
+
+    <resultMap id="chatMessageMap" type="com.hankki.app.chat.model.ChatMessageDto">
+        <id property="messageId" column="MESSAGE_ID"/>
+        <result property="roomId" column="ROOM_ID"/>
+        <result property="memberId" column="MEMBER_ID"/>
+        <result property="nickname" column="NICKNAME"/>
+        <result property="messageType" column="MESSAGE_TYPE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="requestKey" column="REQUEST_KEY"/>
+        <result property="sentTime" column="SENT_TIME"/>
+        <result property="gpsStatus" column="GPS_STATUS"/>
+        <result property="senderRole" column="SENDER_ROLE"/>
+    </resultMap>
+
+    <!-- 보낸 사람이 지금 이 방의 업체 담당자인지, 서비스 관리자인지 DB로 판단한다. 닉네임으로는 흉내 낼 수 없다.
+         탈퇴·차단 회원은 일반 회원으로 보인다. m은 tblChatMessage, mb는 tblMember 별칭이다 -->
+    <sql id="senderRole">
+               CASE
+                   WHEN mb.withdrawn_flag = 'Y' OR mb.blocked_flag = 'Y' THEN 'MEMBER'
+                   WHEN EXISTS (SELECT 1 FROM tblAuth a WHERE a.member_id = m.member_id AND a.role_id = 4) THEN 'ADMIN'
+                   WHEN EXISTS (
+                       SELECT 1
+                       FROM tblAuth a
+                       JOIN tblBusinessManager bm ON bm.member_id = a.member_id AND bm.usable_flag = 'Y'
+                       JOIN tblChatRoom cr ON cr.facility_id = bm.facility_id
+                       WHERE a.member_id = m.member_id AND a.role_id IN (2, 3) AND cr.room_id = m.room_id
+                   ) THEN 'OWNER'
+                   ELSE 'MEMBER'
+               END AS sender_role
+    </sql>
+
+    <resultMap id="chatReportSummaryMap" type="com.hankki.app.chat.model.ChatReportSummaryDto">
+        <result property="memberCount" column="MEMBER_COUNT"/>
+        <result property="lowCount" column="LOW_COUNT"/>
+        <result property="mediumCount" column="MEDIUM_COUNT"/>
+        <result property="highCount" column="HIGH_COUNT"/>
+        <result property="crowdLevel" column="CROWD_LEVEL"/>
+        <result property="lastReportTime" column="LAST_REPORT_TIME"/>
+    </resultMap>
+
+    <!-- 같은 회원의 제보 요청을 직렬화해 동시 요청으로 10분 제한이 우회되지 않게 한다 -->
+    <select id="lockMemberForReport" resultType="long">
+        SELECT member_id
+        FROM tblMember
+        WHERE member_id = #{memberId}
+        FOR UPDATE
+    </select>
+
+    <select id="hasRecentApprovedReport" resultType="int">
+        SELECT COUNT(*)
+        FROM tblMemberReport r
+        JOIN tblChatMessage m ON m.message_id = r.message_id
+        WHERE m.member_id = #{memberId}
+          AND r.facility_id = #{facilityId}
+          AND r.report_item_id = #{reportItemId}
+          AND r.check_status = 'APPROVED'
+          AND r.usable_flag = 'Y'
+          AND r.reported_at &gt; SYSDATE - (10 / 1440.0)
+    </select>
+
+    <select id="findEarlierMessages" resultMap="chatMessageMap">
+        SELECT message_id, room_id, member_id, nickname, message_type,
+               content, request_key, sent_time, gps_status, sender_role
+        FROM (
+            SELECT m.message_id, m.room_id, m.member_id,
+                   CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
+                   m.message_type, m.content, m.request_key,
+                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time, m.gps_status,
+                   <include refid="senderRole" />
+            FROM tblChatMessage m
+            JOIN tblMember mb ON mb.member_id = m.member_id
+            WHERE m.room_id = #{roomId}
+              AND m.sent_at &gt;= SYSDATE - 30
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+              AND (m.sent_at &lt; (SELECT sent_at FROM tblChatMessage WHERE message_id = #{beforeId} AND room_id = #{roomId})
+                   OR (m.sent_at = (SELECT sent_at FROM tblChatMessage WHERE message_id = #{beforeId} AND room_id = #{roomId})
+                       AND m.message_id &lt; #{beforeId}))
+            ORDER BY m.sent_at DESC, m.message_id DESC
+        )
+        WHERE ROWNUM &lt;= 100
+        ORDER BY sent_time, message_id
+    </select>
+
+    <select id="findRecentMessages" resultMap="chatMessageMap">
+        SELECT message_id, room_id, member_id, nickname, message_type,
+               content, request_key, sent_time, gps_status, sender_role
+        FROM (
+            SELECT m.message_id, m.room_id, m.member_id,
+                   CASE WHEN mb.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE mb.nickname END AS nickname,
+                   m.message_type, m.content, m.request_key,
+                   TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
+                   m.gps_status,
+                   <include refid="senderRole" />
+            FROM tblChatMessage m
+            JOIN tblMember mb ON mb.member_id = m.member_id
+            WHERE m.room_id = #{roomId}
+              AND m.sent_at &gt;= SYSDATE - 30
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+            ORDER BY m.sent_at DESC, m.message_id DESC
+        )
+        WHERE ROWNUM &lt;= 100
+        ORDER BY sent_time, message_id
+    </select>
+
+    <!-- 최근 20분 내 GPS 인증·자동 인정된 혼잡도 제보 중 회원별 최신 1건을 집계한다 -->
+    <select id="findRecentReportSummary" resultMap="chatReportSummaryMap">
+        WITH report_rows AS (
+            SELECT m.member_id,
+                   r.text_value AS crowd_level,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY m.member_id
+                       ORDER BY m.sent_at DESC, m.message_id DESC
+                   ) AS member_row_number
+            FROM tblChatMessage m
+            JOIN tblMemberReport r ON r.message_id = m.message_id
+            JOIN tblReportCategory category ON category.report_item_id = r.report_item_id
+            WHERE m.room_id = #{roomId}
+              AND m.message_type = 'REPORT'
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+              AND r.report_source = 'CHAT'
+              AND r.usable_flag = 'Y'
+              AND r.check_status = 'APPROVED'
+              AND category.item_code = 'CROWD_LEVEL'
+              AND r.text_value IN ('LOW', 'MEDIUM', 'HIGH')
+              AND r.reported_at &gt;= SYSDATE - (20 / 1440.0)
+        ), summary_counts AS (
+            SELECT COUNT(*) AS member_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'LOW' THEN 1 ELSE 0 END), 0) AS low_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'MEDIUM' THEN 1 ELSE 0 END), 0) AS medium_count,
+                   NVL(SUM(CASE WHEN crowd_level = 'HIGH' THEN 1 ELSE 0 END), 0) AS high_count,
+                   ROUND(AVG(CASE crowd_level WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'HIGH' THEN 3 END), 2) AS average_crowd_score
+            FROM report_rows
+            WHERE member_row_number = 1
+        ), latest_update AS (
+            SELECT MAX(r.reported_at) AS last_report_at
+            FROM tblChatMessage m
+            JOIN tblMemberReport r ON r.message_id = m.message_id
+            WHERE m.room_id = #{roomId}
+              AND m.message_type = 'REPORT'
+              AND m.hidden_flag = 'N'
+              AND m.usable_flag = 'Y'
+              AND r.report_source = 'CHAT'
+              AND r.usable_flag = 'Y'
+              AND r.check_status = 'APPROVED'
+              AND r.reported_at &gt;= SYSDATE - (20 / 1440.0)
+        )
+        SELECT summary_counts.member_count,
+               summary_counts.low_count,
+               summary_counts.medium_count,
+               summary_counts.high_count,
+               CASE
+                   WHEN summary_counts.member_count = 0 THEN NULL
+                   WHEN summary_counts.average_crowd_score &lt;= 1.66 THEN 'LOW'
+                   WHEN summary_counts.average_crowd_score &lt;= 2.33 THEN 'MEDIUM'
+                   ELSE 'HIGH'
+               END AS crowd_level,
+               TO_CHAR(latest_update.last_report_at, 'YYYY-MM-DD HH24:MI:SS') AS last_report_time
+        FROM summary_counts
+        CROSS JOIN latest_update
+    </select>
+
+    <select id="findExistingMessageId" resultType="long">
+        SELECT message_id
+        FROM tblChatMessage
+        WHERE member_id = #{memberId}
+          AND request_key = #{requestKey}
+    </select>
+
+    <select id="findMessageById" resultMap="chatMessageMap">
+        SELECT m.message_id, m.room_id, m.member_id, mb.nickname,
+               m.message_type, m.content, m.request_key,
+               TO_CHAR(m.sent_at, 'YYYY-MM-DD HH24:MI:SS') AS sent_time,
+               m.gps_status,
+               <include refid="senderRole" />
+        FROM tblChatMessage m
+        JOIN tblMember mb ON mb.member_id = m.member_id
+        WHERE m.message_id = #{messageId}
+    </select>
+
+    <select id="findReportItemId" resultType="long">
+        SELECT report_item_id
+        FROM tblReportCategory
+        WHERE item_code = #{itemCode}
+    </select>
+
+    <select id="nextMemberReportId" resultType="long">
+        SELECT seq_member_report.NEXTVAL FROM dual
+    </select>
+
+    <insert id="insertMessage" parameterType="com.hankki.app.chat.model.ChatMessageDto">
+        <selectKey keyProperty="messageId" resultType="long" order="BEFORE">
+            SELECT seq_chat_message.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO tblChatMessage (
+            message_id, room_id, member_id, message_type, content,
+            request_key, sent_at, gps_status, gps_checked_at,
+            created_at, usable_flag, hidden_flag, created_by
+        )
+        VALUES (
+            #{messageId}, #{roomId}, #{memberId}, #{messageType}, #{content},
+            #{requestKey}, SYSDATE, #{gpsStatus},
+            CASE WHEN #{gpsStatus} = 'VERIFIED' THEN SYSDATE ELSE NULL END,
+            SYSDATE, 'Y', 'N', #{memberId}
+        )
+    </insert>
+
+    <insert id="insertMemberReport">
+        INSERT INTO tblMemberReport (
+            report_id, facility_id, message_id, report_item_id, report_source,
+            text_value, unit_name, reported_at, check_status, check_reason, checked_at, gps_status,
+            gps_checked_at, created_at, usable_flag, created_by
+        )
+        VALUES (
+            #{reportId}, #{facilityId}, #{messageId}, #{reportItemId}, 'CHAT',
+            #{textValue}, #{unitName}, SYSDATE, #{checkStatus}, #{checkReason},
+            CASE WHEN #{checkStatus} = 'APPROVED' THEN SYSDATE ELSE NULL END, #{gpsStatus},
+            CASE WHEN #{gpsStatus} = 'VERIFIED' THEN SYSDATE ELSE NULL END,
+            SYSDATE, 'Y', #{memberId}
+        )
+    </insert>
+</mapper>

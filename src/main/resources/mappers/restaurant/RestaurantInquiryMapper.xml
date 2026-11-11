@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 음식점 업체의 건의 (F-28-06). 건의는 팀 건의게시판 표(tblInquiry)에 함께 저장된다 -->
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantInquiryMapper">
+
+	<select id="findMine" resultType="com.hankki.app.restaurant.model.RestaurantInquiryDto">
+		SELECT * FROM (
+			SELECT i.inquiry_id, i.title, i.public_flag,
+			       TO_CHAR(i.created_at, 'YYYY-MM-DD') AS created_at,
+			       r.content AS reply_text, TO_CHAR(r.created_at, 'YYYY-MM-DD') AS reply_at
+			FROM tblInquiry i
+			LEFT JOIN (
+				SELECT inquiry_id, content, created_at FROM (
+					SELECT sr.inquiry_id, sr.content, sr.created_at,
+					       ROW_NUMBER() OVER (PARTITION BY sr.inquiry_id ORDER BY sr.reply_id DESC) AS rn
+					FROM tblSuggestionReply sr
+					WHERE sr.usable_flag = 'Y'
+				) WHERE rn = 1
+			) r ON r.inquiry_id = i.inquiry_id
+			WHERE i.member_id = #{memberId} AND i.usable_flag = 'Y'
+			ORDER BY i.created_at DESC, i.inquiry_id DESC
+		) WHERE ROWNUM &lt;= #{limit}
+	</select>
+
+</mapper>

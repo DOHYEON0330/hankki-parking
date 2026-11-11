@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.review.mapper.ReviewMapper">
+  <select id="summary" resultType="com.hankki.app.review.model.ReviewSummary">
+    SELECT (SELECT COUNT(*) FROM tblReview) total,
+      ((SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y') + (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y')) community,
+      (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y') posts,
+      (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y') comments,
+      (SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_reviews,
+      (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_posts,
+      (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y' AND hidden_flag = 'Y') hidden_comments,
+      (SELECT COUNT(*) FROM tblReviewActionRequest WHERE usable_flag = 'Y' AND process_status = 'PENDING') pending,
+      ((SELECT COUNT(*) FROM tblReview WHERE usable_flag = 'Y' AND hidden_flag = 'Y')
+       + (SELECT COUNT(*) FROM tblPost WHERE usable_flag = 'Y' AND hidden_flag = 'Y')
+       + (SELECT COUNT(*) FROM tblComment WHERE usable_flag = 'Y' AND hidden_flag = 'Y')) hidden
+    FROM dual
+  </select>
+  <resultMap id="review" type="com.hankki.app.review.model.ReviewDto" autoMapping="true">
+    <result column="content" property="content" jdbcType="CLOB" javaType="string" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+  </resultMap>
+  <sql id="reviewFrom">FROM tblReview r LEFT JOIN tblFacility f ON f.facility_id = r.facility_id LEFT JOIN tblMember m ON m.member_id = r.member_id</sql>
+  <sql id="reviewColumns">r.*, f.facility_name,
+    CASE WHEN m.member_id IS NULL THEN '작성자 미확인' WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END author</sql>
+  <sql id="reviewFilter">
+    <where>
+      <choose><when test="query.status == 'VISIBLE'">r.usable_flag = 'Y' AND r.hidden_flag = 'N'</when>
+      <when test="query.status == 'HIDDEN'">r.usable_flag = 'Y' AND r.hidden_flag = 'Y'</when>
+      <when test="query.status == 'INACTIVE'">r.usable_flag = 'N'</when></choose>
+      <if test="query.q != ''">AND (INSTR(LOWER(r.content), LOWER(#{query.q})) &gt; 0 OR INSTR(LOWER(f.facility_name), LOWER(#{query.q})) &gt; 0
+        OR (m.withdrawn_flag = 'N' AND INSTR(LOWER(m.nickname), LOWER(#{query.q})) &gt; 0))</if>
+    </where>
+  </sql>
+  <select id="count" resultType="long">SELECT COUNT(*) <include refid="reviewFrom"/> <include refid="reviewFilter"/></select>
+  <select id="search" resultMap="review">SELECT * FROM (SELECT x.*, ROWNUM rn_ FROM (
+    SELECT <include refid="reviewColumns"/> <include refid="reviewFrom"/> <include refid="reviewFilter"/> ORDER BY r.created_at DESC, r.review_id DESC
+    ) x WHERE ROWNUM &lt;= #{query.end}) WHERE rn_ &gt; #{query.offset}</select>
+  <select id="find" resultMap="review">SELECT <include refid="reviewColumns"/> <include refid="reviewFrom"/> WHERE r.review_id = #{id}</select>
+  <sql id="requestFrom">FROM tblReviewActionRequest r LEFT JOIN tblBusinessManager b ON b.business_manager_id = r.business_manager_id
+    LEFT JOIN tblFacility f ON f.facility_id = b.facility_id LEFT JOIN tblMember m ON m.member_id = b.member_id</sql>
+  <sql id="requestColumns">r.*, f.facility_name,
+    CASE WHEN m.member_id IS NULL THEN '요청자 미확인' WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END requester</sql>
+  <sql id="requestFilter"><where>r.usable_flag = 'Y'
+    <choose><when test="query.status == 'PENDING'">AND r.process_status = 'PENDING'</when><when test="query.status == 'PROCESSED'">AND r.process_status != 'PENDING'</when></choose>
+    <if test="query.q != ''">AND (INSTR(LOWER(r.reason), LOWER(#{query.q})) &gt; 0 OR INSTR(LOWER(f.facility_name), LOWER(#{query.q})) &gt; 0
+      OR (m.withdrawn_flag = 'N' AND INSTR(LOWER(m.nickname), LOWER(#{query.q})) &gt; 0))</if>
+  </where></sql>
+  <select id="countRequests" resultType="long">SELECT COUNT(*) <include refid="requestFrom"/> <include refid="requestFilter"/></select>
+  <select id="searchRequests" resultType="com.hankki.app.review.model.ReviewActionRequestDto">SELECT * FROM (SELECT x.*, ROWNUM rn_ FROM (
+    SELECT <include refid="requestColumns"/> <include refid="requestFrom"/> <include refid="requestFilter"/> ORDER BY r.created_at DESC, r.review_request_id DESC
+    ) x WHERE ROWNUM &lt;= #{query.end}) WHERE rn_ &gt; #{query.offset}</select>
+  <select id="findRequest" resultType="com.hankki.app.review.model.ReviewActionRequestDto">SELECT <include refid="requestColumns"/> <include refid="requestFrom"/> WHERE r.review_request_id = #{id} AND r.usable_flag = 'Y'</select>
+  <!-- Only single base tables are locked: Oracle disallows locking some outer-join projections. -->
+  <select id="lockReview" resultMap="review">SELECT r.* FROM tblReview r WHERE r.review_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="lockRequest" resultType="com.hankki.app.review.model.ReviewActionRequestDto">SELECT r.* FROM tblReviewActionRequest r WHERE r.review_request_id=#{id} FOR UPDATE WAIT 5</select>
+  <select id="lockRequestOwner" resultType="com.hankki.app.review.model.ReviewRequestOwner">SELECT business_manager_id,facility_id,usable_flag FROM tblBusinessManager WHERE business_manager_id=#{id} FOR UPDATE WAIT 5</select>
+  <!-- Public list/detail/rating consumers must share this predicate before moderation is enabled. -->
+  <sql id="publicVisibility">r.usable_flag='Y' AND r.hidden_flag='N'</sql>
+  <select id="findVisible" resultMap="review">SELECT <include refid="reviewColumns"/> <include refid="reviewFrom"/> WHERE r.review_id=#{id} AND <include refid="publicVisibility"/></select>
+  <select id="visibleRating" resultType="com.hankki.app.review.model.ReviewRating">SELECT COUNT(*) review_count,AVG(r.score) average_score FROM tblReview r WHERE r.facility_id=#{facilityId} AND <include refid="publicVisibility"/></select>
+  <update id="visibility">
+    UPDATE tblReview SET hidden_flag=#{hidden},
+      hidden_reason=<choose><when test="hidden == &quot;Y&quot;">#{reason}</when><otherwise>NULL</otherwise></choose>,
+      hidden_at=<choose><when test="hidden == &quot;Y&quot;">SYSDATE</when><otherwise>NULL</otherwise></choose>,
+      updated_at=SYSDATE,updated_by=#{actor}
+    WHERE review_id=#{row.reviewId} AND usable_flag='Y' AND hidden_flag=#{row.hiddenFlag}
+  </update>
+  <update id="processRequest">
+    UPDATE tblReviewActionRequest SET process_status=#{status},result_note=#{note},processed_at=SYSDATE,updated_at=SYSDATE,updated_by=#{actor}
+    WHERE review_request_id=#{id} AND usable_flag='Y' AND process_status='PENDING' AND processed_at IS NULL
+  </update>
+</mapper>

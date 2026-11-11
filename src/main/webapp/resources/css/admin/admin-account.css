@@ -1,0 +1,40 @@
+/* Account disclosure based on hankki-all.html main.css; scoped to the administrator header. */
+body.sa-app .topbar .sa-account { position: relative; flex: none; }
+body.sa-app .topbar .sa-account-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 4px;
+  border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
+  color: var(--text); font-family: inherit; font-size: 13px; white-space: nowrap; cursor: pointer;
+}
+body.sa-app .topbar .sa-account-trigger:hover,
+body.sa-app .topbar .sa-account-trigger[aria-expanded="true"] { background: var(--bg); }
+body.sa-app .topbar .sa-account-avatar {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px;
+  border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 600;
+}
+body.sa-app .topbar .sa-account-caret {
+  width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); opacity: .6;
+}
+body.sa-app .topbar .sa-account-trigger[aria-expanded="true"] .sa-account-caret { transform: translateY(1px) rotate(-135deg); }
+body.sa-app .topbar .sa-account-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 100; width: 220px;
+  padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .14); color: var(--text); text-align: left;
+}
+body.sa-app .topbar .sa-account-panel[hidden] { display: none; }
+body.sa-app .topbar .sa-account-head {
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+body.sa-app .topbar .sa-account-head b { display: block; font-size: 14px; }
+body.sa-app .topbar .sa-account-head div > span { font-size: 12px; color: var(--text-sub); }
+body.sa-app .topbar .sa-account-item {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 39px;
+  padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left;
+  font-family: inherit; font-size: 14px; line-height: 21px; color: var(--text);
+}
+body.sa-app .topbar .sa-account-item:disabled { opacity: .7; cursor: not-allowed; }
+body.sa-app .topbar .sa-account-logout {
+  color: var(--text-sub);
+}
+body.sa-app .topbar .sa-account-logout small { font-size: 10px; }

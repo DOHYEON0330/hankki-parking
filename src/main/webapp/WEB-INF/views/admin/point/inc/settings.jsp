@@ -1,0 +1,23 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="page-head"><div><h1>포인트 설정</h1><p>자동 지급의 지급량과 한도를 설정합니다. 저장한 설정은 이후 지급부터 적용되며 기존 거래는 바뀌지 않습니다. (F-31-02)</p></div><a class="btn" href="<c:url value='/admin/points'/>">포인트 관리</a></div>
+<div class="grid side sa-point-grid">
+<section class="card"><div class="card-head"><h2>지급 설정</h2></div><div class="card-body">
+<c:choose><c:when test="${empty policies}"><div class="sa-empty"><strong>등록된 포인트 정책이 없습니다.</strong><p>지급 종류와 한도 기간을 확정하고 기존 정책을 등록한 후 설정할 수 있습니다. 임의의 기본값은 적용하지 않습니다.</p></div></c:when><c:otherwise>
+<form method="get" action="<c:url value='/admin/points/settings'/>" class="sa-point-policy-picker"><label for="policy-id">지급 종류</label><select class="select" id="policy-id" name="policyId"><c:forEach var="policy" items="${policies}"><option value="<c:out value='${policy.policyId}'/>" ${selectedPolicy.policyId eq policy.policyId ? 'selected' : ''}><c:out value="${policy.rewardType}" default="종류 미연결"/> · 정책 <c:out value="${policy.policyId}"/></option></c:forEach></select><button class="btn" type="submit">조회</button></form>
+<form method="post" action="<c:url value='/admin/points/settings/${selectedPolicy.policyId}'/>" data-submit-lock data-confirm="이후 지급부터 새 설정이 적용됩니다. 저장할까요?">
+<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="revision" value="<c:out value='${policyForm.revision}'/>">
+<c:if test="${not empty errors}"><div class="sa-form-error-summary" role="alert"><strong>입력 내용을 확인해 주세요.</strong><ul><c:forEach var="error" items="${errors}"><li><c:out value="${error.value}"/></li></c:forEach></ul></div></c:if>
+<div class="grid cols-2">
+<div class="form-row"><label for="point-amount">1건당 지급량</label><div class="form-inline"><input class="input" id="point-amount" name="pointAmount" inputmode="numeric" pattern="[0-9]{1,19}" maxlength="19" required value="<c:out value='${policyForm.pointAmount}'/>" aria-describedby="point-amount-error"><span>P</span></div><p class="sa-field-error" id="point-amount-error"><c:out value="${errors.pointAmount}"/></p></div>
+<div class="form-row"><label for="limit-amount">지급 한도</label><div class="form-inline"><input class="input" id="limit-amount" name="limitAmount" inputmode="numeric" pattern="[0-9]{1,19}" maxlength="19" required value="<c:out value='${policyForm.limitAmount}'/>" aria-describedby="limit-amount-error"><span>P</span></div><p class="sa-field-error" id="limit-amount-error"><c:out value="${errors.limitAmount}"/></p></div>
+<div class="form-row"><label for="limit-period">현재 한도 기간</label><input class="input" id="limit-period" readonly value="<c:out value='${selectedPolicy.limitPeriod}'/>"><p class="help">저장된 기간을 유지합니다. 기간 단위 변경은 지급 담당자 연동이 필요합니다.</p></div>
+<div class="form-row"><label for="point-usable">적립 정책 사용 상태</label><select class="select" id="point-usable" name="usableFlag"><option value="Y" ${policyForm.usableFlag eq 'Y' ? 'selected' : ''}>사용</option><option value="N" ${policyForm.usableFlag eq 'N' ? 'selected' : ''}>중지</option></select><p class="sa-field-error"><c:out value="${errors.usableFlag}"/></p></div>
+</div>
+<p class="help">음수·소수·지수 표기는 입력할 수 없습니다. 지급 종류와 한도 기간, 기존 거래 내역은 변경하지 않습니다.</p>
+<div class="form-actions"><a class="btn" href="<c:url value='/admin/points/settings'><c:param name='policyId' value='${selectedPolicy.policyId}'/></c:url>">취소</a><button class="btn primary" type="submit" ${not writeEnabled ? 'disabled' : ''}>설정 저장</button></div>
+</form></c:otherwise></c:choose>
+</div></section>
+<aside class="card"><div class="card-head"><h2>현재 설정과 최근 수정</h2></div><div class="card-body">
+<c:choose><c:when test="${empty selectedPolicy}"><p class="help">조회할 정책이 없습니다.</p></c:when><c:otherwise><table class="info"><tr><th>지급 종류</th><td><c:out value="${selectedPolicy.rewardType}" default="미연결"/></td></tr><tr><th>지급량</th><td><fmt:formatNumber value="${selectedPolicy.pointAmount}"/> P</td></tr><tr><th>지급 한도</th><td><fmt:formatNumber value="${selectedPolicy.limitAmount}"/> P / <c:out value="${selectedPolicy.limitPeriod}"/></td></tr><tr><th>사용 상태</th><td><c:out value="${selectedPolicy.usableFlag}"/></td></tr><tr><th>적용 시각</th><td><fmt:formatDate value="${selectedPolicy.startAt}" pattern="yyyy-MM-dd HH:mm:ss"/></td></tr><tr><th>최근 수정</th><td><fmt:formatDate value="${selectedPolicy.updatedAt}" pattern="yyyy-MM-dd HH:mm:ss"/><c:if test="${not empty selectedPolicy.updatedBy}"> · 관리자 <c:out value="${selectedPolicy.updatedBy}"/></c:if></td></tr></table></c:otherwise></c:choose>
+<p class="notice-box">정책의 이전 값 이력, GPS 가산, 최소·최대 사용량과 사용 기능 활성화 정책은 연동 대기입니다. 확정되지 않은 설정값은 저장하지 않습니다.</p>
+</div></aside></div>

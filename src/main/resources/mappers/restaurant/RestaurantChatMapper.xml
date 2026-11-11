@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.restaurant.mapper.RestaurantChatMapper">
+
+	<!-- 화면에 보이는 대화와 같은 조건 (숨김 · 삭제한 메시지는 세지 않는다). 읽기만 한다 -->
+	<select id="countTodayMessages" resultType="int">
+		SELECT COUNT(*)
+		FROM tblChatMessage m
+		WHERE m.room_id = #{roomId}
+		  AND m.sent_at &gt;= TRUNC(SYSDATE)
+		  AND m.hidden_flag = 'N'
+		  AND m.usable_flag = 'Y'
+	</select>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.post.mapper.PostMapper">
+  <resultMap id="post" type="com.hankki.app.post.model.PostDto" autoMapping="true">
+    <result column="content" property="content" jdbcType="CLOB" javaType="string" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+  </resultMap>
+  <sql id="table"><choose><when test="comments">tblComment</when><otherwise>tblPost</otherwise></choose></sql>
+  <sql id="id"><choose><when test="comments">comment_id</when><otherwise>post_id</otherwise></choose></sql>
+  <sql id="columns">p.*<if test="!comments">,
+    (SELECT CASE WHEN m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END FROM tblMember m WHERE m.member_id = p.member_id) author,
+    (SELECT COUNT(*) FROM tblComment c WHERE c.post_id = p.post_id AND c.usable_flag = 'Y') comment_count
+  </if></sql>
+  <sql id="filter">
+    <where>
+      <choose>
+        <when test="query.status == 'ACTIVE'">p.usable_flag = 'Y'</when>
+        <when test="query.status == 'VISIBLE'">p.usable_flag = 'Y' AND p.hidden_flag = 'N'</when>
+        <when test="query.status == 'HIDDEN'">p.usable_flag = 'Y' AND p.hidden_flag = 'Y'</when>
+        <when test="query.status == 'INACTIVE'">p.usable_flag = 'N'</when>
+      </choose>
+      <if test="query.q != ''">AND (INSTR(LOWER(p.content), LOWER(#{query.q})) &gt; 0
+        <if test="!comments">OR INSTR(LOWER(p.title), LOWER(#{query.q})) &gt; 0 OR EXISTS
+          (SELECT 1 FROM tblMember m WHERE m.member_id = p.member_id AND m.withdrawn_flag = 'N' AND INSTR(LOWER(m.nickname), LOWER(#{query.q})) &gt; 0)</if>)</if>
+      <if test="comments and query.postId != null">AND p.post_id = #{query.postId}</if>
+    </where>
+  </sql>
+  <select id="count" resultType="long">SELECT COUNT(*) FROM <include refid="table"/> p <include refid="filter"/></select>
+  <select id="search" resultMap="post">
+    SELECT * FROM (SELECT x.*, ROWNUM rn_ FROM (
+      SELECT <include refid="columns"/> FROM <include refid="table"/> p <include refid="filter"/>
+      ORDER BY p.created_at DESC, p.<include refid="id"/> DESC
+    ) x WHERE ROWNUM &lt;= #{query.end}) WHERE rn_ &gt; #{query.offset}
+  </select>
+  <select id="find" resultMap="post">SELECT <include refid="columns"/> FROM <include refid="table"/> p WHERE p.<include refid="id"/> = #{id}</select>
+  <select id="lock" resultMap="post">SELECT p.* FROM <include refid="table"/> p WHERE p.<include refid="id"/> = #{id} FOR UPDATE WAIT 5</select>
+  <update id="visibility">
+    UPDATE <include refid="table"/> SET hidden_flag = #{hidden},
+      hidden_at = <choose><when test="hidden == &quot;Y&quot;">SYSDATE</when><otherwise>NULL</otherwise></choose>,
+      <if test="!comments">hidden_reason = <choose><when test="hidden == &quot;Y&quot;">#{reason}</when><otherwise>NULL</otherwise></choose>,</if>
+      updated_at = SYSDATE, updated_by = #{actor}
+    WHERE <include refid="id"/> = #{row.id} AND usable_flag = 'Y' AND hidden_flag = #{row.hiddenFlag}
+  </update>
+</mapper>

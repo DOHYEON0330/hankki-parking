@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.member.mapper.MyPageMapper">
+    <resultMap id="activitySummaryMap" type="com.hankki.app.member.model.MemberActivitySummaryDto">
+        <result property="reviewCount" column="REVIEW_COUNT"/>
+        <result property="postCount" column="POST_COUNT"/>
+        <result property="commentCount" column="COMMENT_COUNT"/>
+        <result property="inquiryCount" column="INQUIRY_COUNT"/>
+    </resultMap>
+    <resultMap id="pointSummaryMap" type="com.hankki.app.member.model.MemberPointSummaryDto">
+        <result property="monthEarned" column="MONTH_EARNED"/>
+        <result property="monthUsed" column="MONTH_USED"/>
+        <result property="monthCanceled" column="MONTH_CANCELED"/>
+    </resultMap>
+    <resultMap id="pointTransactionMap" type="com.hankki.app.member.model.MemberPointTransactionDto">
+        <id property="transactionId" column="TRANSACTION_ID"/>
+        <result property="originalTransactionId" column="ORIGINAL_TRANSACTION_ID"/>
+        <result property="processedAt" column="PROCESSED_AT"/>
+        <result property="transactionType" column="TRANSACTION_TYPE"/>
+        <result property="pointAmount" column="POINT_AMOUNT"/>
+        <result property="balanceAfter" column="BALANCE_AFTER"/>
+        <result property="sourceType" column="SOURCE_TYPE"/>
+        <result property="rewardType" column="REWARD_TYPE"/>
+        <result property="cancelReason" column="CANCEL_REASON"/>
+        <result property="targetName" column="TARGET_NAME"/>
+    </resultMap>
+    <resultMap id="businessApplicationMap" type="com.hankki.app.member.model.MemberBusinessApplicationDto">
+        <id property="applicationId" column="APPLICATION_ID"/>
+        <result property="facilityName" column="FACILITY_NAME"/>
+        <result property="placeType" column="PLACE_TYPE"/>
+        <result property="approvalStatus" column="APPROVAL_STATUS"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="reviewNote" column="REVIEW_NOTE"/>
+    </resultMap>
+
+    <select id="findActivitySummary" resultMap="activitySummaryMap">
+        SELECT
+            (SELECT COUNT(*) FROM tblReview WHERE member_id = #{memberId} AND usable_flag = 'Y') AS review_count,
+            (SELECT COUNT(*) FROM tblPost WHERE member_id = #{memberId} AND usable_flag = 'Y') AS post_count,
+            (SELECT COUNT(*) FROM tblComment c
+                JOIN tblPost p ON p.post_id = c.post_id AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+                WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y') AS comment_count,
+            (SELECT COUNT(*) FROM tblInquiry WHERE member_id = #{memberId} AND usable_flag = 'Y') AS inquiry_count
+        FROM dual
+    </select>
+
+    <select id="findPointSummary" resultMap="pointSummaryMap">
+        SELECT
+            NVL(SUM(CASE WHEN point_amount &gt; 0 AND original_transaction_id IS NULL THEN point_amount ELSE 0 END), 0) AS month_earned,
+            NVL(SUM(CASE WHEN point_amount &lt; 0 AND original_transaction_id IS NULL THEN ABS(point_amount) ELSE 0 END), 0) AS month_used,
+            NVL(SUM(CASE WHEN original_transaction_id IS NOT NULL THEN ABS(point_amount) ELSE 0 END), 0) AS month_canceled
+        FROM tblPointTransaction
+        WHERE member_id = #{memberId}
+          AND usable_flag = 'Y'
+          AND processed_at &gt;= TRUNC(SYSDATE, 'MM')
+          AND processed_at &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+    </select>
+
+    <!-- 리뷰와 제보로 받은 포인트가 어느 시설의 일인지 찾는다. 지급 취소는 원래 지급의 시설을 보여 준다 -->
+    <sql id="pointTarget">
+        (SELECT tf.facility_name
+         FROM tblPointTransaction src
+         LEFT JOIN tblReview rv ON src.source_type = 'REVIEW' AND rv.review_id = src.source_id
+         LEFT JOIN tblMemberReport mr ON src.source_type = 'REPORT' AND mr.report_id = src.source_id
+         JOIN tblFacility tf ON tf.facility_id = NVL(rv.facility_id, mr.facility_id)
+         WHERE src.transaction_id = NVL(t.original_transaction_id, t.transaction_id))
+    </sql>
+
+    <!-- 기간을 먼저 적용하고 마지막 거래의 시각과 번호를 기준으로 다음 내역을 읽는다. -->
+    <select id="findPointTransactionPage" resultMap="pointTransactionMap">
+        SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
+               point_amount, balance_after, source_type, reward_type, cancel_reason, target_name
+        FROM (
+            SELECT t.transaction_id, t.original_transaction_id,
+                   TO_CHAR(t.processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
+                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason,
+                   <include refid="pointTarget" /> AS target_name
+            FROM tblPointTransaction t
+            WHERE t.member_id = #{memberId} AND t.usable_flag = 'Y'
+            <if test="fromDate != null">
+              AND t.processed_at &gt;= #{fromDate,jdbcType=DATE}
+            </if>
+            <if test="beforeId != null">
+              AND (t.processed_at &lt; (SELECT processed_at FROM tblPointTransaction WHERE transaction_id = #{beforeId} AND member_id = #{memberId})
+                   OR (t.processed_at = (SELECT processed_at FROM tblPointTransaction WHERE transaction_id = #{beforeId} AND member_id = #{memberId})
+                       AND t.transaction_id &lt; #{beforeId}))
+            </if>
+            ORDER BY t.processed_at DESC, t.transaction_id DESC
+        )
+        WHERE ROWNUM &lt;= #{fetchSize}
+    </select>
+
+    <select id="findPointTransactions" resultMap="pointTransactionMap">
+        SELECT transaction_id, original_transaction_id, processed_at, transaction_type,
+               point_amount, balance_after, source_type, reward_type, cancel_reason, target_name
+        FROM (
+            SELECT t.transaction_id, t.original_transaction_id,
+                   TO_CHAR(t.processed_at, 'YYYY.MM.DD HH24:MI') AS processed_at,
+                   t.transaction_type, t.point_amount, t.balance_after, t.source_type, t.reward_type, t.cancel_reason,
+                   <include refid="pointTarget" /> AS target_name
+            FROM tblPointTransaction t
+            WHERE t.member_id = #{memberId} AND t.usable_flag = 'Y'
+            ORDER BY t.processed_at DESC, t.transaction_id DESC
+        )
+        WHERE ROWNUM &lt;= 30
+    </select>
+
+    <select id="findBusinessApplications" resultMap="businessApplicationMap">
+        SELECT a.application_id, f.facility_name, a.place_type, a.approval_status,
+               TO_CHAR(a.created_at, 'YYYY.MM.DD') AS created_at, a.review_note
+        FROM tblBusinessApplication a
+        JOIN tblFacility f ON f.facility_id = a.facility_id
+        WHERE a.member_id = #{memberId} AND a.usable_flag = 'Y'
+        ORDER BY a.created_at DESC, a.application_id DESC
+    </select>
+
+    <!-- 시설이 십만 건을 넘어 검색어에 맞는 몇 건만 고른 뒤 연결 여부를 읽는다 -->
+    <select id="findApplyPlaces" resultType="com.hankki.app.member.model.MemberApplyPlaceDto">
+        SELECT f.facility_id AS facilityId, f.facility_type AS facilityType,
+               f.facility_name AS facilityName, f.address AS address,
+               CASE WHEN EXISTS (
+                   SELECT 1 FROM tblBusinessManager bm
+                   WHERE bm.facility_id = f.facility_id AND bm.usable_flag = 'Y'
+               ) THEN 1 ELSE 0 END AS linked
+        FROM (
+            SELECT f.facility_id
+            FROM tblFacility f
+            WHERE f.usable_flag = 'Y'
+              AND f.facility_type = #{facilityType}
+            <foreach collection="keywordPatterns" item="pattern">
+              AND (UPPER(f.facility_name) LIKE #{pattern} ESCAPE '\'
+                   OR UPPER(f.address) LIKE #{pattern} ESCAPE '\')
+            </foreach>
+            ORDER BY f.facility_name, f.facility_id
+            FETCH FIRST #{fetchSize} ROWS ONLY
+        ) picked
+        JOIN tblFacility f ON f.facility_id = picked.facility_id
+        ORDER BY f.facility_name, f.facility_id
+    </select>
+
+    <select id="lockApplicant" resultType="long">
+        SELECT member_id FROM tblMember WHERE member_id = #{memberId} FOR UPDATE
+    </select>
+
+    <select id="nextApplicationId" resultType="long">
+        SELECT seq_business_application.NEXTVAL FROM dual
+    </select>
+
+    <!-- 없는 시설, 다른 계정과 연결된 시설, 이미 권한이나 연결이 있는 계정, 처리 중인 신청, 차단과 탈퇴를 저장하는 순간에 함께 막는다 (F-03-01) -->
+    <insert id="insertBusinessApplication">
+        INSERT INTO tblBusinessApplication (
+            application_id, facility_id, member_id, place_type, proof_note,
+            approval_status, created_at, usable_flag, created_by
+        )
+        SELECT #{applicationId}, f.facility_id, m.member_id, f.facility_type, #{proofNote},
+               'PENDING', SYSDATE, 'Y', m.member_id
+        FROM tblFacility f
+        JOIN tblMember m ON m.member_id = #{memberId}
+        WHERE f.facility_id = #{facilityId}
+          AND f.usable_flag = 'Y'
+          AND f.facility_type IN ('RESTAURANT', 'PARKING')
+          AND m.usable_flag = 'Y'
+          AND m.blocked_flag = 'N'
+          AND m.withdrawn_flag = 'N'
+          AND NOT EXISTS (SELECT 1 FROM tblAuth au WHERE au.member_id = m.member_id)
+          AND NOT EXISTS (
+              SELECT 1 FROM tblBusinessManager bm
+              WHERE bm.usable_flag = 'Y'
+                AND (bm.facility_id = f.facility_id OR bm.member_id = m.member_id)
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM tblBusinessApplication ap
+              WHERE ap.member_id = m.member_id
+                AND ap.approval_status = 'PENDING'
+                AND ap.usable_flag = 'Y'
+          )
+    </insert>
+
+    <!-- 내 활동 목록. 관리자가 숨긴 리뷰, 글, 댓글도 '숨김 처리됨'으로 본인에게 보여 준다 (F-29-02) -->
+    <select id="findMyReviews" resultType="com.hankki.app.member.model.MemberActivityReviewDto">
+        SELECT r.review_id AS reviewId, f.facility_name AS facilityName, d.food_type AS foodType,
+               r.score AS score, r.content AS content,
+               CASE WHEN r.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(r.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(r.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblReview r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        LEFT JOIN tblRestaurantDetail d ON d.facility_id = r.facility_id AND d.usable_flag = 'Y'
+        WHERE r.member_id = #{memberId} AND r.usable_flag = 'Y'
+        ORDER BY r.created_at DESC, r.review_id DESC
+    </select>
+
+    <select id="findMyPosts" resultType="com.hankki.app.member.model.MemberActivityPostDto">
+        SELECT p.post_id AS postId, p.post_type AS postType, p.title AS title,
+               (SELECT COUNT(*) FROM tblComment c
+                WHERE c.post_id = p.post_id AND c.hidden_flag = 'N' AND c.usable_flag = 'Y') AS commentCount,
+               CASE WHEN p.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(p.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(p.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblPost p
+        WHERE p.member_id = #{memberId} AND p.usable_flag = 'Y'
+        ORDER BY p.created_at DESC, p.post_id DESC
+    </select>
+
+    <!-- 지웠거나 숨긴 글의 댓글은 작성자에게도 보여 주지 않는다 (F-27-04) -->
+    <select id="findMyComments" resultType="com.hankki.app.member.model.MemberActivityCommentDto">
+        SELECT c.comment_id AS commentId, c.post_id AS postId, p.title AS postTitle, c.content AS content,
+               CASE WHEN c.hidden_flag = 'Y' THEN 1 ELSE 0 END AS hidden,
+               TO_CHAR(c.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(c.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblComment c
+        JOIN tblPost p ON p.post_id = c.post_id AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+        WHERE c.created_by = #{memberId} AND c.usable_flag = 'Y'
+        ORDER BY c.created_at DESC, c.comment_id DESC
+    </select>
+
+    <select id="findMyInquiries" resultType="com.hankki.app.member.model.MemberActivityInquiryDto">
+        SELECT i.inquiry_id AS inquiryId, i.title AS title,
+               CASE WHEN i.public_flag = 'Y' THEN 1 ELSE 0 END AS open,
+               r.content AS answer,
+               TO_CHAR(i.created_at, 'YYYY.MM.DD') AS createdAt,
+               TO_CHAR(i.updated_at, 'YYYY.MM.DD') AS updatedAt
+        FROM tblInquiry i
+        LEFT JOIN (
+            SELECT inquiry_id, content,
+                   ROW_NUMBER() OVER (PARTITION BY inquiry_id ORDER BY reply_id DESC) AS rn
+            FROM tblSuggestionReply
+            WHERE usable_flag = 'Y'
+        ) r ON r.inquiry_id = i.inquiry_id AND r.rn = 1
+        WHERE i.member_id = #{memberId} AND i.usable_flag = 'Y'
+        ORDER BY i.created_at DESC, i.inquiry_id DESC
+    </select>
+
+    <!-- 쓰는 순간의 회원 상태를 확인한다. 세션 값만 믿지 않는다 -->
+    <sql id="writableMember">
+        EXISTS (
+            SELECT 1 FROM tblMember wm
+            WHERE wm.member_id = #{memberId}
+              AND wm.usable_flag = 'Y'
+              AND wm.blocked_flag = 'N'
+              AND wm.withdrawn_flag = 'N'
+        )
+    </sql>
+
+    <update id="updateMyReview">
+        UPDATE tblReview
+        SET score = #{score},
+            content = #{content},
+            updated_at = SYSDATE,
+            updated_by = #{memberId}
+        WHERE review_id = #{reviewId}
+          AND member_id = #{memberId}
+          AND hidden_flag = 'N'
+          AND usable_flag = 'Y'
+          AND <include refid="writableMember" />
+    </update>
+
+    <!-- hidden_flag는 관리자가 숨기고 푸는 값이라, 작성자 삭제는 usable_flag로 구분한다 (F-25-04) -->
+    <update id="deleteMyReview">
+        UPDATE tblReview
+        SET usable_flag = 'N',
+            updated_at = SYSDATE,
+            updated_by = #{memberId}
+        WHERE review_id = #{reviewId}
+          AND member_id = #{memberId}
+          AND hidden_flag = 'N'
+          AND usable_flag = 'Y'
+          AND <include refid="writableMember" />
+    </update>
+</mapper>

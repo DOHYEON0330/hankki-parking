@@ -1,0 +1,5 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav class="sa-pagination pagination" aria-label="페이지 이동">
+<c:forEach var="number" begin="${pageStart gt 1 ? pageStart - 1 : pageStart}" end="${pageEnd lt totalPages ? pageEnd + 1 : pageEnd}"><c:url var="pointPageUrl" value="${pointPaginationPath}"><c:param name="page" value="${number}"/><c:param name="tab" value="${query.tab}"/><c:param name="q" value="${query.q}"/><c:param name="status" value="${query.status}"/><c:param name="balance" value="${query.balance}"/><c:param name="sourceType" value="${query.sourceType}"/><c:param name="from" value="${query.from}"/><c:param name="to" value="${query.to}"/></c:url><a href="<c:out value='${pointPageUrl}'/>" class="${number eq page ? 'is-active' : ''}" ${number eq page ? 'aria-current="page"' : ''}><c:choose><c:when test="${number lt pageStart}">이전</c:when><c:when test="${number gt pageEnd}">다음</c:when><c:otherwise><c:out value="${number}"/></c:otherwise></c:choose></a></c:forEach>
+<span>총 <fmt:formatNumber value="${total}"/>건 · <c:out value="${page}"/> / <c:out value="${totalPages}"/></span>
+</nav>

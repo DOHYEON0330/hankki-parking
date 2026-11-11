@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.admin.mapper.AdminBusinessMapper">
+
+	<!-- Lock base tables only (Oracle). Flush the earlier routing/eligibility read after waiting. -->
+	<select id="lockFacility" resultType="long" flushCache="true" useCache="false">
+		SELECT facility_id FROM tblFacility WHERE facility_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplicant" resultType="long" flushCache="true" useCache="false">
+		SELECT member_id FROM tblMember WHERE member_id=#{id} FOR UPDATE WAIT 5
+	</select>
+	<select id="lockApplication" resultType="long" flushCache="true" useCache="false">
+		SELECT application_id FROM tblBusinessApplication WHERE application_id=#{id} FOR UPDATE WAIT 5
+	</select>
+
+    <select id="findList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
+    	SELECT a.application_id,
+       		a.facility_id,
+       		a.place_type,
+       		a.approval_status,
+       		TO_CHAR(a.created_at, 'YYYY-MM-DD') AS created_at,
+      	 	m.login_id,
+      	 	m.member_name,
+           	m.blocked_flag,
+           	m.withdrawn_flag,
+           	(SELECT MAX(au.role_id) FROM tblAuth au WHERE au.member_id = a.member_id) AS member_role_id,
+       		f.facility_name,
+          	(SELECT COUNT(*)
+            FROM tblBusinessManager bm
+            WHERE bm.facility_id = a.facility_id
+               	AND bm.usable_flag = 'Y') AS facility_manager_count,
+	   		a.review_note,
+	        a.revoked_reason,
+	        TO_CHAR(NVL(a.revoked_at, a.reviewed_at), 'YYYY-MM-DD HH24:MI') AS processed_at,
+	        (SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id,
+	        f.address,
+	        (SELECT COUNT(*)
+	        FROM tblBusinessApplication a2
+	        WHERE a2.facility_id = a.facility_id
+	        	AND a2.approval_status = 'PENDING'
+	        	AND a2.application_id &lt;&gt; a.application_id) AS same_pending_count
+    	<include refid="listFrom"/>
+    	<choose>
+		    <when test="tab == 'done'">
+		        ORDER BY NVL(a.revoked_at, a.reviewed_at) DESC NULLS LAST, a.application_id DESC
+		    </when>
+		    <otherwise>
+		        ORDER BY a.created_at DESC, a.application_id DESC
+		    </otherwise>
+		</choose>
+    	OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <!-- 목록과 개수가 같은 조건을 쓴다 -->
+    <sql id="listFrom">
+    	FROM tblBusinessApplication a
+    		INNER JOIN tblMember m ON a.member_id = m.member_id
+    		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
+    	<where>
+	    	<choose>
+			    <when test="tab == 'done'">
+			        AND a.approval_status &lt;&gt; 'PENDING'
+			    </when>
+			    <otherwise>
+			        AND a.approval_status = 'PENDING'
+			    </otherwise>
+			</choose>
+    		<if test="keyword != null and keyword != ''">
+    			AND (m.login_id LIKE '%' || #{keyword} || '%'
+    				OR m.member_name LIKE '%' || #{keyword} || '%'
+    				OR f.facility_name LIKE '%' || #{keyword} || '%')
+    		</if>
+    		<if test="status != null and status != ''">
+    			AND a.approval_status = #{status}
+    		</if>
+    		<if test="period == 'month'">
+    			AND ((a.approval_status = 'REJECTED' AND a.reviewed_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD'))
+    				OR (a.approval_status = 'REVOKED' AND a.revoked_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD')))
+    		</if>
+    		<if test="placeType != null and placeType != ''">
+    			AND a.place_type = #{placeType}
+    		</if>
+    	</where>
+    </sql>
+
+    <select id="countList" parameterType="com.hankki.app.admin.model.AdminBusinessSearchRequest" resultType="long">
+    	SELECT COUNT(*) <include refid="listFrom"/>
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessApplicationDto">
+    	SELECT a.application_id,
+       		a.facility_id,
+           	a.member_id,
+           	a.place_type,
+           	a.proof_note,
+           	a.approval_status,
+           	a.review_note,
+           	a.revoked_reason,
+           	TO_CHAR(a.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+           	TO_CHAR(a.reviewed_at, 'YYYY-MM-DD HH24:MI') AS reviewed_at,
+           	TO_CHAR(a.approved_at, 'YYYY-MM-DD HH24:MI') AS approved_at,
+           	TO_CHAR(a.revoked_at, 'YYYY-MM-DD HH24:MI') AS revoked_at,
+           	m.login_id,
+           	m.nickname,
+           	m.withdrawn_flag,
+           	f.facility_name,
+           	f.address,
+           	m.member_name,
+           	m.blocked_flag,
+           	(SELECT MAX(au.role_id) FROM tblAuth au WHERE au.member_id = a.member_id) AS member_role_id,
+           	(SELECT u.login_id FROM tblMember u WHERE u.member_id = a.updated_by) AS processor_login_id,
+           	f.usable_flag AS facility_usable_flag,
+           	(SELECT COUNT(*)
+          	FROM tblBusinessManager bm
+           	WHERE bm.facility_id = a.facility_id
+               AND bm.usable_flag = 'Y') AS facility_manager_count,
+            (SELECT MAX(m2.login_id)
+           	FROM tblBusinessManager bm
+            	INNER JOIN tblMember m2 ON bm.member_id = m2.member_id
+            WHERE bm.facility_id = a.facility_id
+               AND bm.usable_flag = 'Y') AS facility_manager_login_id,
+            (SELECT MAX(f2.facility_name)
+            FROM tblBusinessManager bm
+            	INNER JOIN tblFacility f2 ON bm.facility_id = f2.facility_id
+            WHERE bm.member_id = a.member_id
+               	AND bm.usable_flag = 'Y') AS member_facility_name,
+            (SELECT COUNT(*)
+           	FROM tblBusinessApplication a2
+            WHERE a2.facility_id = a.facility_id
+            	AND a2.approval_status = 'PENDING'
+            	AND a2.application_id &lt;&gt; a.application_id) AS same_pending_count
+    	FROM tblBusinessApplication a
+    		INNER JOIN tblMember   m ON a.member_id   = m.member_id
+       		INNER JOIN tblFacility f ON a.facility_id = f.facility_id
+       	WHERE a.application_id = #{applicationId}
+    </select>
+
+    <update id="reject" parameterType="com.hankki.app.admin.model.AdminBusinessReviewRequest">
+	    UPDATE tblBusinessApplication
+	       SET approval_status = 'REJECTED',
+	           review_note     = #{reviewNote},
+	           reviewed_at     = SYSDATE,
+	           updated_at      = SYSDATE,
+	           updated_by      = #{adminMemberId, jdbcType=NUMERIC}
+	     WHERE application_id  = #{applicationId}
+	       AND approval_status = 'PENDING'
+	</update>
+
+	<select id="findManagerList"
+        parameterType="com.hankki.app.admin.model.AdminBusinessManagerSearchRequest"
+        resultType="com.hankki.app.admin.model.AdminBusinessManagerDto">
+	    SELECT bm.business_manager_id,
+	           bm.facility_id,
+	           bm.member_id,
+	           bm.usable_flag,
+	           TO_CHAR(bm.created_at, 'YYYY-MM-DD') AS created_at,
+	           m.login_id,
+	           m.member_name,
+	           m.blocked_flag,
+	           m.withdrawn_flag,
+	           f.facility_name,
+	           f.facility_type,
+	           (SELECT MAX(ap.application_id)
+	              FROM tblBusinessApplication ap
+	             WHERE ap.member_id = bm.member_id
+	               AND ap.facility_id = bm.facility_id
+	               AND ap.approval_status IN ('APPROVED', 'REVOKED')) AS application_id
+	      FROM tblBusinessManager bm
+	           INNER JOIN tblMember   m ON bm.member_id   = m.member_id
+	           INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
+	    <where>
+	        <if test="keyword != null and keyword != ''">
+	            AND (m.login_id      LIKE '%' || #{keyword} || '%'
+	              OR f.facility_name LIKE '%' || #{keyword} || '%')
+	        </if>
+	        <if test="facilityType != null and facilityType != ''">
+	            AND f.facility_type = #{facilityType}
+	        </if>
+	        <choose>
+	            <when test="status == 'active'">
+	                AND bm.usable_flag = 'Y'
+	            </when>
+	            <when test="status == 'normal'">
+	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'N' AND m.withdrawn_flag = 'N'
+	            </when>
+	            <when test="status == 'blocked'">
+	                AND bm.usable_flag = 'Y' AND m.blocked_flag = 'Y'
+	            </when>
+	            <when test="status == 'withdrawn'">
+	                AND m.withdrawn_flag = 'Y'
+	            </when>
+	            <when test="status == 'revoked'">
+	                AND bm.usable_flag = 'N'
+	            </when>
+	        </choose>
+	    </where>
+	     ORDER BY bm.created_at DESC
+	</select>
+
+	<!-- ===== 승인 (F-03-02) : Service에서 한 트랜잭션 ===== -->
+
+	<!-- 1. 신청 상태: 대기 중일 때만 승인 -->
+	<update id="approve">
+		UPDATE tblBusinessApplication
+		   SET approval_status = 'APPROVED',
+		       review_note     = #{reviewNote, jdbcType=VARCHAR},
+		       reviewed_at     = SYSDATE,
+		       approved_at     = SYSDATE,
+		       updated_at      = SYSDATE,
+		       updated_by      = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE application_id  = #{applicationId}
+		   AND approval_status = 'PENDING'
+	</update>
+
+	<!-- 2. 업체 역할 부여: 음식점 2 · 주차장 3 (회원당 1개, member_id UNIQUE) -->
+	<insert id="insertAuth">
+		INSERT INTO tblAuth (auth_id, member_id, role_id)
+		VALUES (seq_auth.NEXTVAL, #{memberId}, #{roleId})
+	</insert>
+
+	<!-- 3. 담당 시설 연결 (DML M03). 시퀀스 seq_business_manager는 팀에 요청함 -->
+	<insert id="insertManager">
+		INSERT INTO tblBusinessManager (business_manager_id, facility_id, member_id, created_at, usable_flag, created_by)
+		VALUES (seq_business_manager.NEXTVAL, #{facilityId}, #{memberId}, SYSDATE, 'Y', #{adminMemberId, jdbcType=NUMERIC})
+	</insert>
+
+	<!-- ===== 권한 회수 (F-03-03) : Service에서 한 트랜잭션 ===== -->
+
+	<!-- 1. 담당 시설 연결: 지우지 않고 사용 안 함 (업체 계정 목록에 "회수됨"으로 남음) -->
+	<update id="revokeManager">
+		UPDATE tblBusinessManager
+		   SET usable_flag = 'N',
+		       updated_at  = SYSDATE,
+		       updated_by  = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE facility_id = #{facilityId}
+		   AND member_id   = #{memberId}
+		   AND usable_flag = 'Y'
+	</update>
+
+	<!-- 2. 업체 역할 삭제 (팀 제안). 관리자 역할(4)은 지우지 않도록 업체 역할만 -->
+	<delete id="deleteBusinessAuth">
+		DELETE FROM tblAuth
+		 WHERE member_id = #{memberId}
+		   AND role_id IN (2, 3)
+	</delete>
+
+	<!-- 3. 신청에 회수 기록 (revoked_reason · revoked_at) -->
+	<update id="revoke">
+		UPDATE tblBusinessApplication
+		   SET approval_status = 'REVOKED',
+		       revoked_reason  = #{revokedReason},
+		       revoked_at      = SYSDATE,
+		       updated_at      = SYSDATE,
+		       updated_by      = #{adminMemberId, jdbcType=NUMERIC}
+		 WHERE application_id  = #{applicationId}
+		   AND approval_status = 'APPROVED'
+	</update>
+
+	<!-- ===== 화면 숫자 카드 · 업체 상세 (조회만) ===== -->
+
+	<select id="findStats" resultType="com.hankki.app.admin.model.AdminBusinessStatsDto">
+		SELECT (SELECT COUNT(*) FROM tblBusinessApplication WHERE approval_status = 'PENDING') AS pending_count,
+		       (SELECT COUNT(*) - COUNT(DISTINCT facility_id) FROM tblBusinessApplication
+		         WHERE approval_status = 'PENDING') AS same_facility_count,
+		       (SELECT COUNT(*) FROM tblBusinessManager bm INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
+		         WHERE bm.usable_flag = 'Y' AND f.facility_type = 'RESTAURANT') AS restaurant_count,
+		       (SELECT COUNT(*) FROM tblBusinessManager bm INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
+		         WHERE bm.usable_flag = 'Y' AND f.facility_type = 'PARKING') AS parking_count,
+		       (SELECT COUNT(*) FROM tblBusinessApplication
+		         WHERE approval_status = 'REJECTED' AND reviewed_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD')) AS rejected_count,
+		       (SELECT COUNT(*) FROM tblBusinessApplication
+		         WHERE approval_status = 'REVOKED' AND revoked_at &gt;= TO_DATE(TO_CHAR(SYSDATE, 'YYYY-MM') || '-01', 'YYYY-MM-DD')) AS revoked_count,
+		       (SELECT COUNT(*) FROM tblBusinessManager) AS manager_count
+		  FROM dual
+	</select>
+
+	<select id="findManagerById" parameterType="long" resultType="com.hankki.app.admin.model.AdminBusinessManagerDto">
+		SELECT bm.business_manager_id,
+		       bm.facility_id,
+		       bm.member_id,
+		       bm.usable_flag,
+		       TO_CHAR(bm.created_at, 'YYYY-MM-DD') AS created_at,
+		       m.login_id,
+		       m.nickname,
+		       m.member_name,
+		       m.blocked_flag,
+		       m.withdrawn_flag,
+		       f.facility_name,
+		       f.facility_type,
+		       ap.application_id,
+		       ap.review_note,
+		       TO_CHAR(ap.approved_at, 'YYYY-MM-DD HH24:MI') AS approved_at,
+		       (SELECT u.login_id FROM tblMember u WHERE u.member_id = ap.updated_by) AS processor_login_id
+		  FROM tblBusinessManager bm
+		       INNER JOIN tblMember   m ON bm.member_id   = m.member_id
+		       INNER JOIN tblFacility f ON bm.facility_id = f.facility_id
+		       LEFT JOIN tblBusinessApplication ap
+		              ON ap.application_id = (SELECT MAX(a2.application_id)
+		                                        FROM tblBusinessApplication a2
+		                                       WHERE a2.member_id = bm.member_id
+		                                         AND a2.facility_id = bm.facility_id
+		                                         AND a2.approval_status IN ('APPROVED', 'REVOKED'))
+		 WHERE bm.business_manager_id = #{businessManagerId}
+	</select>
+
+</mapper>

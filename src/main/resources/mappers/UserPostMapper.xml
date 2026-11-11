@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.post.mapper.UserPostMapper">
+
+	<select id="nextPostId" resultType="long">
+		SELECT seq_post.NEXTVAL FROM dual
+	</select>
+
+	<!-- 세션 값만 믿지 않고 저장하는 순간의 회원 상태를 다시 확인한다 -->
+	<insert id="insertPost">
+		INSERT INTO tblPost (
+			post_id, member_id, post_type, title, content, view_count,
+			hidden_flag, created_at, usable_flag, created_by
+		)
+		SELECT #{post.postId}, m.member_id, #{post.postType}, #{post.title}, #{post.content},
+			0, 'N', SYSDATE, 'Y', m.member_id
+		FROM tblMember m
+		WHERE m.member_id = #{memberId}
+			AND m.usable_flag = 'Y'
+			AND m.blocked_flag = 'N'
+			AND m.withdrawn_flag = 'N'
+	</insert>
+
+	<sql id="postColumns">
+		SELECT p.post_id AS postId, m.login_id AS loginId,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 'Y' ELSE 'N' END AS authorBlockedFlag,	<!-- 차단된 작성자는 글을 남기고 표식만 붙인다 -->
+			p.post_type AS postType, p.title AS title, p.view_count AS viewCount,
+			(SELECT COUNT(*) FROM tblComment c
+				WHERE c.post_id = p.post_id AND c.hidden_flag = 'N' AND c.usable_flag = 'Y') AS commentCount,
+			TO_CHAR(p.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			TO_CHAR(p.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt
+	</sql>
+
+	<select id="countVisiblePosts" resultType="long">
+		SELECT COUNT(*)
+		FROM tblPost p
+		WHERE p.post_type = #{postType}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+	</select>
+
+	<select id="findVisiblePosts" resultType="com.hankki.app.post.model.UserPostDto">
+		SELECT *
+		FROM (
+			SELECT listed.*, ROWNUM AS row_no
+			FROM (
+				<include refid="postColumns" />
+				FROM tblPost p
+				LEFT JOIN tblMember m ON m.member_id = p.member_id
+				WHERE p.post_type = #{postType}
+					AND p.hidden_flag = 'N'
+					AND p.usable_flag = 'Y'
+				ORDER BY p.created_at DESC, p.post_id DESC
+			) listed
+			WHERE ROWNUM &lt;= #{endRow}
+		)
+		WHERE row_no &gt;= #{startRow}
+	</select>
+
+	<select id="findVisiblePost" resultType="com.hankki.app.post.model.UserPostDto">
+		<include refid="postColumns" />
+			, p.content AS content
+		FROM tblPost p
+		LEFT JOIN tblMember m ON m.member_id = p.member_id
+		WHERE p.post_id = #{postId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+	</select>
+
+	<update id="increaseViewCount">
+		UPDATE tblPost
+		SET view_count = view_count + 1
+		WHERE post_id = #{postId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+	</update>
+
+	<!-- 쓰는 순간의 회원 상태를 확인한다. 세션 값만 믿지 않는다 -->
+	<sql id="writableMember">
+		EXISTS (
+			SELECT 1 FROM tblMember wm
+			WHERE wm.member_id = #{memberId}
+				AND wm.usable_flag = 'Y'
+				AND wm.blocked_flag = 'N'
+				AND wm.withdrawn_flag = 'N'
+		)
+	</sql>
+
+	<select id="findEditablePost" resultType="com.hankki.app.post.model.UserPostDto">
+		<include refid="postColumns" />
+			, p.content AS content
+		FROM tblPost p
+		LEFT JOIN tblMember m ON m.member_id = p.member_id
+		WHERE p.post_id = #{postId}
+			AND p.member_id = #{memberId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</select>
+
+	<!-- 게시판 종류는 바꾸지 않는다 (F-27-03) -->
+	<update id="updatePost">
+		UPDATE tblPost
+		SET title = #{post.title},
+			content = #{post.content},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE post_id = #{post.postId}
+			AND member_id = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
+	<!-- hidden_flag는 관리자가 숨기고 푸는 값이라, 작성자 삭제는 usable_flag로 구분한다 (F-27-04) -->
+	<update id="deletePost">
+		UPDATE tblPost
+		SET usable_flag = 'N',
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE post_id = #{postId}
+			AND member_id = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND <include refid="writableMember" />
+	</update>
+
+	<select id="nextCommentId" resultType="long">
+		SELECT seq_comment.NEXTVAL FROM dual
+	</select>
+
+	<!-- 볼 수 있는 글에만 쓴다. 답글은 같은 글의 댓글에 한 단계만 단다 (F-27-05) -->
+	<insert id="insertComment">
+		INSERT INTO tblComment (
+			comment_id, post_id, parent_comment_id, content,
+			hidden_flag, created_at, usable_flag, created_by
+		)
+		SELECT #{comment.commentId}, p.post_id, #{comment.parentCommentId,jdbcType=NUMERIC}, #{comment.content},
+			'N', SYSDATE, 'Y', #{memberId}
+		FROM tblPost p
+		WHERE p.post_id = #{comment.postId}
+			AND p.hidden_flag = 'N'
+			AND p.usable_flag = 'Y'
+			AND <include refid="writableMember" />
+			<if test="comment.parentCommentId != null">
+			AND EXISTS (
+				SELECT 1 FROM tblComment pc
+				WHERE pc.comment_id = #{comment.parentCommentId}
+					AND pc.post_id = p.post_id
+					AND pc.parent_comment_id IS NULL
+					AND pc.hidden_flag = 'N'
+					AND pc.usable_flag = 'Y'
+			)
+			</if>
+	</insert>
+
+	<!-- 지워진 댓글은 보이는 답글이 있을 때만 자리를 남기고, 내용은 읽지 않는다 -->
+	<select id="findComments" resultType="com.hankki.app.post.model.UserCommentDto">
+		SELECT c.comment_id AS commentId, c.post_id AS postId, c.parent_comment_id AS parentCommentId,
+			m.login_id AS loginId,
+			CASE WHEN m.member_id IS NULL OR m.withdrawn_flag = 'Y' THEN '탈퇴 회원' ELSE m.nickname END AS nickname,
+			CASE WHEN m.blocked_flag = 'Y' AND m.withdrawn_flag = 'N' THEN 'Y' ELSE 'N' END AS authorBlockedFlag,	<!-- 차단된 작성자는 글을 남기고 표식만 붙인다 -->
+			CASE WHEN c.usable_flag = 'Y' AND c.hidden_flag = 'N' THEN c.content END AS content,
+			TO_CHAR(c.created_at, 'YYYY.MM.DD HH24:MI') AS createdAt,
+			TO_CHAR(c.updated_at, 'YYYY.MM.DD HH24:MI') AS updatedAt,
+			CASE WHEN c.usable_flag = 'Y' AND c.hidden_flag = 'N' THEN 'N' ELSE 'Y' END AS deletedFlag
+		FROM tblComment c
+		LEFT JOIN tblMember m ON m.member_id = c.created_by
+		WHERE c.post_id = #{postId}
+			AND (
+				(c.usable_flag = 'Y' AND c.hidden_flag = 'N')
+				OR EXISTS (
+					SELECT 1 FROM tblComment r
+					WHERE r.parent_comment_id = c.comment_id
+						AND r.usable_flag = 'Y'
+						AND r.hidden_flag = 'N'
+				)
+			)
+		ORDER BY NVL(c.parent_comment_id, c.comment_id),
+			CASE WHEN c.parent_comment_id IS NULL THEN 0 ELSE 1 END,
+			c.comment_id
+	</select>
+
+	<update id="updateComment">
+		UPDATE tblComment
+		SET content = #{comment.content},
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE comment_id = #{comment.commentId}
+			AND post_id = #{comment.postId}
+			AND created_by = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND EXISTS (
+				SELECT 1 FROM tblPost p
+				WHERE p.post_id = #{comment.postId}
+					AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+			)
+			AND <include refid="writableMember" />
+	</update>
+
+	<update id="deleteComment">
+		UPDATE tblComment
+		SET usable_flag = 'N',
+			updated_at = SYSDATE,
+			updated_by = #{memberId}
+		WHERE comment_id = #{comment.commentId}
+			AND post_id = #{comment.postId}
+			AND created_by = #{memberId}
+			AND hidden_flag = 'N'
+			AND usable_flag = 'Y'
+			AND EXISTS (
+				SELECT 1 FROM tblPost p
+				WHERE p.post_id = #{comment.postId}
+					AND p.usable_flag = 'Y' AND p.hidden_flag = 'N'
+			)
+			AND <include refid="writableMember" />
+	</update>
+
+</mapper>

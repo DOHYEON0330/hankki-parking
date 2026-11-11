@@ -1,0 +1,120 @@
+@charset "UTF-8";
+
+/* 정보 관리 화면 전용. 공통 레이아웃은 business.css를 그대로 사용합니다. */
+.facility-info { max-width: 1120px; }
+.facility-info .business-head h1 { font-size: 26px; }
+.facility-info-form { display: grid; gap: 20px; }
+.facility-info .business-card { min-width: 0; padding: 24px; border: 1px solid #e3e6eb; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.03); }
+.facility-info .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 20px; }
+.facility-info .card-head h2 { margin: 0; color: #1f2430; font-size: 17px; font-weight: 700; }
+.facility-info .card-head p { margin: 0; color: #8b92a0; font-size: 12px; }
+.facility-info .info-field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.facility-info .info-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.facility-info .info-wide { grid-column: 1 / -1; }
+.facility-info .info-field > label { font-size: 13px; font-weight: 600; color: #5b6271; }
+.facility-info input:not([type="checkbox"]), .facility-info textarea, .facility-info select { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid #dce0e6; border-radius: 8px; background: #fff; color: #1f2430; font: inherit; transition: border-color .15s, box-shadow .15s; }
+.facility-info textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
+.facility-info input::placeholder { color: #9ca3af; }
+.facility-info input:focus-visible, .facility-info textarea:focus-visible, .facility-info select:focus-visible { border-color: #2f6fed; outline: 2px solid #c9dafb; outline-offset: 2px; }
+.facility-info input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #2f6fed; flex-shrink: 0; }
+.facility-info .info-help { margin: 12px 0 0; color: #8b92a0; font-size: 12px; line-height: 1.7; }
+.facility-info .hours-heading { background: #f7f8fa; color: #5b6271; font-size: 12px; font-weight: 600; }
+.facility-info .condition-list { display: flex; flex-wrap: wrap; gap: 12px; }
+.facility-info .condition-item { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid #e3e6eb; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.facility-info .condition-item:has(input:checked) { background: #eaf1fe; border-color: #b5cdfa; color: #2f6fed; }
+.facility-info .info-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 0 0 16px; }
+.facility-info .info-actions .info-help { margin: 0; }
+.facility-info .info-button-row { display: flex; gap: 10px; margin-left: auto; }
+.facility-info .info-button { min-height: 42px; padding: 10px 20px; border: 1px solid #dce0e6; border-radius: 8px; background: #fff; color: #5b6271; font-weight: 600; cursor: pointer; }
+.facility-info .info-button:hover { background: #f4f6f9; }
+.facility-info .info-button.primary { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+.facility-info .info-button.primary:hover { background: #1f56c9; }
+.facility-info { padding: 12px 0 24px; }
+.facility-info .business-card { padding: 18px; }
+.facility-info .info-field-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.facility-info .business-head h1 { font-size: 22px; }
+.facility-info .info-actions { align-items: stretch; }
+.facility-info .info-button-row { width: 100%; }
+.facility-info .info-button { flex: 1; }
+.facility-info input, .facility-info textarea, .facility-info select { transition: none; }
+.facility-info .hr-presets { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--bg); margin-bottom: 12px; flex-wrap: wrap; }
+.facility-info .hr-presets button { height: 32px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-sub); border: 0px; }
+.facility-info .hr-presets button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.facility-info .hr-time { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.facility-info .hr-time input[type="time"] { width:auto; height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+.facility-info .hr-time input[type="time"]:disabled { background: var(--bg); color: var(--text-weak); }
+.facility-info .hr-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-sub); cursor: pointer; }
+.facility-info .hr-del { margin-left: auto; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-weak); }
+.facility-info .hr-del:hover { color: var(--danger); background: var(--bg); }
+.facility-info .hr-brk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.facility-info .hr-brk em { font-style: normal; font-weight: 600; color: var(--text-sub); }
+.facility-info .hr-brk input[type="time"] { height: 32px; padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; }
+.facility-info .hr-rows { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.facility-info .hr-row { display: grid; grid-template-columns: 84px 92px 1fr; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; }
+.facility-info .hr-row + .hr-row { border-top: 1px solid var(--border); }
+.facility-info .hr-row.is-off { background: var(--bg); }
+.facility-info .hr-lbl b { display: block; font-size: 14px; }
+.facility-info .hr-lbl small { display: block; margin-top: 1px; font-size: 12px; color: var(--text-weak); }
+.facility-info .hr-row.hol .hr-lbl b { color: #d9534f; }
+.facility-info .hr-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-weak); cursor: pointer; }
+.facility-info .hr-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.facility-info .hr-switch i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #cfd5dd; transition: background .15s; }
+.facility-info .hr-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+.facility-info .hr-switch input:checked + i { background: var(--primary); }
+.facility-info .hr-switch input:checked + i::after { transform: translateX(16px); }
+.facility-info .hr-switch input:checked ~ span { color: var(--primary); }
+.facility-info .hr-switch input:focus-visible + i { outline: 2px solid var(--primary); outline-offset: 2px; }
+.facility-info .hr-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.facility-info .hr-offtxt { font-size: 13px; color: var(--text-weak); }
+.facility-info .hr-link { padding: 4px 2px; font-size: 13px; font-weight: 600; color: var(--primary); }
+.facility-info .hr-link:hover { text-decoration: underline; }
+.facility-info .hr-x { width: 24px; height: 24px; border-radius: 50%; font-size: 16px; line-height: 1; color: var(--text-weak); }
+.facility-info .hr-x:hover { background: var(--bg); color: var(--danger); }
+.facility-info .hr-copy { padding: 8px 14px; border-top: 1px solid var(--border); background: #fafbfc; }
+.facility-info .hr-sum { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text-sub); }
+.facility-info .hr-sum b { color: var(--text); margin-right: 4px; }
+.facility-info .hr-sum .off b { color: #d9534f; }
+.facility-info .hr-err { color: var(--danger); min-height: 18px; margin-top: 6px; }
+.facility-info .hr-special { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.facility-info .hr-sp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+.facility-info .hr-sp-head b { font-size: 14px; }
+.facility-info .hr-sp-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.facility-info .hr-sp-form input { height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+.facility-info .hr-sp-form input[type="text"] { flex: 1; min-width: 160px; }
+.facility-info .hr-sp-list { display: grid; gap: 6px; }
+.facility-info .hr-sp-list li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #fff4f3; font-size: 13px; }
+.facility-info .hr-sp-list li b { color: #d9534f; }
+.facility-info .hr-sp-list li span { color: var(--text-sub); }
+.facility-info .hr-sp-list li.empty { background: var(--bg); color: var(--text-weak); }
+.facility-info .hr-row { grid-template-columns: 1fr auto; }
+.facility-info .hr-body { grid-column: 1 / -1; }
+.facility-info .help { font-size: 12px; color: #8b92a0; line-height: 1.6; }
+.facility-info .card-head .help { font-weight: 400; }
+.facility-info { --primary:#2f6fed; --primary-soft:#eaf1fe; --border:#e3e6eb; --text:#1f2430; --text-sub:#5b6271; --text-weak:#8b92a0; --bg:#f4f6f9; --danger:#d64545; }
+.facility-info .hr-sp-form { flex-wrap: wrap; }
+.facility-info .hr-sp-form input { width: auto; max-width:100%; }
+.facility-info .hr-body { min-width:0; flex-wrap:wrap; }
+.facility-info .hr-time input, .facility-info .hr-brk input { width:112px; }
+.facility-info .hr-brk { flex-wrap:wrap; }
+.facility-info .hr-sp-form .btn { padding:8px 14px; border:1px solid #dce0e6; border-radius:8px; background:#fff; cursor:pointer; }
+.facility-info button:focus-visible { outline:2px solid #2f6fed; outline-offset:3px; }
+@media (max-width:760px) {
+    .facility-info { padding:12px 0 24px; }
+    .facility-info .business-card { padding:18px; }
+    .facility-info .info-field-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+    .facility-info .business-head h1 { font-size:22px; }
+    .facility-info .info-button-row { width:100%; }
+    .facility-info .info-button { flex:1; }
+    .facility-info .hr-row { display:flex; flex-wrap:wrap; gap:12px; }
+    .facility-info .hr-body { flex-basis:100%; }
+    .facility-info .hr-presets { flex-wrap:wrap; }
+    .facility-info .hr-sp-form input { flex:1 1 140px; min-width:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .facility-info *, .facility-info *::before, .facility-info *::after { transition:none; }
+}
+
+/* JSTL에서 미리 만든 운영시간 영역: 기존 flex 규칙보다 hidden을 우선합니다. */
+.facility-info #hoursCard [hidden] { display: none !important; }
+.facility-info .hr-mode-panel { border: 0; padding: 0; margin: 0; min-width: 0; }
+.facility-info .hr-mode-legend { font-size: 13px; color: #64748b; padding: 0 0 8px; }

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hankki.app.chat.mapper.ChatRoomMapper">
+
+    <resultMap id="chatRoomMap" type="com.hankki.app.chat.model.ChatRoomDto">
+        <id property="roomId" column="ROOM_ID"/>
+        <result property="facilityId" column="FACILITY_ID"/>
+        <result property="roomName" column="ROOM_NAME"/>
+        <result property="placeType" column="PLACE_TYPE"/>
+        <result property="facilityName" column="FACILITY_NAME"/>
+        <result property="latitude" column="LATITUDE"/>
+        <result property="longitude" column="LONGITUDE"/>
+    </resultMap>
+
+    <!-- 시설 행 잠금으로 최초 그룹톡 방 생성 요청이 동시에 들어와도 한 개만 만든다 -->
+    <select id="lockFacilityForRoomCreation" resultType="long">
+        SELECT facility_id
+        FROM tblFacility
+        WHERE facility_id = #{facilityId}
+          AND usable_flag = 'Y'
+        FOR UPDATE
+    </select>
+
+    <select id="nextRoomId" resultType="long">
+        SELECT seq_chat_room.NEXTVAL FROM dual
+    </select>
+
+    <insert id="insertRoom">
+        INSERT INTO tblChatRoom (room_id, facility_id, room_name, place_type)
+        SELECT #{roomId}, facility_id, facility_name, facility_type
+        FROM tblFacility
+        WHERE facility_id = #{facilityId}
+          AND usable_flag = 'Y'
+    </insert>
+
+
+
+    <select id="findRoomByFacilityId" resultMap="chatRoomMap">
+        SELECT r.room_id, r.facility_id, r.room_name, r.place_type,
+               f.facility_name, f.latitude, f.longitude
+        FROM tblChatRoom r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        WHERE r.facility_id = #{facilityId}
+          AND r.usable_flag = 'Y'
+          AND f.usable_flag = 'Y'
+    </select>
+
+
+
+    <select id="findRoomById" resultMap="chatRoomMap">
+        SELECT r.room_id, r.facility_id, r.room_name, r.place_type,
+               f.facility_name, f.latitude, f.longitude
+        FROM tblChatRoom r
+        JOIN tblFacility f ON f.facility_id = r.facility_id
+        WHERE r.room_id = #{roomId}
+          AND r.usable_flag = 'Y'
+          AND f.usable_flag = 'Y'
+    </select>
+
+    <!-- 주차장 업체 홈: 오늘 · 어제 그룹톡 수와 오늘 현장 제보 · GPS 인증 제보 수 (식당 홈과 같은 기준) -->
+    <select id="countTodayActivity" resultType="map">
+        SELECT
+            (SELECT COUNT(*) FROM tblChatMessage
+              WHERE room_id = #{roomId} AND usable_flag = 'Y' AND sent_at &gt;= TRUNC(SYSDATE)) AS "todayChat",
+            (SELECT COUNT(*) FROM tblChatMessage
+              WHERE room_id = #{roomId} AND usable_flag = 'Y'
+                AND sent_at &gt;= TRUNC(SYSDATE) - 1 AND sent_at &lt; TRUNC(SYSDATE)) AS "yesterdayChat",
+            (SELECT COUNT(*) FROM tblMemberReport mr JOIN tblChatRoom r ON r.facility_id = mr.facility_id
+              WHERE r.room_id = #{roomId} AND mr.usable_flag = 'Y' AND mr.reported_at &gt;= TRUNC(SYSDATE)) AS "todayReport",
+            (SELECT COUNT(*) FROM tblMemberReport mr JOIN tblChatRoom r ON r.facility_id = mr.facility_id
+              WHERE r.room_id = #{roomId} AND mr.usable_flag = 'Y' AND mr.reported_at &gt;= TRUNC(SYSDATE)
+                AND mr.gps_status = 'VERIFIED') AS "todayVerified"
+        FROM dual
+    </select>
+</mapper>

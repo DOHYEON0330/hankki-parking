@@ -1,0 +1,53 @@
+@charset "UTF-8";
+
+/* ==========================================================
+   한끼주차 - 로그인 · 회원가입
+   색, 버튼, 헤더는 layout.css를 그대로 씀 (디자인은 마지막에 다듬음)
+   ========================================================== */
+
+body.member { height: auto; overflow: auto; }
+input { font: inherit; color: inherit; }
+
+.auth-wrap { display: flex; justify-content: center; padding: 48px 16px 64px; }
+.auth-card { width: 400px; max-width: 100%; padding: 32px 28px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.auth-card.wide { width: 560px; }
+.auth-card h1 { font-size: 24px; letter-spacing: -.02em; }
+.auth-sub { margin: 4px 0 20px; color: var(--text-sub); }
+
+/* 입력 */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field label em { font-style: normal; color: var(--danger); }
+.field label .sub { font-weight: 500; color: var(--text-weak); }
+.field input[type="text"], .field input[type="password"], .field input[type="email"], .field input[type="tel"] { height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; outline: none; }
+.field input:focus { border-color: var(--primary); }
+.field input.bad { border-color: var(--danger); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+.inline { display: flex; gap: 8px; }
+.inline input { flex: 1; min-width: 0; }
+.inline .btn { height: 42px; }
+.help.ok { color: var(--success); }
+.help.bad { color: var(--danger); }
+.photo-pick { display: flex; align-items: center; gap: 14px; }
+.avatar.xl { width: 64px; height: 64px; font-size: 22px; flex-shrink: 0; background-size: cover; background-position: center; }
+
+.btn.block { width: 100%; height: 44px; font-size: 15px; }
+.form-error { min-height: 18px; margin: 2px 0 10px; font-size: 12px; color: var(--danger); }
+
+/* 처리 결과 안내 */
+.auth-msg { margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.auth-msg a { margin-left: 4px; font-weight: 600; text-decoration: underline; }
+.auth-msg.ok { background: var(--success-soft); color: var(--success); }
+.auth-msg.info { background: var(--primary-soft); color: var(--primary); }
+.auth-msg.error { background: var(--danger-soft); color: var(--danger); }
+.auth-msg.warn { background: var(--warning-soft); color: var(--warning); }
+
+.auth-links { display: flex; justify-content: center; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--text-sub); }
+.auth-links a { color: var(--primary); font-weight: 600; }
+.demo-note { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--text-weak); text-align: center; }
+
+@media (max-width: 640px) {
+	.auth-wrap { padding: 24px 16px 48px; }
+	.auth-card { padding: 24px 18px; }
+	.field-grid { grid-template-columns: 1fr; }
+}

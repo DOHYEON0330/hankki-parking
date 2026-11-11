@@ -1,0 +1,123 @@
+@charset "UTF-8";
+
+/* ==========================================================
+   한끼주차 - 커뮤니티 · 건의게시판
+   색, 버튼, 배지, 헤더는 layout.css를 그대로 씀 (디자인은 마지막에 다듬음)
+   ========================================================== */
+
+body.sub { height: auto; overflow: auto; }
+input, textarea, select { font: inherit; color: inherit; }
+
+.sub-wrap { max-width: 960px; margin: 0 auto; padding: 28px 24px 64px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+.page-head h1 { font-size: 24px; letter-spacing: -.02em; }
+.page-head p { margin-top: 4px; color: var(--text-sub); }
+
+.card { padding: 20px 22px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.card + .card { margin-top: 14px; }
+
+/* ---------- 목록 ---------- */
+.board-tabs { display: flex; gap: 4px; margin: -6px 0 6px; border-bottom: 1px solid var(--border); }
+.board-tabs a { padding: 10px 14px; font-weight: 600; color: var(--text-sub); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.board-tabs a.on { color: var(--primary); border-color: var(--primary); }
+
+.post-list li { border-bottom: 1px solid var(--border); }
+.post-list li:last-child { border-bottom: 0; }
+.post-list a, .post-list .locked { display: flex; align-items: center; gap: 12px; padding: 14px 4px; }
+.post-list a:hover .title { color: var(--primary); }
+.post-list .num { width: 36px; flex-shrink: 0; font-size: 12px; color: var(--text-weak); text-align: center; }
+.post-list .main { flex: 1; min-width: 0; }
+.post-list .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-list .title em { margin-left: 4px; font-style: normal; font-size: 12px; color: var(--primary); }
+.post-list .meta { margin-top: 2px; font-size: 12px; color: var(--text-weak); }
+.post-list .side { display: flex; gap: 6px; flex-shrink: 0; }
+.post-list .locked .title { color: var(--text-weak); font-weight: 500; }
+
+.pager { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+.pager a, .pager span { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; color: var(--text-sub); border: 1px solid var(--border); background: #fff; }
+.pager .on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* ---------- 상세 ---------- */
+.post-head { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.post-head h1 { margin-top: 8px; font-size: 21px; letter-spacing: -.02em; word-break: break-all; }
+.post-head .meta { margin-top: 6px; font-size: 13px; color: var(--text-sub); }
+.post-body { margin: 18px 0 22px; padding: 24px 22px; border: 1px solid #eef1f5; border-radius: 12px; background: #fafbfc; color: #354257; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-all; }
+.post-acts { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.post-acts .right { display: flex; gap: 8px; }
+.answer-box { padding: 14px 16px; border-radius: 10px; background: var(--primary-soft); white-space: pre-line; }
+.answer-box b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--primary); }
+.answer-box.wait { background: var(--bg); color: var(--text-sub); }
+.answer-box + .post-acts { margin-top: 16px; }
+.denied { padding: 48px 20px; text-align: center; color: var(--text-sub); }
+.denied b { display: block; margin-bottom: 6px; font-size: 16px; color: var(--text); }
+.denied .btns { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+
+/* ---------- 댓글 ---------- */
+.comments h2 { margin-bottom: 4px; font-size: 16px; }
+.cmt { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cmt.reply { position: relative; padding-left: 28px; }
+.cmt.reply::before { content: "↳"; position: absolute; left: 8px; top: 12px; color: var(--text-weak); }
+.cmt .who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.cmt .who span { font-size: 12px; color: var(--text-weak); }
+.cmt .text { margin-top: 4px; white-space: pre-line; word-break: break-all; }
+.cmt .text.deleted { color: var(--text-weak); }
+.cmt .acts { display: flex; gap: 4px; margin: 6px 0 0 -6px; }
+.cmt .acts form { display: inline; }
+.cmt .acts button { min-height: 28px; padding: 0 6px; border-radius: 6px; font-size: 12px; color: var(--text-sub); transition: background .15s, color .15s; }
+.cmt .acts button:hover { background: var(--bg); color: var(--primary); }
+.cmt .acts button[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.cmt .acts button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.cmt-form { display: flex; gap: 8px; margin-top: 10px; }
+.cmt-form textarea { flex: 1; min-height: 42px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; outline: none; }
+.cmt-form textarea:focus { border-color: var(--primary); }
+.cmt-inline { flex-direction: column; margin-left: 6px; padding: 10px 12px; border-left: 2px solid var(--primary); border-radius: 0 8px 8px 0; background: var(--bg); }
+.cmt-inline textarea { width: 100%; min-height: 64px; background: var(--surface); }
+.cmt-form-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.cmt.reply .cmt-inline { margin-left: 0; }
+.comments .write-lock { margin-top: 12px; }
+
+/* ---------- 글쓰기 ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field input[type="text"], .field select, .field textarea { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; outline: none; }
+.field input[type="text"], .field select { height: 42px; }
+.field input[readonly] { background: var(--bg); color: var(--text-sub); }
+.field textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); }
+.field .count { align-self: flex-end; font-size: 12px; color: var(--text-weak); }
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+.form-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ---------- 이용 안내 ---------- */
+.guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.guide-grid .card + .card { margin-top: 0; }
+.guide-card.wide { grid-column: 1 / -1; }
+.guide-card h2 { margin-bottom: 10px; font-size: 16px; }
+.guide-card ul { padding-left: 18px; list-style: disc; color: var(--text-sub); }
+.guide-card li + li { margin-top: 5px; }
+.guide-card p { color: var(--text-sub); }
+.guide-card .btns { margin-top: 12px; }
+.guide-card .help { margin-top: 10px; }
+.source-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.source-row > div { padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+.source-row b { display: block; margin: 6px 0 2px; }
+.source-row p { font-size: 13px; }
+.source-row .src { margin-left: 0; }
+.tbl-wrap { overflow-x: auto; }
+.scope-tbl { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px; }
+.scope-tbl th, .scope-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+.scope-tbl thead th { background: var(--bg); color: var(--text-sub); font-weight: 600; }
+.scope-tbl tbody th { text-align: left; font-weight: 500; }
+
+@media (max-width: 640px) {
+	.guide-grid, .source-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+	.sub-wrap { padding: 20px 16px 48px; }
+	.page-head { flex-direction: column; align-items: stretch; }
+	.post-list .num { display: none; }
+	.post-list .side { flex-direction: column; align-items: flex-end; }
+	.card { padding: 16px; }
+}
