@@ -2,6 +2,7 @@ package com.hankki.app.parking.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Date;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,6 +29,10 @@ public class ParkingStatusService {
     private static final Set<String> STATES = Set.of("AVAILABLE", "OCCUPIED", "UNAVAILABLE", "UNKNOWN");
     
     private final ParkingStatusMapper pmapper;
+
+    public List<Map<String, Object>> hourlyOccupancy(String parkingId) {
+        return pmapper.hourlyOccupancy(parkingId);
+    }
 
     public Map<String, Object> todayUpdates(String parkingId) {
         return pmapper.todayUpdates(parkingId);
@@ -56,6 +61,8 @@ public class ParkingStatusService {
         if (mode == null || !Set.of("SPACE", "MANUAL", "PRESENCE").contains(mode)) throw bad("입력 방식을 확인해주세요.");
         Map<String, ParkingSpaceStatusDto> seats = currentSpaces(parkingId);
         List<ParkingSpaceStatusRequest> changes = request.getSpaces() == null ? Collections.emptyList() : request.getSpaces();
+        ParkingStatusDto previous = latest(parkingId);
+        if (expiredUnchanged(previous, mode, request, seats, changes)) return;
         if ("SPACE".equals(mode)) {
             if (seats.isEmpty()) throw bad("도면에 주차면을 먼저 등록해주세요.");
             applyChanges(memberId, seats, changes);
@@ -107,7 +114,6 @@ public class ParkingStatusService {
             publication.setCrowdLevel(publishedRate.compareTo(BigDecimal.valueOf(40)) < 0 ? "LOW" :
                     publishedRate.compareTo(BigDecimal.valueOf(80)) < 0 ? "MEDIUM" : "HIGH");
         }
-        ParkingStatusDto previous = latest(parkingId);
         if (previous == null) {
             requireWrite(pmapper.insertStatus(publication));
         } else {
@@ -115,6 +121,22 @@ public class ParkingStatusService {
             requireWrite(pmapper.updateStatus(publication));
         }
         requireWrite(pmapper.insertLog(parkingId, total, available, occupied, unavailable, drawingRate));
+    }
+
+    private boolean expiredUnchanged(ParkingStatusDto previous, String mode, ParkingStatusSaveRequest request,
+            Map<String, ParkingSpaceStatusDto> seats, List<ParkingSpaceStatusRequest> changes) {
+        if (previous == null || !mode.equals(previous.getInputMode())) return false;
+        if (previous.getValidUntil() != null && previous.getValidUntil().after(new Date())) return false;
+        for (ParkingSpaceStatusRequest change : changes) {
+            if (change == null || change.getElementId() == null) continue;
+            ParkingSpaceStatusDto current = seats.get(change.getElementId());
+            if (current != null && change.getSpaceStatus() != null && !change.getSpaceStatus().equals(current.getSpaceStatus())) {
+                return false;
+            }
+        }
+        if ("MANUAL".equals(mode)) return request.getFreeSpaces() != null && request.getFreeSpaces().equals(previous.getFreeSpaces());
+        if ("PRESENCE".equals(mode)) return request.getHasFreeSpace() != null && request.getHasFreeSpace().equals(previous.getSpaceAvailable());
+        return true;
     }
 
     private void applyChanges(String memberId, Map<String, ParkingSpaceStatusDto> seats, List<ParkingSpaceStatusRequest> changes) {

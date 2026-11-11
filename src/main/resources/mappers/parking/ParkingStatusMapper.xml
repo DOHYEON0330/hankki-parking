@@ -81,4 +81,19 @@
         WHERE parking_id = #{_parameter}
           AND created_at >= TRUNC(SYSDATE) AND created_at &lt; TRUNC(SYSDATE) + 1
     </select>
+    <!-- 오늘과 어제까지 최근 7일. 일별 시간 평균을 먼저 계산한다. -->
+    <select id="hourlyOccupancy" resultType="map">
+        WITH daily AS (
+            SELECT TRUNC(created_at) AS log_day, TO_CHAR(created_at, 'HH24') AS hour_no,
+                   AVG(congestion_rate) AS rate
+            FROM tblParkingSpacesLog
+            WHERE parking_id = #{_parameter} AND total_spaces > 0
+              AND created_at >= TRUNC(SYSDATE) - 7 AND created_at &lt; TRUNC(SYSDATE) + 1
+            GROUP BY TRUNC(created_at), TO_CHAR(created_at, 'HH24')
+        )
+        SELECT hour_no AS "hour",
+               ROUND(AVG(CASE WHEN log_day = TRUNC(SYSDATE) THEN rate END), 2) AS "today",
+               ROUND(AVG(CASE WHEN log_day &lt; TRUNC(SYSDATE) THEN rate END), 2) AS "week"
+        FROM daily GROUP BY hour_no ORDER BY hour_no
+    </select>
 </mapper>
