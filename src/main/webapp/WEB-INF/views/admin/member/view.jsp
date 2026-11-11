@@ -84,11 +84,11 @@
 						그룹톡 · 제보 · 리뷰 · 게시글 · 댓글은 쓸 수 없습니다. 다음 요청부터 바로 적용됩니다.
 					</div>
 					<div class="form-row">
-						<label for="block-reason">사유</label>
-						<input type="text" class="input" id="block-reason" name="blockReason" maxlength="160" placeholder="예) 광고 게시글 반복" ${isBlocked or isWithdrawn ? 'disabled' : 'required'}>
+						<label for="block-reason">${isBlocked ? '해제 사유' : '차단 사유'}</label>
+						<input type="text" class="input" id="block-reason" name="${isBlocked ? 'unblockReason' : 'blockReason'}" maxlength="160" placeholder="${isBlocked ? '예) 소명 확인 후 해제' : '예) 광고 게시글 반복'}" ${isWithdrawn ? 'disabled' : 'required'}>
 					</div>
 					<div class="form-actions">
-						<button type="submit" class="btn" formaction="<c:url value='/admin/member/unblock'/>" formnovalidate
+						<button type="submit" class="btn" formaction="<c:url value='/admin/member/unblock'/>"
 						        ${isBlocked ? '' : 'disabled title="차단 상태가 아닙니다"'} data-confirm="차단을 해제할까요?">해제</button>
 						<button type="submit" class="btn danger solid" ${isBlocked or isWithdrawn or isServiceAdmin ? 'disabled' : ''} data-confirm="이 회원을 차단할까요?">차단</button>
 					</div>
@@ -114,15 +114,25 @@
 		<div class="card" style="margin-top:20px;">
 			<div class="card-head"><h2>차단 · 해제 이력</h2></div>
 			<c:choose>
-				<c:when test="${isBlocked}">
+				<c:when test="${blockHistory eq null}"><div class="empty">차단 · 해제 이력을 불러오지 못했습니다.</div></c:when>
+				<c:when test="${empty blockHistory}"><div class="empty">차단 · 해제 이력이 없습니다.</div></c:when>
+				<c:otherwise>
 					<div class="table-wrap">
 						<table class="tbl">
-							<thead><tr><th>일시</th><th>처리</th><th>사유</th></tr></thead>
-							<tbody><tr><td><c:out value="${dto.blockedAt}" default="-"/></td><td><span class="badge danger">차단</span></td><td class="wrap"><c:out value="${dto.blockReason}" default="-"/></td></tr></tbody>
+							<thead><tr><th>일시</th><th>처리</th><th>사유</th><th>처리자</th></tr></thead>
+							<tbody>
+								<c:forEach items="${blockHistory}" var="history">
+									<tr>
+										<td><c:out value="${history.createdAt}"/></td>
+										<td><span class="badge ${history.actionType eq 'BLOCK' ? 'danger' : 'success'}">${history.actionType eq 'BLOCK' ? '차단' : '해제'}</span></td>
+										<td class="wrap"><c:out value="${history.reason}"/></td>
+										<td><c:out value="${history.adminLoginId}" default="-"/></td>
+									</tr>
+								</c:forEach>
+							</tbody>
 						</table>
 					</div>
-				</c:when>
-				<c:otherwise><div class="empty">현재 차단 상태가 아닙니다. 지난 차단 · 해제 이력은 저장하지 않습니다.</div></c:otherwise>
+				</c:otherwise>
 			</c:choose>
 		</div>
 	</div>

@@ -49,6 +49,15 @@ class AdminTeamMenuIntegrationTest {
         assertEquals(1L, fixture.jdbc.queryForObject("SELECT updated_by FROM tblMember WHERE member_id=2", Long.class));
     }
 
+    @Test void adminUnblockNeedsReasonAndRecordsIt() throws Exception {
+        adminPost("/admin/member/block", "memberId","2", "blockReason","시험 차단");
+        assertEquals(302, adminPost("/admin/member/unblock", "memberId","2"));
+        assertEquals("Y", fixture.jdbc.queryForObject("SELECT blocked_flag FROM tblMember WHERE member_id=2", String.class));
+        assertEquals(302, adminPost("/admin/member/unblock", "memberId","2", "unblockReason","소명 확인"));
+        assertEquals("N", fixture.jdbc.queryForObject("SELECT blocked_flag FROM tblMember WHERE member_id=2", String.class));
+        assertEquals("소명 확인", fixture.jdbc.queryForObject("SELECT reason FROM tblMemberBlockHistory WHERE member_id=2 AND action_type='UNBLOCK'", String.class));
+    }
+
     @Test void adminCannotBlockItself() throws Exception {
         adminPost("/admin/member/block", "memberId","1", "blockReason","시험 차단");
         assertEquals("N", fixture.jdbc.queryForObject("SELECT blocked_flag FROM tblMember WHERE member_id=1", String.class));

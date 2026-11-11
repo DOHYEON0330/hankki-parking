@@ -77,7 +77,7 @@ class AdminFacilityEditAndBatchTest {
         assertEquals(1, members.blockBatch(List.of(1L, 2L), "광고", 1L));
         assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=1"));
         assertEquals("Y", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
-        assertEquals(1, members.unblockBatch(List.of(1L, 2L), 1L));
+        assertEquals(1, members.unblockBatch(List.of(1L, 2L), "소명 확인", 1L));
         assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
     }
     @Test void serviceAdminCannotBeBlocked() {
@@ -92,6 +92,33 @@ class AdminFacilityEditAndBatchTest {
     }
     @Test void memberBatchNeedsReason() {
         assertThrows(IllegalArgumentException.class, () -> members.blockBatch(List.of(2L), " ", 1L));
+        assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
+    }
+    @Test void blockAndUnblockKeepHistoryWithReasonAndActor() {
+        members.blockBatch(List.of(2L), "광고", 1L);
+        members.unblockBatch(List.of(2L), "소명 확인", 1L);
+        java.util.List<com.hankki.app.admin.model.AdminMemberBlockHistoryDto> history = members.findBlockHistory(2L);
+        assertEquals(2, history.size());
+        assertEquals("UNBLOCK", history.get(0).getActionType());
+        assertEquals("소명 확인", history.get(0).getReason());
+        assertEquals("BLOCK", history.get(1).getActionType());
+        assertEquals("광고", history.get(1).getReason());
+        assertEquals(2, fixture.jdbc.queryForObject("SELECT COUNT(*) FROM tblMemberBlockHistory WHERE member_id=2 AND created_by=1", Integer.class));
+    }
+    @Test void unblockNeedsReasonAndKeepsBlock() {
+        members.blockBatch(List.of(2L), "광고", 1L);
+        assertThrows(IllegalArgumentException.class, () -> members.unblockBatch(List.of(2L), " ", 1L));
+        assertEquals("Y", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
+        assertEquals(1, members.findBlockHistory(2L).size());
+    }
+    @Test void unblockOfNormalMemberLeavesNoHistory() {
+        assertEquals(0, members.unblockBatch(List.of(2L), "소명 확인", 1L));
+        assertEquals(0, members.findBlockHistory(2L).size());
+    }
+    @Test void missingHistoryTableKeepsDetailReadableAndRollsBackBlock() {
+        fixture.jdbc.execute("DROP TABLE tblMemberBlockHistory");
+        org.junit.jupiter.api.Assertions.assertNull(members.findBlockHistory(2L));
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> members.blockBatch(List.of(2L), "광고", 1L));
         assertEquals("N", text("SELECT blocked_flag FROM tblMember WHERE member_id=2"));
     }
     @Test void suggestionListLeavesOutDeletedRows() {
