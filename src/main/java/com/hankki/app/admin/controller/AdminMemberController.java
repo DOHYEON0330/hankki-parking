@@ -51,6 +51,7 @@ public class AdminMemberController {
 		}
 		
 		model.addAttribute("dto", dto);
+		model.addAttribute("blockHistory", memberService.findBlockHistory(memberId));
 
 		return "admin/member/view";
 	}
@@ -78,16 +79,23 @@ public class AdminMemberController {
 	}
 	
 	@PostMapping(value = "/admin/member/unblock")
-	public String unblock(@RequestParam("memberId") Long memberId, HttpSession session, RedirectAttributes rttr) {
+	public String unblock(@RequestParam("memberId") Long memberId,
+			@RequestParam(value = "unblockReason", required = false) String unblockReason,
+			HttpSession session, RedirectAttributes rttr) {
 
 		AdminMemberBlockRequest request = new AdminMemberBlockRequest();
 		request.setMemberId(memberId);
+		request.setUnblockReason(unblockReason);
 		request.setAdminMemberId(AdminSessions.memberId(session));
 
-		if (memberService.unblock(request)) {
-			rttr.addFlashAttribute("message", "차단을 해제했습니다.");
-		} else {
-			rttr.addFlashAttribute("message", "해제할 수 없는 상태입니다. (차단된 회원이 아님)");				
+		try {
+			if (memberService.unblock(request)) {
+				rttr.addFlashAttribute("message", "차단을 해제했습니다.");
+			} else {
+				rttr.addFlashAttribute("message", "해제할 수 없는 상태입니다. (차단된 회원이 아님)");
+			}
+		} catch (IllegalArgumentException e) {
+			rttr.addFlashAttribute("message", e.getMessage());
 		}
 		
 		rttr.addAttribute("memberId", memberId);
@@ -115,10 +123,11 @@ public class AdminMemberController {
 	//선택한 회원 일괄 해제
 	@PostMapping(value = "/admin/member/unblock-batch")
 	public String unblockBatch(@RequestParam(value = "memberIds", required = false) List<Long> memberIds,
+			@RequestParam(value = "unblockReason", required = false) String unblockReason,
 			HttpSession session, RedirectAttributes rttr) {
 
 		try {
-			int changed = memberService.unblockBatch(memberIds, AdminSessions.memberId(session));
+			int changed = memberService.unblockBatch(memberIds, unblockReason, AdminSessions.memberId(session));
 			rttr.addFlashAttribute("message", changed + "명의 차단을 해제했습니다.");
 		} catch (IllegalArgumentException e) {
 			rttr.addFlashAttribute("message", e.getMessage());

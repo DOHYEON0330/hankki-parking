@@ -122,4 +122,21 @@
     		AND blocked_flag = 'Y'
     </update>
 
+    <!-- 차단 · 해제가 실제로 바뀐 경우에만 Service가 같은 트랜잭션에서 남긴다 -->
+    <insert id="insertBlockHistory">
+    	INSERT INTO tblMemberBlockHistory (history_id, member_id, action_type, reason, created_at, created_by)
+    	VALUES (seq_member_block_history.NEXTVAL, #{memberId}, #{actionType}, #{reason}, SYSDATE, #{adminMemberId, jdbcType=NUMERIC})
+    </insert>
+
+    <select id="findBlockHistory" resultType="com.hankki.app.admin.model.AdminMemberBlockHistoryDto">
+    	SELECT h.history_id, h.action_type, h.reason,
+    		TO_CHAR(h.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+    		m.login_id AS admin_login_id
+    	FROM tblMemberBlockHistory h
+    	LEFT JOIN tblMember m ON m.member_id = h.created_by
+    	WHERE h.member_id = #{memberId}
+    	ORDER BY h.created_at DESC, h.history_id DESC
+    	FETCH FIRST 50 ROWS ONLY
+    </select>
+
 </mapper>

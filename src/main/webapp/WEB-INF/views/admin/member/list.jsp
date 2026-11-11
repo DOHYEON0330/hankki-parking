@@ -147,7 +147,7 @@
 		<form id="member-batch" class="btn-group" method="post" action="<c:url value='/admin/member/unblock-batch'/>">
 			<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
 			<button type="button" class="btn sm danger" data-modal="member-batch-modal" data-batch-action disabled>선택 회원 차단</button>
-			<button type="submit" class="btn sm" data-batch-action disabled data-confirm="선택한 회원의 차단을 해제할까요?">선택 회원 차단 해제</button>
+			<button type="button" class="btn sm" data-modal="member-unblock-modal" data-batch-action disabled>선택 회원 차단 해제</button>
 			<div class="modal" id="member-batch-modal" aria-hidden="true">
 				<div class="dialog">
 					<div class="dialog-head">
@@ -164,6 +164,25 @@
 					<div class="dialog-foot">
 						<button type="button" class="btn" data-close>닫기</button>
 						<button type="submit" class="btn danger solid" formaction="<c:url value='/admin/member/block-batch'/>">차단</button>
+					</div>
+				</div>
+			</div>
+			<div class="modal" id="member-unblock-modal" aria-hidden="true">
+				<div class="dialog">
+					<div class="dialog-head">
+						<h3>선택 회원 차단 해제</h3>
+						<button type="button" class="close" data-close aria-label="닫기">&times;</button>
+					</div>
+					<div class="dialog-body">
+						<div class="form-row">
+							<label for="member-unblock-reason">해제 사유</label>
+							<textarea class="textarea" id="member-unblock-reason" name="unblockReason" maxlength="160" placeholder="예) 소명 확인 후 해제"></textarea>
+						</div>
+						<p class="help">차단 상태가 아닌 회원은 건너뜁니다.</p>
+					</div>
+					<div class="dialog-foot">
+						<button type="button" class="btn" data-close>닫기</button>
+						<button type="submit" class="btn primary">차단 해제</button>
 					</div>
 				</div>
 			</div>

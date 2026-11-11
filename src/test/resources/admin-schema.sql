@@ -98,6 +98,15 @@ CREATE TABLE tblServiceNotice (
 
     CONSTRAINT fk_notice_admin_member_id FOREIGN KEY ( admin_member_id ) REFERENCES tblMember ( member_id )
 );
+CREATE TABLE tblMemberBlockHistory (
+ history_id NUMBER(19) NOT NULL PRIMARY KEY,
+ member_id NUMBER(19) NOT NULL REFERENCES tblMember(member_id),
+ action_type VARCHAR2(20) NOT NULL,
+ reason VARCHAR2(500) NOT NULL,
+ created_at DATE DEFAULT SYSDATE NOT NULL,
+ created_by NUMBER(19)
+);
+CREATE SEQUENCE seq_member_block_history START WITH 100001 INCREMENT BY 1 NOCACHE;
 -- Actual team Oracle metadata differs from the supplied DDL for tblAuth.
 CREATE TABLE tblAuth (
  auth_id NUMBER(19) NOT NULL PRIMARY KEY,

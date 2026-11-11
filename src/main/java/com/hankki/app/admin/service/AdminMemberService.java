@@ -3,10 +3,14 @@ package com.hankki.app.admin.service;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.hankki.app.admin.mapper.AdminMemberMapper;
+import com.hankki.app.admin.model.AdminMemberBlockHistoryDto;
 import com.hankki.app.admin.model.AdminMemberBlockRequest;
 import com.hankki.app.admin.model.AdminMemberDto;
 import com.hankki.app.admin.model.AdminMemberSearchRequest;
@@ -18,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class AdminMemberService {
+
+	private static final Logger log = LoggerFactory.getLogger(AdminMemberService.class);
 
 	private final AdminMemberMapper aMapper;
 	
@@ -54,6 +60,8 @@ public class AdminMemberService {
 		return phone.replaceAll("(\\d{2,3})-?(\\d{3,4})-?(\\d{4})", "$1-****-$3");
 	}
 	
+	//이력을 지금 상태와 같은 트랜잭션에 남김. 이력 저장이 실패하면 차단도 되돌림
+	@Transactional(rollbackFor = Exception.class)
 	public boolean block(AdminMemberBlockRequest request) {
 		
 		String reason = request.getBlockReason();
@@ -78,13 +86,45 @@ public class AdminMemberService {
 
 		request.setBlockReason(reason.trim());
 		
-		return aMapper.block(request) == 1;
+		if (aMapper.block(request) != 1) {
+			return false;
+		}
+		aMapper.insertBlockHistory(request.getMemberId(), "BLOCK", request.getBlockReason(), request.getAdminMemberId());
+		return true;
 		
 	}
 	
+	@Transactional(rollbackFor = Exception.class)
 	public boolean unblock(AdminMemberBlockRequest request) {
 
-		return aMapper.unblock(request) == 1;
+		String reason = request.getUnblockReason();
+
+		if (reason == null || reason.trim().isEmpty()) {
+			throw new IllegalArgumentException("해제 사유를 입력해 주세요.");
+		}
+		//차단 사유와 같은 500 BYTE
+		if (reason.trim().getBytes(StandardCharsets.UTF_8).length > 500) {
+			throw new IllegalArgumentException("해제 사유가 너무 깁니다. (한글 약 160자 이내)");
+		}
+
+		request.setUnblockReason(reason.trim());
+
+		if (aMapper.unblock(request) != 1) {
+			return false;
+		}
+		aMapper.insertBlockHistory(request.getMemberId(), "UNBLOCK", request.getUnblockReason(), request.getAdminMemberId());
+		return true;
+	}
+
+	//회원 상세의 차단 · 해제 이력. 이력 표가 공용 DB에 생기기 전에는 null을 돌려 상세 화면은 그대로 연다
+	public List<AdminMemberBlockHistoryDto> findBlockHistory(Long memberId) {
+
+		try {
+			return aMapper.findBlockHistory(memberId);
+		} catch (BadSqlGrammarException e) {
+			log.warn("차단 · 해제 이력을 읽지 못했습니다. sql/member-block-history.sql 실행 여부를 확인하세요. ({})", e.getSQLException().getMessage());
+			return null;
+		}
 	}
 
 	//선택한 회원 일괄 차단. 본인과 처리할 수 없는 회원은 건너뛰고 바뀐 건수를 돌려준다
@@ -111,7 +151,7 @@ public class AdminMemberService {
 
 	//선택한 회원 일괄 해제. 차단 상태가 아닌 회원은 건너뛴다
 	@Transactional(rollbackFor = Exception.class)
-	public int unblockBatch(List<Long> memberIds, Long adminMemberId) {
+	public int unblockBatch(List<Long> memberIds, String reason, Long adminMemberId) {
 
 		checkBatch(memberIds);
 
@@ -119,6 +159,7 @@ public class AdminMemberService {
 		for (Long memberId : memberIds) {
 			AdminMemberBlockRequest request = new AdminMemberBlockRequest();
 			request.setMemberId(memberId);
+			request.setUnblockReason(reason);
 			request.setAdminMemberId(adminMemberId);
 			if (unblock(request)) {
 				changed++;
