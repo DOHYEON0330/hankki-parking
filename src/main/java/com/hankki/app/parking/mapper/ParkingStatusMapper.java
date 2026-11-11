@@ -13,6 +13,8 @@ public interface ParkingStatusMapper {
 
 	List<java.util.Map<String, Object>> hourlyOccupancy(String parkingId);
 
+	List<java.util.Map<String, Object>> dailyOccupancy(String parkingId);
+
 	java.util.Map<String, Object> todayUpdates(String parkingId);
 
 	Integer registeredCapacity(String parkingId);

@@ -631,8 +631,16 @@ body > .header {
 }
 
 /* 주차장 홈: 시간대별 점유율과 현재 현황 */
-.business-card-grid > .pk-hourly { width: min(100%, 640px); max-height:none; flex:1 1 540px; }
-.pk-ranges { display:flex; gap:6px; margin:10px 0; }
+.business-card-grid:has(> .pk-hourly) {
+    grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.business-card-grid > .pk-hourly {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+.pk-ranges .pk-ranges { display:flex; gap:6px; margin:10px 0; }
 .pk-ranges button { padding:6px 10px; border:1px solid var(--business-border); background:white; border-radius:6px; cursor:pointer; font:inherit; }
 .pk-ranges button[aria-pressed=true] { color:#245bc9; background:#edf3ff; border-color:#b8cdf8; }
 #parking-hourly-chart svg { display:block; width:100%; height:auto; }

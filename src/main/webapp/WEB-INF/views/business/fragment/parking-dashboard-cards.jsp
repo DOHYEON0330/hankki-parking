@@ -19,6 +19,11 @@
                 <i data-hour="${hour.hour}" data-today="${hour.today}" data-week="${hour.week}"></i>
             </c:forEach>
         </template>
+        <template id="parking-daily-data">
+            <c:forEach var="day" items="${dailyOccupancy}">
+                <i data-label="${day.label}" data-rate="${day.rate}"></i>
+            </c:forEach>
+        </template>
     </section>
 <!-- 섹션2 -->
 	<section class="business-card">
@@ -176,6 +181,7 @@
 (() => {
     const records = document.getElementById('parking-hourly-data').content.querySelectorAll('i');
     const values = new Map(Array.from(records, item => [Number(item.dataset.hour), item.dataset]));
+    const days = Array.from(document.getElementById('parking-daily-data').content.querySelectorAll('i'));
     const chart = document.getElementById('parking-hourly-chart');
     const description = document.getElementById('parking-hourly-description');
     const ns = 'http://www.w3.org/2000/svg';
@@ -185,29 +191,56 @@
         if (text != null) node.textContent = text;
         return node;
     }
-    function draw(range) {
-        const svg = svgNode('svg', {viewBox:'0 0 600 230', role:'img', 'aria-label':'시간별 평균 점유율'});
-        let samples = 0;
+    function chartFrame(label) {
+        const svg = svgNode('svg', {viewBox:'0 0 600 230', role:'img', 'aria-label':label});
         for (const rate of [0, 40, 80, 100]) {
             const y = 190 - rate * 1.6;
             svg.append(svgNode('line', {x1:40,y1:y,x2:585,y2:y,stroke:'#dce3ed','stroke-dasharray':'4 4'}));
             svg.append(svgNode('text', {x:4,y:y+4,'font-size':11,fill:'#637189'},rate+'%'));
         }
-        for (let hour = 0; hour < 24; hour++) {
-            const raw = values.get(hour)?.[range];
-            const x = 42 + hour * 22.5;
-            if (raw != null && raw !== '') {
-                const rate = Number(raw);
-                samples++;
-                const bar = svgNode('rect', {x,y:190-rate*1.6,width:16,height:Math.max(rate*1.6,1),
-                    rx:2,fill:rate<40?'#2b9a66':rate<80?'#f0a13a':'#e36861'});
-                bar.append(svgNode('title',{},hour+'시 평균 '+rate+'%'));
-                svg.append(bar);
+        return svg;
+    }
+    function occupancyBar(x, width, rate) {
+        return svgNode('rect', {x,y:190-rate*1.6,width,height:Math.max(rate*1.6,1),
+            rx:2,fill:rate<40?'#2b9a66':rate<80?'#f0a13a':'#e36861'});
+    }
+    function draw(range) {
+        const week = range === 'week';
+        const svg = chartFrame(week ? '날짜별 평균 점유율' : '시간별 평균 점유율');
+        let samples = 0;
+        if (week) {
+            const slot = 540 / Math.max(days.length, 1);
+            days.forEach((day, index) => {
+                const raw = day.dataset.rate;
+                const barWidth = Math.min(28, slot - 10);
+                const x = 48 + index * slot + (slot - barWidth) / 2;
+                if (raw != null && raw !== '') {
+                    const rate = Number(raw);
+                    samples++;
+                    const bar = occupancyBar(x, barWidth, rate);
+                    bar.append(svgNode('title',{},day.dataset.label+' 평균 '+rate+'%'));
+                    svg.append(bar);
+                }
+                svg.append(svgNode('text',{x,y:214,'font-size':11,fill:'#637189'},day.dataset.label));
+            });
+        } else {
+            for (let hour = 0; hour < 24; hour++) {
+                const raw = values.get(hour)?.today;
+                const x = 42 + hour * 22.5;
+                if (raw != null && raw !== '') {
+                    const rate = Number(raw);
+                    samples++;
+                    const bar = occupancyBar(x, 16, rate);
+                    bar.append(svgNode('title',{},hour+'시 평균 '+rate+'%'));
+                    svg.append(bar);
+                }
+                if (hour % 3 === 0) svg.append(svgNode('text',{x,y:214,'font-size':11,fill:'#637189'},hour+'시'));
             }
-            if (hour % 3 === 0) svg.append(svgNode('text',{x,y:214,'font-size':11,fill:'#637189'},hour+'시'));
         }
         chart.replaceChildren(svg);
-        description.textContent = samples ? (range === 'today' ? '오늘 갱신 기록 기준' : '어제까지 최근 7일의 일별 시간 평균 기준') + ' · 기록이 없는 시간은 표시하지 않습니다.' : '해당 기간의 점유율 기록이 없습니다.';
+        description.textContent = samples
+            ? (week ? '어제까지 최근 7일의 날짜별 평균' : '오늘 갱신 기록 기준') + ' · 기록이 없는 ' + (week ? '날은' : '시간은') + ' 표시하지 않습니다.'
+            : '해당 기간의 점유율 기록이 없습니다.';
     }
     document.querySelectorAll('.pk-ranges button').forEach(button => button.addEventListener('click', () => {
         document.querySelectorAll('.pk-ranges button').forEach(item => item.setAttribute('aria-pressed',item===button));

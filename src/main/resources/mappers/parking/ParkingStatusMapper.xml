@@ -96,4 +96,23 @@
                ROUND(AVG(CASE WHEN log_day &lt; TRUNC(SYSDATE) THEN rate END), 2) AS "week"
         FROM daily GROUP BY hour_no ORDER BY hour_no
     </select>
+    <!-- 어제까지 7일. 시간 평균을 날짜별로 다시 평균한다. -->
+    <select id="dailyOccupancy" resultType="map">
+        SELECT TO_CHAR(days.day_start, 'MM/DD') AS "label",
+               ROUND(AVG(hours.hour_rate), 2) AS "rate"
+        FROM (
+            SELECT TRUNC(SYSDATE) - LEVEL AS day_start
+            FROM dual
+            CONNECT BY LEVEL &lt;= 7
+        ) days
+        LEFT JOIN (
+            SELECT TRUNC(created_at) AS log_day, AVG(congestion_rate) AS hour_rate
+            FROM tblParkingSpacesLog
+            WHERE parking_id = #{_parameter} AND total_spaces > 0
+              AND created_at >= TRUNC(SYSDATE) - 7 AND created_at &lt; TRUNC(SYSDATE)
+            GROUP BY TRUNC(created_at), TO_CHAR(created_at, 'HH24')
+        ) hours ON hours.log_day = days.day_start
+        GROUP BY days.day_start
+        ORDER BY days.day_start
+    </select>
 </mapper>

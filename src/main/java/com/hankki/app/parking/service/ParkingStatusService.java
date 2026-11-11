@@ -34,6 +34,10 @@ public class ParkingStatusService {
         return pmapper.hourlyOccupancy(parkingId);
     }
 
+    public List<Map<String, Object>> dailyOccupancy(String parkingId) {
+        return pmapper.dailyOccupancy(parkingId);
+    }
+
     public Map<String, Object> todayUpdates(String parkingId) {
         return pmapper.todayUpdates(parkingId);
     }
