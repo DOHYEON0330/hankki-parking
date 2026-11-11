@@ -50,11 +50,12 @@
 				<div class="btn-row">
 					<c:if test="${fdto.facilityType eq 'PARKING'}">
 						<a href="/business/parking/info" class="btn line sm">기본정보 수정</a>
+						<a href="<c:url value='/map/?place=P-${fdto.facilityId}'/>" class="btn primary sm">지도에서 보기</a>
 					</c:if>
 					<c:if test="${fdto.facilityType eq 'RESTAURANT'}">
 						<a href="/business/restaurant/info" class="btn line sm">기본 정보 수정</a>
+						<a href="<c:url value='/map/?place=R-${fdto.facilityId}'/>" class="btn primary sm">지도에서 보기</a>
 					</c:if>
-					<a href="<c:url value='/map'/>" class="btn primary sm">지도에서 보기</a>
 				</div>
 			</div>
 		</div>
