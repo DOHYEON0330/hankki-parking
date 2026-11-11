@@ -29,6 +29,22 @@ const AUTH = {
 };
 const canWrite = () => AUTH.login && !AUTH.blocked;
 const placeIdPattern = /^[RP]-(\d+)$/;
+
+async function sharePlace(id) {
+	if (!placeIdPattern.test(id)) return;
+	const url = new URL(AUTH.path + '/map', location.origin);
+	url.searchParams.set('place', id);
+	if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+		try {
+			await navigator.clipboard.writeText(url.href);
+			showNotice('시설 링크를 복사했어요.');
+			return;
+		} catch (error) {
+			// 복사 권한이 없으면 링크를 직접 복사할 수 있게 보여 준다.
+		}
+	}
+	window.prompt('시설 링크를 복사해 주세요.', url.href);
+}
 const favoriteIds = new Set();
 const isFavorite = (place) => favoriteIds.has(String(place.facilityId));
 function favoriteButton(place, compact = false) {
@@ -900,7 +916,7 @@ function foodDetail(f, panel = 'primary') {
 	return `
 	<div class="d-photo thumb food">${f.emoji}</div>
 	<div class="d-head">
-		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}</div>
+		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}<button type="button" class="btn line sm" data-share-place="${esc(f.id)}" aria-label="시설 링크 복사">공유</button></div>
 		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
 		${noPinNote(f)}
 	</div>
@@ -964,7 +980,7 @@ function parkDetail(p, panel = 'primary') {
 	return `
 	<div class="d-photo thumb park">P</div>
 	<div class="d-head">
-		<div class="d-title-row"><h2>${esc(p.name)} <span class="badge park">${p.type}</span></h2>${favoriteButton(p)}</div>
+		<div class="d-title-row"><h2>${esc(p.name)} <span class="badge park">${p.type}</span></h2>${favoriteButton(p)}<button type="button" class="btn line sm" data-share-place="${esc(p.id)}" aria-label="시설 링크 복사">공유</button></div>
 		<div class="line">${availHtml(p)}</div>
 		${noPinNote(p)}
 	</div>
@@ -1675,6 +1691,7 @@ document.addEventListener('click', (e) => {
 	}
 	if ((el = t.closest('[data-route-mode]'))) return openDirections(el.dataset.routeTarget, el.dataset.routeMode);
 	if ((el = t.closest('[data-favorite-toggle]'))) { e.preventDefault(); e.stopPropagation(); return toggleFavorite(el.dataset.favoriteToggle, el); }
+	if ((el = t.closest('[data-share-place]'))) return sharePlace(el.dataset.sharePlace);
 	if ((el = t.closest('[data-mode]'))) { e.preventDefault(); return setMode(el.dataset.mode); }
 	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); renderAll(); return reloadPlaces(); }
 	if ((el = t.closest('[data-fnav]'))) { $('#filterRow').scrollBy({ left: +el.dataset.fnav * 160 }); return; }
