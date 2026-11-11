@@ -70,9 +70,13 @@
 	stroke: #a84336;
 }
 
-@
-keyframes pv-status-expired {
-to { visibility:hidden;}
+.parking-viewer .pv-blocked {
+	fill: #dfe3e9;
+	stroke: #758092;
+}
+
+@keyframes pv-status-expired {
+	to { visibility: hidden; }
 }
 .parking-viewer .pv-current {
 	animation: pv-status-expired 0s step-end forwards;
@@ -134,17 +138,30 @@ to { visibility:hidden;}
 											font-size="10">미확인</text>
                                                 <c:set var="pvStatus"
 											value="${spaceStatusByElementId[pvItem.elementId]}" />
-                                                <c:if
-											test="${statusValidUntilMillis gt parkingViewerNow.time and (pvStatus eq 'AVAILABLE' or pvStatus eq 'OCCUPIED')}">
+                                                <c:set var="pvLabel" value="" />
+                                                <c:set var="pvClass" value="" />
+                                                <c:if test="${statusValidUntilMillis gt parkingViewerNow.time and pvStatus eq 'AVAILABLE'}">
+                                                    <c:set var="pvLabel" value="빈자리" />
+                                                    <c:set var="pvClass" value="pv-free" />
+                                                </c:if>
+                                                <c:if test="${statusValidUntilMillis gt parkingViewerNow.time and pvStatus eq 'OCCUPIED'}">
+                                                    <c:set var="pvLabel" value="사용 중" />
+                                                    <c:set var="pvClass" value="pv-busy" />
+                                                </c:if>
+                                                <c:if test="${statusValidUntilMillis gt parkingViewerNow.time and pvStatus eq 'UNAVAILABLE'}">
+                                                    <c:set var="pvLabel" value="이용 불가" />
+                                                    <c:set var="pvClass" value="pv-blocked" />
+                                                </c:if>
+                                                <c:if test="${not empty pvLabel}">
                                                     <g
 												class="pv-current"
 												style="animation-delay: ${statusValidUntilMillis - parkingViewerNow.time}ms">
                                                         <rect
-												class="${pvStatus eq 'AVAILABLE' ? 'pv-free' : 'pv-busy'}"
+												class="${pvClass}"
 												width="${pvItem.width}" height="${pvItem.height}" rx="4" />
                                                         <text
 												x="${pvItem.width / 2}" y="${pvItem.height * 0.67}"
-												font-size="10">${pvStatus eq 'AVAILABLE' ? '빈자리' : '사용 중'}</text>
+												font-size="10">${pvLabel}</text>
                                                     </g>
                                                 </c:if>
                                                 <text
