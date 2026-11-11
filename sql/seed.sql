@@ -16,12 +16,35 @@ FROM user_tab_columns
 WHERE table_name = 'TBLMEMBER'
 ORDER BY column_id;
 
+SELECT facility_id, log_date, view_path, view_count
+FROM tblFacilityViewLogs
+ORDER BY log_date DESC, facility_id, view_path;
 
+
+SELECT
+    f.facility_id,
+    f.facility_name,
+    NVL(SUM(CASE WHEN v.view_path = 'SEARCH' THEN v.view_count ELSE 0 END), 0) AS search_views,
+    NVL(SUM(CASE WHEN v.view_path = 'MAP' THEN v.view_count ELSE 0 END), 0) AS map_views,
+    NVL(SUM(CASE WHEN v.view_path = 'NEARBY' THEN v.view_count ELSE 0 END), 0) AS nearby_views,
+    NVL(SUM(CASE WHEN v.view_path = 'ETC' THEN v.view_count ELSE 0 END), 0) AS etc_views
+FROM tblFacility f
+LEFT JOIN tblFacilityViewLogs v
+    ON v.facility_id = f.facility_id
+   AND v.log_date >= TRUNC(SYSDATE, 'MM')
+   AND v.log_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+GROUP BY f.facility_id, f.facility_name
+ORDER BY f.facility_id;
 
 SELECT sequence_name, increment_by, cache_size, last_number
 FROM user_sequences
 WHERE sequence_name IN ('SEQPOST', 'SEQINQUIRY')
 ORDER BY sequence_name;
+
+SELECT column_id, column_name, data_type, data_length, nullable
+FROM user_tab_columns
+WHERE table_name = 'TBLFACILITYHOURSEXCEPTION'
+ORDER BY column_id;
 
 
 SELECT member_id,

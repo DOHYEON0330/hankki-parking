@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hankki.app.facility.mapper.FacilityMapper">
+	<insert id="recordFacilityView">
+		MERGE INTO tblFacilityViewLogs target
+		USING (
+			SELECT facility_id, TRUNC(SYSDATE) AS log_date, #{viewPath} AS view_path
+			FROM tblFacility
+			WHERE facility_id = #{facilityId} AND usable_flag = 'Y'
+		) source
+		ON (target.facility_id = source.facility_id
+			AND target.log_date = source.log_date
+			AND target.view_path = source.view_path)
+		WHEN MATCHED THEN UPDATE SET target.view_count = target.view_count + 1, target.updated_at = SYSDATE
+		WHEN NOT MATCHED THEN INSERT (facility_view_log_id, facility_id, log_date, view_path, view_count, created_at)
+			VALUES (seq_facility_view_log.NEXTVAL, source.facility_id, source.log_date, source.view_path, 1, SYSDATE)
+	</insert>
+
     <!-- h 행이 지금 영업 중인지 서버 시각으로 본다. 자정을 넘기는 영업은 전날 행이 이어 준다.
          공휴일 달력이 없어 HOLIDAY 행은 쓰지 않는다 (F-10-01) -->
     <sql id="openNow">

@@ -43,6 +43,7 @@
 			<div class="text-sub">${dto.facilityId} · <c:out value="${dto.address}" default="-"/> · 담당 업체 <c:out value="${dto.managerLoginId}" default="없음"/></div>
 		</div>
 		<div style="display:flex; gap:28px; text-align:center;">
+			<div><div class="text-sub" style="font-size:12px;">누적 조회</div><div class="bold" style="font-size:20px;"><fmt:formatNumber value="${dto.viewCount}"/></div></div>
 			<c:choose>
 				<c:when test="${isPark}">
 					<div><div class="text-sub" style="font-size:12px;">API 면수</div><div class="bold" style="font-size:20px;"><c:out value="${dto.totalSpaces}" default="-"/></div></div>

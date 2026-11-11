@@ -43,7 +43,7 @@
 					<div class="meta">
 						<c:out value="${dto.nickname}" /><c:if test="${dto.authorBlockedFlag eq 'Y'}"> <span class="badge danger author-blocked">차단된 회원</span></c:if> · ${dto.createdAt} 작성
 						<c:if test="${not empty dto.updatedAt}"> · ${dto.updatedAt} 수정</c:if>
-						· 댓글 ${dto.commentCount}개
+						· 조회 ${dto.viewCount} · 댓글 ${dto.commentCount}개
 					</div>
 				</div>
 				<div class="post-body"><c:out value="${dto.content}" /></div>

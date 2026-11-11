@@ -21,5 +21,6 @@ public interface FacilityMapper {
 	int countNearFacilities(@Param("facilityType") String facilityType, @Param("lat") BigDecimal lat, @Param("lng") BigDecimal lng,
 			@Param("lngMeters") BigDecimal lngMeters, @Param("radius") int radius);
 	FacilityDto findMapFacility(@Param("facilityId") Long facilityId, @Param("openAt") FacilityOpenAt openAt);	// 없거나 쓰지 않는 시설이면 null을 돌려준다
+	int recordFacilityView(@Param("facilityId") Long facilityId, @Param("viewPath") String viewPath);
 
 }

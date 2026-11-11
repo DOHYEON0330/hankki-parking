@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -60,6 +61,18 @@ public class MapController {
 	public ResponseEntity<FacilityDto> facility(@PathVariable Long facilityId) {
 		FacilityDto facility = fService.findMapFacility(facilityId);
 		return facility == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(facility);
+	}
+
+	@PostMapping("/map/facilities/{facilityId}/view")
+	@ResponseBody
+	public ResponseEntity<Void> recordFacilityView(@PathVariable Long facilityId,
+			@RequestParam(defaultValue = "MAP") String viewPath) {
+		try {
+			return fService.recordFacilityView(facilityId, viewPath)
+					? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().build();
+		}
 	}
 	
 }

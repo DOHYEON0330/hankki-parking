@@ -100,6 +100,7 @@
 					<th>ID</th>
 					<th>${isPark ? '주차장명' : '상호명'}</th>
 					<th>주소</th>
+					<th class="num">누적 조회</th>
 					<c:choose>
 						<c:when test="${isPark}">
 							<th class="num">API 면수</th>
@@ -128,6 +129,7 @@
 						<td>${dto.facilityId}</td>
 						<td><a href="${viewUrl}" class="link"><c:out value="${dto.facilityName}"/></a></td>
 						<td><c:out value="${dto.address}" default="-"/></td>
+						<td class="num"><fmt:formatNumber value="${dto.viewCount}"/></td>
 						<c:choose>
 							<c:when test="${isPark}">
 								<td class="num"><c:out value="${dto.totalSpaces}" default="-"/></td>
@@ -176,7 +178,7 @@
 					</tr>
 				</c:forEach>
 				<c:if test="${empty list}">
-					<tr><td colspan="${isPark ? 11 : 10}"><div class="empty">조건에 맞는 ${isPark ? '주차장' : '맛집'}이 없습니다.</div></td></tr>
+					<tr><td colspan="${isPark ? 12 : 11}"><div class="empty">조건에 맞는 ${isPark ? '주차장' : '맛집'}이 없습니다.</div></td></tr>
 				</c:if>
 			</tbody>
 		</table>

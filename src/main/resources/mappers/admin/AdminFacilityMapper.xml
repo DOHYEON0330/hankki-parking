@@ -70,6 +70,7 @@
 				INNER JOIN tblMember m ON bm.member_id = m.member_id
 			WHERE bm.facility_id = f.facility_id
 				AND bm.usable_flag = 'Y') AS manager_login_id,
+			NVL((SELECT SUM(v.view_count) FROM tblFacilityViewLogs v WHERE v.facility_id = f.facility_id), 0) AS view_count,
 			<choose>
 				<!-- 주차장 탭: API 면수, 도면 수, 현황 유효 여부 -->
 				<when test="facilityType == 'PARKING'">
@@ -184,6 +185,7 @@
 			WHERE bm.facility_id = f.facility_id
 				AND bm.usable_flag = 'Y') AS manager_login_id,
 			(SELECT u.login_id FROM tblMember u WHERE u.member_id = f.updated_by) AS updater_login_id,
+			NVL((SELECT SUM(v.view_count) FROM tblFacilityViewLogs v WHERE v.facility_id = f.facility_id), 0) AS view_count,
 			p.parking_type,
 			p.total_spaces,
 			p.fee_text,

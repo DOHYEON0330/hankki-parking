@@ -324,7 +324,6 @@ CREATE TABLE tblPost (
     hidden_flag CHAR(1) DEFAULT 'N' NOT NULL, /* 숨김 여부 */
     hidden_reason VARCHAR2(500), /* 숨김 사유 */
     hidden_at DATE, /* 숨김 시각 */
-    view_count NUMBER(19) DEFAULT 0 NOT NULL, /* 조회수 */
     created_at DATE DEFAULT SYSDATE NOT NULL, /* 등록일 */
     updated_at DATE, /* 수정일 */
     usable_flag CHAR(1) DEFAULT 'Y' NOT NULL, /* 사용 여부 */
@@ -347,6 +346,7 @@ CREATE TABLE tblServiceNotice (
     admin_member_id NUMBER(19) NOT NULL, /* 관리자 회원 번호 */
     title VARCHAR2(200) NOT NULL, /* 제목 */
     content CLOB NOT NULL, /* 공지 내용 */
+    view_count NUMBER(19) DEFAULT 0 NOT NULL, /* 조회수 */
     created_at DATE DEFAULT SYSDATE NOT NULL, /* 등록일 */
     updated_at DATE, /* 수정일 */
     usable_flag CHAR(1) DEFAULT 'Y' NOT NULL, /* 사용 여부 */

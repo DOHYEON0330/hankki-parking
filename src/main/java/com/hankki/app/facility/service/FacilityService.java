@@ -68,6 +68,12 @@ public class FacilityService {
 		return applyParkingExpiry(fMapper.findMapFacility(facilityId, new FacilityOpenAt()));
 	}
 
+	public boolean recordFacilityView(Long facilityId, String viewPath) {
+		if (facilityId == null || facilityId < 1) throw new IllegalArgumentException("시설 번호가 올바르지 않아요.");
+		if (!Set.of("MAP", "NEARBY", "SEARCH", "ETC").contains(viewPath)) throw new IllegalArgumentException("조회 경로가 올바르지 않아요.");
+		return fMapper.recordFacilityView(facilityId, viewPath) == 1;
+	}
+
 	private FacilityDto applyParkingExpiry(FacilityDto facility) {
 		if (facility == null || !"PARKING".equals(facility.getFacilityType())) return facility;
 		long now = System.currentTimeMillis();

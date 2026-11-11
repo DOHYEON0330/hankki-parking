@@ -53,7 +53,9 @@ public class PostController {
 				viewed = Collections.synchronizedSet(new HashSet<Long>());
 				session.setAttribute(VIEWED_POSTS, viewed);
 			}
-			if (viewed.add(postId)) userPostService.increaseViewCount(postId);
+			if (viewed.add(postId) && userPostService.increaseViewCount(postId) == 1) {
+				post.setViewCount((post.getViewCount() == null ? 0L : post.getViewCount()) + 1L);
+			}
 			model.addAttribute("comments", userPostService.findComments(postId));	// 볼 수 있는 글의 댓글만 읽는다 (F-27-05)
 		}
 		model.addAttribute("dto", post);	// 없거나 숨긴 글이면 화면이 안내를 보여 준다

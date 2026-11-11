@@ -51,6 +51,7 @@ public class AdminFacilityDto {
 	//tblReview 요약 (숨김 · 미사용 리뷰는 빼고 셈)
 	private Integer reviewCount;
 	private Double reviewAvg;
+	private Long viewCount;
 
 	//주차장 업체 현황: tblParkingDrawing · tblParkingStatus (가장 최근 현황 1건)
 	private Integer drawingCount;
