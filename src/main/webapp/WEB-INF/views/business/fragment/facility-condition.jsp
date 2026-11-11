@@ -7,19 +7,13 @@
 	</div>
 	<div class="condition-list">
 		<c:if test="${fdto.facilityType eq 'PARKING'}">
-			<label class="condition-item"><input type="checkbox" name="conditions" value="condition1" checked>
-				 전기차 구역
-			</label> 
-			<label class="condition-item"><input type="checkbox" name="conditions" value="condition2" checked>
-			 	장애인 전용면
-			 </label> 
-			 <label class="condition-item"><input type="checkbox" name="conditions" value="condition3">
+			<label class="condition-item"><input type="checkbox" name="freeFlag" value="Y" <c:if test="${pdto.freeFlag eq 'Y'}">checked</c:if>>
 				 무료 주차
-			</label> 
-			<label class="condition-item"><input type="checkbox" name="conditions" value="condition4" checked>
+			</label>
+			<label class="condition-item"><input type="checkbox" name="largeCarFlag" value="Y" <c:if test="${pdto.largeCarFlag eq 'Y'}">checked</c:if>>
 				 대형차 가능
 			</label>
 		</c:if>
 	</div>
-	<p class="help">확인된 조건만 선택하세요. 체크하지 않은 조건은 이용자 필터에서 만족한 것으로 보지 않아요.</p>
+	<p class="help">무료 주차와 대형차 가능은 이 주차장에 저장된 값입니다. 전기차·장애인 전용면은 도면 편집에서 주차면마다 지정합니다.</p>
 </section>

@@ -1,0 +1,18 @@
+@charset "UTF-8";
+.hours-editor .business-card { padding:20px; background:#fff; border:1px solid #dce2ea; border-radius:12px; }
+.hours-editor h2 { font-size:18px; margin:20px 0 10px; }
+.hours-editor .hours-row { min-width:0; border:1px solid #dce2ea; border-radius:8px; padding:12px; margin:12px 0; }
+.hours-editor legend { padding:0 6px; font-weight:700; }
+.hours-editor .hours-fields { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.hours-editor label { display:flex; align-items:center; gap:6px; }
+.hours-editor input:not([type=checkbox]), .hours-editor select { padding:6px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; min-width:0; }
+.hours-editor .hours-break { margin-top:10px; }
+.hours-editor .hours-notice { flex:1; }
+.hours-editor .hours-notice input { width:100%; }
+.hours-editor .hours-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+.hours-editor .hr-presets { display:flex; flex-wrap:wrap; gap:8px; }
+.hours-editor button { padding:8px 12px; border:1px solid #dce2ea; border-radius:6px; background:white; cursor:pointer; font:inherit; }
+.hours-editor button[aria-pressed=true], .hours-editor button.primary { color:white; background:#2f6fed; }
+.hours-editor [hidden] { display:none!important; }
+.hours-editor :disabled { opacity:.5; }
+.hours-editor #hours-feedback { white-space:pre-wrap; }

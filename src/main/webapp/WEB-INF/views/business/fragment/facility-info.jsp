@@ -4,12 +4,13 @@
 				<section class="business-card">
 					<div class="card-head">
 						<c:if test="${fdto.facilityType eq 'PARKING'}">
-							<h2>내 주차장 정보</h2>						
+							<h2>내 주차장 정보</h2>
+							<c:if test="${not empty pdto.updatedAt}"><span class="help">최종 수정 <c:out value="${pdto.updatedAt}"/></span></c:if>
 						</c:if>
 						<c:if test="${fdto.facilityType eq 'RESTAURANT'}">
 							<h2>내 식당 정보</h2>						
 						</c:if>
-						<span class="help">최종 수정 ${fdto.updatedAt}</span>
+						<%-- <span class="help">최종 수정 ${fdto.updatedAt}</span> --%>
 					</div>
 					<div class="info-field-grid">
 						<div class="info-field">
@@ -24,15 +25,15 @@
 							<label for="address">주소</label><input id="address" name="address"
 								type="text" value="${fdto.address}">
 						</div>
-						<c:if test="${facilityType eq 'parking'}">
+						<c:if test="${fdto.facilityType eq 'PARKING'}">
 							<div class="info-field">
 								<label for="feeDescription">기본 요금 안내</label><input
 									id="feeDescription" name="feeDescription" type="text"
-									value="10분 300원 · 1일 최대 15,000원">
+									value="<c:out value='${pdto.feeText}'/>">
 							</div>
 							<div class="info-field info-wide">
 								<label for="description">이용 안내</label>
-								<textarea id="description" name="description" rows="3">입구는 건물 동쪽에 있어요. 주말 오후에는 입차 대기가 있을 수 있어요.</textarea>
+								<textarea id="description" name="description" rows="3"><c:out value="${pdto.guideText}"/></textarea>
 							</div>
 						</c:if>
 						<c:if test="${facilityType eq 'restaurant'}">
