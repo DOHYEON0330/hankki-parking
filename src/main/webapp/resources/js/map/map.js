@@ -28,6 +28,23 @@ const AUTH = {
 	memberId: Number(document.body.dataset.memberId) || null
 };
 const canWrite = () => AUTH.login && !AUTH.blocked;
+const placeIdPattern = /^[RP]-(\d+)$/;
+
+async function sharePlace(id) {
+	if (!placeIdPattern.test(id)) return;
+	const url = new URL(AUTH.path + '/map', location.origin);
+	url.searchParams.set('place', id);
+	if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+		try {
+			await navigator.clipboard.writeText(url.href);
+			showNotice('시설 링크를 복사했어요.');
+			return;
+		} catch (error) {
+			// 복사 권한이 없으면 링크를 직접 복사할 수 있게 보여 준다.
+		}
+	}
+	window.prompt('시설 링크를 복사해 주세요.', url.href);
+}
 const favoriteIds = new Set();
 const isFavorite = (place) => favoriteIds.has(String(place.facilityId));
 function favoriteButton(place, compact = false) {
@@ -899,7 +916,7 @@ function foodDetail(f, panel = 'primary') {
 	return `
 	<div class="d-photo thumb food">${f.emoji}</div>
 	<div class="d-head">
-		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}</div>
+		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}<button type="button" class="btn line sm" data-share-place="${esc(f.id)}" aria-label="시설 링크 복사">공유</button></div>
 		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
 		${noPinNote(f)}
 	</div>
@@ -963,7 +980,7 @@ function parkDetail(p, panel = 'primary') {
 	return `
 	<div class="d-photo thumb park">P</div>
 	<div class="d-head">
-		<div class="d-title-row"><h2>${esc(p.name)} <span class="badge park">${p.type}</span></h2>${favoriteButton(p)}</div>
+		<div class="d-title-row"><h2>${esc(p.name)} <span class="badge park">${p.type}</span></h2>${favoriteButton(p)}<button type="button" class="btn line sm" data-share-place="${esc(p.id)}" aria-label="시설 링크 복사">공유</button></div>
 		<div class="line">${availHtml(p)}</div>
 		${noPinNote(p)}
 	</div>
@@ -1486,14 +1503,86 @@ function submitReport() {
 }
 
 /* ---------- 동작 ---------- */
-function select(id) {
+let placeNavigation = 0;
+
+function updatePlaceUrl() {
+	const url = new URL(location.href);
+	const id = state.secondarySelected || state.selected;
+	if (id) url.searchParams.set('place', id);
+	else url.searchParams.delete('place');
+	if (!id && state.mode === 'park') url.searchParams.set('mode', 'park');
+	else url.searchParams.delete('mode');
+	if (url.href !== location.href) history.pushState(null, '', url);
+}
+
+function clearPlaceSelection(secondaryOnly = false) {
+	if (!secondaryOnly) {
+		state.selected = null;
+		state.near = null;
+		state.tab = 0;
+		nearSeq++;
+	}
+	state.secondarySelected = null;
+	state.secondaryNear = null;
+	state.secondaryTab = 0;
+	secondaryNearSeq++;
+}
+
+function closePlaceDetail(secondaryOnly = false) {
+	placeNavigation++;
+	clearPlaceSelection(secondaryOnly);
+	updatePlaceUrl();
+	renderAll();
+}
+
+async function fetchLinkedPlace(id) {
+	const match = placeIdPattern.exec(id || '');
+	if (!match) return null;
+	const data = await fetchPlace(match[1]);
+	const place = data && toPlace(data);
+	return place && place.id === id ? place : null;
+}
+
+async function restorePlaceFromUrl() {
+	const navigation = ++placeNavigation;
+	const params = new URLSearchParams(location.search);
+	const id = params.get('place');
+	let place = byId(id);
+	let message = '찾을 수 없는 시설이에요. 지도에서 다시 골라 주세요.';
+	if (!place && id) {
+		place = await fetchLinkedPlace(id).catch(() => {
+			message = '시설 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+			return null;
+		});
+		if (navigation !== placeNavigation) return;
+		if (place && !byId(id)) setPlaces(all().concat({ ...place, extra: true }));
+	}
+	if (place) {
+		if (kmap && place.lat != null && place.lng != null) {
+			ignoreIdleUntil = Date.now() + 800;
+			kmap.setCenter(latLngOf(place));
+		}
+		select(id, true);
+		if (placesQuery() !== lastQuery) reloadPlaces();
+		return;
+	}
+	clearPlaceSelection();
+	const mode = params.get('mode') === 'park' ? 'park' : 'food';
+	if (mode !== state.mode) setMode(mode, true);
+	else renderAll();
+	if (id) showNotice(message);
+}
+
+function select(id, fromUrl = false) {
 	const picked = byId(id);
 	if (!picked) return;
+	if (!fromUrl) placeNavigation++;
 	const primary = byId(state.selected);
 	// 상세가 열린 상태에서 반경 안의 반대 종류 시설을 고르면 기존 상세를 유지하고 옆 패널로 연다.
-	if (primary && isFood(picked) !== isFood(primary) && primary.lat != null && picked.lat != null && gap(picked, primary) <= state.radius) {
+	if (!fromUrl && primary && isFood(picked) !== isFood(primary) && primary.lat != null && picked.lat != null && gap(picked, primary) <= state.radius) {
 		state.secondarySelected = id;
 		state.secondaryTab = 0;
+		updatePlaceUrl();
 		renderAll();
 		if (kmap && picked.lat != null) {
 			ignoreIdleUntil = Date.now() + 800;
@@ -1510,6 +1599,7 @@ function select(id) {
 	state.secondaryNear = null;
 	secondaryNearSeq++;
 	state.tab = 0;
+	if (!fromUrl) updatePlaceUrl();
 	renderAll();
 	if (kmap && picked.lat != null) {
 		ignoreIdleUntil = Date.now() + 800;
@@ -1527,10 +1617,9 @@ function setMode(mode, keep) {
 	document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
 	$('.mode-tabs').classList.toggle('is-park', mode === 'park');
 	if (!keep) {
-		state.selected = null;	// 탭을 바꿔도 상세를 저절로 열지 않는다
-		state.secondarySelected = null;
-		state.secondaryNear = null;
-		state.tab = 0;
+		placeNavigation++;
+		clearPlaceSelection();
+		updatePlaceUrl();
 	}
 	renderFilters();
 	renderAll();
@@ -1602,6 +1691,7 @@ document.addEventListener('click', (e) => {
 	}
 	if ((el = t.closest('[data-route-mode]'))) return openDirections(el.dataset.routeTarget, el.dataset.routeMode);
 	if ((el = t.closest('[data-favorite-toggle]'))) { e.preventDefault(); e.stopPropagation(); return toggleFavorite(el.dataset.favoriteToggle, el); }
+	if ((el = t.closest('[data-share-place]'))) return sharePlace(el.dataset.sharePlace);
 	if ((el = t.closest('[data-mode]'))) { e.preventDefault(); return setMode(el.dataset.mode); }
 	if ((el = t.closest('[data-filter]'))) { state.filters[el.dataset.filter] = !state.filters[el.dataset.filter]; renderFilters(); renderAll(); return reloadPlaces(); }
 	if ((el = t.closest('[data-fnav]'))) { $('#filterRow').scrollBy({ left: +el.dataset.fnav * 160 }); return; }
@@ -1645,8 +1735,8 @@ document.addEventListener('click', (e) => {
 		return;
 	}
 	if (t.closest('#areaSearch')) { state.area = kmap && keyword() ? kmap.getBounds() : null; return reloadPlaces(); }
-	if (t.closest('#secondaryDetailClose')) { state.secondarySelected = null; state.secondaryNear = null; secondaryNearSeq++; return renderAll(); }
-	if (t.closest('#detailClose')) { state.selected = null; state.secondarySelected = null; state.near = null; state.secondaryNear = null; nearSeq++; secondaryNearSeq++; return renderAll(); }
+	if (t.closest('#secondaryDetailClose')) return closePlaceDetail(true);
+	if (t.closest('#detailClose')) return closePlaceDetail();
 	if (t.closest('#chatClose')) { closeChatSocket(); $('#chat').classList.remove('open'); $('#layout').classList.remove('chat-open'); return relayoutMap(); }
 	if ((el = t.closest('[data-open]'))) { state.star = 0; renderStars(); $('#reviewForm').reset(); return $('#' + el.dataset.open).classList.add('open'); }
 	if ((el = t.closest('[data-star]'))) { state.star = +el.dataset.star; return renderStars(); }
@@ -1728,16 +1818,18 @@ renderFilters();
 renderAll();
 loadFavoriteIds();
 
-const startMatch = /^[RP]-(\d+)$/.exec(startPlace || '');
-(startMatch ? fetchPlace(startMatch[1]).catch(() => null) : Promise.resolve(null))
-	.then(f => {
-		if (f) {	// 주소로 연 시설이 지금 영역에 들도록 지도를 먼저 옮긴다
-			const place = toPlace(f);
-			setPlaces([place]);
-			state.selected = place.id;
-			if (kmap && place.lat != null) kmap.setCenter(latLngOf(place));
-		} else if (startMatch) {
-			showNotice('찾을 수 없는 시설이에요. 지도에서 다시 골라 주세요.');
+const initialNavigation = placeNavigation;
+window.addEventListener('popstate', restorePlaceFromUrl);
+fetchLinkedPlace(startPlace).catch(() => null)
+	.then(place => {
+		if (initialNavigation === placeNavigation) {
+			if (place) {	// 주소로 연 시설이 지금 영역에 들도록 지도를 먼저 옮긴다
+				setPlaces([place]);
+				state.selected = place.id;
+				if (kmap && place.lat != null && place.lng != null) kmap.setCenter(latLngOf(place));
+			} else if (startPlace) {
+				showNotice('찾을 수 없는 시설이에요. 지도에서 다시 골라 주세요.');
+			}
 		}
 		return loadPlaces();
 	})
@@ -1745,10 +1837,12 @@ const startMatch = /^[RP]-(\d+)$/.exec(startPlace || '');
 		crowdReadAt = nowTime();
 		setInterval(reloadPlaces, 60000);
 		setInterval(expireParkingPlaces, 1000);
-		if (state.selected) {
-			select(state.selected);
+		if (initialNavigation !== placeNavigation) {
+			renderAll();
+		} else if (state.selected) {
+			select(state.selected, true);
 		} else if (startMode === 'park') {
-			setMode('park');
+			setMode('park', true);
 		} else {
 			renderAll();
 		}

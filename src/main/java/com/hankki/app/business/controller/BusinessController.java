@@ -124,6 +124,7 @@ public class BusinessController {
 		String parkingId = pDetailDto.getParkingId();
         ParkingStatusDto psDto = sService.latest(parkingId);
         Object hourlyOccupancy = sService.hourlyOccupancy(parkingId);
+        Object dailyOccupancy = sService.dailyOccupancy(parkingId);
         Object statusUpdates = sService.todayUpdates(parkingId);
         Long statusValidUntilMillis = null;
         Map<String, String> spaceStates = null;
@@ -181,6 +182,7 @@ public class BusinessController {
         }
 
         model.addAttribute("hourlyOccupancy", hourlyOccupancy);
+        model.addAttribute("dailyOccupancy", dailyOccupancy);
         model.addAttribute("statusUpdates", statusUpdates);
         
         if (psDto != null) {
