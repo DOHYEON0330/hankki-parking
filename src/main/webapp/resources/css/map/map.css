@@ -221,8 +221,8 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .floor .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .floor .aisle { text-align: center; font-size: 11px; color: var(--text-weak); padding: 5px 0; letter-spacing: 3px; }
 .spot { height: 38px; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 600; border: 1px solid transparent; }
-.spot.free { background: var(--success-soft); color: var(--success); border-color: #b8e3c8; }
-.spot.used { background: var(--danger-soft); color: var(--danger); border-color: #f2c2c2; }
+.spot.free { background: #e7f1ff; color: #1e3a8a; border-color: #3b6ec9; }
+.spot.used { background: #ffd4cc; color: #8d2a22; border-color: #c23b2e; }
 .spot.off { background: #e5e7eb; color: var(--muted); }
 .spot.unknown { background: #fff; color: var(--text-weak); border: 1px dashed #c9ced6; }
 .spot.plain { background: #fff; color: var(--text-weak); border-color: var(--border); }

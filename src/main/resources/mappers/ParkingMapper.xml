@@ -146,6 +146,7 @@
 	<update id="disableElement">
 	    UPDATE tblDrawingElement
 	    SET usable_flag = 'N',
+	        space_number = 'x' || element_id,
 	        updated_at = SYSTIMESTAMP
 	    WHERE drawing_id = #{drawingId}
 	      AND element_id = #{elementId}

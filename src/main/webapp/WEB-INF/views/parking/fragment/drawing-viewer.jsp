@@ -82,14 +82,37 @@
 }
 
 .parking-viewer .pv-free {
-	fill: #daf2e4;
-	stroke: #287447;
+	fill: #e7f1ff;
+	stroke: #3b6ec9;
 }
 
 .parking-viewer .pv-busy {
-	fill: #ffe1dc;
-	stroke: #a84336;
+	fill: #ffd4cc;
+	stroke: #c23b2e;
 }
+
+.parking-viewer .pv-kind-dis { fill: #2f6fed; }
+.parking-viewer .pv-kind-ev { fill: #e08a12; }
+
+.parking-viewer .pv-kind-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 .65rem;
+	font-size: 12px;
+	color: #526076;
+}
+
+.parking-viewer .pv-kind-key i {
+	display: inline-block;
+	width: 14px;
+	height: 4px;
+	margin-right: 4px;
+	vertical-align: 2px;
+}
+
+.parking-viewer .pv-kind-key .dis i { background: #2f6fed; }
+.parking-viewer .pv-kind-key .ev i { background: #e08a12; }
 
 .parking-viewer .pv-blocked {
 	fill: #dfe3e9;
@@ -105,6 +128,7 @@
 </style>
 <section class="parking-viewer" aria-label="주차장 도면과 주차면 현황">
 	<h3>층별 도면 · 주차면 현황</h3>
+	<p class="pv-kind-key"><span class="dis"><i></i>장애인 위 파란 줄</span><span class="ev"><i></i>전기차 위 주황 줄</span></p>
 	<c:if test="${empty drawingDtoList}">
 		<p>등록된 도면이 없습니다.</p>
 	</c:if>
@@ -186,9 +210,15 @@
 												font-size="10">${pvLabel}</text>
                                                     </g>
                                                 </c:if>
+                                                <c:if test="${pvItem.spaceType eq 'DIS' or pvItem.spaceType eq 'EV'}">
+                                                    <rect class="pv-kind ${pvItem.spaceType eq 'DIS' ? 'pv-kind-dis' : 'pv-kind-ev'}"
+												x="3" y="3" width="${pvItem.width - 6}" height="4" rx="1" />
+                                                </c:if>
                                                 <text
 											x="${pvItem.width / 2}" y="${pvItem.height * 0.34}"
 											font-size="11">
+                                                    <c:if test="${pvItem.spaceType eq 'DIS'}">♿ </c:if>
+                                                    <c:if test="${pvItem.spaceType eq 'EV'}">⚡ </c:if>
                                                     <c:choose>
                                                         <c:when
 												test="${not empty pvGroup}">

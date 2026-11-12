@@ -128,10 +128,43 @@
     flex: 0 0 auto;
 }
 
-.fp-item.spot { background: #fff; border: 2px solid #c9ced6; color: var(--business-muted); }
+.fp-item.spot { background: #fff; border: 2px solid #c5ccd6; color: var(--business-muted); }
 .fp-item.spot small { font-size: 10px; font-weight: 500; }
-.fp-item.spot.dis { border-color: var(--business-primary); }
-.fp-item.spot.ev { border-color: var(--business-green); }
+.fp-item.spot.dis {
+	background: #e8f1ff;
+	border-color: #2f6fed;
+	color: #1d4e89;
+}
+.fp-item.spot.ev {
+	background: #fff4d6;
+	border-color: #d97706;
+	color: #8a4b08;
+}
+.fp-item.spot.dis::after,
+.fp-item.spot.ev::after {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+.fp-item.spot.dis::after { content: '장애인'; }
+.fp-item.spot.ev::after { content: '전기차'; }
+.fp-type-key { display: inline-flex; align-items: center; gap: 6px; }
+.fp-type-key i {
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 8px;
+	border: 2px solid #c5ccd6;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--business-muted);
+	font-style: normal;
+	font-size: 12px;
+	font-weight: 700;
+}
+.fp-type-key i.dis { background: #e8f1ff; border-color: #2f6fed; color: #1d4e89; }
+.fp-type-key i.ev { background: #fff4d6; border-color: #d97706; color: #8a4b08; }
 .fp-item.aisle { background: #edf2fc; border: 1px dashed #afc1e5; color: #536c9c; }
 .fp-canvas.edit .fp-item.arrow { color: #536c9c; font-size: 18px; }
 .fp-item.pillar { background: #687383; color: #fff; }

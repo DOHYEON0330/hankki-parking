@@ -83,7 +83,7 @@
 								</c:forEach>
 							</div>
 							<div class="ps-key">
-								<span>빈자리</span><span>사용 중</span><span>이용 불가</span><span>미확인</span>
+								<span>빈자리</span><span>사용 중</span><span>이용 불가</span><span>미확인</span><span class="ps-key-dis">장애인</span><span class="ps-key-ev">전기차</span>
 							</div>
 						</div>
 						<aside class="ps-inspector">

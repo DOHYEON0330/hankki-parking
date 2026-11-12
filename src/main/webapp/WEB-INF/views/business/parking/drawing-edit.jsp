@@ -61,6 +61,12 @@
 					<button type="button" class="btn line sm" data-add="pillar">기둥</button>
 					<button type="button" class="btn line sm" data-add="aisle">통로</button>
 					<button type="button" class="btn line sm" data-add="arrow">화살표</button>
+					<span class="fp-sep"></span>
+					<span class="fp-type-key">
+						<i class="normal">일반</i>
+						<i class="dis">장애인</i>
+						<i class="ev">전기차</i>
+					</span>
 				</div>
 
 				<div class="fp-edit">
@@ -628,6 +634,7 @@
 	
 	
 	const $spaceAdd = $('<button>', {
+		id: 'addSelectedSpace',
 		class: 'btn',
 		type: 'button',
 		text: '주차면 추가'
@@ -993,6 +1000,78 @@
 	    $object.remove();
 	});
 
+	// 줄 안 칸을 왼쪽부터 다시 붙이고, 그룹 크기를 그 칸에 맞춘다.
+	function packRowSpaces($row) {
+	    const spaces = $row.children('.spot').get();
+	    if (!spaces.length) {
+	        return;
+	    }
+	    const placed = spaces.some(space => space.style.left !== '');
+	    if (!placed) {
+	        $row.css({ width: '', height: '' });
+	        return;
+	    }
+
+	    const gap = 4;
+	    const anchored = spaces.filter(space => space.style.top !== '');
+	    const top = anchored.length
+	        ? Math.min(...anchored.map(space => parseFloat(space.style.top) || 0))
+	        : 0;
+	    let cursor = 0;
+	    spaces.forEach(space => {
+	        space.style.position = 'absolute';
+	        space.style.boxSizing = 'border-box';
+	        space.style.left = cursor + 'px';
+	        space.style.top = top + 'px';
+	        cursor += space.offsetWidth + gap;
+	    });
+
+	    const last = spaces[spaces.length - 1];
+	    const style = getComputedStyle($row[0]);
+	    const width = parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft)
+	        + (parseFloat(last.style.left) || 0) + last.offsetWidth
+	        + parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth);
+	    const contentHeight = Math.max(...spaces.map(space => space.offsetHeight));
+	    const height = parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop)
+	        + top + contentHeight
+	        + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+	    $row.css({ width: width, height: height });
+	}
+
+	// 선택한 줄 끝에 주차면 한 칸을 붙인다. 번호는 그 줄에서 비어 있는 다음 번호다.
+	$('#fpPanelBody').on('click', '#addSelectedSpace', () => {
+	    const $row = $(selected);
+	    if (!$row.hasClass('fp-row')) return;
+	    if (!spaceType || !spaceType.elementTypeId) {
+	        alert('주차면 종류를 찾을 수 없습니다.');
+	        return;
+	    }
+	    const $spaces = $row.children('.spot');
+	    if ($spaces.length >= 10) {
+	        alert('한 줄에는 주차면을 10개까지 넣을 수 있습니다.');
+	        return;
+	    }
+	    const used = new Set($spaces.get().map(space => $(space).attr('data-space-number')));
+	    let number = 1;
+	    let spaceNumber = '01';
+	    while (used.has(spaceNumber) && number < 100) {
+	        number += 1;
+	        spaceNumber = String(number).padStart(2, '0');
+	    }
+	    const $space = $('<div>', {
+	        class: 'fp-item spot normal',
+	        'data-element-type-id': spaceType.elementTypeId,
+	        'data-space-number': spaceNumber,
+	        width: Number(spaceType.baseWidth),
+	        height: Number(spaceType.baseHeight)
+	    });
+	    $('<span>', { class: 'fp-space-name' }).appendTo($space);
+	    $space.appendTo($row);
+	    packRowSpaces($row);
+	    updateSpaceNames($row[0]);
+	    selectElement($row[0]);
+	});
+
 	// 그룹 안에서 드롭다운으로 고른 주차면 한 개 삭제
 	$('#fpPanelBody').on('click', '#deleteSelectedSpace', () => {
 	    const $row = $(selected);
@@ -1027,6 +1106,7 @@
 	    );
 
 	    $space.remove();
+	    packRowSpaces($row);
 	    selectElement($row[0]); // 드롭다운과 번호 입력란을 남은 면 기준으로 갱신
 	});
 	
