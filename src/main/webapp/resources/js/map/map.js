@@ -110,6 +110,16 @@ function reportOf(f) {
 	return { level: CROWD[f.reportCrowdLevel] || null, members: f.reportMemberCount, wait: f.reportWaitMinutes, yes: f.reportSeatYes || 0, no: f.reportSeatNo || 0, last: f.reportLastTime };
 }
 
+// 식당 업체가 올린 대표 사진. 누구나 볼 수 있는 /uploads/restaurants/ 주소만 쓴다 (F-26-03)
+const photoOf = (path) => typeof path === 'string' && path.startsWith('/uploads/restaurants/') ? path : null;
+// 식당 썸네일 속: 대표 사진이 있으면 사진, 없으면 그릇 아이콘
+const foodPic = (p) => p.photo ? `<img src="${AUTH.path}${esc(p.photo)}" alt="" loading="lazy" data-fallback="${esc(p.emoji)}">` : p.emoji;
+// 사진 파일을 못 불러오면 깨진 그림 대신 아이콘(메뉴는 "사진 없음")으로 되돌린다
+function restoreBrokenPhoto(img) {
+	const box = img.parentElement;
+	if (box && box.classList.contains('pic')) box.classList.add('empty');
+	img.replaceWith(img.dataset.fallback || '');
+}
 function toPlace(f) {
 	const open = flag(f.openNow);	// 서버가 운영 상태와 오늘 운영시간으로 판단한 값. 모르면 null이다 (F-10-01)
 	const base = {
@@ -136,7 +146,7 @@ function toPlace(f) {
 	const services = (f.restaurantServices || '').split(',');	// 식당이 고른 서비스 이름
 	const has = (name) => services.includes(name);
 	return Object.assign(base, {
-		id: 'R-' + f.facilityId, cat: textOf(f.foodType) || '식당', emoji: '🍽', rate: f.averageRating, review: f.reviewCount || 0,
+		id: 'R-' + f.facilityId, cat: textOf(f.foodType) || '식당', emoji: '🍽', photo: photoOf(f.filePath), rate: f.averageRating, review: f.reviewCount || 0,
 		intro: textOf(f.introText), parkingNote: textOf(f.parkingText),	// 업체가 내 식당 화면에서 저장한 값 (F-32-02)
 		attr: { open, group: has('단체석'), room: has('개별 룸'), baby: has('유아용 의자'), stroller: has('유모차'), pet: has('반려동물') },
 		menu: [], news: []
@@ -237,7 +247,7 @@ function renderList() {
 			const chips = FOOD_FILTERS.filter(([k]) => k !== 'rate' && k !== 'open' && p.attr[k]).map(([, l]) => `<span class="chip">${l}</span>`).join('');
 			return `
 			<li class="place ${on} ${cls}"${sty} data-id="${p.id}">
-				<div class="thumb food">${p.emoji}</div>
+				<div class="thumb food">${foodPic(p)}</div>
 				<div class="body">
 					<div class="name"><span>${esc(p.name)}</span><span class="badge food">${esc(p.cat)}</span></div>
 					<div class="line">${p.rate != null ? `<span class="star">★</span> ${p.rate} (${p.review.toLocaleString()})` : '리뷰 없음'}</div>
@@ -907,7 +917,11 @@ function foodDetail(f, panel = 'primary') {
 	if (tab === 2) {	// 업체가 쓴 글이라 esc로 감싼다
 		body = !f.extrasLoaded ? '<div class="empty">메뉴를 불러오는 중이에요.</div>'
 			: f.extrasFailed ? '<div class="empty">메뉴를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
-			: f.menu.length ? f.menu.map(m => `<div class="menu-item">${m[3] ? `<img class="menu-photo" src="${AUTH.path}${esc(m[3])}" alt="" loading="lazy">` : ''}<div class="menu-text"><b>${esc(m[0])}</b><span>${m[2] ? esc(m[2]) : ''}</span></div><b>${won(m[1])}</b></div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
+			// 왼쪽에 이름 · 설명 · 가격을 세로로, 오른쪽에 메뉴 사진 (m: [이름, 가격, 설명, 사진 주소])
+			: f.menu.length ? f.menu.map(m => `<div class="menu-item">
+				<div class="txt"><b>${esc(m[0])}</b>${m[2] ? `<span class="desc">${esc(m[2])}</span>` : ''}<span class="price${m[1] == null ? ' none' : ''}">${won(m[1])}</span></div>
+				${m[3] ? `<div class="pic"><img src="${AUTH.path}${esc(m[3])}" alt="${esc(m[0])} 사진" loading="lazy" data-fallback="사진 없음"></div>` : '<div class="pic empty">사진 없음</div>'}
+			</div>`).join('') : '<div class="empty">등록된 메뉴가 없어요</div>';
 	}
 	if (tab === 3) {	// 업체가 올린 대표 사진 · 메뉴 사진. 주소와 설명 모두 esc로 감싼다
 		body = !f.extrasLoaded ? '<div class="empty">사진을 불러오는 중이에요.</div>'
@@ -923,7 +937,7 @@ function foodDetail(f, panel = 'primary') {
 	if (tab === 5) body = nearList(f, '주차장', panel);
 
 	return `
-	<div class="d-photo thumb food">${f.emoji}</div>
+	<div class="d-photo thumb food">${foodPic(f)}</div>
 	<div class="d-head">
 		<div class="d-title-row"><h2>${esc(f.name)} <span class="badge food">${esc(f.cat)}</span></h2>${favoriteButton(f)}<button type="button" class="btn line sm" data-share-place="${esc(f.id)}" aria-label="시설 링크 복사">공유</button></div>
 		<div class="line">${f.rate != null ? `<span class="star">★</span> ${f.rate} (${f.review.toLocaleString()})` : '리뷰 없음'} · ${openText(f)}</div>
@@ -951,7 +965,7 @@ function nearList(base, label, panel = 'primary') {
 	return `<div class="sec-title">주변 ${label} <span class="sub">반경 ${km(state.radius)} · 직선거리 순${shown}</span></div>` +
 		list.map(({ p, d }) => `
 		<div class="near-item" data-go="${p.id}">
-			<div class="thumb ${isFood(p) ? 'food' : 'park'}">${isFood(p) ? p.emoji : 'P'}</div>
+			<div class="thumb ${isFood(p) ? 'food' : 'park'}">${isFood(p) ? foodPic(p) : 'P'}</div>
 			<div class="body">
 				<b>${esc(p.name)}</b>
 				<div class="line">직선 ${km(d)} · ${isFood(p) ? esc(p.cat) : availHtml(p)}</div>
@@ -1512,6 +1526,11 @@ function submitReport() {
 }
 
 /* ---------- 동작 ---------- */
+// 이미지 오류는 위로 전파되지 않아 캡처 단계에서 받는다. data-fallback이 있는 사진만 되돌린다
+document.addEventListener('error', (e) => {
+	const img = e.target;
+	if (img && img.tagName === 'IMG' && img.dataset && img.dataset.fallback !== undefined) restoreBrokenPhoto(img);
+}, true);
 let placeNavigation = 0;
 
 function updatePlaceUrl() {

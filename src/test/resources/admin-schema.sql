@@ -32,6 +32,8 @@ CREATE TABLE tblFacility (
     api_source_id VARCHAR2(150 CHAR), /* API 관리 ID */
     facility_type VARCHAR2(20 CHAR) NOT NULL, /* 시설 종류 */
     facility_name VARCHAR2(200 CHAR) NOT NULL, /* 시설 이름 */
+    file_name VARCHAR2(255), /* 대표 사진 원래 이름 */
+    file_path VARCHAR2(1000), /* 대표 사진 주소 */
     address VARCHAR2(300 CHAR), /* 주소 */
     address_detail VARCHAR2(200 CHAR), /* 상세 주소 */
     district_name VARCHAR2(30 CHAR), /* 구 이름 */

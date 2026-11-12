@@ -56,6 +56,8 @@
                restaurant_detail.food_type AS foodType,
                restaurant_detail.intro_text AS introText,
                restaurant_detail.parking_text AS parkingText,
+               <!-- 식당 업체가 올린 대표 사진 주소. 주차장 사진 주소는 업체 본인만 열 수 있어 지도에 내보내지 않는다 -->
+               CASE WHEN facility.facility_type = 'RESTAURANT' THEN facility.file_path END AS filePath,
                CASE
                    WHEN report_summary.crowd_score &lt;= 1.66 THEN 'LOW'
                    WHEN report_summary.crowd_score &lt;= 2.33 THEN 'MEDIUM'

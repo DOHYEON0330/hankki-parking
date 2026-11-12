@@ -176,15 +176,23 @@ body { overflow: hidden; } /* 메인 화면은 화면 전체가 아니라 목록
 .box .big small { font-size: 13px; font-weight: 500; color: var(--text-sub); }
 .box .sub { font-size: 12px; color: var(--text-sub); }
 
-.menu-item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
-.menu-item span { display: block; font-size: 12px; color: var(--text-sub); }
+/* 메뉴: 왼쪽 이름 · 설명 · 가격, 오른쪽 메뉴 사진 (화면 설계 hankki-all 기준) */
+.menu-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.menu-item .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.menu-item .txt b { font-size: 15px; }
+.menu-item .txt .desc { font-size: 12px; color: var(--text-sub); line-height: 1.5; }
+.menu-item .txt .price { margin-top: 3px; font-weight: 700; }
+.menu-item .txt .price.none { font-weight: 500; font-size: 12px; color: var(--text-weak); }
+.menu-item .pic { width: 84px; height: 84px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; background: #fff1e6; overflow: hidden; }
+.menu-item .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.menu-item .pic.empty { background: var(--bg); color: var(--text-weak); font-size: 11px; border: 1px dashed var(--border); }
+/* 식당 대표 사진: 목록 썸네일과 상세 위쪽을 사진으로 채운다 */
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .photo-grid .thumb { aspect-ratio: 1; font-size: 28px; }
 .photo-cell { margin: 0; min-width: 0; }
 .photo-cell img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--bg); }
 .photo-cell figcaption { margin-top: 3px; font-size: 12px; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-item .menu-photo { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
-.menu-item .menu-text { flex: 1; min-width: 0; }
 .review { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .review .who { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
 .review .who span { color: var(--text-weak); font-size: 12px; }

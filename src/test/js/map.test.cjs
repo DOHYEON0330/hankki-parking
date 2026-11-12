@@ -435,6 +435,8 @@ test('restaurant detail prints owner values safely and hides empty rows',()=>{
     const line=source.indexOf('const esc =');
     vm.runInContext(source.slice(line,source.indexOf('\n',line)),context);
     vm.runInContext('function reportBox(){return "";}function favoriteButton(){return "";}function openText(){return "";}function noPinNote(){return "";}function routeAction(){return "";}function tabs(){return "";}function won(v){return v;}function nearList(){return "";}function canWrite(){return false;}function lockHtml(){return "";}',context);
+    const pic=source.indexOf('const foodPic =');
+    vm.runInContext(source.slice(pic,source.indexOf('\n',pic)),context);
     const rest=source.slice(source.indexOf('function foodDetail'));
     vm.runInContext(rest.slice(0,rest.search(/\r?\n}\r?\n/))+'\n}',context);
     context.base={id:'R-1',facilityId:1,name:'식당',hours:'정보 없음',emoji:'x',rate:null,review:0,menu:[],news:[]};
@@ -447,4 +449,39 @@ test('restaurant detail prints owner values safely and hides empty rows',()=>{
     const empty=vm.runInContext("foodDetail(Object.assign({},base,{cat:'식당',intro:null,parkingNote:null}))",context);
     assert.ok(!empty.includes('<th>소개</th>'));
     assert.ok(!empty.includes('<th>주차 안내</th>'));
+});
+test('restaurant main photo shows only public restaurant photos and is escaped',()=>{
+    const context=vm.createContext({AUTH:{path:'/hankki'}});
+    const line=source.indexOf('const esc =');
+    vm.runInContext(source.slice(line,source.indexOf('\n',line)),context);
+    for (const name of ['const photoOf =','const foodPic =']) {
+        const at=source.indexOf(name);
+        vm.runInContext(source.slice(at,source.indexOf('\n',at)),context);
+    }
+    assert.equal(vm.runInContext("photoOf('/uploads/restaurants/a.jpg')",context),'/uploads/restaurants/a.jpg');
+    assert.equal(vm.runInContext("photoOf('/business/parking/photo/a.png')",context),null);
+    assert.equal(vm.runInContext("photoOf(null)",context),null);
+    assert.equal(vm.runInContext("foodPic({emoji:'x',photo:null})",context),'x');
+    const img=vm.runInContext("foodPic({emoji:'x',photo:'/uploads/restaurants/\"a.jpg'})",context);
+    assert.ok(img.startsWith('<img src="/hankki/uploads/restaurants/&quot;a.jpg"'));
+});
+test('a photo that fails to load turns back into the icon or the empty menu box',()=>{
+    const context=vm.createContext({});
+    const at=source.indexOf('function restoreBrokenPhoto');
+    vm.runInContext(source.slice(at,source.indexOf('\n}',at)+2),context);
+    const make=(fallback,boxClass)=>{
+        const classes=new Set(boxClass?[boxClass]:[]);
+        const img={dataset:{fallback},replaced:null,parentElement:{classList:{contains:c=>classes.has(c),add:c=>classes.add(c)}}};
+        img.replaceWith=v=>{img.replaced=v;};
+        return {img,classes};
+    };
+    const thumb=make('🍽','thumb');
+    context.thumb=thumb.img;vm.runInContext('restoreBrokenPhoto(thumb)',context);
+    assert.equal(thumb.img.replaced,'🍽');
+    assert.ok(!thumb.classes.has('empty'));
+    const menu=make('사진 없음','pic');
+    context.menu=menu.img;vm.runInContext('restoreBrokenPhoto(menu)',context);
+    assert.equal(menu.img.replaced,'사진 없음');
+    assert.ok(menu.classes.has('empty'));
+    assert.ok(source.includes("document.addEventListener('error'"));
 });
