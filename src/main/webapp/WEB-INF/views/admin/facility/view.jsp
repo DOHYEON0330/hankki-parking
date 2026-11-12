@@ -24,7 +24,7 @@
 <div class="page-head">
 	<div>
 		<h1>시설 상세</h1>
-		<p>시설의 현재 기본정보와 출처를 확인하고, 운영 상태 · 사용 상태 · 중복을 정리합니다.</p>
+		<p>시설의 현재 기본정보와 출처를 확인하고, 운영 상태와 사용 상태를 정리합니다.</p>
 	</div>
 	<div class="actions"><a href="${listUrl}" class="btn">목록으로</a></div>
 </div>
