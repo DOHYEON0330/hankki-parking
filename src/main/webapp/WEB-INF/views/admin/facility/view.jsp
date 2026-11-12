@@ -148,7 +148,7 @@
 					</div>
 					<table class="info" style="margin-top:6px;">
 						<tr><th>체감 혼잡도 · 회원 제보</th><td><span class="text-sub">정보 없음</span></td></tr>
-						<tr><th>혼잡도 · 점유율 산정</th><td><c:out value="${dto.statusCrowdLevel}" default="-"/><c:if test="${not empty dto.statusOccupiedRate}"> <span class="text-sub">점유율 ${dto.statusOccupiedRate}% · 업체 현황으로 서버 산정</span></c:if></td></tr>
+						<tr><th>혼잡도 · 점유율 산정</th><td><c:out value="${dto.statusCrowdLevel}" default="-"/><c:if test="${not empty dto.statusOccupiedRate}"> <span class="text-sub">점유율 ${dto.statusOccupiedRate}% · 업체 입력 현황 기준</span></c:if></td></tr>
 					</table>
 					<p class="help">이용 불가 · 미확인은 빈자리로 계산하지 않습니다. 도면 면수와 API 면수는 구분해 표시합니다.</p>
 				</div>
@@ -159,7 +159,7 @@
 			<div class="card-head">
 				<div>
 					<h2>필터 속성</h2>
-					<span class="sub">검증 데이터가 없는 조건은 충족으로 추정하지 않습니다</span>
+					<span class="sub">확인된 정보만 표시합니다</span>
 				</div>
 			</div>
 			<div class="table-wrap">
@@ -171,8 +171,8 @@
 								<tr><td class="bold">무료 주차</td><td class="${empty dto.freeFlag ? 'text-sub' : ''}">${dto.freeFlag eq 'Y' ? '무료' : dto.freeFlag eq 'N' ? '유료' : '정보 없음'}</td><td>${empty dto.freeFlag ? '-' : srcTag}</td></tr>
 								<tr><td class="bold">대형차</td><td class="${empty dto.largeCarFlag ? 'text-sub' : ''}">${dto.largeCarFlag eq 'Y' ? '가능' : dto.largeCarFlag eq 'N' ? '불가' : '정보 없음'}</td><td>${empty dto.largeCarFlag ? '-' : srcTag}</td></tr>
 								<tr><td class="bold">주차 가능 시간</td><td class="${empty hours ? 'text-sub' : ''}">${empty hours ? '정보 없음' : '운영시간 참고'}</td><td>${empty hours ? '-' : srcTag}</td></tr>
-								<tr><td class="bold">예상 요금</td><td class="${empty dto.feeText ? 'text-sub' : ''}"><c:out value="${dto.feeText}" default="정보 없음 (요금 규칙 필요)"/></td><td>${empty dto.feeText ? '-' : srcTag}</td></tr>
-								<tr><td class="bold">도보시간</td><td class="text-sub">정보 없음 (경로 근거 필요)</td><td>-</td></tr>
+								<tr><td class="bold">예상 요금</td><td class="${empty dto.feeText ? 'text-sub' : ''}"><c:out value="${dto.feeText}" default="정보 없음"/></td><td>${empty dto.feeText ? '-' : srcTag}</td></tr>
+								<tr><td class="bold">도보시간</td><td class="text-sub">정보 없음</td><td>-</td></tr>
 							</c:when>
 							<c:otherwise>
 								<tr><td class="bold">영업 중</td><td class="${empty hours ? 'text-sub' : ''}">${empty hours ? '정보 없음' : '판단 가능 (영업시간 있음)'}</td><td>${empty hours ? '-' : srcTag}</td></tr>
@@ -203,7 +203,7 @@
 						</select>
 					</div>
 					<p class="help">폐업으로 확인되면 일반 검색에서 제외됩니다.</p>
-					<p class="help">폐업 근거가 부족하면 그대로 두고 확인 대상으로 표시합니다. (F-32-02)</p>
+					<p class="help">폐업이 확실하지 않으면 운영 확인 필요로 표시해 주세요.</p>
 					<div class="form-actions"><button type="submit" class="btn primary">저장</button></div>
 				</form>
 			</div>
@@ -240,20 +240,9 @@
 					<tr><th>최종 수정일</th><td><c:out value="${dto.updatedAt}" default="-"/></td></tr>
 					<tr><th>변경자</th><td><c:out value="${dto.updaterLoginId}" default="-"/></td></tr>
 				</table>
-				<p class="help">일반 데이터의 변경 전후 이력은 저장하지 않습니다.</p>
 			</div>
 		</div>
 	</div>
-</div>
-
-<div class="card" style="margin-top:20px;">
-	<div class="card-head">
-		<div>
-			<h2>중복 의심 시설</h2>
-			<span class="sub">원천 ID · 주소 · 좌표 기준 · 이름만으로 중복을 판단하지 않습니다</span>
-		</div>
-	</div>
-	<div class="empty">중복 판단 기준(F-31-02)이 정해지면 표시됩니다.</div>
 </div>
 
 <div class="modal" id="facility-edit-modal" aria-hidden="true">
@@ -271,7 +260,6 @@
 			<div class="form-row"><label for="edit-phone">전화번호</label><input type="text" class="input" id="edit-phone" name="phone" maxlength="30" value="<c:out value='${dto.phone}'/>"></div>
 			<div class="form-row"><label for="edit-lat">위도</label><input type="text" class="input" id="edit-lat" name="latitude" inputmode="decimal" value="<c:out value='${dto.latitude}'/>"></div>
 			<div class="form-row"><label for="edit-lng">경도</label><input type="text" class="input" id="edit-lng" name="longitude" inputmode="decimal" value="<c:out value='${dto.longitude}'/>"></div>
-			<p class="help">다시 수집해도 이 값은 덮어쓰이지 않습니다.</p>
 		</div>
 		<div class="dialog-foot">
 			<button type="button" class="btn" data-close>닫기</button>

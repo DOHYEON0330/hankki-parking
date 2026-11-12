@@ -38,7 +38,7 @@
 		<input type="text" class="input" style="height:32px;" name="keyword" value="<c:out value='${search.keyword}'/>" aria-label="검색어" placeholder="아이디 · 이름 · 시설명">
 		<button class="btn sm primary" type="submit">검색</button>
 	</form>
-	<c:if test="${isDone}"><span>승인 · 반려 · 회수의 처리 결과, 시각, 판단 메모 · 회수 사유를 저장합니다. (F-03-02, F-03-03)</span></c:if>
+	<c:if test="${isDone}"><span>승인 · 반려 · 회수의 처리 결과, 시각, 판단 메모 · 회수 사유를 저장합니다.</span></c:if>
 </div>
 
 <div class="table-wrap">

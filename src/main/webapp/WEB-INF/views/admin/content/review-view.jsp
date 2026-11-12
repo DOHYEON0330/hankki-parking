@@ -32,7 +32,7 @@
 <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="revision" value="<c:out value='${review.revision}'/>"><input type="hidden" name="hidden" value="N">
 <button class="btn" type="submit" <c:if test="${preview or not reviewVisibilityConfigured}">disabled</c:if>>숨김 해제</button></form>
 </c:when><c:otherwise><button class="btn danger" type="button" data-modal="review-hide-modal">숨김 검토</button></c:otherwise></c:choose>
-<c:if test="${not empty review.updatedBy}"><p class="help">최근 처리 관리자 #<c:out value="${review.updatedBy}"/> · <fmt:formatDate value="${review.updatedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></p></c:if>
+<c:if test="${not empty review.updatedBy}"><p class="help">최근 처리: 관리자 번호 <c:out value="${review.updatedBy}"/> · <fmt:formatDate value="${review.updatedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></p></c:if>
 </div>
 </div>
 </div></c:when><c:otherwise>
