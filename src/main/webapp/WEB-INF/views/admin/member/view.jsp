@@ -24,7 +24,7 @@
 <div class="page-head">
 	<div>
 		<h1>회원 상세 관리</h1>
-		<p>회원 정보를 확인하고 차단 · 해제합니다. (F-04-01)</p>
+		<p>회원 정보를 확인하고 차단 · 해제합니다.</p>
 	</div>
 	<div class="actions"><a href="<c:url value='/admin/member/list'/>" class="btn">목록으로</a></div>
 </div>

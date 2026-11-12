@@ -83,7 +83,7 @@
 								<c:when test="${facility.statusValid eq 'N'}"><span class="badge warning">만료</span></c:when>
 							</c:choose>
 						</td></tr>
-						<tr><th>점유율 기반 혼잡도</th><td><c:out value="${facility.statusCrowdLevel}" default="-"/><c:if test="${not empty facility.statusOccupiedRate}"> <span class="text-sub">(점유율 ${facility.statusOccupiedRate}% · 서버 산정)</span></c:if></td></tr>
+						<tr><th>점유율 기반 혼잡도</th><td><c:out value="${facility.statusCrowdLevel}" default="-"/><c:if test="${not empty facility.statusOccupiedRate}"> <span class="text-sub">(점유율 ${facility.statusOccupiedRate}%)</span></c:if></td></tr>
 					</table>
 				</c:when>
 				<c:otherwise>
@@ -131,7 +131,7 @@
 		<div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
 			<div>
 				<div class="bold">업체 권한 회수</div>
-				<div class="text-sub" style="font-size:13px;">회수하면 계정은 일반 회원으로 돌아가고 시설은 담당 업체가 없는 상태가 됩니다. (F-03-03)</div>
+				<div class="text-sub" style="font-size:13px;">회수하면 계정은 일반 회원으로 돌아가고 시설은 담당 업체가 없는 상태가 됩니다.</div>
 			</div>
 			<button type="button" class="btn danger" data-modal="revokeModal">권한 회수</button>
 		</div>

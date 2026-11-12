@@ -18,7 +18,7 @@
 <div class="page-head">
 	<div>
 		<h1>업체 신청 상세</h1>
-		<p>신청자와 대상 시설을 확인하고 승인 · 반려합니다. 증빙은 받지 않고 관리자 판단으로 결정합니다. (요구분석서 1.9.2, F-03-02)</p>
+		<p>신청자와 대상 시설을 확인하고 승인 · 반려합니다. 증빙은 받지 않고 관리자 판단으로 결정합니다.</p>
 	</div>
 	<div class="actions"><a href="<c:url value='/admin/business/application/list'/>" class="btn">목록으로</a></div>
 </div>
@@ -87,7 +87,7 @@
 <div class="card" style="margin-top:20px;">
 	<div class="card-head">
 		<h2>승인 시점 확인 · 처리</h2>
-		<span class="sub">승인 직전에 시설 연결 여부와 신청자 상태를 다시 확인합니다 (F-03-02)</span>
+		<span class="sub">승인할 때 시설 연결 여부와 신청자 상태를 한 번 더 확인합니다</span>
 	</div>
 	<c:choose>
 		<c:when test="${dto.approvalStatus eq 'PENDING'}">

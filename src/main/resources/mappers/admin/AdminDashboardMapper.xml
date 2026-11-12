@@ -17,8 +17,36 @@
         (SELECT COUNT(*) FROM tblInquiry i WHERE i.inquiry_type = #{suggestionType,jdbcType=VARCHAR} AND i.usable_flag = 'Y'
           AND NOT EXISTS(SELECT 1 FROM tblSuggestionReply r WHERE r.inquiry_id = i.inquiry_id AND r.usable_flag = 'Y')) END waiting_suggestions,
       (SELECT COUNT(*) FROM tblMember WHERE point_balance &lt; 0 AND usable_flag = 'Y' AND withdrawn_flag = 'N') negative_balances,
+      (SELECT COUNT(*) FROM tblFacility WHERE usable_flag = 'Y' AND operation_status &lt;&gt; 'OPEN') check_facilities,
+      (SELECT COUNT(*) FROM (<include refid="latestParkingStatus"/>) s WHERE s.valid_until &gt; SYSDATE) parking_valid,
+      (SELECT COUNT(*) FROM (<include refid="latestParkingStatus"/>) s WHERE s.valid_until IS NULL OR s.valid_until &lt;= SYSDATE) parking_expired,
+      (SELECT COUNT(DISTINCT p.parking_id) FROM tblBusinessManager m
+         JOIN tblParkingDetail p ON p.facility_id = m.facility_id
+         JOIN tblFacility f ON f.facility_id = p.facility_id
+       WHERE m.usable_flag = 'Y' AND f.usable_flag = 'Y'
+         AND NOT EXISTS (SELECT 1 FROM tblParkingStatus x WHERE x.parking_id = p.parking_id AND x.usable_flag = 'Y')) parking_missing,
       SYSDATE generated_at
     FROM dual
+  </select>
+  <!-- 주차장마다 마지막 현황 한 줄 (지도 facility.xml과 같은 순서로 고른다) -->
+  <sql id="latestParkingStatus">
+    SELECT f.facility_id, f.facility_name, ls.valid_until, ls.status_time
+    FROM (
+      SELECT parking_id, valid_until, NVL(calculated_at, checked_at) status_time,
+             ROW_NUMBER() OVER (PARTITION BY parking_id ORDER BY NVL(calculated_at, checked_at) DESC NULLS LAST, parking_status_id DESC) row_num
+      FROM tblParkingStatus WHERE usable_flag = 'Y' AND parking_id IS NOT NULL
+    ) ls
+    JOIN tblParkingDetail p ON p.parking_id = ls.parking_id
+    JOIN tblFacility f ON f.facility_id = p.facility_id AND f.usable_flag = 'Y'
+    WHERE ls.row_num = 1
+  </sql>
+  <!-- 현황이 만료된 주차장 중 마지막 현황이 가장 오래된 5곳 -->
+  <select id="staleParkings" resultType="com.hankki.app.admin.model.AdminStaleParking">
+    SELECT s.facility_id, s.facility_name, s.status_time
+    FROM (<include refid="latestParkingStatus"/>) s
+    WHERE s.valid_until IS NULL OR s.valid_until &lt;= #{asOf}
+    ORDER BY s.status_time ASC NULLS FIRST, s.facility_id
+    FETCH FIRST 5 ROWS ONLY
   </select>
   <select id="recentSignups" resultType="com.hankki.app.admin.model.AdminDailyCount">
     SELECT TRUNC(created_at) day_date, COUNT(*) total FROM tblMember
@@ -33,6 +61,7 @@
        WHERE m.usable_flag='Y' AND m.hidden_flag='N' AND r.usable_flag='Y' AND f.usable_flag='Y'
          AND m.sent_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND m.sent_at &lt;= #{asOf}) today_messages,
       (SELECT COUNT(*) <include refid="reportScope"/> AND r.reported_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND r.reported_at &lt;= #{asOf}) today_reports,
+      (SELECT COUNT(*) <include refid="reportScope"/> AND r.gps_status = 'VERIFIED' AND r.reported_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND r.reported_at &lt;= #{asOf}) today_gps_verified,
       (SELECT NVL(SUM(point_amount),0) FROM tblPointTransaction WHERE point_amount &gt; 0
          AND processed_at &gt;= TRUNC(CAST(#{asOf} AS DATE)) AND processed_at &lt;= #{asOf}) positive_points,
       (SELECT NVL(SUM(point_amount),0) FROM tblPointTransaction WHERE point_amount &lt; 0

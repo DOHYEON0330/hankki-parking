@@ -15,7 +15,7 @@
 <div class="page-head">
 <div>
 <h1>콘텐츠 관리</h1>
-<p>리뷰 · 게시글 · 댓글의 원문과 공개 상태를 확인하고, 식당 업체의 리뷰 수정 · 삭제 요청을 검토합니다. 관리자는 원문을 고치지 않습니다. (F-30-02)</p>
+<p>리뷰 · 게시글 · 댓글의 원문과 공개 상태를 확인하고, 식당 업체의 리뷰 수정 · 삭제 요청을 검토합니다. 관리자는 원문을 고치지 않습니다.</p>
 </div>
 </div><%@ include file="/WEB-INF/views/admin/content/fragment/review-summary.jsp" %>
 <div class="card"><c:set var="reviewTab" value="requests"/><%@ include file="/WEB-INF/views/admin/inc/content-tabs.jsp" %>

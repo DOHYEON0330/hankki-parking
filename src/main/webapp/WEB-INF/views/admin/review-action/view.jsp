@@ -31,10 +31,10 @@
 <div class="card" style="margin-top:20px">
 <div class="card-head">
 <h2>처리</h2>
-</div><div class="card-body"><p class="help" style="margin-bottom:16px">승인은 리뷰 숨김과 요청 결과를 같은 트랜잭션으로 저장합니다. 반려는 리뷰를 변경하지 않습니다. 원문·별점과 기존 포인트는 보존합니다.</p>
+</div><div class="card-body"><p class="help" style="margin-bottom:16px">승인하면 리뷰가 숨겨지고, 반려하면 리뷰는 그대로 둡니다. 어느 쪽이든 리뷰 원문 · 별점과 이미 지급된 포인트는 바뀌지 않습니다.</p>
 <c:if test="${not reviewRequestConfigured}"><p class="notice-box warning">요청 종류·승인/반려 상태 코드와 공개 목록·상세·평점 연동 계약 확인 전에는 서버에서 처리를 차단합니다.</p></c:if>
 <c:choose><c:when test="${actionRequest.state eq 'PENDING' and not empty review and review.state ne 'INACTIVE'}"><div class="form-actions"><button class="btn" type="button" data-modal="review-request-reject">반려 검토</button><button class="btn danger solid" type="button" data-modal="review-request-approve" <c:if test="${review.state eq 'HIDDEN'}">disabled</c:if>>승인 · 숨김 검토</button></div></c:when><c:otherwise><p class="notice-box">이미 처리했거나 대상 연결을 확인해야 하는 요청입니다. 중복 처리하지 않습니다.</p></c:otherwise></c:choose>
-<c:if test="${not empty actionRequest.processedAt}"><p class="help">처리 관리자 #<c:out value="${actionRequest.updatedBy}"/> · <fmt:formatDate value="${actionRequest.processedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></p></c:if></div>
+<c:if test="${not empty actionRequest.processedAt}"><p class="help">처리: 관리자 번호 <c:out value="${actionRequest.updatedBy}"/> · <fmt:formatDate value="${actionRequest.processedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></p></c:if></div>
 </div></c:when><c:otherwise>
 <div class="card empty">업체 요청을 찾을 수 없습니다.</div></c:otherwise></c:choose>
 <c:if test="${not empty actionRequest and actionRequest.state eq 'PENDING' and not empty review}">

@@ -10,6 +10,5 @@
 </p><fmt:formatDate value="${review.hiddenAt}" pattern="yyyy-MM-dd HH:mm"/>
 </div></c:if><c:if test="${review.state eq 'INACTIVE'}">
 <p class="notice-box">사용 중지 자료입니다. 관리자 화면에서 복구하지 않습니다.</p></c:if>
-<p class="help">사진 조회는 연동되지 않았습니다.</p>
 </div>
 </div>
