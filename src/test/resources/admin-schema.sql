@@ -49,6 +49,18 @@ CREATE TABLE tblFacility (
     CONSTRAINT ck_facility_api_source_pair CHECK ((api_source_type IS NULL AND api_source_id IS NULL) OR (api_source_type IS NOT NULL AND api_source_id IS NOT NULL)),
     CONSTRAINT ck_facility_api_source_type CHECK (api_source_type IN ('PARKING_API','RESTAURANT_API'))
 );
+-- 시설 조회 기록: 관리자 시설 목록 · 상세의 조회수(view_count)가 읽는다
+CREATE TABLE tblFacilityViewLogs (
+ facility_view_log_id NUMBER(19) NOT NULL PRIMARY KEY,
+ facility_id NUMBER(19) NOT NULL REFERENCES tblFacility(facility_id),
+ log_date DATE NOT NULL,
+ view_path VARCHAR2(50) NOT NULL,
+ view_count NUMBER(19) DEFAULT 0 NOT NULL,
+ created_at DATE DEFAULT SYSDATE NOT NULL,
+ updated_at DATE,
+ CONSTRAINT uq_fviewlogs_bucket UNIQUE (facility_id, log_date, view_path)
+);
+CREATE SEQUENCE seq_facility_view_log START WITH 100001 INCREMENT BY 1 NOCACHE;
 CREATE TABLE tblReview (
     review_id NUMBER(19) NOT NULL PRIMARY KEY, /* 리뷰 번호 */
     facility_id NUMBER(19) NOT NULL, /* 시설 번호 */
