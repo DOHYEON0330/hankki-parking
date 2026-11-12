@@ -59,7 +59,9 @@ public class AdminDashboardService {
             AdminApiSourceSummary row=sources.get(source);
             if(row==null){row=new AdminApiSourceSummary();row.setSourceType(source);}rows.add(row);
         }
-        view.setApiSources(rows);return view;
+        view.setApiSources(rows);
+        view.setStaleParkings(staleParkings(asOf));
+        return view;
     }
     private List<AdminBusinessPeriod> business(String period,Timestamp asOf) {
         boolean weekly="WEEK".equals(period);
@@ -79,6 +81,17 @@ public class AdminDashboardService {
             row.setApprovalHeight(height(row.getApprovals(),max));row.setRevocationHeight(height(row.getRevocations(),max));
         }
         return new ArrayList<>(periods.values());
+    }
+    // 마지막 현황이 오래된 주차장 5곳. 몇 분 전인지는 DB 기준 시각으로 계산한다
+    private List<com.hankki.app.admin.model.AdminStaleParking> staleParkings(Timestamp asOf) {
+        List<com.hankki.app.admin.model.AdminStaleParking> rows=mapper.staleParkings(asOf);
+        for(com.hankki.app.admin.model.AdminStaleParking row:rows) {
+            if(row.getStatusTime()==null) { row.setAgoText("갱신 기록 없음"); continue; }
+            long minutes=Math.max(0,(asOf.getTime()-row.getStatusTime().getTime())/60000);
+            row.setMinutesAgo(minutes);
+            row.setAgoText(minutes<60 ? minutes+"분 전" : minutes<1440 ? (minutes/60)+"시간 전" : (minutes/1440)+"일 전");
+        }
+        return rows;
     }
     private static LocalDate bucket(LocalDate day,boolean weekly) {
         return weekly?day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)):day.withDayOfMonth(1);

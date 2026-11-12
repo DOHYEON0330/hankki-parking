@@ -16,7 +16,7 @@ public class AdminWorkspaceController {
         model.addAttribute("stats",view.getStats());model.addAttribute("signups",view.getSignups());
         model.addAttribute("metrics",view.getMetrics());model.addAttribute("businessRows",view.getBusinessRows());
         model.addAttribute("reportHeatmap",view.getReportHeatmap());model.addAttribute("reportTotal",view.getReportTotal());
-        model.addAttribute("apiSources",view.getApiSources());model.addAttribute("businessPeriod",view.getBusinessPeriod());
+        model.addAttribute("apiSources",view.getApiSources());model.addAttribute("staleParkings",view.getStaleParkings());model.addAttribute("businessPeriod",view.getBusinessPeriod());
         AdminServiceNoticeController.common(model, "서비스 관리자 홈"); model.addAttribute("activeMenu", "dashboard");
         return "admin/dashboard";
     }

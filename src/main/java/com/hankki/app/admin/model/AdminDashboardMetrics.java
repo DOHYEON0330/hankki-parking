@@ -7,6 +7,7 @@ import lombok.Data;
 public class AdminDashboardMetrics {
     private long todayMessages;
     private long todayReports;
+    private long todayGpsVerified;	// 오늘 제보 중 GPS 150m 확인을 통과한 건수
     private BigDecimal positivePoints;
     private BigDecimal negativePoints;
     private long linkedNegativeTransactions;

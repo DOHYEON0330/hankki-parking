@@ -10,6 +10,7 @@ public class AdminDashboardView {
     private List<AdminBusinessPeriod> businessRows;
     private List<List<AdminReportHour>> reportHeatmap;
     private List<AdminApiSourceSummary> apiSources;
+    private List<AdminStaleParking> staleParkings;
     private String businessPeriod;
     private long reportTotal;
 }

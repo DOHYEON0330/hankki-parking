@@ -161,6 +161,34 @@ class AdminDashboardIntegrationTest {
         assertFalse(fixture.context.getBean(ReviewService.class).isRequestConfigured());
     }
     private LocalDate today(){return fixture.jdbc.queryForObject("SELECT SYSDATE FROM dual",Timestamp.class).toLocalDateTime().toLocalDate();}
+    @Test void parkingStatusSplitsValidExpiredAndMissingAndListsOldestExpired() {
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name) VALUES (11,'PARKING','유효 주차장')");
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name) VALUES (12,'PARKING','만료 주차장')");
+        fixture.jdbc.update("INSERT INTO tblFacility(facility_id,facility_type,facility_name) VALUES (13,'PARKING','미입력 주차장')");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id) VALUES (21,11)");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id) VALUES (22,12)");
+        fixture.jdbc.update("INSERT INTO tblParkingDetail(parking_id,facility_id) VALUES (23,13)");
+        fixture.jdbc.update("INSERT INTO tblParkingStatus(parking_status_id,parking_id,input_mode,checked_at,valid_until) VALUES (1,21,'COUNT',DATE '2026-11-01',DATE '2099-01-01')");
+        fixture.jdbc.update("INSERT INTO tblParkingStatus(parking_status_id,parking_id,input_mode,checked_at,valid_until) VALUES (2,22,'COUNT',DATE '2026-11-01',DATE '2026-11-01')");
+        // 같은 주차장의 더 오래된 현황은 세지 않는다
+        fixture.jdbc.update("INSERT INTO tblParkingStatus(parking_status_id,parking_id,input_mode,checked_at,valid_until) VALUES (3,22,'COUNT',DATE '2026-10-01',DATE '2099-01-01')");
+        fixture.jdbc.update("INSERT INTO tblBusinessManager(business_manager_id,facility_id,member_id) VALUES (31,13,2)");
+        fixture.jdbc.update("INSERT INTO tblBusinessManager(business_manager_id,facility_id,member_id) VALUES (32,11,2)");
+        AdminDashboardDto stats=mapper.summary(null);
+        assertEquals(1,stats.getParkingValid());assertEquals(1,stats.getParkingExpired());assertEquals(1,stats.getParkingMissing());
+        List<AdminStaleParking> stale=service.dashboard(1,"MONTH").getStaleParkings();
+        assertEquals(1,stale.size());assertEquals("만료 주차장",stale.get(0).getFacilityName());
+        assertTrue(stale.get(0).getAgoText().endsWith("전"));
+    }
+    @Test void checkFacilitiesCountOnlyNotOpenAndGpsVerifiedCountsTodayReports() {
+        fixture.jdbc.update("UPDATE tblFacility SET operation_status='OPEN'");
+        assertEquals(0,mapper.summary(null).getCheckFacilities());
+        fixture.jdbc.update("UPDATE tblFacility SET operation_status='CLOSED' WHERE facility_id=1");
+        assertEquals(1,mapper.summary(null).getCheckFacilities());
+        report(1,"2026-11-03 09:00:00");report(2,"2026-11-03 10:00:00");report(3,"2026-11-02 10:00:00");
+        fixture.jdbc.update("UPDATE tblMemberReport SET gps_status='VERIFIED' WHERE report_id IN (1,3)");
+        assertEquals(2,mapper.metrics(asOf).getTodayReports());assertEquals(1,mapper.metrics(asOf).getTodayGpsVerified());
+    }
     private void message(int id,String sent){fixture.jdbc.update("INSERT INTO tblChatMessage(message_id,room_id,member_id,message_type,content,request_key,sent_at) VALUES (?,1,2,'UNCONFIRMED','test','dashboard-message-'||?,?)",id,id,Timestamp.valueOf(sent));}
     private void report(int id,String sent){fixture.jdbc.update("INSERT INTO tblMemberReport(report_id,facility_id,report_item_id,report_source,reported_at) VALUES (?,1,1,'UNCONFIRMED',?)",id,Timestamp.valueOf(sent));}
     private void application(int id,String approved,String revoked){fixture.jdbc.update("INSERT INTO tblBusinessApplication(application_id,facility_id,member_id,place_type,approval_status,approved_at,revoked_at) VALUES (?,1,2,'UNCONFIRMED','UNCONFIRMED',?,?)",id,approved==null?null:Timestamp.valueOf(approved),revoked==null?null:Timestamp.valueOf(revoked));}
