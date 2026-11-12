@@ -286,7 +286,6 @@ public class BusinessController {
 	public String saveInfo(
 			@RequestParam("facilityName") String facilityName,
 			@RequestParam(value = "phone", required = false) String phone,
-			@RequestParam(value = "address", required = false) String address,
 			@RequestParam(value = "feeDescription", required = false) String feeDescription,
 			@RequestParam(value = "description", required = false) String description,
 			@RequestParam(value = "freeFlag", required = false) String freeFlag,
@@ -299,7 +298,7 @@ public class BusinessController {
 		
 		try {
 			
-			bService.updateManagedParking(memberId, parking.getFacilityId(), facilityName, address, phone,
+			bService.updateManagedParking(memberId, parking.getFacilityId(), facilityName, phone,
 					feeDescription, description, "Y".equals(freeFlag), "Y".equals(largeCarFlag));
 			
 			redirect.addFlashAttribute("flash", "기본정보를 저장했어요.");

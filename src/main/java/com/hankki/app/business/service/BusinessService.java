@@ -48,16 +48,15 @@ public class BusinessService {
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	public void updateManagedParking(Long memberId, Long facilityId, String facilityName, String address, String phone,
+	public void updateManagedParking(Long memberId, Long facilityId, String facilityName, String phone,
 			String feeText, String guideText, boolean free, boolean largeCar) {
 		
 		String name = requireText(facilityName, "주차장 이름을 입력해 주세요.", 200, "주차장 이름이 너무 길어요.");
-		String savedAddress = optionalText(address, 300, "주소가 너무 길어요.");
 		String savedPhone = optionalText(phone, 30, "연락처가 너무 길어요.");
 		String savedFee = optionalText(feeText, 1000, "요금 안내가 너무 길어요.");
 		String savedGuide = optionalText(guideText, 1000, "이용 안내가 너무 길어요.");
 		
-		if (bmapper.updateManagedFacility(memberId, facilityId, name, savedAddress, savedPhone) != 1
+		if (bmapper.updateManagedFacility(memberId, facilityId, name, savedPhone) != 1
 				|| bmapper.updateManagedParkingDetail(memberId, facilityId, savedFee, savedGuide, free ? "Y" : "N", largeCar ? "Y" : "N") != 1) {
 			
 			throw new IllegalArgumentException("담당 주차장 정보를 저장할 수 없습니다.");
