@@ -13,6 +13,7 @@
 .facility-info .info-wide { grid-column: 1 / -1; }
 .facility-info .info-field > label { font-size: 13px; font-weight: 600; color: #5b6271; }
 .facility-info input:not([type="checkbox"]), .facility-info textarea, .facility-info select { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid #dce0e6; border-radius: 8px; background: #fff; color: #1f2430; font: inherit; transition: border-color .15s, box-shadow .15s; }
+.facility-info input[readonly] { background: var(--bg); color: var(--text-sub); }
 .facility-info textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
 .facility-info input::placeholder { color: #9ca3af; }
 .facility-info input:focus-visible, .facility-info textarea:focus-visible, .facility-info select:focus-visible { border-color: #2f6fed; outline: 2px solid #c9dafb; outline-offset: 2px; }

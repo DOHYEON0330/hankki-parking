@@ -57,7 +57,6 @@
 	<update id="updateManagedFacility">
 		UPDATE tblFacility
 		SET facility_name = #{facilityName},
-			address = #{address,jdbcType=VARCHAR},
 			phone = #{phone,jdbcType=VARCHAR},
 			updated_at = SYSDATE,
 			updated_by = #{memberId}

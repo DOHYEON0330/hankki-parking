@@ -18,7 +18,7 @@ public interface BusinessMapper {
 	ReviewRating getReviewRating(String facilityId);
 
 	int updateManagedFacility(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId,
-			@Param("facilityName") String facilityName, @Param("address") String address, @Param("phone") String phone);
+			@Param("facilityName") String facilityName, @Param("phone") String phone);
 
 	int updateManagedParkingDetail(@Param("memberId") Long memberId, @Param("facilityId") Long facilityId,
 			@Param("feeText") String feeText, @Param("guideText") String guideText,

@@ -15,15 +15,15 @@
 					<div class="info-field-grid">
 						<div class="info-field">
 							<label for="facilityName">이름</label><input id="facilityName"
-								name="facilityName" type="text" value="${fdto.facilityName}" required>
+								name="facilityName" type="text" value="<c:out value='${fdto.facilityName}'/>" required>
 						</div>
 						<div class="info-field">
 							<label for="phone">연락처</label><input id="phone" name="phone"
-								type="text" value="${fdto.phone }">
+								type="text" value="<c:out value='${fdto.phone}'/>">
 						</div>
 						<div class="info-field info-wide">
-							<label for="address">주소</label><input id="address" name="address"
-								type="text" value="${fdto.address}">
+							<label for="address">주소</label><input id="address"
+								type="text" value="<c:out value='${fdto.address}'/>" readonly>
 						</div>
 						<c:if test="${fdto.facilityType eq 'PARKING'}">
 							<div class="info-field">
