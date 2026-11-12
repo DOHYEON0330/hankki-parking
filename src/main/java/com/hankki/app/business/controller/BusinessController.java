@@ -66,12 +66,8 @@ public class BusinessController {
 		
 		String[] keys = {"map", "nearby", "search", "etc"};
 		
-		FacilityDto parkingDto;
-		try {
-			parkingDto = requireManagedParking(memberId, aDto);
-		} catch (ResponseStatusException e) {
-			return "business/denied";
-		}
+		// 권한이 없으면 ParkingOwnerAccessAdvice가 로그인 화면이나 지도로 보낸다
+		FacilityDto parkingDto = requireManagedParking(memberId, aDto);
 		
 	     String facilityId = parkingDto.getFacilityId().toString();
 	     

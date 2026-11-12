@@ -33,6 +33,21 @@ class AdminTeamMenuIntegrationTest {
         }
     }
 
+    @Test void browserGoesToLoginOrMapInsteadOfAdminErrorPage() throws Exception {
+        MvcResult anonymous = fixture.mvc.perform(get("/admin/member/view?memberId=2").accept("text/html")).andReturn();
+        assertEquals(302, anonymous.getResponse().getStatus());
+        assertEquals("/auth/login?back=/admin/member/list", anonymous.getResponse().getRedirectedUrl());
+        MvcResult member = fixture.mvc.perform(get("/admin/member/list").session(session(2)).accept("text/html")).andReturn();
+        assertEquals(302, member.getResponse().getStatus());
+        assertEquals("/map", member.getResponse().getRedirectedUrl());
+        assertEquals("서비스 관리자만 이용할 수 있어요.", member.getFlashMap().get("flash"));
+        // Ajax 요청은 화면 스크립트가 처리하도록 상태 코드를 그대로 받는다
+        assertEquals(401, fixture.mvc.perform(get("/admin/member/list").accept("text/html")
+            .header("X-Requested-With", "XMLHttpRequest")).andReturn().getResponse().getStatus());
+        assertEquals(403, fixture.mvc.perform(get("/admin/member/list").session(session(2)))
+            .andReturn().getResponse().getStatus());
+    }
+
     @Test void otherRolesAndMissingCsrfCannotWrite() throws Exception {
         for (String write : WRITES) {
             assertEquals(403, fixture.mvc.perform(post(write).session(session(2)).param("memberId","1")

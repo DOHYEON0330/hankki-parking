@@ -35,7 +35,21 @@ public class FacilityHoursController {
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public org.springframework.http.ResponseEntity<java.util.Map<String, String>> problem(ResponseStatusException error) {
+    public org.springframework.http.ResponseEntity<java.util.Map<String, String>> problem(ResponseStatusException error,
+            javax.servlet.http.HttpServletRequest request, javax.servlet.http.HttpServletResponse response) {
+        // 화면을 권한 없이 열면 식당 업체 화면처럼 로그인 화면(로그인 후 복귀)이나 지도로 보낸다. 저장 요청은 JSON 그대로
+        int status = error.getStatus().value();
+        if (com.hankki.app.common.exception.PageAccessRedirects.isPageNavigation(request) && (status == 401 || status == 403)) {
+            String target = request.getContextPath() + (status == 401
+                ? com.hankki.app.common.exception.PageAccessRedirects.loginPath(request) : "/map");
+            if (status == 403) {
+                org.springframework.web.servlet.FlashMap flash = org.springframework.web.servlet.support.RequestContextUtils.getOutputFlashMap(request);
+                flash.put("flash", "업체로 승인된 계정만 운영시간을 관리할 수 있어요.");
+                org.springframework.web.servlet.support.RequestContextUtils.saveOutputFlashMap(target, request, response);
+            }
+            return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.FOUND)
+                .location(java.net.URI.create(target)).build();
+        }
         return org.springframework.http.ResponseEntity.status(error.getStatus())
             .body(java.util.Collections.singletonMap("message", error.getReason() == null ? "요청을 확인해주세요." : error.getReason()));
     }
