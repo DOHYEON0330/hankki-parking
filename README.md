@@ -90,6 +90,6 @@ docs/            병합·검증 기록, 관리자 인수인계 문서
 ## 팀
 
 쌍용교육센터 Java Full-Stack 과정 6인 팀 프로젝트입니다. 팀 저장소의 커밋 기록을 그대로 옮겨 와, 커밋마다 작성자가 남아 있습니다.
-팀원: DOHYEON0330(김도현), yohan-02, ikseong01, hyeongjun123, droidgaszxcb, donggu6420
+팀원: DOHYEON0330(김도현), yohan-02, ikseong01, hyeongjun123, droidgaszxcb, donggu1121
 
 DB 비밀번호 등 접속 정보는 공개 전에 과거 기록에서 가렸습니다. 실행할 때는 `HANKKI_DB_URL`, `HANKKI_DB_USERNAME`, `HANKKI_DB_PASSWORD` 환경변수로 로컬 Oracle 정보를 넣습니다.
